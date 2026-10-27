@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate, wrapped in `AppShell`); data is read directly with the browser client under RLS — keeps the app simple with per-user security in the database.
+- Uploaded images go in the private `media` bucket under `<userId>/...`; tables store the path and the UI resolves it with `useMediaUrl` (signed URLs) — public buckets are blocked in this workspace.
