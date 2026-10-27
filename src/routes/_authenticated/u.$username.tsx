@@ -1,0 +1,122 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { type Profile } from "@/lib/atgram";
+import { UserAvatar } from "@/components/UserAvatar";
+import { Button } from "@/components/ui/button";
+import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
+import { GridImage } from "@/components/GridImage";
+
+export const Route = createFileRoute("/_authenticated/u/$username")({
+  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }] }),
+  component: ProfilePage,
+});
+
+function ProfilePage() {
+  const { username } = Route.useParams();
+  const { userId } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const [openPost, setOpenPost] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["profile", username],
+    queryFn: async () => {
+      const { data: p } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
+      if (!p) return null;
+      const [posts, followers, following, amFollowing] = await Promise.all([
+        supabase.from("posts").select(POST_SELECT).eq("user_id", p.id).order("created_at", { ascending: false }),
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", p.id),
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
+        supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", p.id).maybeSingle(),
+      ]);
+      return {
+        profile: p as Profile,
+        posts: (posts.data ?? []) as unknown as PostRow[],
+        followers: followers.count ?? 0,
+        following: following.count ?? 0,
+        amFollowing: !!amFollowing.data,
+      };
+    },
+  });
+
+  const follow = useMutation({
+    mutationFn: async (next: boolean) => {
+      const pid = data!.profile.id;
+      const { error } = next
+        ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
+        : await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["profile", username] });
+      qc.invalidateQueries({ queryKey: ["posts"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (isLoading) return <div className="h-40 animate-pulse rounded-3xl bg-muted" />;
+  if (!data) return <p className="text-center text-muted-foreground">User not found.</p>;
+  const { profile, posts } = data;
+  const isMe = profile.id === userId;
+  const selected = posts.find((p) => p.id === openPost);
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-3xl border-2 border-ink bg-card p-5 shadow-pop-lg">
+        <div className="flex items-center gap-5">
+          <UserAvatar profile={profile} size={88} ring />
+          <div className="flex flex-1 justify-around text-center">
+            <Stat n={posts.length} label="posts" />
+            <Stat n={data.followers} label="followers" />
+            <Stat n={data.following} label="following" />
+          </div>
+        </div>
+        <h1 className="mt-4 text-xl font-extrabold">{profile.display_name || profile.username}</h1>
+        <p className="text-sm text-muted-foreground">@{profile.username}</p>
+        {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
+        <div className="mt-4 flex gap-2">
+          {isMe ? (
+            <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
+          ) : (
+            <>
+              <Button variant={data.amFollowing ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(!data.amFollowing)}>
+                {data.amFollowing ? "Following" : "Follow"}
+              </Button>
+              <Button asChild variant="popOutline" className="flex-1">
+                <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {selected ? (
+        <div className="space-y-3">
+          <button onClick={() => setOpenPost(null)} className="text-sm font-bold text-primary">← Back to grid</button>
+          <PostCard post={selected} meId={userId} />
+        </div>
+      ) : posts.length === 0 ? (
+        <p className="py-10 text-center text-muted-foreground">No posts yet.</p>
+      ) : (
+        <div className="grid grid-cols-3 gap-1">
+          {posts.map((p) => (
+            <button key={p.id} onClick={() => setOpenPost(p.id)}>
+              <GridImage path={p.image_url} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stat({ n, label }: { n: number; label: string }) {
+  return (
+    <div>
+      <p className="font-display text-xl font-extrabold">{n}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
+    </div>
+  );
+}
