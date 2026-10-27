@@ -57,7 +57,7 @@ function NewPost() {
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            if (f.size > 10 * 1024 * 1024) return toast.error("Max 10MB");
+            if (f.size > 10 * 1024 * 1024) { toast.error("Max 10MB"); return; }
             setFile(f);
             setPreview(URL.createObjectURL(f));
           }}

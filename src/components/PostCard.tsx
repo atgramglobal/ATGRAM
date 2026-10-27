@@ -50,7 +50,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   async function remove() {
     if (!confirm("Delete this post?")) return;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 

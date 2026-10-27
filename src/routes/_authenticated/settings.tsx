@@ -45,11 +45,11 @@ function Settings() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const clean = username.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,20}$/.test(clean)) return toast.error("Username: 3–20 letters, numbers or _");
+    if (!/^[a-z0-9_]{3,20}$/.test(clean)) { toast.error("Username: 3–20 letters, numbers or _"); return; }
     setBusy(true);
     const { error } = await supabase.from("profiles").update({ username: clean, display_name: displayName.trim() || null, bio: bio.trim() || null }).eq("id", userId);
     setBusy(false);
-    if (error) return toast.error(error.code === "23505" ? "That username is taken" : error.message);
+    if (error) { toast.error(error.code === "23505" ? "That username is taken" : error.message); return; }
     await qc.invalidateQueries();
     toast.success("Profile saved");
     navigate({ to: "/u/$username", params: { username: clean } });
