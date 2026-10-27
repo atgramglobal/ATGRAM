@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMediaUrl, type Profile } from "@/lib/atgram";
+import { type Profile } from "@/lib/atgram";
+import { GridImage } from "@/components/GridImage";
 import { UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/_authenticated/explore")({
@@ -63,15 +64,6 @@ function Explore() {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function GridImage({ path }: { path: string }) {
-  const { data } = useMediaUrl(path);
-  return (
-    <div className="aspect-square overflow-hidden rounded-lg bg-muted">
-      {data && <img src={data} alt="" loading="lazy" className="h-full w-full object-cover transition-transform hover:scale-105" />}
     </div>
   );
 }

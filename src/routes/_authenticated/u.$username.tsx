@@ -7,7 +7,7 @@ import { type Profile } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
-import { GridImage } from "./explore";
+import { GridImage } from "@/components/GridImage";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }] }),
