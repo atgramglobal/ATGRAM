@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useBlockedIds } from "@/lib/atgram";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
@@ -24,23 +25,26 @@ function Feed() {
     },
   });
 
+  const { data: blocked } = useBlockedIds(userId);
+  const posts = (data?.posts ?? []).filter((p) => !blocked?.has(p.user_id));
+
   if (isLoading) return <div className="aspect-square animate-pulse rounded-3xl bg-muted" />;
 
   return (
     <div className="space-y-6">
-      {data?.discover && data.posts.length > 0 && (
+      {data?.discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
           Follow people to fill your feed — here's what's new on ATGRAM.
         </p>
       )}
-      {data?.posts.length === 0 && (
+      {data && posts.length === 0 && (
         <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center shadow-pop">
           <h2 className="text-2xl font-extrabold">Nothing here yet</h2>
           <p className="mt-2 text-muted-foreground">Be the first to share a photo!</p>
           <Button asChild variant="pop" className="mt-5"><Link to="/new">Create a post</Link></Button>
         </div>
       )}
-      {data?.posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}
+      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}
     </div>
   );
 }

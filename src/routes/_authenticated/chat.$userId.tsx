@@ -66,7 +66,7 @@ function Chat() {
     if (!text) return;
     setBody("");
     const { data, error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: otherId, body: text }).select().single();
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error.code === "42501" ? "You can't message this person." : error.message); return; }
     qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === data.id) ? old : [...old, data as Msg]));
     qc.invalidateQueries({ queryKey: ["inbox"] });
   }

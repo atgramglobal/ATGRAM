@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Heart, MessageCircle, Trash2 } from "lucide-react";
+import { Flag, Heart, MessageCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,6 +54,14 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
+  async function report() {
+    const reason = prompt("Why are you reporting this post?");
+    if (!reason?.trim()) return;
+    const { error } = await supabase.from("reports").insert({ post_id: post.id, reporter_id: meId, reason: reason.trim().slice(0, 500) });
+    if (error && error.code !== "23505") { toast.error(error.message); return; }
+    toast.success("Thanks — we've received your report.");
+  }
+
   return (
     <article className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
       <div className="flex items-center gap-3 p-3">
@@ -67,6 +75,11 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         {post.user_id === meId && (
           <button onClick={remove} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Delete post">
             <Trash2 className="h-4 w-4" />
+          </button>
+        )}
+        {post.user_id !== meId && (
+          <button onClick={report} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Report post">
+            <Flag className="h-4 w-4" />
           </button>
         )}
       </div>

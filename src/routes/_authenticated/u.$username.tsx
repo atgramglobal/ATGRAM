@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile } from "@/lib/atgram";
+import { type Profile, useBlockedIds } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
@@ -56,10 +56,33 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const { data: blocked } = useBlockedIds(userId);
+  const block = useMutation({
+    mutationFn: async (next: boolean) => {
+      const pid = data!.profile.id;
+      if (next) {
+        const { error } = await supabase.from("blocks").insert({ blocker_id: userId, blocked_id: pid });
+        if (error) throw error;
+        await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
+      } else {
+        const { error } = await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", pid);
+        if (error) throw error;
+      }
+    },
+    onSuccess: (_, next) => {
+      toast.success(next ? "User blocked" : "User unblocked");
+      qc.invalidateQueries({ queryKey: ["blocks"] });
+      qc.invalidateQueries({ queryKey: ["profile", username] });
+      qc.invalidateQueries({ queryKey: ["posts"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (isLoading) return <div className="h-40 animate-pulse rounded-3xl bg-muted" />;
   if (!data) return <p className="text-center text-muted-foreground">User not found.</p>;
   const { profile, posts } = data;
   const isMe = profile.id === userId;
+  const isBlocked = !!blocked?.has(profile.id);
   const selected = posts.find((p) => p.id === openPost);
 
   return (
@@ -79,6 +102,8 @@ function ProfilePage() {
         <div className="mt-4 flex gap-2">
           {isMe ? (
             <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
+          ) : isBlocked ? (
+            <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
           ) : (
             <>
               <Button variant={data.amFollowing ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(!data.amFollowing)}>
@@ -87,12 +112,21 @@ function ProfilePage() {
               <Button asChild variant="popOutline" className="flex-1">
                 <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
               </Button>
+              <Button
+                variant="popOutline"
+                disabled={block.isPending}
+                onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}
+              >
+                Block
+              </Button>
             </>
           )}
         </div>
       </div>
 
-      {selected ? (
+      {isBlocked ? (
+        <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
+      ) : selected ? (
         <div className="space-y-3">
           <button onClick={() => setOpenPost(null)} className="text-sm font-bold text-primary">← Back to grid</button>
           <PostCard post={selected} meId={userId} />

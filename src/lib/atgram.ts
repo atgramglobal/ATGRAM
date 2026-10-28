@@ -51,3 +51,14 @@ export function timeAgo(iso: string) {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   return `${Math.floor(s / 86400)}d`;
 }
+
+/** IDs of people the current user has blocked. */
+export function useBlockedIds(userId: string) {
+  return useQuery({
+    queryKey: ["blocks", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", userId);
+      return new Set((data ?? []).map((b) => b.blocked_id));
+    },
+  });
+}
