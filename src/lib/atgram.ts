@@ -15,7 +15,7 @@ export function useMe() {
   return useQuery({
     queryKey: ["me"],
     queryFn: async () => {
-      const user = await qc.ensureQueryData(authUserQuery);
+      const user = await qc.fetchQuery(authUserQuery);
       if (!user) return null;
       const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (error) throw error;

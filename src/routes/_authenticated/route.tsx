@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated")({
   pendingMinMs: 0,
   pendingComponent: LoadingFeedback,
   beforeLoad: async ({ context }) => {
-    const user = await context.queryClient.ensureQueryData(authUserQuery).catch(() => null);
+    const user = await context.queryClient.fetchQuery(authUserQuery).catch(() => null);
     if (!user) throw redirect({ to: "/auth" });
     return { userId: user.id };
   },
