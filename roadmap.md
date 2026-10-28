@@ -1,6 +1,8 @@
 # ATGRAM roadmap (master spec, staged)
 
 ## Done
+- [ ] Accessibility — generate editable photo alt text through AI Gateway and save it with posts
+- [ ] Sharing — branded previews for public profile and post links without exposing private media
 - [ ] Performance — reduce opening delays, redundant authentication requests and image weight; verify two-second loading feedback and signed-in navigation
 - [x] Photo posts, likes, comments, follows, DMs (realtime), profiles, explore
 - [x] Post reporting, account blocking (enforced in database)
