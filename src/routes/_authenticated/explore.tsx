@@ -29,7 +29,7 @@ function Explore() {
   const grid = useQuery({
     queryKey: ["posts", "explore"],
     queryFn: async () => {
-      const { data } = await supabase.from("posts").select("id, image_url, profiles(username)").order("created_at", { ascending: false }).limit(60);
+      const { data } = await supabase.from("posts").select("id, image_url, profiles!posts_user_id_fkey(username)").order("created_at", { ascending: false }).limit(60);
       return data ?? [];
     },
   });
