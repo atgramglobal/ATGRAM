@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import logo from "@/assets/atgram-logo.png";
+import logo from "@/assets/atgram-logo.webp";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import "@lovable.dev/cloud-auth-js/styles.css";
@@ -33,11 +33,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/feed", replace: true });
-    });
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/feed", replace: true });
+      if (session) queueMicrotask(() => navigate({ to: "/feed", replace: true }));
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);

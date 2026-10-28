@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { authUserQuery } from "./auth-query";
 
 export type Profile = {
   id: string;
@@ -10,12 +11,14 @@ export type Profile = {
 };
 
 export function useMe() {
+  const qc = useQueryClient();
   return useQuery({
     queryKey: ["me"],
     queryFn: async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return null;
-      const { data } = await supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle();
+      const user = await qc.ensureQueryData(authUserQuery);
+      if (!user) return null;
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (error) throw error;
       return (data as Profile | null) ?? null;
     },
   });
@@ -56,6 +59,7 @@ export function timeAgo(iso: string) {
 export function useBlockedIds(userId: string) {
   return useQuery({
     queryKey: ["blocks", userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", userId);
       return new Set((data ?? []).map((b) => b.blocked_id));
@@ -67,6 +71,7 @@ export function useBlockedIds(userId: string) {
 export function useMutedIds(userId: string) {
   return useQuery({
     queryKey: ["mutes", userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
       return new Set((data ?? []).map((m) => m.muted_id));
@@ -78,6 +83,7 @@ export function useMutedIds(userId: string) {
 export function useIsStaff(userId: string) {
   return useQuery({
     queryKey: ["is-staff", userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
       return (data ?? []).some((r) => r.role === "admin" || r.role === "moderator");
@@ -89,6 +95,7 @@ export function useIsStaff(userId: string) {
 export function useMyRestriction(userId: string) {
   return useQuery({
     queryKey: ["restriction", userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data } = await supabase.from("account_restrictions").select("*").eq("user_id", userId).maybeSingle();
       if (!data || (data.until && new Date(data.until) < new Date())) return null;
