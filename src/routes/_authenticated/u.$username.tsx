@@ -3,11 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile, useBlockedIds } from "@/lib/atgram";
+import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
+import { ReportDialog } from "@/components/ReportDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }] }),
@@ -57,6 +60,22 @@ function ProfilePage() {
   });
 
   const { data: blocked } = useBlockedIds(userId);
+  const { data: muted } = useMutedIds(userId);
+  const [reporting, setReporting] = useState(false);
+  const mute = useMutation({
+    mutationFn: async (next: boolean) => {
+      const pid = data!.profile.id;
+      const { error } = next
+        ? await supabase.from("mutes").insert({ muter_id: userId, muted_id: pid })
+        : await supabase.from("mutes").delete().eq("muter_id", userId).eq("muted_id", pid);
+      if (error) throw error;
+    },
+    onSuccess: (_, next) => {
+      toast.success(next ? "Muted — their posts won't show in your feed" : "Unmuted");
+      qc.invalidateQueries({ queryKey: ["mutes"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const block = useMutation({
     mutationFn: async (next: boolean) => {
       const pid = data!.profile.id;
@@ -112,17 +131,28 @@ function ProfilePage() {
               <Button asChild variant="popOutline" className="flex-1">
                 <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
               </Button>
-              <Button
-                variant="popOutline"
-                disabled={block.isPending}
-                onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}
-              >
-                Block
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="popOutline" size="icon" aria-label="More options"><MoreHorizontal className="h-5 w-5" /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>
+                    {muted?.has(profile.id) ? "Unmute" : "Mute"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setReporting(true)}>Report account</DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}
+                  >
+                    Block
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
         </div>
       </div>
+      {!isMe && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
 
       {isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>

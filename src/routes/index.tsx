@@ -65,6 +65,10 @@ function Index() {
           />
         </div>
       </section>
+      <footer className="flex justify-center gap-6 pb-8 text-sm text-muted-foreground">
+        <Link to="/guidelines">Community guidelines</Link>
+        <Link to="/privacy">Privacy policy</Link>
+      </footer>
     </div>
   );
 }
