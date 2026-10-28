@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Reuse the QueryClient's validated auth-user query for route gates and profile reads; clear caches on sign-out and enforce authorization through RLS, avoiding repeated identity requests on navigation.
+- Keep the two-second loading-feedback threshold in the shared performance module; never pretend pending network work has completed.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate, wrapped in `AppShell`); data is read directly with the browser client under RLS — keeps the app simple with per-user security in the database.
 - Uploaded images go in the private `media` bucket under `<userId>/...`; tables store the path and the UI resolves it with `useMediaUrl` (signed URLs) — public buckets are blocked in this workspace.
 - Staff permissions come from `user_roles` via `has_role`/`is_staff` security-definer functions used in RLS; suspensions live in `account_restrictions` and are enforced by `is_suspended` in insert policies — never trust the UI for permissions.

@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import logo from "@/assets/atgram-logo.png";
+import logo from "@/assets/atgram-logo.webp";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/hero.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "preload", as: "image", href: hero, fetchPriority: "high" }],
     meta: [
       { title: "ATGRAM — Connect. Create. Discover." },
       { name: "description", content: "Post photos, follow friends, like, comment and chat on ATGRAM." },
@@ -59,6 +60,8 @@ function Index() {
           <div className="absolute -inset-3 rotate-3 rounded-[2rem] bg-brand opacity-70 blur-sm" />
           <img
             src={hero}
+            fetchPriority="high"
+            decoding="async"
             alt="Friends taking colorful selfies"
             width={1024}
             height={1280}

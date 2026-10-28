@@ -4,32 +4,41 @@ import { useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
 
 export const Route = createFileRoute("/_authenticated/feed")({
-  head: () => ({ meta: [{ title: "Home — ATGRAM" }, { name: "description", content: "Your ATGRAM feed." }] }),
+  head: () => ({ meta: [{ title: "Home — ATGRAM" }, { name: "description", content: "Your ATGRAM feed." }, { property: "og:title", content: "Home — ATGRAM" }, { property: "og:description", content: "Your ATGRAM feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Feed,
 });
 
 function Feed() {
   const { userId } = Route.useRouteContext();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["posts", "feed", userId],
     queryFn: async () => {
-      const { data: f } = await supabase.from("follows").select("following_id").eq("follower_id", userId);
+      // Start fallback discovery alongside follows, avoiding a third network round trip.
+      const [follows, all] = await Promise.all([
+        supabase.from("follows").select("following_id").eq("follower_id", userId),
+        supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(50),
+      ]);
+      if (follows.error) throw follows.error;
+      const f = follows.data;
       const ids = [userId, ...(f ?? []).map((r) => r.following_id)];
       const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids).order("created_at", { ascending: false }).limit(50);
-      if (following.error) throw following.error;
+      if (following.error) { console.error("Feed request failed", following.error.message); throw following.error; }
       if (following.data.length > 0) return { posts: following.data as unknown as PostRow[], discover: false };
-      const all = await supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(50);
+      if (all.error) throw all.error;
       return { posts: (all.data ?? []) as unknown as PostRow[], discover: true };
     },
   });
 
-  const { data: blocked } = useBlockedIds(userId);
-  const { data: muted } = useMutedIds(userId);
+  const { data: blocked, isLoading: blocksLoading, isError: blocksError, refetch: retryBlocks } = useBlockedIds(userId);
+  const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
   const posts = (data?.posts ?? []).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
 
-  if (isLoading) return <div className="aspect-square animate-pulse rounded-3xl bg-muted" />;
+  const retry = () => { refetch(); retryBlocks(); retryMutes(); };
+  if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your feed couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
+  if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
     <div className="space-y-6">

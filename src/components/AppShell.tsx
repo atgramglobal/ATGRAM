@@ -1,5 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import logo from "@/assets/atgram-logo.png";
+import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
+import logo from "@/assets/atgram-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
@@ -13,9 +13,10 @@ const navCls =
 const activeCls = { className: `${navCls} text-primary md:bg-accent` };
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const { data: me } = useMe();
-  const { data: isStaff } = useIsStaff(me?.id ?? "");
-  const { data: restriction } = useMyRestriction(me?.id ?? "");
+  const { data: isStaff } = useIsStaff(userId);
+  const { data: restriction } = useMyRestriction(userId);
   const qc = useQueryClient();
   const navigate = useNavigate();
 

@@ -126,10 +126,15 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      // Auth callbacks must not await further auth requests while its lock is held.
+      queueMicrotask(() => {
+        queryClient.setQueryData(["auth-user"], session?.user ?? null);
+        if (event === "SIGNED_OUT") queryClient.clear();
+        else queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "auth-user" });
+        router.invalidate();
+      });
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);

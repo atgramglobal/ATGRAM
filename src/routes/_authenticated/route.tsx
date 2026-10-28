@@ -1,13 +1,17 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { authUserQuery } from "@/lib/auth-query";
 import { AppShell } from "@/components/AppShell";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
-    return { userId: data.user.id };
+  pendingMs: 150,
+  pendingMinMs: 0,
+  pendingComponent: LoadingFeedback,
+  beforeLoad: async ({ context }) => {
+    const user = await context.queryClient.fetchQuery(authUserQuery).catch(() => null);
+    if (!user) throw redirect({ to: "/auth" });
+    return { userId: user.id };
   },
   component: () => (
     <AppShell>

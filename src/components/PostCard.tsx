@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flag, Heart, MessageCircle, Trash2 } from "lucide-react";
+import { Flag, Heart, MessageCircle, Trash2, Share2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,19 +8,22 @@ import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { publishShare } from "@/lib/sharing";
 
 export type PostRow = {
   id: string;
   user_id: string;
   image_url: string;
   caption: string | null;
+  alt_text?: string | null;
   created_at: string;
   profiles: Profile | null;
   likes: { user_id: string }[];
   comments: { count: number }[];
 };
 
-export const POST_SELECT = "*, profiles(*), likes(user_id), comments(count)";
+export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), likes(user_id), comments(count)";
 
 export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   const qc = useQueryClient();
@@ -78,10 +81,11 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         )}
       </div>
       <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-        {img && <img src={img} alt={post.caption ?? "Post"} className="h-full w-full object-cover" loading="lazy" />}
+        {img && <img src={img} alt={post.alt_text || post.caption || "Post"} className="h-full w-full object-cover" loading="lazy" decoding="async" />}
       </div>
       <div className="space-y-2 p-3">
         <div className="flex items-center gap-4">
+          {post.user_id === meId && <Button variant="ghost" size="icon" aria-label="Share post" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`, description: post.caption || post.alt_text || "A photo shared on ATGRAM." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>}
           <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125">
             <Heart className={cn("h-7 w-7", isLiked && "fill-primary text-primary")} />
           </button>

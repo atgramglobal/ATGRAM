@@ -29,6 +29,13 @@
       "when": 1793193321855,
       "tag": "0003_admin_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793195400852,
+      "tag": "0004_alt_text_and_public_share_previews",
+      "breakpoints": true
     }
   ]
 }
