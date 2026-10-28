@@ -25,7 +25,7 @@ function Feed() {
       const f = follows.data;
       const ids = [userId, ...(f ?? []).map((r) => r.following_id)];
       const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids).order("created_at", { ascending: false }).limit(50);
-      if (following.error) throw following.error;
+      if (following.error) { console.error("Feed request failed", following.error.message); throw following.error; }
       if (following.data.length > 0) return { posts: following.data as unknown as PostRow[], discover: false };
       if (all.error) throw all.error;
       return { posts: (all.data ?? []) as unknown as PostRow[], discover: true };
