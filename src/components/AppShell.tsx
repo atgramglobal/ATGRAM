@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/atgram";
 import { UserAvatar } from "./UserAvatar";
+import { ThemeToggle } from "./ThemeToggle";
 
 const navCls =
   "flex flex-col items-center gap-0.5 rounded-xl p-2 text-muted-foreground transition-colors hover:text-foreground md:flex-row md:gap-3 md:px-4 md:py-3 md:text-base";
@@ -35,12 +36,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <UserAvatar profile={me} size={26} /> Profile
           </Link>
         )}
-        <button onClick={signOut} className={`${navCls} mt-auto`}><LogOut className="h-6 w-6" /> Sign out</button>
+        <ThemeToggle className={`${navCls} mt-auto`} withLabel />
+        <button onClick={signOut} className={navCls}><LogOut className="h-6 w-6" /> Sign out</button>
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-ink bg-background/90 px-4 py-3 backdrop-blur md:hidden">
         <Link to="/feed" className="font-display text-2xl font-extrabold text-brand">ATGRAM</Link>
         <div className="flex items-center gap-1">
+          <ThemeToggle className="p-2" />
           <Link to="/inbox" className="p-2" aria-label="Messages"><MessageCircle className="h-6 w-6" /></Link>
           <button onClick={signOut} className="p-2" aria-label="Sign out"><LogOut className="h-5 w-5" /></button>
         </div>
