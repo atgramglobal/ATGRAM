@@ -62,3 +62,49 @@ export function useBlockedIds(userId: string) {
     },
   });
 }
+
+/** IDs of people the current user has muted (their posts are hidden from the feed). */
+export function useMutedIds(userId: string) {
+  return useQuery({
+    queryKey: ["mutes", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
+      return new Set((data ?? []).map((m) => m.muted_id));
+    },
+  });
+}
+
+/** True when the current user is an admin or moderator (checked again by the database on every action). */
+export function useIsStaff(userId: string) {
+  return useQuery({
+    queryKey: ["is-staff", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+      return (data ?? []).some((r) => r.role === "admin" || r.role === "moderator");
+    },
+  });
+}
+
+/** The current user's active suspension, if any. */
+export function useMyRestriction(userId: string) {
+  return useQuery({
+    queryKey: ["restriction", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("account_restrictions").select("*").eq("user_id", userId).maybeSingle();
+      if (!data || (data.until && new Date(data.until) < new Date())) return null;
+      return data;
+    },
+  });
+}
+
+export const REPORT_CATEGORIES = [
+  ["harassment", "Harassment or bullying"],
+  ["impersonation", "Impersonation"],
+  ["spam", "Spam"],
+  ["scam", "Scam or fraud"],
+  ["abuse", "Hate or abusive content"],
+  ["copyright", "Copyright"],
+  ["privacy", "Privacy violation"],
+  ["inappropriate", "Nudity or inappropriate material"],
+  ["other", "Something else"],
+] as const;

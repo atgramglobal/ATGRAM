@@ -12,3 +12,5 @@
 ## Architecture
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate, wrapped in `AppShell`); data is read directly with the browser client under RLS — keeps the app simple with per-user security in the database.
 - Uploaded images go in the private `media` bucket under `<userId>/...`; tables store the path and the UI resolves it with `useMediaUrl` (signed URLs) — public buckets are blocked in this workspace.
+- Staff permissions come from `user_roles` via `has_role`/`is_staff` security-definer functions used in RLS; suspensions live in `account_restrictions` and are enforced by `is_suspended` in insert policies — never trust the UI for permissions.
+- The master spec is staged in `roadmap.md`; finish and tick one stage at a time.

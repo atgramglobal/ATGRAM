@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useBlockedIds } from "@/lib/atgram";
+import { useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,8 @@ function Feed() {
   });
 
   const { data: blocked } = useBlockedIds(userId);
-  const posts = (data?.posts ?? []).filter((p) => !blocked?.has(p.user_id));
+  const { data: muted } = useMutedIds(userId);
+  const posts = (data?.posts ?? []).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
 
   if (isLoading) return <div className="aspect-square animate-pulse rounded-3xl bg-muted" />;
 

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
 import { UserAvatar } from "./UserAvatar";
+import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
 
 export type PostRow = {
@@ -25,6 +26,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
   const [showComments, setShowComments] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const liked = post.likes.some((l) => l.user_id === meId);
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const isLiked = optimistic ?? liked;
@@ -54,14 +56,6 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
-  async function report() {
-    const reason = prompt("Why are you reporting this post?");
-    if (!reason?.trim()) return;
-    const { error } = await supabase.from("reports").insert({ post_id: post.id, reporter_id: meId, reason: reason.trim().slice(0, 500) });
-    if (error && error.code !== "23505") { toast.error(error.message); return; }
-    toast.success("Thanks — we've received your report.");
-  }
-
   return (
     <article className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
       <div className="flex items-center gap-3 p-3">
@@ -78,7 +72,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
           </button>
         )}
         {post.user_id !== meId && (
-          <button onClick={report} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Report post">
+          <button onClick={() => setReporting(true)} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Report post">
             <Flag className="h-4 w-4" />
           </button>
         )}
@@ -104,6 +98,9 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         </button>
         {showComments && <Comments postId={post.id} meId={meId} />}
       </div>
+      {post.user_id !== meId && (
+        <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />
+      )}
     </article>
   );
 }

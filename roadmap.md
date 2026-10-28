@@ -6,7 +6,7 @@
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
 
 ## Next stages (open)
-- [ ] Stage 2 — Safety & admin: roles table, admin dashboard, moderation queue, suspensions, mute, report accounts/comments, community guidelines, privacy policy page
+- [x] Stage 2 — Safety & admin: roles (first account = admin), admin dashboard, post/account report queues with categories, restrictions/suspensions enforced in DB, mute, audit log, guidelines + privacy pages
 - [ ] Stage 3 — Profiles & social: cover photo, location/website/interests, private accounts + follow requests, followers/following lists, suggested accounts, share profile, theme saved to account
 - [ ] Stage 4 — Posts: text-only/multi-photo/video posts, alt text, hashtags, mentions, edit posts, bookmarks, hide, share/copy link, comment replies/edit, pagination, rate limits
 - [ ] Stage 5 — Notifications (in-app, read/unread, preferences)
