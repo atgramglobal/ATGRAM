@@ -16,7 +16,7 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
     setTheme((localStorage.getItem("atgram-theme") as Theme) || "dark");
   }, []);
   function next() {
-    const t = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
+    const t: Theme = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length] ?? "dark";
     setTheme(t);
     localStorage.setItem("atgram-theme", t);
     apply(t);
