@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        pop: "rounded-full border-2 border-ink bg-brand text-primary-foreground font-bold shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none",
+        pop: "rounded-full border-2 border-ink bg-brand text-on-brand font-bold shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none",
         popOutline:
           "rounded-full border-2 border-ink bg-card text-foreground font-bold shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none",
       },
