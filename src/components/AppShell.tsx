@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import logo from "@/assets/atgram-logo.png";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
@@ -28,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden w-64 shrink-0 flex-col gap-2 border-r-2 border-ink p-6 md:flex md:sticky md:top-0 md:h-screen">
-        <Link to="/feed" className="mb-6 font-display text-3xl font-extrabold text-brand">ATGRAM</Link>
+        <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATGRAM</span></Link>
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
@@ -47,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-ink bg-background/90 px-4 py-3 backdrop-blur md:hidden">
-        <Link to="/feed" className="font-display text-2xl font-extrabold text-brand">ATGRAM</Link>
+        <Link to="/feed" className="flex items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-2xl font-extrabold text-brand">ATGRAM</span></Link>
         <div className="flex items-center gap-1">
           {isStaff && <Link to="/admin" className="p-2" aria-label="Admin"><ShieldCheck className="h-6 w-6" /></Link>}
           <ThemeToggle className="p-2" />
