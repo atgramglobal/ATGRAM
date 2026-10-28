@@ -1,6 +1,7 @@
 # ATGRAM roadmap (master spec, staged)
 
 ## Done
+- [ ] Performance — reduce opening delays, redundant authentication requests and image weight; verify two-second loading feedback and signed-in navigation
 - [x] Photo posts, likes, comments, follows, DMs (realtime), profiles, explore
 - [x] Post reporting, account blocking (enforced in database)
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
