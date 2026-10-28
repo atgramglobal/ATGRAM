@@ -124,6 +124,53 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_alt_usage: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_alt_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_gateway_state: {
+        Row: {
+          blocked: boolean
+          id: boolean
+          reason: string | null
+          status: number | null
+        }
+        Insert: {
+          blocked?: boolean
+          id?: boolean
+          reason?: string | null
+          status?: number | null
+        }
+        Update: {
+          blocked?: boolean
+          id?: boolean
+          reason?: string | null
+          status?: number | null
+        }
+        Relationships: []
+      }
       blocks: {
         Row: {
           blocked_id: string
@@ -336,6 +383,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          alt_text: string | null
           caption: string | null
           created_at: string
           id: string
@@ -343,6 +391,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          alt_text?: string | null
           caption?: string | null
           created_at?: string
           id?: string
@@ -350,6 +399,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          alt_text?: string | null
           caption?: string | null
           created_at?: string
           id?: string
@@ -392,6 +442,44 @@ export type Database = {
           username?: string
         }
         Relationships: []
+      }
+      public_shares: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          owner_id: string
+          target_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          kind: string
+          owner_id: string
+          target_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          owner_id?: string
+          target_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_shares_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reports: {
         Row: {
@@ -478,6 +566,16 @@ export type Database = {
       is_blocked_between: { Args: { _a: string; _b: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
+      public_share_lookup: {
+        Args: { share_id: string }
+        Returns: {
+          description: string
+          id: string
+          kind: string
+          title: string
+        }[]
+      }
+      reserve_alt_text_request: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
