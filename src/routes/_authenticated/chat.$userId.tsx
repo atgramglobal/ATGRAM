@@ -89,7 +89,7 @@ function Chat() {
             <p
               className={cn(
                 "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
-                m.sender_id === userId ? "bg-brand text-primary-foreground" : "bg-card",
+                m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
               )}
             >
               {m.body}
@@ -106,7 +106,7 @@ function Chat() {
           maxLength={2000}
           className="flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
         />
-        <button className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-brand text-primary-foreground shadow-pop" aria-label="Send">
+        <button className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop" aria-label="Send">
           <Send className="h-5 w-5" />
         </button>
       </form>
