@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import logo from "@/assets/atgram-logo.png";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import "@lovable.dev/cloud-auth-js/styles.css";
@@ -80,6 +81,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-3xl border-2 border-ink bg-card p-7 shadow-pop-lg">
+        <img src={logo} alt="ATGRAM logo" width={112} height={112} className="mx-auto h-28 w-28 rounded-full shadow-pop-lg" />
         <h1 className="text-center font-display text-4xl font-extrabold text-brand">ATGRAM</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           {mode === "signup" ? "Sign up to share your moments." : mode === "login" ? "Welcome back!" : "Reset your password"}

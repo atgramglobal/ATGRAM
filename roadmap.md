@@ -22,4 +22,4 @@
 - Spec text was cut off at section 21 (internationalization & accessibility) — need the rest
 - Payments (Premium, promotions): needs user to pick/confirm provider
 - Live video/audio rooms, push notifications, video transcoding: need external services
-- Existing logo: none found in project — currently a text wordmark; need logo file if one exists
+

@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import logo from "@/assets/atgram-logo.png";
 import type { ReactNode } from "react";
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-welcome">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
-        <Link to="/" className="font-display text-2xl font-extrabold text-brand">ATGRAM</Link>
+        <Link to="/" className="flex items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-2xl font-extrabold text-brand">ATGRAM</span></Link>
         <nav className="flex gap-4 text-sm text-muted-foreground">
           <Link to="/guidelines" activeProps={{ className: "text-primary font-semibold" }}>Guidelines</Link>
           <Link to="/privacy" activeProps={{ className: "text-primary font-semibold" }}>Privacy</Link>
