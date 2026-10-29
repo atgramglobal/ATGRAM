@@ -61,7 +61,8 @@ export function useBlockedIds(userId: string) {
     queryKey: ["blocks", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", userId);
+      const { data, error } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", userId);
+      if (error) throw error;
       return new Set((data ?? []).map((b) => b.blocked_id));
     },
   });
@@ -73,7 +74,8 @@ export function useMutedIds(userId: string) {
     queryKey: ["mutes", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
+      const { data, error } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
+      if (error) throw error;
       return new Set((data ?? []).map((m) => m.muted_id));
     },
   });

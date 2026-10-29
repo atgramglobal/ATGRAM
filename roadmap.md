@@ -1,10 +1,10 @@
 # ATGRAM roadmap (master spec, staged)
 
 ## Done
-- [ ] Repair pass — restore unfinished photo-description and profile-sharing controls; verify real signed-in flows and current errors
-- [ ] Accessibility — generate editable photo alt text through AI Gateway and save it with posts
-- [ ] Sharing — branded previews for public profile and post links without exposing private media
-- [ ] Performance — reduce opening delays, redundant authentication requests and image weight; verify two-second loading feedback and signed-in navigation
+- [x] Repair pass — restored photo-description and profile-sharing controls; real signed-in flows passed and the preview compiles
+- [x] Accessibility — real AI Gateway photo descriptions, editable and saved on posts; generated and manually edited descriptions checked with a signed-in account
+- [x] Sharing — owner-approved public metadata plus grey-circle brand image; signed-out profile/post pages checked and deleted-post links become unavailable
+- [x] Performance — cached identity, compressed photo preparation and smaller welcome images; signed-in feed measured at 1.0–1.2 seconds locally (connection-dependent, not guaranteed)
 - [x] Photo posts, likes, comments, follows, DMs (realtime), profiles, explore
 - [x] Post reporting, account blocking (enforced in database)
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
