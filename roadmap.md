@@ -1,6 +1,7 @@
 # ATGRAM roadmap (master spec, staged)
 
 ## Done
+- [ ] Repair pass — restore unfinished photo-description and profile-sharing controls; verify real signed-in flows and current errors
 - [ ] Accessibility — generate editable photo alt text through AI Gateway and save it with posts
 - [ ] Sharing — branded previews for public profile and post links without exposing private media
 - [ ] Performance — reduce opening delays, redundant authentication requests and image weight; verify two-second loading feedback and signed-in navigation
