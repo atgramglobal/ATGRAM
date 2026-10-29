@@ -10,10 +10,11 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, Share2 } from "lucide-react";
+import { publishShare } from "@/lib/sharing";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
-  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }] }),
+  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }, { property: "og:title", content: `@${params.username} — ATGRAM` }, { property: "og:description", content: `@${params.username} on ATGRAM` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
   component: ProfilePage,
 });
 
@@ -46,7 +47,8 @@ function ProfilePage() {
 
   const follow = useMutation({
     mutationFn: async (next: boolean) => {
-      const pid = data!.profile.id;
+      const pid = data?.profile.id;
+      if (!pid) throw new Error("This profile is unavailable.");
       const { error } = next
         ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
         : await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
@@ -64,7 +66,8 @@ function ProfilePage() {
   const [reporting, setReporting] = useState(false);
   const mute = useMutation({
     mutationFn: async (next: boolean) => {
-      const pid = data!.profile.id;
+      const pid = data?.profile.id;
+      if (!pid) throw new Error("This profile is unavailable.");
       const { error } = next
         ? await supabase.from("mutes").insert({ muter_id: userId, muted_id: pid })
         : await supabase.from("mutes").delete().eq("muter_id", userId).eq("muted_id", pid);
@@ -78,7 +81,8 @@ function ProfilePage() {
   });
   const block = useMutation({
     mutationFn: async (next: boolean) => {
-      const pid = data!.profile.id;
+      const pid = data?.profile.id;
+      if (!pid) throw new Error("This profile is unavailable.");
       if (next) {
         const { error } = await supabase.from("blocks").insert({ blocker_id: userId, blocked_id: pid });
         if (error) throw error;
@@ -120,7 +124,10 @@ function ProfilePage() {
         {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
         <div className="mt-4 flex gap-2">
           {isMe ? (
-            <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
+            <>
+              <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
+              <Button variant="popOutline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATGRAM`, description: profile.bio || `Follow @${profile.username} on ATGRAM.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
+            </>
           ) : isBlocked ? (
             <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
           ) : (
