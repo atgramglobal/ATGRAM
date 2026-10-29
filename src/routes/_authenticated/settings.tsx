@@ -8,7 +8,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }] }),
+  head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }, { property: "og:title", content: "Edit profile — ATGRAM" }, { property: "og:description", content: "Edit your ATGRAM profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Settings,
 });
 

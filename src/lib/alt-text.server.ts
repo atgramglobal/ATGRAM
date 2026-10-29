@@ -15,7 +15,7 @@ export async function describePhoto(request: Request, image: string) {
       try { const body = JSON.parse(error.responseBody || "{}"); message = body.message || body.error?.message || message; } catch { /* no safe upstream message */ }
       if ([402, 403].includes(error.statusCode ?? 0)) {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await supabaseAdmin.from("ai_gateway_state").upsert({ id: true, blocked: true, reason: message, status: error.statusCode });
+        await supabaseAdmin.from("ai_gateway_state").upsert({ id: true, blocked: true, reason: message, status: error.statusCode ?? null });
       }
     }
     return { text: null, error: message };

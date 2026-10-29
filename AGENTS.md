@@ -16,3 +16,5 @@
 - Uploaded images go in the private `media` bucket under `<userId>/...`; tables store the path and the UI resolves it with `useMediaUrl` (signed URLs) — public buckets are blocked in this workspace.
 - Staff permissions come from `user_roles` via `has_role`/`is_staff` security-definer functions used in RLS; suspensions live in `account_restrictions` and are enforced by `is_suspended` in insert policies — never trust the UI for permissions.
 - The master spec is staged in `roadmap.md`; finish and tick one stage at a time.
+- Prepare photos in the browser before upload and AI analysis; store editable alt text on posts, keeping AI credentials and prompts inside authenticated server functions.
+- Public share pages expose only owner-published metadata and the bundled brand image, never signed private-media URLs.

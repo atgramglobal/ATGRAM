@@ -5,7 +5,7 @@ import { timeAgo, type Profile } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/_authenticated/inbox")({
-  head: () => ({ meta: [{ title: "Messages — ATGRAM" }, { name: "description", content: "Your ATGRAM direct messages." }] }),
+  head: () => ({ meta: [{ title: "Messages — ATGRAM" }, { name: "description", content: "Your ATGRAM direct messages." }, { property: "og:title", content: "Messages — ATGRAM" }, { property: "og:description", content: "Your ATGRAM direct messages." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Inbox,
 });
 
@@ -28,7 +28,11 @@ function Inbox() {
       const ids = [...latest.keys()];
       if (!ids.length) return [];
       const { data: profiles } = await supabase.from("profiles").select("*").in("id", ids);
-      return ids.map((id) => ({ profile: profiles?.find((p) => p.id === id) as Profile, last: latest.get(id)! }));
+      return ids.flatMap((id) => {
+        const profile = profiles?.find((p) => p.id === id) as Profile | undefined;
+        const last = latest.get(id);
+        return profile && last ? [{ profile, last }] : [];
+      });
     },
   });
 
