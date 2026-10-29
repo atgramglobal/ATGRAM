@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { sharePreviewImage } from "./share-preview";
 
 export const getPublicShare = createServerFn({ method: "GET" }).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data }) => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
@@ -12,8 +13,5 @@ export const getPublicShare = createServerFn({ method: "GET" }).inputValidator(z
   const { data: rows, error } = await client.rpc("public_share_lookup", { share_id: data.id });
   if (error) throw new Error("Public sharing is unavailable.");
   const request = getRequest();
-  const requestUrl = new URL(request.url);
-  const sandboxHost = requestUrl.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
-  const origin = sandboxHost ? `https://${sandboxHost}` : requestUrl.origin;
-  return { share: rows?.[0] ?? null, image: origin.startsWith("https://") ? `${origin}/atgram-share.jpg` : null };
+  return { share: rows?.[0] ?? null, image: sharePreviewImage(request.url) };
 });

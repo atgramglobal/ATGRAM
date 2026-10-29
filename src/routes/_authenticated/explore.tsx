@@ -7,7 +7,7 @@ import { GridImage } from "@/components/GridImage";
 import { UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/_authenticated/explore")({
-  head: () => ({ meta: [{ title: "Explore — ATGRAM" }, { name: "description", content: "Find people and photos on ATGRAM." }] }),
+  head: () => ({ meta: [{ title: "Explore — ATGRAM" }, { name: "description", content: "Find people and photos on ATGRAM." }, { property: "og:title", content: "Explore — ATGRAM" }, { property: "og:description", content: "Find people and photos on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Explore,
 });
 
