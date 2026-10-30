@@ -36,6 +36,13 @@
       "when": 1793195400852,
       "tag": "0004_alt_text_and_public_share_previews",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793363589438,
+      "tag": "0005_stage3_social_and_atgram_ai",
+      "breakpoints": true
     }
   ]
 }
