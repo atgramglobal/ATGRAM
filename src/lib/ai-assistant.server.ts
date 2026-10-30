@@ -1,0 +1,28 @@
+import { APICallError, type ModelMessage } from "ai";
+import { createResponsesCall } from "./ai/responses.server";
+
+const INSTRUCTIONS = `You are ATGRAM AI, the friendly creative assistant inside the ATGRAM social network.
+You help members: answer questions, write catchy captions (offer 2-4 options with a few relevant hashtags), suggest post ideas, and give honest tips on creating and sharing content.
+Keep replies concise and well formatted with short lists. When you give a caption the member can use directly, put each caption on its own line starting with "Caption: ".
+Never claim to see the member's photos, account stats or private data. Never promise followers, reach or engagement. Refuse harmful, harassing or deceptive requests politely.`;
+
+export async function askAssistant(request: Request, history: ModelMessage[]) {
+  const key = process.env["LOVABLE_API_KEY"];
+  if (!key) return { text: null, error: "ATGRAM AI is not configured yet." };
+  try {
+    const { result } = createResponsesCall(request, { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key, model: "openai/gpt-6-astra" }, history, INSTRUCTIONS);
+    const text = (await result.text).trim();
+    if (!text) return { text: null, error: "ATGRAM AI couldn't answer that one." };
+    return { text: text.slice(0, 20000), error: null };
+  } catch (error) {
+    let message = "ATGRAM AI is unavailable right now. Please try again shortly.";
+    if (APICallError.isInstance(error)) {
+      try { const body = JSON.parse(error.responseBody || "{}"); message = body.message || body.error?.message || message; } catch { /* keep default */ }
+      if ([402, 403].includes(error.statusCode ?? 0)) {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await supabaseAdmin.from("ai_gateway_state").upsert({ id: true, blocked: true, reason: message, status: error.statusCode ?? null });
+      }
+    }
+    return { text: null, error: message };
+  }
+}
