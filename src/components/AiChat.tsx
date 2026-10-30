@@ -74,7 +74,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   async function remove(id: string) {
     if (!confirm("Delete this chat?")) return;
     const { error } = await supabase.from("ai_conversations").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["ai-threads", userId] });
     if (id === threadId) navigate({ to: "/ai" });
   }
