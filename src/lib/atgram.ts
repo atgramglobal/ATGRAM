@@ -8,6 +8,12 @@ export type Profile = {
   display_name: string | null;
   bio: string | null;
   avatar_url: string | null;
+  is_private?: boolean;
+  theme_preference?: string;
+  cover_url?: string | null;
+  location?: string | null;
+  website?: string | null;
+  interests?: string[];
 };
 
 export function useMe() {

@@ -1,12 +1,12 @@
 import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
 import logo from "@/assets/atgram-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck } from "lucide-react";
+import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck, Bot } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atgram";
 import { UserAvatar } from "./UserAvatar";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeToggle, useSyncedTheme } from "./ThemeToggle";
 
 const navCls =
   "flex flex-col items-center gap-0.5 rounded-xl p-2 text-muted-foreground transition-colors hover:text-foreground md:flex-row md:gap-3 md:px-4 md:py-3 md:text-base";
@@ -15,6 +15,7 @@ const activeCls = { className: `${navCls} text-primary md:bg-accent` };
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const { data: me } = useMe();
+  useSyncedTheme(me?.theme_preference);
   const { data: isStaff } = useIsStaff(userId);
   const { data: restriction } = useMyRestriction(userId);
   const qc = useQueryClient();
@@ -35,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
         <Link to="/inbox" className={navCls} activeProps={activeCls}><MessageCircle className="h-6 w-6" /> Messages</Link>
+        <Link to="/ai" className={navCls} activeProps={activeCls}><Bot className="h-6 w-6" /> ATGRAM AI</Link>
         {me && (
           <Link to="/u/$username" params={{ username: me.username }} className={navCls} activeProps={activeCls}>
             <UserAvatar profile={me} size={26} /> Profile
@@ -72,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/feed" className={navCls} activeProps={activeCls} aria-label="Home"><Home className="h-6 w-6" /></Link>
         <Link to="/explore" className={navCls} activeProps={activeCls} aria-label="Explore"><Search className="h-6 w-6" /></Link>
         <Link to="/new" className={navCls} activeProps={activeCls} aria-label="Create"><PlusSquare className="h-6 w-6" /></Link>
+        <Link to="/ai" className={navCls} activeProps={activeCls} aria-label="ATGRAM AI"><Bot className="h-6 w-6" /></Link>
         {me && (
           <Link to="/u/$username" params={{ username: me.username }} className={navCls} aria-label="Profile">
             <UserAvatar profile={me} size={28} />
