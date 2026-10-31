@@ -10,8 +10,16 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Share2 } from "lucide-react";
+import { Globe, Lock, MapPin, MoreHorizontal, Share2 } from "lucide-react";
 import { publishShare } from "@/lib/sharing";
+import { useMediaUrl } from "@/lib/atgram";
+import { FollowRequests } from "@/components/FollowRequests";
+import { PeopleListDialog } from "@/components/PeopleListDialog";
+
+function Cover({ path }: { path: string }) {
+  const url = useMediaUrl(path);
+  return <div className="h-32 bg-muted">{url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}</div>;
+}
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }, { property: "og:title", content: `@${params.username} — ATGRAM` }, { property: "og:description", content: `@${params.username} on ATGRAM` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
@@ -177,11 +185,19 @@ function ProfilePage() {
             </>
           )}
         </div>
+        </div>
       </div>
       {!isMe && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
+      <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
 
       {isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
+      ) : locked ? (
+        <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center">
+          <Lock className="mx-auto h-8 w-8" />
+          <p className="mt-2 font-bold">This account is private</p>
+          <p className="text-sm text-muted-foreground">Follow to see their photos.</p>
+        </div>
       ) : selected ? (
         <div className="space-y-3">
           <button onClick={() => setOpenPost(null)} className="text-sm font-bold text-primary">← Back to grid</button>
