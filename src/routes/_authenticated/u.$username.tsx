@@ -10,8 +10,16 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Share2 } from "lucide-react";
+import { Globe, Lock, MapPin, MoreHorizontal, Share2 } from "lucide-react";
 import { publishShare } from "@/lib/sharing";
+import { useMediaUrl } from "@/lib/atgram";
+import { FollowRequests } from "@/components/FollowRequests";
+import { PeopleListDialog } from "@/components/PeopleListDialog";
+
+function Cover({ path }: { path: string }) {
+  const { data: url } = useMediaUrl(path);
+  return <div className="h-32 bg-muted">{url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}</div>;
+}
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }, { property: "og:title", content: `@${params.username} — ATGRAM` }, { property: "og:description", content: `@${params.username} on ATGRAM` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
@@ -29,11 +37,12 @@ function ProfilePage() {
     queryFn: async () => {
       const { data: p } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
       if (!p) return null;
-      const [posts, followers, following, amFollowing] = await Promise.all([
+      const [posts, followers, following, amFollowing, requested] = await Promise.all([
         supabase.from("posts").select(POST_SELECT).eq("user_id", p.id).order("created_at", { ascending: false }),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", p.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
         supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", p.id).maybeSingle(),
+        supabase.from("follow_requests").select("requester_id").eq("requester_id", userId).eq("target_id", p.id).maybeSingle(),
       ]);
       return {
         profile: p as Profile,
@@ -41,25 +50,30 @@ function ProfilePage() {
         followers: followers.count ?? 0,
         following: following.count ?? 0,
         amFollowing: !!amFollowing.data,
+        requested: !!requested.data,
       };
     },
   });
 
   const follow = useMutation({
-    mutationFn: async (next: boolean) => {
+    mutationFn: async (action: "follow" | "unfollow" | "request" | "cancel") => {
       const pid = data?.profile.id;
       if (!pid) throw new Error("This profile is unavailable.");
-      const { error } = next
-        ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
-        : await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
+      const { error } =
+        action === "follow" ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
+        : action === "unfollow" ? await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid)
+        : action === "request" ? await supabase.from("follow_requests").insert({ requester_id: userId, target_id: pid })
+        : await supabase.from("follow_requests").delete().eq("requester_id", userId).eq("target_id", pid);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_, action) => {
+      if (action === "request") toast.success("Follow request sent");
       qc.invalidateQueries({ queryKey: ["profile", username] });
       qc.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+  const [list, setList] = useState<"followers" | "following" | null>(null);
 
   const { data: blocked } = useBlockedIds(userId);
   const { data: muted } = useMutedIds(userId);
@@ -107,21 +121,34 @@ function ProfilePage() {
   const isMe = profile.id === userId;
   const isBlocked = !!blocked?.has(profile.id);
   const selected = posts.find((p) => p.id === openPost);
+  const locked = !isMe && !!profile.is_private && !data.amFollowing;
+  const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
+  const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border-2 border-ink bg-card p-5 shadow-pop-lg">
+      {isMe && profile.is_private && <FollowRequests meId={userId} />}
+      <div className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
+        {profile.cover_url && <Cover path={profile.cover_url} />}
+        <div className="p-5">
         <div className="flex items-center gap-5">
           <UserAvatar profile={profile} size={88} ring />
           <div className="flex flex-1 justify-around text-center">
             <Stat n={posts.length} label="posts" />
-            <Stat n={data.followers} label="followers" />
-            <Stat n={data.following} label="following" />
+            <button disabled={locked} onClick={() => setList("followers")}><Stat n={data.followers} label="followers" /></button>
+            <button disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></button>
           </div>
         </div>
-        <h1 className="mt-4 text-xl font-extrabold">{profile.display_name || profile.username}</h1>
+        <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
         <p className="text-sm text-muted-foreground">@{profile.username}</p>
         {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {profile.location && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{profile.location}</span>}
+          {site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 text-primary"><Globe className="h-4 w-4" />{profile.website}</a>}
+        </div>
+        {!!profile.interests?.length && (
+          <div className="mt-2 flex flex-wrap gap-1">{profile.interests.map((i) => <span key={i} className="rounded-full bg-accent px-3 py-0.5 text-xs font-semibold">{i}</span>)}</div>
+        )}
         <div className="mt-4 flex gap-2">
           {isMe ? (
             <>
@@ -132,8 +159,8 @@ function ProfilePage() {
             <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
           ) : (
             <>
-              <Button variant={data.amFollowing ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(!data.amFollowing)}>
-                {data.amFollowing ? "Following" : "Follow"}
+              <Button variant={data.amFollowing || data.requested ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>
+                {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
               </Button>
               <Button asChild variant="popOutline" className="flex-1">
                 <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
@@ -158,11 +185,19 @@ function ProfilePage() {
             </>
           )}
         </div>
+        </div>
       </div>
       {!isMe && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
+      <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
 
       {isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
+      ) : locked ? (
+        <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center">
+          <Lock className="mx-auto h-8 w-8" />
+          <p className="mt-2 font-bold">This account is private</p>
+          <p className="text-sm text-muted-foreground">Follow to see their photos.</p>
+        </div>
       ) : selected ? (
         <div className="space-y-3">
           <button onClick={() => setOpenPost(null)} className="text-sm font-bold text-primary">← Back to grid</button>
