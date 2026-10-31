@@ -113,21 +113,34 @@ function ProfilePage() {
   const isMe = profile.id === userId;
   const isBlocked = !!blocked?.has(profile.id);
   const selected = posts.find((p) => p.id === openPost);
+  const locked = !isMe && !!profile.is_private && !data.amFollowing;
+  const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
+  const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border-2 border-ink bg-card p-5 shadow-pop-lg">
+      {isMe && profile.is_private && <FollowRequests meId={userId} />}
+      <div className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
+        {profile.cover_url && <Cover path={profile.cover_url} />}
+        <div className="p-5">
         <div className="flex items-center gap-5">
           <UserAvatar profile={profile} size={88} ring />
           <div className="flex flex-1 justify-around text-center">
             <Stat n={posts.length} label="posts" />
-            <Stat n={data.followers} label="followers" />
-            <Stat n={data.following} label="following" />
+            <button disabled={locked} onClick={() => setList("followers")}><Stat n={data.followers} label="followers" /></button>
+            <button disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></button>
           </div>
         </div>
-        <h1 className="mt-4 text-xl font-extrabold">{profile.display_name || profile.username}</h1>
+        <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
         <p className="text-sm text-muted-foreground">@{profile.username}</p>
         {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {profile.location && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{profile.location}</span>}
+          {site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 text-primary"><Globe className="h-4 w-4" />{profile.website}</a>}
+        </div>
+        {!!profile.interests?.length && (
+          <div className="mt-2 flex flex-wrap gap-1">{profile.interests.map((i) => <span key={i} className="rounded-full bg-accent px-3 py-0.5 text-xs font-semibold">{i}</span>)}</div>
+        )}
         <div className="mt-4 flex gap-2">
           {isMe ? (
             <>
@@ -138,8 +151,8 @@ function ProfilePage() {
             <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
           ) : (
             <>
-              <Button variant={data.amFollowing ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(!data.amFollowing)}>
-                {data.amFollowing ? "Following" : "Follow"}
+              <Button variant={data.amFollowing || data.requested ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>
+                {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
               </Button>
               <Button asChild variant="popOutline" className="flex-1">
                 <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
