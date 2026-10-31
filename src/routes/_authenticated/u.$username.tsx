@@ -17,7 +17,7 @@ import { FollowRequests } from "@/components/FollowRequests";
 import { PeopleListDialog } from "@/components/PeopleListDialog";
 
 function Cover({ path }: { path: string }) {
-  const url = useMediaUrl(path);
+  const { data: url } = useMediaUrl(path);
   return <div className="h-32 bg-muted">{url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}</div>;
 }
 

@@ -42,7 +42,7 @@ function Settings() {
   async function changeImage(file: File, field: "avatar_url" | "cover_url") {
     try {
       const path = await uploadMedia(userId, file);
-      const { error } = await supabase.from("profiles").update({ [field]: path }).eq("id", userId);
+      const { error } = await supabase.from("profiles").update(field === "cover_url" ? { cover_url: path } : { avatar_url: path }).eq("id", userId);
       if (error) throw error;
       qc.invalidateQueries();
       toast.success(field === "cover_url" ? "Cover photo updated" : "Photo updated");
