@@ -29,11 +29,12 @@ function ProfilePage() {
     queryFn: async () => {
       const { data: p } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
       if (!p) return null;
-      const [posts, followers, following, amFollowing] = await Promise.all([
+      const [posts, followers, following, amFollowing, requested] = await Promise.all([
         supabase.from("posts").select(POST_SELECT).eq("user_id", p.id).order("created_at", { ascending: false }),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", p.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
         supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", p.id).maybeSingle(),
+        supabase.from("follow_requests").select("requester_id").eq("requester_id", userId).eq("target_id", p.id).maybeSingle(),
       ]);
       return {
         profile: p as Profile,
@@ -41,25 +42,30 @@ function ProfilePage() {
         followers: followers.count ?? 0,
         following: following.count ?? 0,
         amFollowing: !!amFollowing.data,
+        requested: !!requested.data,
       };
     },
   });
 
   const follow = useMutation({
-    mutationFn: async (next: boolean) => {
+    mutationFn: async (action: "follow" | "unfollow" | "request" | "cancel") => {
       const pid = data?.profile.id;
       if (!pid) throw new Error("This profile is unavailable.");
-      const { error } = next
-        ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
-        : await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
+      const { error } =
+        action === "follow" ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
+        : action === "unfollow" ? await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid)
+        : action === "request" ? await supabase.from("follow_requests").insert({ requester_id: userId, target_id: pid })
+        : await supabase.from("follow_requests").delete().eq("requester_id", userId).eq("target_id", pid);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_, action) => {
+      if (action === "request") toast.success("Follow request sent");
       qc.invalidateQueries({ queryKey: ["profile", username] });
       qc.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+  const [list, setList] = useState<"followers" | "following" | null>(null);
 
   const { data: blocked } = useBlockedIds(userId);
   const { data: muted } = useMutedIds(userId);
