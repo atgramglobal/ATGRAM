@@ -15,6 +15,7 @@ import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atgram";
 import { FollowRequests } from "@/components/FollowRequests";
 import { PeopleListDialog } from "@/components/PeopleListDialog";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
 
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
@@ -32,10 +33,11 @@ function ProfilePage() {
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["profile", username],
     queryFn: async () => {
-      const { data: p } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
+      const { data: p, error } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
+      if (error) throw error;
       if (!p) return null;
       const [posts, followers, following, amFollowing, requested] = await Promise.all([
         supabase.from("posts").select(POST_SELECT).eq("user_id", p.id).order("created_at", { ascending: false }),
@@ -44,6 +46,7 @@ function ProfilePage() {
         supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", p.id).maybeSingle(),
         supabase.from("follow_requests").select("requester_id").eq("requester_id", userId).eq("target_id", p.id).maybeSingle(),
       ]);
+      for (const result of [posts, followers, following, amFollowing, requested]) if (result.error) throw result.error;
       return {
         profile: p as Profile,
         posts: (posts.data ?? []) as unknown as PostRow[],
@@ -70,6 +73,8 @@ function ProfilePage() {
       if (action === "request") toast.success("Follow request sent");
       qc.invalidateQueries({ queryKey: ["profile", username] });
       qc.invalidateQueries({ queryKey: ["posts"] });
+      qc.invalidateQueries({ queryKey: ["suggested"] });
+      qc.invalidateQueries({ queryKey: ["people"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -115,7 +120,8 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (isLoading) return <div className="h-40 animate-pulse rounded-3xl bg-muted" />;
+  if (isError) return <div role="alert"><p>Couldn’t load this profile.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
+  if (isLoading) return <LoadingFeedback retry={() => refetch()} />;
   if (!data) return <p className="text-center text-muted-foreground">User not found.</p>;
   const { profile, posts } = data;
   const isMe = profile.id === userId;
@@ -127,16 +133,16 @@ function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      {isMe && profile.is_private && <FollowRequests meId={userId} />}
+      {isMe && <FollowRequests meId={userId} />}
       <div className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
-        {profile.cover_url && <Cover path={profile.cover_url} />}
+        {profile.cover_url ? <Cover path={profile.cover_url} /> : <div className="h-32 bg-accent" />}
         <div className="p-5">
         <div className="flex items-center gap-5">
-          <UserAvatar profile={profile} size={88} ring />
+          <div className="relative -mt-12 shrink-0 rounded-full border-4 border-card bg-card"><UserAvatar profile={profile} size={88} ring /></div>
           <div className="flex flex-1 justify-around text-center">
-            <Stat n={posts.length} label="posts" />
-            <button disabled={locked} onClick={() => setList("followers")}><Stat n={data.followers} label="followers" /></button>
-            <button disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></button>
+            <Stat n={locked ? null : posts.length} label="posts" />
+            <Button variant="ghost" className="h-auto px-1" disabled={locked} onClick={() => setList("followers")}><Stat n={data.followers} label="followers" /></Button>
+            <Button variant="ghost" className="h-auto px-1" disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></Button>
           </div>
         </div>
         <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
@@ -218,10 +224,10 @@ function ProfilePage() {
   );
 }
 
-function Stat({ n, label }: { n: number; label: string }) {
+function Stat({ n, label }: { n: number | null; label: string }) {
   return (
     <div>
-      <p className="font-display text-xl font-extrabold">{n}</p>
+      <p className="font-display text-xl font-extrabold">{n ?? "—"}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

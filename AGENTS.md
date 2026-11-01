@@ -18,3 +18,5 @@
 - The master spec is staged in `roadmap.md`; finish and tick one stage at a time.
 - Prepare photos in the browser before upload and AI analysis; store editable alt text on posts, keeping AI credentials and prompts inside authenticated server functions.
 - Public share pages expose only owner-published metadata and the bundled brand image, never signed private-media URLs.
+- Social suggestions share one component across Feed and Explore; refresh profile, people and post queries after follow changes to keep navigation consistent.
+- Theme changes reuse the validated auth query and report account-write failures rather than silently implying cross-device persistence.

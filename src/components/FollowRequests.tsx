@@ -9,7 +9,7 @@ import { Button } from "./ui/button";
 /** Incoming follow requests for the signed-in owner of a private account. */
 export function FollowRequests({ meId }: { meId: string }) {
   const qc = useQueryClient();
-  const { data } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["follow-requests", meId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -32,9 +32,12 @@ export function FollowRequests({ meId }: { meId: string }) {
       toast.success(v.accept ? "Request approved" : "Request declined");
       qc.invalidateQueries({ queryKey: ["follow-requests", meId] });
       qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["people"] });
+      qc.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+  if (isError) return <div role="alert"><p>Couldn’t load follow requests.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
   if (!data?.length) return null;
   return (
     <section className="rounded-3xl border-2 border-ink bg-card p-4 shadow-pop">

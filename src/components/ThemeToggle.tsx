@@ -2,6 +2,9 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Button } from "./ui/button";
+import { authUserQuery } from "@/lib/auth-query";
 
 export type Theme = "system" | "light" | "dark";
 const ORDER: Theme[] = ["dark", "light", "system"];
@@ -16,11 +19,11 @@ export function applyTheme(t: Theme) {
 }
 
 /** Saves the theme to this device and the signed-in account. */
-export async function saveTheme(t: Theme) {
+export async function saveTheme(t: Theme, uid?: string) {
   applyTheme(t);
-  const { data } = await supabase.auth.getSession();
-  const uid = data.session?.user.id;
-  if (uid) await supabase.from("profiles").update({ theme_preference: t }).eq("id", uid);
+  if (!uid) return;
+  const { error } = await supabase.from("profiles").update({ theme_preference: t }).eq("id", uid);
+  if (error) throw error;
 }
 
 /** Applies the account's saved theme when the profile loads on any device. */
@@ -30,11 +33,18 @@ export function useSyncedTheme(pref: string | undefined) {
       if (localStorage.getItem("atgram-theme") !== pref) applyTheme(pref);
     }
   }, [pref]);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => { if (localStorage.getItem("atgram-theme") === "system") applyTheme("system"); };
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 }
 
 export function ThemeToggle({ className, withLabel }: { className?: string; withLabel?: boolean }) {
   const [theme, setTheme] = useState<Theme>("dark");
   const qc = useQueryClient();
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     setTheme((localStorage.getItem("atgram-theme") as Theme) || "dark");
     const on = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
@@ -42,15 +52,22 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
     return () => window.removeEventListener(EVENT, on);
   }, []);
   async function next() {
+    if (saving) return;
     const t: Theme = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length] ?? "dark";
-    await saveTheme(t);
-    qc.invalidateQueries({ queryKey: ["me"] });
+    setSaving(true);
+    try {
+      const user = await qc.fetchQuery(authUserQuery);
+      await saveTheme(t, user?.id);
+      qc.setQueryData(["me"], (previous: Record<string, unknown> | null | undefined) => previous ? { ...previous, theme_preference: t } : previous);
+    } catch {
+      toast.error("Theme changed on this device, but couldn’t save to your account. Try again.");
+    } finally { setSaving(false); }
   }
   const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
-    <button onClick={next} className={className} aria-label={`Theme: ${LABEL[theme]}. Click to change`} title={LABEL[theme]}>
+    <Button variant="ghost" disabled={saving} onClick={next} className={className} aria-label={`Theme: ${LABEL[theme]}. Click to change`} title={LABEL[theme]}>
       <Icon className="h-6 w-6" />
       {withLabel && LABEL[theme]}
-    </button>
+    </Button>
   );
 }

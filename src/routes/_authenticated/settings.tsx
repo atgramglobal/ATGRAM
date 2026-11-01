@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { uploadMedia, useMe } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
+import { preparePhoto } from "@/lib/photo";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }, { property: "og:title", content: "Edit profile — ATGRAM" }, { property: "og:description", content: "Edit your ATGRAM profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -41,9 +42,12 @@ function Settings() {
 
   async function changeImage(file: File, field: "avatar_url" | "cover_url") {
     try {
-      const path = await uploadMedia(userId, file);
+      const path = await uploadMedia(userId, await preparePhoto(file));
       const { error } = await supabase.from("profiles").update(field === "cover_url" ? { cover_url: path } : { avatar_url: path }).eq("id", userId);
-      if (error) throw error;
+      if (error) {
+        await supabase.storage.from("media").remove([path]);
+        throw error;
+      }
       qc.invalidateQueries();
       toast.success(field === "cover_url" ? "Cover photo updated" : "Photo updated");
     } catch (e) {
