@@ -29,7 +29,7 @@ function Privacy() {
       <h2>Why we use it</h2>
       <ul><li>To run the service: showing your profile, feed and messages.</li><li>To keep people safe: reviewing reports and stopping abuse.</li><li>We do not sell your personal data.</li></ul>
       <h2>Who can see it</h2>
-      <ul><li>Your profile and posts are visible to signed-in ATGRAM members.</li><li>Direct messages are visible only to the sender and recipient. They are protected by access controls but are <b>not</b> end-to-end encrypted.</li><li>Moderators can see reported content and reports.</li></ul>
+      <ul><li>Your profile is visible to signed-in ATGRAM members. Private-account posts are visible to you and approved followers; authorized moderators retain access for safety reviews. Blocking prevents the blocked account from viewing your posts.</li><li>Direct messages are visible only to the sender and recipient. They are protected by access controls but are <b>not</b> end-to-end encrypted.</li><li>Moderators can see reported content and reports.</li></ul>
       <h2>Your rights</h2>
       <p>You can view and edit your profile, delete your posts and comments, and block or mute others. You can ask us to access, correct or delete your data. Account deletion and data export tools are coming to settings.</p>
       <h2>Changes</h2>

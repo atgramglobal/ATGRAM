@@ -44,7 +44,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     queryKey: ["ai-messages", threadId],
     enabled: !!threadId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("ai_messages").select("id, role, content").eq("conversation_id", threadId!).order("created_at");
+      if (!threadId) return [];
+      const { data, error } = await supabase.from("ai_messages").select("id, role, content").eq("conversation_id", threadId).order("created_at");
       if (error) throw error;
       return data as Msg[];
     },

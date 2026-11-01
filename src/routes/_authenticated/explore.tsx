@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Profile } from "@/lib/atgram";
 import { GridImage } from "@/components/GridImage";
 import { UserAvatar } from "@/components/UserAvatar";
+import { SuggestedPeople } from "@/components/SuggestedPeople";
 
 export const Route = createFileRoute("/_authenticated/explore")({
   head: () => ({ meta: [{ title: "Explore — ATGRAM" }, { name: "description", content: "Find people and photos on ATGRAM." }, { property: "og:title", content: "Explore — ATGRAM" }, { property: "og:description", content: "Find people and photos on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/explore")({
 });
 
 function Explore() {
+  const { userId } = Route.useRouteContext();
   const [q, setQ] = useState("");
   const term = q.trim().replace(/[%,()]/g, "");
   const users = useQuery({
@@ -56,6 +58,8 @@ function Explore() {
           ))}
         </div>
       ) : (
+        <>
+        <SuggestedPeople userId={userId} />
         <div className="grid grid-cols-3 gap-1">
           {grid.data?.map((p) => (
             <Link key={p.id} to="/u/$username" params={{ username: p.profiles?.username ?? "" }}>
@@ -63,6 +67,7 @@ function Explore() {
             </Link>
           ))}
         </div>
+        </>
       )}
     </div>
   );

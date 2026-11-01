@@ -43,6 +43,13 @@
       "when": 1793363589438,
       "tag": "0005_stage3_social_and_atgram_ai",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793512911415,
+      "tag": "0006_harden_private_follow_access",
+      "breakpoints": true
     }
   ]
 }

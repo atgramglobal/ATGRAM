@@ -10,17 +10,21 @@
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
 
 ## Next stages (open)
+- [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
+- [x] Stage 3 finishing pass — suggestions on Home/Explore, overlapping profile avatar/cover, theme save errors, private-post blocking and request authorization repaired; signed-in private-setting save/readback, follower list and theme reload checked
+- [ ] Stage 3 final verification — request/cancel/approve/decline across two accounts still needs a second authorized test account
+- [ ] Universal sharing — native photo/video file sharing and downloads, subject to device support and private-account permissions
 - [x] Stage 2 — Safety & admin: roles (first account = admin), admin dashboard, post/account report queues with categories, restrictions/suspensions enforced in DB, mute, audit log, guidelines + privacy pages
 - [ ] Stage 3 — Profiles & social: cover photo, location/website/interests, private accounts + follow requests, followers/following lists, suggested accounts, share profile, theme saved to account
 - [ ] Stage 4 — Posts: text-only/multi-photo/video posts, alt text, hashtags, mentions, edit posts, bookmarks, hide, share/copy link, comment replies/edit, pagination, rate limits
 - [ ] Stage 5 — Notifications (in-app, read/unread, preferences)
-- [ ] Stage 6 — Channels (broadcast), admins, updates, follower stats
+- [ ] Stage 6 — Public channels: broadcast updates, emoji reactions, follower-only comments, moderation, avatar and overlapping cover-photo header
 - [ ] Stage 7 — Stories (24h expiry with storage cleanup job)
-- [ ] Stage 8 — ATGRAM AI assistant (Lovable AI, saved conversations)
+- [x] Stage 8 — ATGRAM AI assistant: real captions and follow-up conversation checked signed in; saved chats and Use caption opening New post verified
 - [ ] Stage 9 — Messaging upgrade: attachments, read status, unread counts, search, delete
 - [ ] Stage 10 — Discover search (users, channels, hashtags), onboarding interests
 - [ ] Stage 11 — Account settings: change email/password, data export, deactivate/delete account
-- [ ] Stage 12 — Business accounts, sponsored campaigns, Premium (needs payment provider + Pro plan)
+- [ ] Stage 12 — Business accounts, self-service sponsored campaigns, Premium; broad payment methods with requested automatic M-Pesa settlement (provider support and fees must be verified)
 
 ## Blocked / needs user
 - Spec text was cut off at section 21 (internationalization & accessibility) — need the rest
