@@ -7,6 +7,7 @@ import { uploadMedia, useMe } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { preparePhoto } from "@/lib/photo";
+import { LoadingFeedback } from "@/components/LoadingFeedback";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }, { property: "og:title", content: "Edit profile — ATGRAM" }, { property: "og:description", content: "Edit your ATGRAM profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -17,7 +18,7 @@ const inputCls = "w-full rounded-xl border-2 border-ink bg-card px-4 py-3 outlin
 
 function Settings() {
   const { userId } = Route.useRouteContext();
-  const { data: me } = useMe();
+  const { data: me, isLoading, isError, refetch } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
@@ -71,6 +72,9 @@ function Settings() {
     toast.success("Profile saved");
     navigate({ to: "/u/$username", params: { username: clean } });
   }
+
+  if (isLoading) return <LoadingFeedback retry={() => refetch()} />;
+  if (isError || !me) return <div role="alert"><p>Couldn’t load your profile settings.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
 
   return (
     <form onSubmit={save} className="space-y-4">

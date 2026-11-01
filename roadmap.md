@@ -10,7 +10,9 @@
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
 
 ## Next stages (open)
-- [ ] Current continuation — sharpen the supplied grey-circle logo; finish and verify Stage 3 and ATGRAM AI before starting another stage
+- [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
+- [x] Stage 3 finishing pass — suggestions on Home/Explore, overlapping profile avatar/cover, theme save errors, private-post blocking and request authorization repaired; signed-in private-setting save/readback, follower list and theme reload checked
+- [ ] Stage 3 final verification — request/cancel/approve/decline across two accounts still needs a second authorized test account
 - [ ] Universal sharing — native photo/video file sharing and downloads, subject to device support and private-account permissions
 - [x] Stage 2 — Safety & admin: roles (first account = admin), admin dashboard, post/account report queues with categories, restrictions/suspensions enforced in DB, mute, audit log, guidelines + privacy pages
 - [ ] Stage 3 — Profiles & social: cover photo, location/website/interests, private accounts + follow requests, followers/following lists, suggested accounts, share profile, theme saved to account
@@ -18,7 +20,7 @@
 - [ ] Stage 5 — Notifications (in-app, read/unread, preferences)
 - [ ] Stage 6 — Public channels: broadcast updates, emoji reactions, follower-only comments, moderation, avatar and overlapping cover-photo header
 - [ ] Stage 7 — Stories (24h expiry with storage cleanup job)
-- [ ] Stage 8 — ATGRAM AI assistant (Lovable AI, saved conversations)
+- [x] Stage 8 — ATGRAM AI assistant: real captions and follow-up conversation checked signed in; saved chats and Use caption opening New post verified
 - [ ] Stage 9 — Messaging upgrade: attachments, read status, unread counts, search, delete
 - [ ] Stage 10 — Discover search (users, channels, hashtags), onboarding interests
 - [ ] Stage 11 — Account settings: change email/password, data export, deactivate/delete account
