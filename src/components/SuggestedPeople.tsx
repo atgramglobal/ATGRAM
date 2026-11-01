@@ -3,14 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile, useBlockedIds } from "@/lib/atgram";
+import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { UserAvatar } from "./UserAvatar";
 import { Button } from "./ui/button";
 
-/** Real accounts you don't follow yet, newest active first. No invented popularity signals. */
+/** Real accounts you don't follow yet, newest created first. */
 export function SuggestedPeople({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const { data: blocked } = useBlockedIds(userId);
+  const { data: muted } = useMutedIds(userId);
   const { data } = useQuery({
     queryKey: ["suggested", userId],
     queryFn: async () => {
@@ -19,6 +20,7 @@ export function SuggestedPeople({ userId }: { userId: string }) {
         supabase.from("follow_requests").select("target_id").eq("requester_id", userId),
         supabase.from("profiles").select("*").neq("id", userId).order("created_at", { ascending: false }).limit(40),
       ]);
+      for (const result of [follows, requests, people]) if (result.error) throw result.error;
       const skip = new Set([...(follows.data ?? []).map((f) => f.following_id), ...(requests.data ?? []).map((r) => r.target_id)]);
       return ((people.data ?? []) as Profile[]).filter((p) => !skip.has(p.id));
     },
@@ -35,13 +37,16 @@ export function SuggestedPeople({ userId }: { userId: string }) {
       toast.success(p.is_private ? "Follow request sent" : `Following @${p.username}`);
       qc.invalidateQueries({ queryKey: ["suggested"] });
       qc.invalidateQueries({ queryKey: ["posts"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["people"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
-  const list = (data ?? []).filter((p) => !blocked?.has(p.id)).slice(0, 6);
+  const list = (data ?? []).filter((p) => !blocked?.has(p.id) && !muted?.has(p.id)).slice(0, 6);
+  if (!blocked || !muted) return null;
   if (!list.length) return null;
   return (
-    <section className="rounded-3xl border-2 border-ink bg-card p-4">
+    <section className="py-2">
       <h2 className="mb-3 font-display text-lg font-extrabold">Suggested for you</h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {list.map((p) => (

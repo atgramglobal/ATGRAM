@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { SuggestedPeople } from "@/components/SuggestedPeople";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({ meta: [{ title: "Home — ATGRAM" }, { name: "description", content: "Your ATGRAM feed." }, { property: "og:title", content: "Home — ATGRAM" }, { property: "og:description", content: "Your ATGRAM feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -42,6 +43,7 @@ function Feed() {
 
   return (
     <div className="space-y-6">
+      <SuggestedPeople userId={userId} />
       {data?.discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
           Follow people to fill your feed — here's what's new on ATGRAM.
