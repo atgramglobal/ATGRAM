@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const migration = readFileSync(new URL("../../drizzle/migrations/0006_harden_private_follow_access.sql", import.meta.url), "utf8");
+const migration = readFileSync("drizzle/migrations/0006_harden_private_follow_access.sql", "utf8");
 
 describe("Private-account authorization migration", () => {
   it("denies blocked members access even when they followed before the block", () => {
