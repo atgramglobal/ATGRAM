@@ -10,6 +10,9 @@
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
 
 ## Next stages (open)
+- [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATGRAM AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
+- [ ] Session 2 — independent account switching plus sub-profiles; founder verification and paid verification
+- [ ] Additional saved stages — voice comments/DMs, live streaming, global TV/radio, music, reels/tipping/polls/data saver/groups, AI images/videos, verified-source news, cinema/latest-first episode guides, CapCut templates/effects, optional auto-scroll, carrier-supported basic mode, 30-day Recently Deleted
 - [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
 - [x] Stage 3 finishing pass — suggestions on Home/Explore, overlapping profile avatar/cover, theme save errors, private-post blocking and request authorization repaired; signed-in private-setting save/readback, follower list and theme reload checked
 - [ ] Stage 3 final verification — request/cancel/approve/decline across two accounts still needs a second authorized test account
