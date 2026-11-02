@@ -481,6 +481,32 @@ export type Database = {
           },
         ]
       }
+      notification_reads: {
+        Row: {
+          event_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       posts: {
         Row: {
           alt_text: string | null
@@ -689,6 +715,18 @@ export type Database = {
       is_blocked_between: { Args: { _a: string; _b: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
+      notification_activity: {
+        Args: never
+        Returns: {
+          actor_id: string
+          created_at: string
+          event_id: string
+          is_read: boolean
+          kind: string
+          post_id: string
+          profile: Json
+        }[]
+      }
       public_share_lookup: {
         Args: { share_id: string }
         Returns: {

@@ -50,6 +50,13 @@
       "when": 1793512911415,
       "tag": "0006_harden_private_follow_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793599731895,
+      "tag": "0007_notification_activity",
+      "breakpoints": true
     }
   ]
 }
