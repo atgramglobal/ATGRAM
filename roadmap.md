@@ -11,6 +11,10 @@
 
 ## Next stages (open)
 - [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATGRAM AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
+  - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
+  - [x] Seven labeled navigation tabs; Messages immediately before ATGRAM AI; golden Notifications bell
+  - [x] Real likes/comments/follows/follow-request activity, unread badge and mark-as-read; signed-in read/write checked
+  - [ ] Next: genuine online indicators, enhanced comments with 30-day trash, universal media sharing/downloads
 - [ ] Session 2 — independent account switching plus sub-profiles; founder verification and paid verification
 - [ ] Additional saved stages — voice comments/DMs, live streaming, global TV/radio, music, reels/tipping/polls/data saver/groups, AI images/videos, verified-source news, cinema/latest-first episode guides, CapCut templates/effects, optional auto-scroll, carrier-supported basic mode, 30-day Recently Deleted
 - [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
