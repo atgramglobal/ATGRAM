@@ -168,6 +168,11 @@
   min-height: 68px;
 }
 
+.bottom-navigation a > span:last-child {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

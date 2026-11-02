@@ -31,6 +31,7 @@ export function FollowRequests({ meId }: { meId: string }) {
     onSuccess: (_, v) => {
       toast.success(v.accept ? "Request approved" : "Request declined");
       qc.invalidateQueries({ queryKey: ["follow-requests", meId] });
+      qc.invalidateQueries({ queryKey: ["notifications", meId] });
       qc.invalidateQueries({ queryKey: ["profile"] });
       qc.invalidateQueries({ queryKey: ["people"] });
       qc.invalidateQueries({ queryKey: ["posts"] });
