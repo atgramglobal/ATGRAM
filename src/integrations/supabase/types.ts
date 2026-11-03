@@ -271,29 +271,75 @@ export type Database = {
           },
         ]
       }
+      comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comment_likes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           body: string
           created_at: string
+          deleted_at: string | null
           id: string
+          parent_id: string | null
           post_id: string
           user_id: string
         }
         Insert: {
           body: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id: string
           user_id: string
         }
         Update: {
           body?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
+          parent_id?: string | null
           post_id?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comments_post_id_fkey"
             columns: ["post_id"]
@@ -514,6 +560,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string
+          pinned_comment_id: string | null
           user_id: string
         }
         Insert: {
@@ -522,6 +569,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url: string
+          pinned_comment_id?: string | null
           user_id: string
         }
         Update: {
@@ -530,6 +578,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string
+          pinned_comment_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -552,7 +601,9 @@ export type Database = {
           id: string
           interests: string[]
           is_private: boolean
+          last_active_at: string | null
           location: string | null
+          show_activity_status: boolean
           theme_preference: string
           username: string
           website: string | null
@@ -566,7 +617,9 @@ export type Database = {
           id: string
           interests?: string[]
           is_private?: boolean
+          last_active_at?: string | null
           location?: string | null
+          show_activity_status?: boolean
           theme_preference?: string
           username: string
           website?: string | null
@@ -580,7 +633,9 @@ export type Database = {
           id?: string
           interests?: string[]
           is_private?: boolean
+          last_active_at?: string | null
           location?: string | null
+          show_activity_status?: boolean
           theme_preference?: string
           username?: string
           website?: string | null
@@ -715,6 +770,7 @@ export type Database = {
       is_blocked_between: { Args: { _a: string; _b: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
+      is_user_online: { Args: { _user: string }; Returns: boolean }
       notification_activity: {
         Args: never
         Returns: {
@@ -736,7 +792,9 @@ export type Database = {
           title: string
         }[]
       }
+      purge_expired_comments: { Args: never; Returns: number }
       reserve_alt_text_request: { Args: never; Returns: boolean }
+      touch_activity: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
