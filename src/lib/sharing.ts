@@ -25,11 +25,11 @@ async function fetchAsFile(url: string, filename: string): Promise<File> {
  * (WhatsApp, Gallery, Bluetooth, Files, Meta apps, email, etc.), falls back to
  * sharing the link, then to copying the link.
  */
-export async function shareMedia(opts: { mediaUrl: string; filename: string; title: string; text?: string; link: string }) {
+export async function shareMedia(opts: { mediaUrl: string; filename: string; title: string; text?: string | undefined; link: string }) {
   try {
     const file = await fetchAsFile(opts.mediaUrl, opts.filename);
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: opts.title, text: opts.text });
+      await navigator.share({ files: [file], title: opts.title, ...(opts.text ? { text: opts.text } : {}) });
       return;
     }
   } catch (e) {
@@ -37,7 +37,7 @@ export async function shareMedia(opts: { mediaUrl: string; filename: string; tit
     // fall through to link sharing
   }
   if (navigator.share) {
-    try { await navigator.share({ title: opts.title, text: opts.text, url: opts.link }); return; }
+    try { await navigator.share({ title: opts.title, ...(opts.text ? { text: opts.text } : {}), url: opts.link }); return; }
     catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; }
   }
   await navigator.clipboard.writeText(opts.link);
