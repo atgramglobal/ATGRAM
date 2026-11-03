@@ -57,6 +57,13 @@
       "when": 1793599731895,
       "tag": "0007_notification_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793682638124,
+      "tag": "0008_session1_presence_comments_trash",
+      "breakpoints": true
     }
   ]
 }
