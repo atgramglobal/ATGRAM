@@ -60,7 +60,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
-  const shareLink = `${window.location.origin}/share/post/${post.id}`;
+  const shareLink = window.location.origin;
 
   async function onShare() {
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
