@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flag, Heart, MessageCircle, Trash2, Share2 } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
+import { downloadMedia, publishShare, shareMedia } from "@/lib/sharing";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { publishShare } from "@/lib/sharing";
 
 export type PostRow = {
   id: string;
@@ -17,6 +17,7 @@ export type PostRow = {
   image_url: string;
   caption: string | null;
   alt_text?: string | null;
+  pinned_comment_id?: string | null;
   created_at: string;
   profiles: Profile | null;
   likes: { user_id: string }[];
@@ -59,12 +60,30 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
+  const shareLink = `${window.location.origin}/share/post/${post.id}`;
+
+  async function onShare() {
+    if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
+    await shareMedia({
+      mediaUrl: img,
+      filename: `atgram-${post.id.slice(0, 8)}`,
+      title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`,
+      text: post.caption ?? undefined,
+      link: shareLink,
+    });
+  }
+
+  async function onDownload() {
+    if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
+    await downloadMedia(img, `atgram-${post.id.slice(0, 8)}`);
+  }
+
   return (
     <article className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
       <div className="flex items-center gap-3 p-3">
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
-            <UserAvatar profile={post.profiles} size={38} ring />
+            <UserAvatar profile={post.profiles} size={38} ring showOnline />
             <span className="font-bold">{post.profiles.username}</span>
           </Link>
         )}
@@ -85,13 +104,21 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
       </div>
       <div className="space-y-2 p-3">
         <div className="flex items-center gap-4">
-          {post.user_id === meId && <Button variant="ghost" size="icon" aria-label="Share post" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`, description: post.caption || post.alt_text || "A photo shared on ATGRAM." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>}
           <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125">
             <Heart className={cn("h-7 w-7", isLiked && "fill-primary text-primary")} />
           </button>
           <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
             <MessageCircle className="h-7 w-7" />
           </button>
+          <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
+            <Share2 className="h-6 w-6" />
+          </button>
+          <button onClick={onDownload} aria-label="Download photo" className="transition-transform active:scale-110">
+            <Download className="h-6 w-6" />
+          </button>
+          {post.user_id === meId && (
+            <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`, description: post.caption || post.alt_text || "A photo shared on ATGRAM." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
+          )}
         </div>
         <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
         {post.caption && (
@@ -100,7 +127,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">
           {showComments ? "Hide comments" : commentCount ? `View all ${commentCount} comments` : "Add a comment"}
         </button>
-        {showComments && <Comments postId={post.id} meId={meId} />}
+        {showComments && <Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} />}
       </div>
       {post.user_id !== meId && (
         <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />
@@ -109,42 +136,159 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   );
 }
 
-function Comments({ postId, meId }: { postId: string; meId: string }) {
+type CommentRow = {
+  id: string;
+  post_id: string;
+  user_id: string;
+  body: string;
+  parent_id: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  profiles: { username: string } | null;
+  comment_likes: { user_id: string }[];
+};
+
+function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; postOwnerId: string; pinnedId: string | null; meId: string }) {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
+  const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
+  const isOwner = meId === postOwnerId;
+
   const { data } = useQuery({
     queryKey: ["comments", postId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("comments")
-        .select("*, profiles(username)")
+        .select("*, profiles(username), comment_likes(user_id)")
         .eq("post_id", postId)
         .order("created_at");
       if (error) throw error;
-      return data;
+      return (data ?? []) as unknown as CommentRow[];
     },
   });
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["comments", postId] });
+    qc.invalidateQueries({ queryKey: ["posts"] });
+  };
+
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("comments").insert({ post_id: postId, user_id: meId, body: body.trim() });
+      const { error } = await supabase.from("comments").insert({
+        post_id: postId,
+        user_id: meId,
+        body: body.trim(),
+        parent_id: replyTo?.id ?? null,
+      });
       if (error) throw error;
     },
-    onSuccess: () => {
-      setBody("");
-      qc.invalidateQueries({ queryKey: ["comments", postId] });
-      qc.invalidateQueries({ queryKey: ["posts"] });
-    },
+    onSuccess: () => { setBody(""); setReplyTo(null); refresh(); },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  return (
-    <div className="space-y-2">
-      {data?.map((c) => (
-        <p key={c.id} className="text-sm">
-          <span className="font-bold">{c.profiles?.username}</span> {c.body}
+  const likeComment = useMutation({
+    mutationFn: async ({ commentId, next }: { commentId: string; next: boolean }) => {
+      const q = next
+        ? supabase.from("comment_likes").insert({ comment_id: commentId, user_id: meId })
+        : supabase.from("comment_likes").delete().eq("comment_id", commentId).eq("user_id", meId);
+      const { error } = await q;
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const softDelete = useMutation({
+    mutationFn: async (commentId: string) => {
+      const { error } = await supabase.from("comments").update({ deleted_at: new Date().toISOString() }).eq("id", commentId);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Moved to Recently Deleted — restorable for 30 days"); refresh(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const restore = useMutation({
+    mutationFn: async (commentId: string) => {
+      const { error } = await supabase.from("comments").update({ deleted_at: null }).eq("id", commentId);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Comment restored"); refresh(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const pin = useMutation({
+    mutationFn: async (commentId: string | null) => {
+      const { error } = await supabase.from("posts").update({ pinned_comment_id: commentId }).eq("id", postId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, id) => { toast.success(id ? "Comment pinned" : "Comment unpinned"); refresh(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const all = data ?? [];
+  const roots = all.filter((c) => !c.parent_id);
+  const repliesOf = (id: string) => all.filter((c) => c.parent_id === id);
+  const pinned = pinnedId ? all.find((c) => c.id === pinnedId && !c.deleted_at) : undefined;
+  const ordered = pinned ? [pinned, ...roots.filter((c) => c.id !== pinned.id)] : roots;
+
+  function CommentItem({ c, depth }: { c: CommentRow; depth: number }) {
+    const liked = c.comment_likes.some((l) => l.user_id === meId);
+    const canDelete = c.user_id === meId || isOwner;
+    const isPinned = c.id === pinnedId && !c.deleted_at;
+    return (
+      <div className={cn("space-y-1", depth > 0 && "ml-6 border-l-2 border-ink/40 pl-3")}>
+        <div className="text-sm">
+          {isPinned && <span className="mr-1 inline-flex items-center gap-0.5 text-xs font-bold text-primary"><Pin className="h-3 w-3" />Pinned</span>}
+          <span className="font-bold">{c.profiles?.username ?? "member"}</span>{" "}
+          {c.deleted_at ? (
+            <span className="italic text-muted-foreground">Comment deleted</span>
+          ) : (
+            c.body
+          )}
           <span className="ml-2 text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
-        </p>
-      ))}
+        </div>
+        <div className="flex items-center gap-3 text-xs">
+          {!c.deleted_at && (
+            <>
+              <button
+                onClick={() => likeComment.mutate({ commentId: c.id, next: !liked })}
+                className={cn("inline-flex items-center gap-1 font-semibold", liked ? "text-primary" : "text-muted-foreground")}
+                aria-label={liked ? "Unlike comment" : "Like comment"}
+              >
+                <Heart className={cn("h-3.5 w-3.5", liked && "fill-primary")} />
+                {c.comment_likes.length > 0 && c.comment_likes.length}
+              </button>
+              <button onClick={() => setReplyTo(c)} className="font-semibold text-muted-foreground hover:text-foreground">Reply</button>
+              {isOwner && (
+                <button onClick={() => pin.mutate(isPinned ? null : c.id)} className="font-semibold text-muted-foreground hover:text-foreground">
+                  {isPinned ? "Unpin" : "Pin"}
+                </button>
+              )}
+            </>
+          )}
+          {c.deleted_at && canDelete && (
+            <button onClick={() => restore.mutate(c.id)} className="inline-flex items-center gap-1 font-semibold text-primary">
+              <Undo2 className="h-3.5 w-3.5" /> Restore
+            </button>
+          )}
+          {!c.deleted_at && canDelete && (
+            <button onClick={() => softDelete.mutate(c.id)} className="font-semibold text-muted-foreground hover:text-destructive">Delete</button>
+          )}
+        </div>
+        {repliesOf(c.id).map((r) => <CommentItem key={r.id} c={r} depth={depth + 1} />)}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 rounded-2xl border-2 border-ink bg-card p-3">
+      {ordered.map((c) => <CommentItem key={c.id} c={c} depth={0} />)}
+      {replyTo && (
+        <div className="flex items-center justify-between rounded-xl bg-accent px-3 py-1.5 text-xs">
+          <span>Replying to <span className="font-bold">{replyTo.profiles?.username}</span></span>
+          <button onClick={() => setReplyTo(null)} className="font-bold text-primary">Cancel</button>
+        </div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -155,7 +299,7 @@ function Comments({ postId, meId }: { postId: string; meId: string }) {
         <input
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Add a comment…"
+          placeholder={replyTo ? "Write a reply…" : "Add a comment…"}
           maxLength={1000}
           className="flex-1 rounded-full border-2 border-ink bg-background px-4 py-2 text-sm outline-none focus:border-primary"
         />
