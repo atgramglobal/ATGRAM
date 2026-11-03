@@ -14,7 +14,9 @@
   - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
   - [x] Seven labeled navigation tabs; Messages immediately before ATGRAM AI; golden Notifications bell
   - [x] Real likes/comments/follows/follow-request activity, unread badge and mark-as-read; signed-in read/write checked
-  - [ ] Next: genuine online indicators, enhanced comments with 30-day trash, universal media sharing/downloads
+  - [x] Genuine online indicators (5-min heartbeat, green dot, Activity Status privacy toggle, block-aware)
+  - [x] Comment likes, threaded replies, owner pinning, author/owner soft-delete with 30-day restore window
+  - [x] Universal media sharing (native share sheet with file, download to device, link fallback) on photo posts
 - [ ] Session 2 — independent account switching plus sub-profiles; founder verification and paid verification
 - [ ] Additional saved stages — voice comments/DMs, live streaming, global TV/radio, music, reels/tipping/polls/data saver/groups, AI images/videos, verified-source news, cinema/latest-first episode guides, CapCut templates/effects, optional auto-scroll, carrier-supported basic mode, 30-day Recently Deleted
 - [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
