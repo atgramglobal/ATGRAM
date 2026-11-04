@@ -601,6 +601,7 @@ export type Database = {
           id: string
           interests: string[]
           is_private: boolean
+          is_verified: boolean
           last_active_at: string | null
           location: string | null
           show_activity_status: boolean
@@ -617,6 +618,7 @@ export type Database = {
           id: string
           interests?: string[]
           is_private?: boolean
+          is_verified?: boolean
           last_active_at?: string | null
           location?: string | null
           show_activity_status?: boolean
@@ -633,6 +635,7 @@ export type Database = {
           id?: string
           interests?: string[]
           is_private?: boolean
+          is_verified?: boolean
           last_active_at?: string | null
           location?: string | null
           show_activity_status?: boolean
