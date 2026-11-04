@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -145,7 +146,7 @@ function ProfilePage() {
             <Button variant="ghost" className="h-auto px-1" disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></Button>
           </div>
         </div>
-        <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
+        <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}<VerifiedBadge verified={profile.is_verified} size={20} />{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
         <p className="text-sm text-muted-foreground">@{profile.username}</p>
         {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">

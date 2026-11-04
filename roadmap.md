@@ -18,6 +18,11 @@
   - [x] Comment likes, threaded replies, owner pinning, author/owner soft-delete with 30-day restore window
   - [x] Universal media sharing (native share sheet with file, download to device, link fallback) on photo posts
 - [ ] Session 2 — independent account switching plus sub-profiles; founder verification and paid verification
+  - [x] Founder blue ticks (staff-only, database-protected) on posts and profiles
+  - [x] Device account switcher (up to 5 saved sign-ins, add/remove)
+  - [x] Sky-blue top and bottom bars; edge-to-edge posts on phones
+  - [ ] Sub-profiles under one login (next)
+  - [ ] IntaSend payments — waiting on your IntaSend account keys
 - [ ] Additional saved stages — voice comments/DMs, live streaming, global TV/radio, music, reels/tipping/polls/data saver/groups, AI images/videos, verified-source news, cinema/latest-first episode guides, CapCut templates/effects, optional auto-scroll, carrier-supported basic mode, 30-day Recently Deleted
 - [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
 - [x] Stage 3 finishing pass — suggestions on Home/Explore, overlapping profile avatar/cover, theme save errors, private-post blocking and request authorization repaired; signed-in private-setting save/readback, follower list and theme reload checked

@@ -64,6 +64,13 @@
       "when": 1793682638124,
       "tag": "0008_session1_presence_comments_trash",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793764215461,
+      "tag": "0009_verified_badges",
+      "breakpoints": true
     }
   ]
 }
