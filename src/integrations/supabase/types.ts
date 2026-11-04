@@ -561,6 +561,7 @@ export type Database = {
           id: string
           image_url: string
           pinned_comment_id: string | null
+          sub_profile_id: string | null
           user_id: string
         }
         Insert: {
@@ -570,6 +571,7 @@ export type Database = {
           id?: string
           image_url: string
           pinned_comment_id?: string | null
+          sub_profile_id?: string | null
           user_id: string
         }
         Update: {
@@ -579,9 +581,17 @@ export type Database = {
           id?: string
           image_url?: string
           pinned_comment_id?: string | null
+          sub_profile_id?: string | null
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "posts_sub_profile_id_fkey"
+            columns: ["sub_profile_id"]
+            isOneToOne: false
+            referencedRelation: "sub_profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "posts_user_id_fkey"
             columns: ["user_id"]
@@ -728,6 +738,41 @@ export type Database = {
           {
             foreignKeyName: "reports_reporter_id_fkey"
             columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sub_profiles: {
+        Row: {
+          bio: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          owner_id: string
+          username: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          owner_id: string
+          username: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          owner_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sub_profiles_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

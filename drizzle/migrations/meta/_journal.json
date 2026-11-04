@@ -71,6 +71,13 @@
       "when": 1793764215461,
       "tag": "0009_verified_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793764707330,
+      "tag": "0010_sub_profiles",
+      "breakpoints": true
     }
   ]
 }
