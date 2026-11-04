@@ -8,7 +8,7 @@ import { forgetAccount, readVault, saveCurrentAccount, switchToAccount, type Sav
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 
-export function AccountSwitcher({ meId, username, className, withLabel }: { meId: string; username?: string; className?: string; withLabel?: boolean }) {
+export function AccountSwitcher({ meId, username, className, withLabel }: { meId: string; username?: string | undefined; className?: string; withLabel?: boolean }) {
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<SavedAccount[]>([]);
   const [busy, setBusy] = useState(false);
