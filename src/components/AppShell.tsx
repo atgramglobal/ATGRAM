@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-ink bg-skybar px-4 py-3 text-skybar-foreground md:hidden">
-        <Link to="/feed" className="flex min-w-0 items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 shrink-0 rounded-full" width={36} height={36} /><span className="font-display text-lg font-extrabold text-brand min-[390px]:text-2xl">ATGRAM</span></Link>
+        <Link to="/feed" className="flex min-w-0 items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 shrink-0 rounded-full" width={36} height={36} /><span className="font-display truncate text-lg font-extrabold text-brand min-[430px]:text-2xl">ATGRAM</span></Link>
         <div className="flex shrink-0 items-center gap-1">
           {isStaff && <Link to="/admin" className="p-2" aria-label="Admin"><ShieldCheck className="h-6 w-6" /></Link>}
           <AccountSwitcher meId={userId} username={me?.username} className="p-2" />
