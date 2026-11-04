@@ -9,6 +9,7 @@ export type Profile = {
   bio: string | null;
   avatar_url: string | null;
   is_private?: boolean;
+  is_verified?: boolean;
   show_activity_status?: boolean;
   theme_preference?: string;
   cover_url?: string | null;

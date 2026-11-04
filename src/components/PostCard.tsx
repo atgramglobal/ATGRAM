@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
 import { downloadMedia, publishShare, shareMedia } from "@/lib/sharing";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
@@ -79,12 +80,12 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   }
 
   return (
-    <article className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
+    <article className="-mx-3 overflow-hidden border-y-2 border-ink bg-card md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg">
       <div className="flex items-center gap-3 p-3">
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
             <UserAvatar profile={post.profiles} size={38} ring showOnline />
-            <span className="font-bold">{post.profiles.username}</span>
+            <span className="flex items-center gap-1 font-bold">{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} /></span>
           </Link>
         )}
         <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>

@@ -35,6 +35,10 @@
   --color-magenta: var(--magenta);
   --color-teal: var(--teal);
   --color-ink: var(--ink);
+  --color-skybar: var(--skybar);
+  --color-skybar-foreground: var(--skybar-foreground);
+  --color-skybar-active: var(--skybar-active);
+  --color-verified: var(--verified);
   --color-notification: var(--notification);
   --color-online: var(--online);
   --color-border: var(--border);
@@ -61,6 +65,10 @@
   --background: oklch(0.985 0.008 290);
   --foreground: oklch(0.2 0.04 290);
   --ink: #22C55E;
+  --skybar: #0EA5E9;
+  --skybar-foreground: oklch(0.99 0 0);
+  --skybar-active: oklch(1 0 0 / 0.22);
+  --verified: #1D9BF0;
   --notification: #F59E0B;
   --online: #22C55E;
   --card: oklch(1 0 0);
@@ -107,6 +115,10 @@
   --background: oklch(0.15 0.03 285);
   --foreground: oklch(0.96 0.01 290);
   --ink: #22C55E;
+  --skybar: #0EA5E9;
+  --skybar-foreground: oklch(0.99 0 0);
+  --skybar-active: oklch(1 0 0 / 0.22);
+  --verified: #1D9BF0;
   --online: #22C55E;
   --card: oklch(0.2 0.04 285);
   --card-foreground: oklch(0.96 0.01 290);
