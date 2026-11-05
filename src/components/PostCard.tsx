@@ -109,7 +109,9 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         )}
       </div>
       <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-        {img && <img src={img} alt={post.alt_text || post.caption || "Post"} className="h-full w-full object-cover" loading="lazy" decoding="async" />}
+        {img && /\.(mp4|webm|mov)$/i.test(post.image_url ?? "") ? (
+          <video src={img} controls muted playsInline preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
+        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className="h-full w-full object-cover" loading="lazy" decoding="async" />}
       </div>
       <div className="space-y-2 p-3">
         <div className="flex items-center gap-4">
