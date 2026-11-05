@@ -21,7 +21,7 @@
   - [x] Founder blue ticks (staff-only, database-protected) on posts and profiles
   - [x] Device account switcher (up to 5 saved sign-ins, add/remove)
   - [x] Sky-blue top and bottom bars; edge-to-edge posts on phones
-  - [ ] Sub-profiles under one login (next)
+  - [x] Sub-profiles under one login (manage in Settings, "Post as" on New post, shown on posts)
   - [ ] IntaSend payments — waiting on your IntaSend account keys
 - [ ] Additional saved stages — voice comments/DMs, live streaming, global TV/radio, music, reels/tipping/polls/data saver/groups, AI images/videos, verified-source news, cinema/latest-first episode guides, CapCut templates/effects, optional auto-scroll, carrier-supported basic mode, 30-day Recently Deleted
 - [x] Logo polish — original grey-circle artwork re-exported at 512px lossless quality
