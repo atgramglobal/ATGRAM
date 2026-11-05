@@ -12,7 +12,7 @@ import { generateAltText } from "@/lib/alt-text.functions";
 import { photoDataUrl, preparePhoto } from "@/lib/photo";
 
 export const Route = createFileRoute("/_authenticated/new")({
-  head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share an accessible photo on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share an accessible photo on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share a photo or video on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share a photo or video on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>): { caption?: string } => (typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {}),
   component: NewPost,
 });
@@ -43,6 +43,13 @@ function NewPost() {
     setPreview(null);
     setAltText("");
     setDescriptionError(null);
+    if (chosen.type.startsWith("video/")) {
+      setPreparing(false);
+      if (chosen.size > 50 * 1024 * 1024) { toast.error("Videos must be 50 MB or smaller."); return; }
+      setFile(chosen);
+      setPreview(URL.createObjectURL(chosen));
+      return;
+    }
     try {
       const prepared = await preparePhoto(chosen);
       if (version !== selection.current) return;
@@ -90,18 +97,20 @@ function NewPost() {
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold">New post</h1>
       <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
-        {preview ? (
+        {preview && file?.type.startsWith("video/") ? (
+          <video src={preview} controls muted playsInline className="h-full w-full bg-muted object-contain" />
+        ) : preview ? (
           <img src={preview} alt={altText || "Selected photo"} className="h-full w-full object-cover" />
         ) : (
           <div className="flex flex-col items-center gap-2 text-accent-foreground">
             <ImagePlus className="h-12 w-12" />
-            <span className="font-bold">{preparing ? "Preparing photo…" : "Tap to choose a photo"}</span>
+            <span className="font-bold">{preparing ? "Preparing photo…" : "Tap to choose a photo or video"}</span>
           </div>
         )}
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-label="Choose a photo"
+          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+          aria-label="Choose a photo or video"
           disabled={busy || describing || preparing}
           className="hidden"
           onChange={(e) => {
@@ -132,7 +141,7 @@ function NewPost() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="photo-alt-text" className="font-bold">Photo description</label>
-          <Button variant="outline" disabled={!file || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
+          <Button variant="outline" disabled={!file || file.type.startsWith("video/") || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
         </div>
         <textarea id="photo-alt-text" value={altText} onChange={(e) => setAltText(e.target.value)} maxLength={1000} rows={3} disabled={describing || busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
         {describing && <p role="status" className="text-sm text-muted-foreground">Generating photo description…</p>}

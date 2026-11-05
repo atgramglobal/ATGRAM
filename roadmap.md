@@ -30,7 +30,7 @@
 - [ ] Universal sharing — native photo/video file sharing and downloads, subject to device support and private-account permissions
 - [x] Stage 2 — Safety & admin: roles (first account = admin), admin dashboard, post/account report queues with categories, restrictions/suspensions enforced in DB, mute, audit log, guidelines + privacy pages
 - [ ] Stage 3 — Profiles & social: cover photo, location/website/interests, private accounts + follow requests, followers/following lists, suggested accounts, share profile, theme saved to account
-- [ ] Stage 4 — Posts: text-only/multi-photo/video posts, alt text, hashtags, mentions, edit posts, bookmarks, hide, share/copy link, comment replies/edit, pagination, rate limits
+- [ ] Stage 4 — Posts (video posts done): text-only/multi-photo/video posts, alt text, hashtags, mentions, edit posts, bookmarks, hide, share/copy link, comment replies/edit, pagination, rate limits
 - [ ] Stage 5 — Notifications (in-app, read/unread, preferences)
 - [ ] Stage 6 — Public channels: broadcast updates, emoji reactions, follower-only comments, moderation, avatar and overlapping cover-photo header
 - [ ] Stage 7 — Stories (24h expiry with storage cleanup job)
