@@ -21,11 +21,12 @@ export type PostRow = {
   pinned_comment_id?: string | null;
   created_at: string;
   profiles: Profile | null;
+  sub_profiles?: { username: string; display_name: string | null } | null;
   likes: { user_id: string }[];
   comments: { count: number }[];
 };
 
-export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), likes(user_id), comments(count)";
+export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
 export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   const qc = useQueryClient();
@@ -85,7 +86,14 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
             <UserAvatar profile={post.profiles} size={38} ring showOnline />
-            <span className="flex items-center gap-1 font-bold">{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} /></span>
+            {post.sub_profiles ? (
+              <span className="flex flex-col leading-tight">
+                <span className="font-bold">{post.sub_profiles.display_name || post.sub_profiles.username}</span>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">@{post.sub_profiles.username} · by @{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} size={12} /></span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 font-bold">{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} /></span>
+            )}
           </Link>
         )}
         <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>

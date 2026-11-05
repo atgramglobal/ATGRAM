@@ -8,6 +8,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { preparePhoto } from "@/lib/photo";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { SubProfilesManager } from "@/components/SubProfilesManager";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }, { property: "og:title", content: "Edit profile — ATGRAM" }, { property: "og:description", content: "Edit your ATGRAM profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -106,6 +107,7 @@ function Settings() {
         <input type="checkbox" className="h-5 w-5" checked={showActivity} onChange={(e) => setShowActivity(e.target.checked)} />
       </label>
       <Button variant="pop" className="h-12 w-full" disabled={busy}>Save</Button>
+      <SubProfilesManager userId={userId} />
     </form>
   );
 }

@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadMedia } from "@/lib/atgram";
+import { useSubProfiles } from "@/components/SubProfilesManager";
 import { Button } from "@/components/ui/button";
 import { generateAltText } from "@/lib/alt-text.functions";
 import { photoDataUrl, preparePhoto } from "@/lib/photo";
@@ -31,6 +32,8 @@ function NewPost() {
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
   const selection = useRef(0);
   const describe = useServerFn(generateAltText);
+  const [postAs, setPostAs] = useState("");
+  const { data: subs = [] } = useSubProfiles(userId);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   async function choosePhoto(chosen: File) {
@@ -68,7 +71,7 @@ function NewPost() {
     setBusy(true);
     try {
       const path = await uploadMedia(userId, file);
-      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: caption.trim() || null, alt_text: altText.trim() || null });
+      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: caption.trim() || null, alt_text: altText.trim() || null, sub_profile_id: postAs || null });
       if (error) {
         await supabase.storage.from("media").remove([path]);
         throw error;
@@ -109,6 +112,15 @@ function NewPost() {
           }}
         />
       </label>
+      {subs.length > 0 && (
+        <label className="block space-y-1">
+          <span className="font-bold">Post as</span>
+          <select value={postAs} onChange={(e) => setPostAs(e.target.value)} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3">
+            <option value="">My main profile</option>
+            {subs.map((s) => <option key={s.id} value={s.id}>@{s.username}</option>)}
+          </select>
+        </label>
+      )}
       <textarea
         value={caption}
         onChange={(e) => setCaption(e.target.value)}
