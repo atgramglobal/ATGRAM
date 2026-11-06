@@ -556,31 +556,37 @@ export type Database = {
       posts: {
         Row: {
           alt_text: string | null
+          bg_gradient: string | null
           caption: string | null
           created_at: string
           id: string
           image_url: string
           pinned_comment_id: string | null
+          post_type: string
           sub_profile_id: string | null
           user_id: string
         }
         Insert: {
           alt_text?: string | null
+          bg_gradient?: string | null
           caption?: string | null
           created_at?: string
           id?: string
           image_url: string
           pinned_comment_id?: string | null
+          post_type?: string
           sub_profile_id?: string | null
           user_id: string
         }
         Update: {
           alt_text?: string | null
+          bg_gradient?: string | null
           caption?: string | null
           created_at?: string
           id?: string
           image_url?: string
           pinned_comment_id?: string | null
+          post_type?: string
           sub_profile_id?: string | null
           user_id?: string
         }
