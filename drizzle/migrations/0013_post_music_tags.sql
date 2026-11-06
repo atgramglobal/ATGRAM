@@ -1,0 +1,2 @@
+ALTER TABLE public.posts ADD COLUMN music_title text, ADD COLUMN music_artist text, ADD COLUMN music_link text;
+ALTER TABLE public.posts ADD CONSTRAINT posts_music_tag_check CHECK ((music_title IS NULL AND music_artist IS NULL AND music_link IS NULL) OR (music_title IS NOT NULL AND music_artist IS NOT NULL AND music_link IS NOT NULL AND char_length(music_title) BETWEEN 1 AND 300 AND char_length(music_artist) BETWEEN 1 AND 300 AND music_link ~ '^https://music\.apple\.com/'));
