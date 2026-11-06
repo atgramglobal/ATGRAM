@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { canUseTextBackground, TEXT_BACKGROUNDS, type TextBackground } from "@/lib/text-post";
 import { Button } from "./ui/button";
 
-export function TextPost({ text, background, compact = false, preview = false }: { text: string; background?: string | null; compact?: boolean; preview?: boolean }) {
+export function TextPost({ text, background, compact = false, preview = false }: { text: string; background?: string | null | undefined; compact?: boolean; preview?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const colored = background && TEXT_BACKGROUNDS.includes(background as TextBackground) && canUseTextBackground(text);
   return (

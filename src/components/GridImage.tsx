@@ -1,7 +1,7 @@
 import { useMediaUrl } from "@/lib/atgram";
 import { TextPost } from "./TextPost";
 
-export function GridImage({ path, text, background }: { path: string; text?: string | null; background?: string | null }) {
+export function GridImage({ path, text, background }: { path: string; text?: string | null; background?: string | null | undefined }) {
   const { data } = useMediaUrl(path);
   if (!path) return <TextPost text={text ?? ""} background={background} compact />;
   return (

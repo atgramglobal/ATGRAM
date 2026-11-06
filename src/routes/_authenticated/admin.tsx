@@ -119,10 +119,11 @@ function PostReports() {
     <div className="space-y-3">
       {data.map((r) => (
         <div key={r.id} className="flex gap-3 rounded-2xl border-2 border-ink bg-card p-3">
-          {r.posts && <ReportThumb path={r.posts.image_url} />}
+          {r.posts?.image_url && <ReportThumb path={r.posts.image_url} />}
           <div className="min-w-0 flex-1 space-y-1 text-sm">
             <p><span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">{r.category}</span> · {timeAgo(r.created_at)}</p>
             <p className="break-words">{r.reason}</p>
+            {r.posts && !r.posts.image_url && <p className="whitespace-pre-wrap break-words">{r.posts.caption}</p>}
             {r.posts?.profiles && <p className="text-muted-foreground">by <Link to="/u/$username" params={{ username: r.posts.profiles.username }} className="font-semibold">@{r.posts.profiles.username}</Link></p>}
             <div className="flex gap-2 pt-1">
               <Button size="sm" variant="destructive" disabled={act.isPending} onClick={() => confirm("Remove this post?") && act.mutate({ id: r.id, postId: r.post_id, remove: true })}>Remove post</Button>
