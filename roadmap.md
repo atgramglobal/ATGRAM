@@ -10,6 +10,11 @@
 - [x] Stage 1: purple/blue/magenta/teal rebrand, dark (default) + light + system theme, reduced motion, welcome "Connect. Create. Discover."
 
 ## Next stages (open)
+- [ ] Day 3 — Rich posts and voice notes
+  - [ ] Text-only posts with short colorful backgrounds and expandable long text
+  - [ ] Music tags and tappable post locations
+  - [ ] Voice comments and direct messages
+  - [ ] Recently Deleted for posts
 - [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATGRAM AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
   - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
   - [x] Seven labeled navigation tabs; Messages immediately before ATGRAM AI; golden Notifications bell

@@ -21,3 +21,4 @@
 - Social suggestions share one component across Feed and Explore; refresh profile, people and post queries after follow changes to keep navigation consistent.
 - Theme changes reuse the validated auth query and report account-write failures rather than silently implying cross-device persistence.
 - Account activity is derived by the security-invoker notification_activity function with recipient-owned read markers; use a shared query so bell counts and the activity page stay consistent without fabricating events.
+- Text-only posts use post_type='text' with an empty media path; shared text rendering handles feed, previews and grids without requesting private media URLs.

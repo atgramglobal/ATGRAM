@@ -93,6 +93,10 @@
   --on-brand: oklch(0.99 0 0);
   --teal: oklch(0.7 0.13 190);
   --gradient-brand: linear-gradient(120deg, oklch(0.5 0.25 295), oklch(0.58 0.2 260) 50%, var(--magenta));
+  --gradient-text-purple: linear-gradient(135deg, #5013a6, #9d167e);
+  --gradient-text-blue: linear-gradient(135deg, #1247af, #076875);
+  --gradient-text-emerald: linear-gradient(135deg, #096148, #146d77);
+  --gradient-text-sunset: linear-gradient(135deg, #a93613, #a51b62);
   --gradient-welcome: radial-gradient(60% 50% at 15% 10%, oklch(0.6 0.22 295 / 0.25), transparent), radial-gradient(50% 50% at 90% 20%, oklch(0.62 0.26 340 / 0.2), transparent), radial-gradient(60% 60% at 60% 100%, oklch(0.7 0.13 190 / 0.2), transparent);
   --shadow-pop: 0 6px 20px -8px oklch(0.45 0.2 295 / 0.35);
   --shadow-pop-lg: 0 14px 40px -14px oklch(0.45 0.2 295 / 0.4);
@@ -157,6 +161,10 @@
 @utility bg-brand {
   background-image: var(--gradient-brand);
 }
+.text-background-purple { background-image: var(--gradient-text-purple); }
+.text-background-blue { background-image: var(--gradient-text-blue); }
+.text-background-emerald { background-image: var(--gradient-text-emerald); }
+.text-background-sunset { background-image: var(--gradient-text-sunset); }
 @utility text-brand {
   background-image: var(--gradient-brand);
   -webkit-background-clip: text;
