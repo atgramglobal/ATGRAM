@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Sparkles } from "lucide-react";
+import { ImagePlus, Sparkles, Type, Ban } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,9 +10,11 @@ import { useSubProfiles } from "@/components/SubProfilesManager";
 import { Button } from "@/components/ui/button";
 import { generateAltText } from "@/lib/alt-text.functions";
 import { photoDataUrl, preparePhoto } from "@/lib/photo";
+import { TextPost } from "@/components/TextPost";
+import { canUseTextBackground, TEXT_BACKGROUNDS, validateTextPost, type TextBackground } from "@/lib/text-post";
 
 export const Route = createFileRoute("/_authenticated/new")({
-  head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share a photo or video on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share a photo or video on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>): { caption?: string } => (typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {}),
   component: NewPost,
 });
@@ -33,6 +35,9 @@ function NewPost() {
   const selection = useRef(0);
   const describe = useServerFn(generateAltText);
   const [postAs, setPostAs] = useState("");
+  const [mode, setMode] = useState<"media" | "text">("media");
+  const [background, setBackground] = useState<TextBackground | null>(null);
+  const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -74,16 +79,18 @@ function NewPost() {
   }
 
   async function submit() {
-    if (!file) return;
+    if (busy || (mode === "media" ? !file : !caption.trim())) return;
     setBusy(true);
     try {
-      const path = await uploadMedia(userId, file);
-      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: caption.trim() || null, alt_text: altText.trim() || null, sub_profile_id: postAs || null });
+      const text = mode === "text" ? validateTextPost(caption, effectiveBackground) : null;
+      const path = mode === "media" && file ? await uploadMedia(userId, file) : "";
+      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null });
       if (error) {
-        await supabase.storage.from("media").remove([path]);
+        if (path) await supabase.storage.from("media").remove([path]);
         throw error;
       }
       await qc.invalidateQueries({ queryKey: ["posts"] });
+      await qc.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Posted!");
       navigate({ to: "/feed" });
     } catch (e) {
@@ -96,7 +103,11 @@ function NewPost() {
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold">New post</h1>
-      <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
+      <div className="flex gap-2" role="group" aria-label="Post type">
+        <Button variant={mode === "media" ? "pop" : "outline"} aria-pressed={mode === "media"} disabled={busy || preparing || describing} onClick={() => setMode("media")}><ImagePlus className="h-4 w-4" />Photo / video</Button>
+        <Button variant={mode === "text" ? "pop" : "outline"} aria-pressed={mode === "text"} disabled={busy || preparing || describing} onClick={() => setMode("text")}><Type className="h-4 w-4" />Text</Button>
+      </div>
+      {mode === "text" ? <TextPost text={caption} background={effectiveBackground} preview /> : <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
         {preview && file?.type.startsWith("video/") ? (
           <video src={preview} controls muted playsInline className="h-full w-full bg-muted object-contain" />
         ) : preview ? (
@@ -120,7 +131,7 @@ function NewPost() {
             e.target.value = "";
           }}
         />
-      </label>
+      </label>}
       {subs.length > 0 && (
         <label className="block space-y-1">
           <span className="font-bold">Post as</span>
@@ -133,12 +144,20 @@ function NewPost() {
       <textarea
         value={caption}
         onChange={(e) => setCaption(e.target.value)}
-        placeholder="Write a caption…"
+        placeholder={mode === "text" ? "What's on your mind?" : "Write a caption…"}
+        aria-label={mode === "text" ? "Post text" : "Caption"}
+        disabled={busy}
         maxLength={2200}
         rows={3}
         className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
       />
-      <div className="space-y-3">
+      {mode === "text" ? <div className="space-y-2">
+        <div className="flex items-center justify-between"><span className="font-bold">Background</span><span className="text-xs text-muted-foreground">{Array.from(caption).length} / 2200</span></div>
+        <div className="flex gap-3" role="group" aria-label="Text background">
+          <Button variant="outline" size="icon" aria-label="Plain background" aria-pressed={!effectiveBackground} disabled={busy} onClick={() => setBackground(null)}><Ban className="h-4 w-4" /></Button>
+          {TEXT_BACKGROUNDS.map((value) => <Button key={value} variant="outline" size="icon" title={`${value} background`} aria-label={`${value} background`} aria-pressed={effectiveBackground === value} disabled={busy || !canUseTextBackground(caption)} onClick={() => setBackground(value)} className={`text-background-${value} ${effectiveBackground === value ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`} />)}
+        </div>
+      </div> : <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="photo-alt-text" className="font-bold">Photo description</label>
           <Button variant="outline" disabled={!file || file.type.startsWith("video/") || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
@@ -146,8 +165,8 @@ function NewPost() {
         <textarea id="photo-alt-text" value={altText} onChange={(e) => setAltText(e.target.value)} maxLength={1000} rows={3} disabled={describing || busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
         {describing && <p role="status" className="text-sm text-muted-foreground">Generating photo description…</p>}
         {descriptionError && <p role="alert" className="text-sm text-destructive">{descriptionError}</p>}
-      </div>
-      <Button variant="pop" className="h-12 w-full text-base" disabled={!file || busy || describing || preparing} onClick={submit}>
+      </div>}
+      <Button variant="pop" className="h-12 w-full text-base" disabled={(mode === "media" ? !file : !caption.trim()) || busy || describing || preparing} onClick={submit}>
         {busy ? "Sharing…" : "Share"}
       </Button>
     </div>

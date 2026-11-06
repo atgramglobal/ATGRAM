@@ -31,7 +31,7 @@ function Explore() {
   const grid = useQuery({
     queryKey: ["posts", "explore"],
     queryFn: async () => {
-      const { data } = await supabase.from("posts").select("id, image_url, profiles!posts_user_id_fkey(username)").order("created_at", { ascending: false }).limit(60);
+      const { data } = await supabase.from("posts").select("id, image_url, caption, bg_gradient, profiles!posts_user_id_fkey(username)").order("created_at", { ascending: false }).limit(60);
       return data ?? [];
     },
   });
@@ -63,7 +63,7 @@ function Explore() {
         <div className="grid grid-cols-3 gap-1">
           {grid.data?.map((p) => (
             <Link key={p.id} to="/u/$username" params={{ username: p.profiles?.username ?? "" }}>
-              <GridImage path={p.image_url} />
+              <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
             </Link>
           ))}
         </div>

@@ -11,11 +11,14 @@ import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { TextPost } from "./TextPost";
 
 export type PostRow = {
   id: string;
   user_id: string;
   image_url: string;
+  post_type?: "media" | "text";
+  bg_gradient?: string | null;
   caption: string | null;
   alt_text?: string | null;
   pinned_comment_id?: string | null;
@@ -65,6 +68,13 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   const shareLink = window.location.origin;
 
   async function onShare() {
+    if (post.post_type === "text") {
+      try {
+        if (navigator.share) await navigator.share({ title: "ATGRAM", text: post.caption ?? "" });
+        else { await navigator.clipboard.writeText(post.caption ?? ""); toast.success("Post text copied"); }
+      } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Could not share this post."); }
+      return;
+    }
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
     await shareMedia({
       mediaUrl: img,
@@ -108,11 +118,11 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
           </button>
         )}
       </div>
-      <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+      {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
         ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className="h-full w-full object-cover" loading="lazy" decoding="async" />}
-      </div>
+      </div>}
       <div className="space-y-2 p-3">
         <div className="flex items-center gap-4">
           <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125">
@@ -124,15 +134,15 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
           <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
             <Share2 className="h-6 w-6" />
           </button>
-          <button onClick={onDownload} aria-label="Download photo" className="transition-transform active:scale-110">
+          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download photo" className="transition-transform active:scale-110">
             <Download className="h-6 w-6" />
-          </button>
+          </button>}
           {post.user_id === meId && (
             <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`, description: post.caption || post.alt_text || "A photo shared on ATGRAM." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
           )}
         </div>
         <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
-        {post.caption && (
+        {post.caption && post.post_type !== "text" && (
           <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span> {post.caption}</p>
         )}
         <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">

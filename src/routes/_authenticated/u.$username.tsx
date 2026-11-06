@@ -216,7 +216,7 @@ function ProfilePage() {
         <div className="grid grid-cols-3 gap-1">
           {posts.map((p) => (
             <button key={p.id} onClick={() => setOpenPost(p.id)}>
-              <GridImage path={p.image_url} />
+              <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
             </button>
           ))}
         </div>
