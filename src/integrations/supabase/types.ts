@@ -561,6 +561,10 @@ export type Database = {
           created_at: string
           id: string
           image_url: string
+          location: string | null
+          music_artist: string | null
+          music_link: string | null
+          music_title: string | null
           pinned_comment_id: string | null
           post_type: string
           sub_profile_id: string | null
@@ -573,6 +577,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_url: string
+          location?: string | null
+          music_artist?: string | null
+          music_link?: string | null
+          music_title?: string | null
           pinned_comment_id?: string | null
           post_type?: string
           sub_profile_id?: string | null
@@ -585,6 +593,10 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string
+          location?: string | null
+          music_artist?: string | null
+          music_link?: string | null
+          music_title?: string | null
           pinned_comment_id?: string | null
           post_type?: string
           sub_profile_id?: string | null

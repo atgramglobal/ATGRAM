@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Sparkles, Type, Ban } from "lucide-react";
+import { ImagePlus, Sparkles, Type, Ban, MapPin } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,7 @@ import { generateAltText } from "@/lib/alt-text.functions";
 import { photoDataUrl, preparePhoto } from "@/lib/photo";
 import { TextPost } from "@/components/TextPost";
 import { canUseTextBackground, TEXT_BACKGROUNDS, validateTextPost, type TextBackground } from "@/lib/text-post";
+import { normalizePostLocation } from "@/lib/post-location";
 
 export const Route = createFileRoute("/_authenticated/new")({
   head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -37,6 +38,7 @@ function NewPost() {
   const [postAs, setPostAs] = useState("");
   const [mode, setMode] = useState<"media" | "text">("media");
   const [background, setBackground] = useState<TextBackground | null>(null);
+  const [location, setLocation] = useState("");
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -84,7 +86,7 @@ function NewPost() {
     try {
       const text = mode === "text" ? validateTextPost(caption, effectiveBackground) : null;
       const path = mode === "media" && file ? await uploadMedia(userId, file) : "";
-      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null });
+      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null, location: normalizePostLocation(location) ?? null });
       if (error) {
         if (path) await supabase.storage.from("media").remove([path]);
         throw error;
@@ -166,6 +168,10 @@ function NewPost() {
         {describing && <p role="status" className="text-sm text-muted-foreground">Generating photo description…</p>}
         {descriptionError && <p role="alert" className="text-sm text-destructive">{descriptionError}</p>}
       </div>}
+      <label className="block space-y-2">
+        <span className="flex items-center gap-2 font-bold"><MapPin className="h-4 w-4" />Add location</span>
+        <input aria-label="Post location" placeholder="City or place" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} disabled={busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
+      </label>
       <Button variant="pop" className="h-12 w-full text-base" disabled={(mode === "media" ? !file : !caption.trim()) || busy || describing || preparing} onClick={submit}>
         {busy ? "Sharing…" : "Share"}
       </Button>

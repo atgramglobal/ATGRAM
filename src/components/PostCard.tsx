@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Undo2 } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Undo2, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,7 @@ export type PostRow = {
   image_url: string;
   post_type?: "media" | "text";
   bg_gradient?: string | null;
+  location?: string | null;
   caption: string | null;
   alt_text?: string | null;
   pinned_comment_id?: string | null;
@@ -118,6 +119,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
           </button>
         )}
       </div>
+      {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
       {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
