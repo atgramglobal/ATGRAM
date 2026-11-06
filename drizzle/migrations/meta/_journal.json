@@ -85,6 +85,13 @@
       "when": 1793936805568,
       "tag": "0011_text_only_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793937050477,
+      "tag": "0012_post_locations",
+      "breakpoints": true
     }
   ]
 }
