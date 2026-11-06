@@ -11,7 +11,7 @@
 
 ## Next stages (open)
 - [ ] Day 3 — Rich posts and voice notes
-  - [ ] Text-only posts with short colorful backgrounds and expandable long text
+  - [x] Text-only posts with short colorful backgrounds and expandable long text — signed-in create/reload/profile checks passed
   - [ ] Music tags and tappable post locations
   - [ ] Voice comments and direct messages
   - [ ] Recently Deleted for posts

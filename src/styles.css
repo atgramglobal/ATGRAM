@@ -161,6 +161,7 @@
 @utility bg-brand {
   background-image: var(--gradient-brand);
 }
+.text-background-purple, .text-background-blue, .text-background-emerald, .text-background-sunset { color: var(--on-brand); }
 .text-background-purple { background-image: var(--gradient-text-purple); }
 .text-background-blue { background-image: var(--gradient-text-blue); }
 .text-background-emerald { background-image: var(--gradient-text-emerald); }
