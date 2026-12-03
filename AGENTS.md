@@ -22,3 +22,4 @@
 - Theme changes reuse the validated auth query and report account-write failures rather than silently implying cross-device persistence.
 - Account activity is derived by the security-invoker notification_activity function with recipient-owned read markers; use a shared query so bell counts and the activity page stay consistent without fabricating events.
 - Text-only posts use post_type='text' with an empty media path; shared text rendering handles feed, previews and grids without requesting private media URLs.
+- Keep externally-authored standalone ATFUN HTML under a preview-only path with isolated browser storage; port features into the native app and use server-validated roles because prototype founder checks are client-side.
