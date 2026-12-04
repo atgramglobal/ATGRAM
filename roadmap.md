@@ -46,7 +46,7 @@
 - [ ] Stage 12 — Business accounts, self-service sponsored campaigns, Premium; broad payment methods with requested automatic M-Pesa settlement (provider support and fees must be verified)
 
 ## Current external prototype
-- [x] Preserve ATFUN 17.60.113.29 — Founder Account Login as a preview-only reference at `/prototype.html`; its browser-side founder check is not production authorization.
+- [x] Preserve ATFUN 17.60.113.29 — Founder Account Login as a preview-only reference at `/prototype.html`; its separate local sign-in and browser-side founder check are not ATFUN accounts or production authorization. Native features ported from it will use existing ATFUN sign-in.
 
 ## Blocked / needs user
 - Spec text was cut off at section 21 (internationalization & accessibility) — need the rest
