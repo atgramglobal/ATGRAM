@@ -1,4 +1,4 @@
-# ATGRAM roadmap (master spec, staged)
+# ATFUN roadmap (master spec, staged)
 
 ## Done
 - [x] Repair pass — restored photo-description and profile-sharing controls; real signed-in flows passed and the preview compiles
@@ -15,7 +15,7 @@
   - [ ] Music tags and tappable post locations
   - [ ] Voice comments and direct messages
   - [ ] Recently Deleted for posts
-- [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATGRAM AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
+- [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATFUN AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
   - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
   - [x] Seven labeled navigation tabs; Messages immediately before ATGRAM AI; golden Notifications bell
   - [x] Real likes/comments/follows/follow-request activity, unread badge and mark-as-read; signed-in read/write checked
@@ -39,14 +39,15 @@
 - [ ] Stage 5 — Notifications (in-app, read/unread, preferences)
 - [ ] Stage 6 — Public channels: broadcast updates, emoji reactions, follower-only comments, moderation, avatar and overlapping cover-photo header
 - [ ] Stage 7 — Stories (24h expiry with storage cleanup job)
-- [x] Stage 8 — ATGRAM AI assistant: real captions and follow-up conversation checked signed in; saved chats and Use caption opening New post verified
+- [x] Stage 8 — ATFUN AI assistant: real captions and follow-up conversation checked signed in; saved chats and Use caption opening New post verified
 - [ ] Stage 9 — Messaging upgrade: attachments, read status, unread counts, search, delete
 - [ ] Stage 10 — Discover search (users, channels, hashtags), onboarding interests
 - [ ] Stage 11 — Account settings: change email/password, data export, deactivate/delete account
 - [ ] Stage 12 — Business accounts, self-service sponsored campaigns, Premium; broad payment methods with requested automatic M-Pesa settlement (provider support and fees must be verified)
 
 ## Current external prototype
-- [x] Preserve ATFUN 17.60.113.29 — Founder Account Login as a preview-only reference at `/prototype.html`; its separate local sign-in and browser-side founder check are not ATFUN accounts or production authorization. Native features ported from it will use existing ATFUN sign-in.
+- [x] Preview the latest ATFUN v1.0.6 — Fullscreen Messages at `/prototype.html`, keeping its local browser data isolated and blocking external backend connections.
+- [x] Preserve ATFUN 17.60.113.29 — Founder Account Login at `/prototype-17.60.113.29.html` as an isolated, preview-only reference; its separate local sign-in and browser-side founder check are not ATFUN accounts or production authorization. Native features ported from it will use existing ATFUN sign-in.
 
 ## Blocked / needs user
 - Spec text was cut off at section 21 (internationalization & accessibility) — need the rest
