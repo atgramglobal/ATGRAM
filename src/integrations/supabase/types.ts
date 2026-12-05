@@ -26,6 +26,7 @@ export type Database = {
           resolved_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -73,6 +74,7 @@ export type Database = {
           until: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -106,6 +108,7 @@ export type Database = {
           id: string
           target: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -130,6 +133,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -158,6 +162,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -189,6 +194,7 @@ export type Database = {
           reason: string | null
           status: number | null
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           id?: boolean
@@ -212,6 +218,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -244,6 +251,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -277,6 +285,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -314,6 +323,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -362,6 +372,7 @@ export type Database = {
           requester_id: string
           target_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           requester_id: string
@@ -395,6 +406,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -428,6 +440,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -463,6 +476,7 @@ export type Database = {
           recipient_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -500,6 +514,7 @@ export type Database = {
           muted_id: string
           muter_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           muted_id: string
@@ -533,6 +548,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           read_at?: string
@@ -570,6 +586,7 @@ export type Database = {
           sub_profile_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           bg_gradient?: string | null
@@ -637,6 +654,7 @@ export type Database = {
           username: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -683,6 +701,7 @@ export type Database = {
           target_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -723,6 +742,7 @@ export type Database = {
           resolved_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -771,6 +791,7 @@ export type Database = {
           owner_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -803,6 +824,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -824,7 +846,7 @@ export type Database = {
         Args: { _requester: string }
         Returns: undefined
       }
-      admin_stats: { Args: never; Returns: Json }
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       can_view_posts_of: { Args: { _owner: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -838,7 +860,7 @@ export type Database = {
       is_suspended: { Args: { _user_id: string }; Returns: boolean }
       is_user_online: { Args: { _user: string }; Returns: boolean }
       notification_activity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           actor_id: string
           created_at: string
@@ -858,9 +880,15 @@ export type Database = {
           title: string
         }[]
       }
-      purge_expired_comments: { Args: never; Returns: number }
-      reserve_alt_text_request: { Args: never; Returns: boolean }
-      touch_activity: { Args: never; Returns: undefined }
+      purge_expired_comments: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      reserve_alt_text_request: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
