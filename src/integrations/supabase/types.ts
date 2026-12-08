@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      stories: {
+        Row: { id: string; user_id: string; media_path: string; media_type: string; caption: string | null; created_at: string; expires_at: string }
+        Insert: { id?: string; user_id: string; media_path: string; media_type: string; caption?: string | null; created_at?: string; expires_at?: string }
+        Update: { id?: string; user_id?: string; media_path?: string; media_type?: string; caption?: string | null; created_at?: string; expires_at?: string }
+        Relationships: [{ foreignKeyName: "stories_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
+      }
       account_reports: {
         Row: {
           category: string
