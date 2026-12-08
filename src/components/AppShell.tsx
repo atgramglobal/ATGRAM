@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <>
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10">
-                <span className="text-4xl font-black leading-none">‹</span>
+                <span className="text-3xl font-black leading-none">←</span>
               </button>
               <h1 className="truncate text-lg font-extrabold tracking-tight">{pageTitle}</h1>
             </div>
@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0">
         {!isHome && <div className="sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] bg-[#061936] px-6 text-white md:flex">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-4xl font-black leading-none">‹</span></button>
+            <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
             <h1 className="truncate text-xl font-extrabold">{pageTitle}</h1>
           </div>
           <Link to="/feed" aria-label="ATFUN home"><img src={logo} alt="ATFUN" className="h-10 w-10 rounded-full border border-white/30 object-cover" width={40} height={40}/></Link>
