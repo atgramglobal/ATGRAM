@@ -90,3 +90,8 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Screenshot review fixes committed: mobile header no longer truncates the ATFUN wordmark, repost is visually distinguished from external share, and Stories now expose the actual loading/query error and a retry control.
 - [ ] Inspect the live Stories query error in the connected Supabase environment and apply/verify required migrations before marking Stories healthy.
 - [x] Stories query resilience: removed reliance on the embedded `profiles!stories_user_id_fkey` join; fetch stories and owner profiles in separate queries to avoid relationship-cache errors. Commit `184606c` (not yet build-verified); this does not replace the required database migrations or fix a missing Stories table/policy.
+
+### Additional source-parity features committed (not yet build-verified)
+- [x] Saved posts/bookmarks: save and unsave feed posts, private Saved Posts page, owner-only RLS, visibility and suspension checks. Migration `0018_saved_posts.sql`.
+- [x] Edit own post caption/text with an owner-only database update policy. Migration `0019_post_edit.sql`.
+- [ ] Apply migrations `0018` and `0019` in Supabase; verify saved posts and edits with two accounts, private profiles, blocked accounts and suspended-account cases.
