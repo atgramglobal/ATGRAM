@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
@@ -15,31 +15,49 @@ export const Route = createFileRoute("/_authenticated/feed")({
 
 function Feed() {
   const { userId } = Route.useRouteContext();
-  const { data, isLoading, isError, refetch } = useQuery({
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ["posts", "feed", userId],
-    queryFn: async () => {
-      // Start fallback discovery alongside follows, avoiding a third network round trip.
-      const [follows, all, hidden] = await Promise.all([
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const pageSize = 25;
+      const from = pageParam * pageSize;
+      const to = from + pageSize - 1;
+      const [follows, hidden] = await Promise.all([
         supabase.from("follows").select("following_id").eq("follower_id", userId),
-        supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(50),
         supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
       ]);
       if (follows.error) throw follows.error;
       if (hidden.error) throw hidden.error;
       const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
-      const f = follows.data;
-      const ids = [userId, ...(f ?? []).map((r) => r.following_id)];
-      const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids).order("created_at", { ascending: false }).limit(50);
-      if (following.error) { console.error("Feed request failed", following.error.message); throw following.error; }
-      if (all.error) throw all.error;
-      const source = following.data.length > 0 ? following.data : all.data ?? [];
-      return { posts: source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[], discover: following.data.length === 0 };
+      const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
+      const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids)
+        .order("created_at", { ascending: false }).range(from, to);
+      if (following.error) throw following.error;
+      let source = following.data ?? [];
+      let discover = false;
+      if (pageParam === 0 && source.length === 0) {
+        const fallback = await supabase.from("posts").select(POST_SELECT)
+          .order("created_at", { ascending: false }).range(from, to);
+        if (fallback.error) throw fallback.error;
+        source = fallback.data ?? [];
+        discover = true;
+      }
+      const posts = source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[];
+      return { posts, discover, nextPage: source.length === pageSize ? pageParam + 1 : undefined };
     },
+    getNextPageParam: (lastPage) => lastPage.nextPage,
   });
-
   const { data: blocked, isLoading: blocksLoading, isError: blocksError, refetch: retryBlocks } = useBlockedIds(userId);
   const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
-  const posts = (data?.posts ?? []).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
+  const pages = data?.pages ?? [];\n  const posts = pages.flatMap((page) => page.posts).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));\n  const discover = pages[0]?.discover ?? false;
 
   const retry = () => { refetch(); retryBlocks(); retryMutes(); };
   if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your feed couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
@@ -49,19 +67,19 @@ function Feed() {
     <div className="space-y-0 md:space-y-6">
       <StoryRail userId={userId} />
       <SuggestedPeople userId={userId} />
-      {data?.discover && posts.length > 0 && (
+      {discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
           Follow people to fill your feed — here's what's new on ATFUN.
         </p>
       )}
-      {data && posts.length === 0 && (
+      {data && posts.length === 0 && !hasNextPage && (
         <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center shadow-pop">
           <h2 className="text-2xl font-extrabold">Nothing here yet</h2>
           <p className="mt-2 text-muted-foreground">Be the first to share a photo!</p>
           <Button asChild variant="pop" className="mt-5"><Link to="/new">Create a post</Link></Button>
         </div>
       )}
-      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}
+      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}\n      {hasNextPage && <div className="flex justify-center py-5"><Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>{isFetchingNextPage ? "Loading…" : "Load more posts"}</Button></div>}
     </div>
   );
 }
