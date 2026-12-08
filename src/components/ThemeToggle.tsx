@@ -9,12 +9,12 @@ import { authUserQuery } from "@/lib/auth-query";
 export type Theme = "system" | "light" | "dark";
 const ORDER: Theme[] = ["dark", "light", "system"];
 const LABEL: Record<Theme, string> = { dark: "Dark mode", light: "Light mode", system: "System theme" };
-const EVENT = "atgram-theme-change";
+const EVENT = "atfun-theme-change";
 
 export function applyTheme(t: Theme) {
   const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem("atgram-theme", t);
+  localStorage.setItem("atfun-theme", t);
   window.dispatchEvent(new CustomEvent(EVENT, { detail: t }));
 }
 
@@ -30,12 +30,12 @@ export async function saveTheme(t: Theme, uid?: string) {
 export function useSyncedTheme(pref: string | undefined) {
   useEffect(() => {
     if (pref === "dark" || pref === "light" || pref === "system") {
-      if (localStorage.getItem("atgram-theme") !== pref) applyTheme(pref);
+      if (localStorage.getItem("atfun-theme") !== pref) applyTheme(pref);
     }
   }, [pref]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => { if (localStorage.getItem("atgram-theme") === "system") applyTheme("system"); };
+    const update = () => { if (localStorage.getItem("atfun-theme") === "system") applyTheme("system"); };
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
@@ -46,7 +46,7 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    setTheme((localStorage.getItem("atgram-theme") as Theme) || "dark");
+    setTheme((localStorage.getItem("atfun-theme") as Theme) || "dark");
     const on = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
