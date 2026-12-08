@@ -5,7 +5,7 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile } from "@/lib/atgram";
+import { type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
