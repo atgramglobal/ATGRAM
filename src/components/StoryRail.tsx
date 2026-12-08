@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Plus, X } from "lucide-react";
+import { Camera, Plus, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -23,6 +23,9 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const { data: media } = useMediaUrl(story?.media_path);
   const qc = useQueryClient();
   const [views, setViews] = useState(0);
+  const [replies, setReplies] = useState(0);
+  const [replyText, setReplyText] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [reacting, setReacting] = useState(false);
 
@@ -31,17 +34,37 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     let active = true;
     setMyReaction(null);
     setViews(0);
+    setReplies(0);
+    setReplyText("");
     void (async () => {
       const { error } = await supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId });
       if (error && error.code !== "23505") console.warn("Story view could not be recorded", error.message);
       if (story.user_id === viewerId) {
-        const { count, error: countError } = await supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id);
-        if (!countError && active) setViews(count ?? 0);
+        const [{ count: viewCount, error: viewError }, { count: replyCount, error: replyError }] = await Promise.all([
+          supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id),
+          supabase.from("story_replies").select("id", { count: "exact", head: true }).eq("story_id", story.id),
+        ]);
+        if (active && !viewError) setViews(viewCount ?? 0);
+        if (active && !replyError) setReplies(replyCount ?? 0);
       }
     })();
     void supabase.from("story_reactions").select("emoji").eq("story_id", story.id).eq("user_id", viewerId).maybeSingle().then(({ data }) => { if (active) setMyReaction(data?.emoji ?? null); });
     return () => { active = false; };
   }, [story?.id, viewerId, story?.user_id]);
+
+  async function sendReply(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = replyText.trim();
+    if (!story || !body || sendingReply || story.user_id === viewerId) return;
+    setSendingReply(true);
+    try {
+      const { error } = await supabase.from("story_replies").insert({ story_id: story.id, sender_id: viewerId, body });
+      if (error) throw error;
+      setReplyText("");
+      toast.success("Story reply sent");
+    } catch (error) { toast.error((error as Error).message || "Could not send story reply."); }
+    finally { setSendingReply(false); }
+  }
 
   async function react(emoji: string) {
     if (!story || reacting || story.user_id === viewerId) return;
@@ -70,7 +93,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
         <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
         <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
         {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
-        {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views</p> : <div className="absolute bottom-5 left-3 right-3 z-[4] flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div>}
+        {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views · {replies} replies</p> : <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2"><div className="flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div><form onSubmit={sendReply} className="flex items-center gap-2"><input value={replyText} onChange={(e) => setReplyText(e.target.value.slice(0, 500))} maxLength={500} placeholder="Reply to story…" aria-label="Reply to story" className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70" /><Button type="submit" variant="ghost" size="icon" disabled={!replyText.trim() || sendingReply} aria-label="Send story reply" className="shrink-0 text-white"><Send className="h-5 w-5" /></Button></form></div>}
 
       </div>}
     </DialogContent>
