@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import logo from "@/assets/atgram-logo.webp";
+import logo from "@/assets/atfun-logo.webp";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import "@lovable.dev/cloud-auth-js/styles.css";
