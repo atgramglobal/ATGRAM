@@ -5,7 +5,7 @@ import { ImagePlus, Sparkles, Type, Ban, MapPin } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadMedia } from "@/lib/atgram";
+import { uploadMedia } from "@/lib/atfun";
 import { useSubProfiles } from "@/components/SubProfilesManager";
 import { Button } from "@/components/ui/button";
 import { generateAltText } from "@/lib/alt-text.functions";
