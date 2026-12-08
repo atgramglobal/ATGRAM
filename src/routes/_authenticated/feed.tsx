@@ -64,7 +64,9 @@ function Feed() {
   });
   const { data: blocked, isLoading: blocksLoading, isError: blocksError, refetch: retryBlocks } = useBlockedIds(userId);
   const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
-  const pages = data?.pages ?? [];\n  const posts = pages.flatMap((page) => page.posts).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));\n  const discover = pages[0]?.discover ?? false;
+  const pages = data?.pages ?? []; 
+  const posts = pages.flatMap((page) => page.posts).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
+  const discover = pages[0]?.discover ?? false;
 
   const retry = () => { refetch(); retryBlocks(); retryMutes(); };
   if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your feed couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
