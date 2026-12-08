@@ -192,3 +192,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Private Groups connects to existing private group conversations; Public Groups connects to the existing communities feature.
 - [x] Added clearly labelled Public Channels and Calls destinations. These are honest placeholder screens, not falsely presented as working services: native public-channel discovery/broadcasts and voice/video calling still need implementation/provider setup.
 - [ ] Implement public channels and calling workflows; refine Public Groups listing to distinguish public communities from private communities; verify navigation on Android and desktop.
+
+
+## Public Groups destination
+- [x] Added a dedicated Public Groups screen showing only communities whose visibility is public.
+- [x] Added public group creation, join/leave actions, membership counts and links into the existing group detail/discussion routes.
+- [x] Chats hub Public Groups tab now opens the public-only screen; private communities remain available through the broader Communities area.
+- [ ] Test public/private visibility and membership RLS with multiple accounts; add search, filters and pagination after core verification.
