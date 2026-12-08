@@ -69,7 +69,8 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 - [x] Native immersive profile post viewer committed.
 - [x] Native Stories rail, media upload, 24-hour row expiry, multiple-story navigation, view receipts and reactions committed in source.
 - [x] Native vertical Reels route and navigation committed in source.
-- [ ] Complete remaining story interactions: share/re-share, highlights and interactive stickers.
+- [x] Story owner controls: delete an owned Story from the full-screen viewer; remove its database row and attempt uploaded-media cleanup.
+- [ ] Complete remaining story interactions: share/re-share, highlights and interactive stickers, pause/resume and detailed viewer lists.
 - [x] Reels discovery tabs (For You, Following, Popular, Latest) and creator/caption search.
 - [ ] Complete sound pages, remix/duet, creator studio, publishing and analytics.
 - [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
@@ -93,5 +94,6 @@ A checked item means its source implementation has been committed to GitHub, not
 **Security note:** Device-side encryption protects saved refresh tokens at rest from casual localStorage inspection. It is not a substitute for XSS prevention or server-side session controls; active same-origin script execution could still access a usable session.
 
 - [x] Story replies: sender/owner-only visibility and active-story/private-profile authorization committed in migration `0017_story_replies.sql`.
+- [x] Story deletion: owner-only UI action backed by the existing database ownership policy; media cleanup is attempted after row deletion.
 
 - [x] Chat reliability correction: profile/message query failures now surface with retry; failed sends preserve the draft, duplicate sends are guarded, and self-messaging is disabled.
