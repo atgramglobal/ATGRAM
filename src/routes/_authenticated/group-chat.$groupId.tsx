@@ -106,6 +106,17 @@ function GroupChat() {
     await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
   }
 
+  async function deleteMessage(message: any) {
+    if (message.sender_id !== userId && !isOwner) return;
+    if (!window.confirm("Delete this group message for everyone?")) return;
+    const { error } = await db.from("group_messages").delete().eq("id", message.id).eq("conversation_id", groupId);
+    if (error) { toast.error(error.message || "Could not delete message."); return; }
+    qc.setQueryData<any[]>(key, (old = []) => old.filter((item) => item.id !== message.id));
+    await qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] });
+    await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
+    toast.success("Message deleted.");
+  }
+
   async function saveTitle() {
     const title = titleDraft.trim();
     if (!title || title.length > 80) { toast.error("Group name must be 1–80 characters."); return; }
@@ -182,6 +193,7 @@ function GroupChat() {
         return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
           <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
           <div className="mt-1 flex flex-wrap items-center gap-1"><button type="button" onClick={() => setReplyingTo(m)} className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted" aria-label="Reply to message">Reply</button>
+            {(m.sender_id === userId || isOwner) && <button type="button" onClick={() => void deleteMessage(m)} className="rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10" aria-label="Delete message"><Trash2 className="mr-1 inline h-3 w-3"/>Delete</button>}
             {Object.entries(grouped).map(([emoji, list]) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={emoji + " reaction, " + (list as any[]).length + " people"} className={cn("rounded-full border px-2 py-0.5 text-xs", (list as any[]).some((r) => r.user_id === userId) ? "border-primary bg-primary/15" : "border-ink/30 bg-card")}>{emoji} {(list as any[]).length}</button>)}
             <div className="flex gap-0.5">{["👍","❤️","😂","😮","😢","🎉"].map((emoji) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={"React with " + emoji} className="rounded p-1 text-sm opacity-80 hover:bg-muted"><span>{emoji}</span></button>)}</div>
           </div>
