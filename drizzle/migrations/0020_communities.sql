@@ -102,13 +102,13 @@ CREATE POLICY "Users join or request community access"
 CREATE POLICY "Members leave and owners remove members"
   ON public.community_members FOR DELETE TO authenticated
   USING (
-    user_id = auth.uid()
-    OR public.is_community_owner(community_id, auth.uid())
+    (user_id = auth.uid() AND role <> 'owner')
+    OR (public.is_community_owner(community_id, auth.uid()) AND user_id <> auth.uid())
   );
 CREATE POLICY "Owners approve community requests"
   ON public.community_members FOR UPDATE TO authenticated
   USING (public.is_community_owner(community_id, auth.uid()))
-  WITH CHECK (role IN ('admin','moderator','member') AND status = 'active');
+  WITH CHECK (user_id <> auth.uid() AND role IN ('admin','moderator','member') AND status = 'active');
 
 CREATE OR REPLACE FUNCTION public.add_community_owner()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
