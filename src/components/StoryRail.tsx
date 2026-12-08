@@ -54,7 +54,10 @@ export function StoryRail({ userId }: { userId: string }) {
     setUploading(true);
     let path: string | null = null;
     try {
-      path = await uploadMedia(userId, file);
+      const extension = file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "jpg");
+      path = `${userId}/stories/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+      if (uploadError) throw uploadError;
       const { error } = await supabase.from("stories").insert({ user_id: userId, media_path: path, media_type: file.type.startsWith("video/") ? "video" : "image" });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["stories", userId] });
