@@ -131,7 +131,7 @@ export function StoryRail({ userId }: { userId: string }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
-  const { data: stories = [], isLoading, isError } = useQuery({
+  const { data: stories = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ["stories", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("stories").select("*, profiles!stories_user_id_fkey(*)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
@@ -174,7 +174,7 @@ export function StoryRail({ userId }: { userId: string }) {
       {owners.filter((s) => s.user_id !== userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
       {owners.filter((s) => s.user_id === userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
       {!isLoading && !isError && stories.length === 0 && <p className="self-center text-xs text-muted-foreground">Share a photo or video that disappears after 24 hours.</p>}
-      {isError && <button className="text-xs text-destructive underline" onClick={() => qc.invalidateQueries({ queryKey: ["stories", userId] })}>Stories failed to load. Retry</button>}
+      {isLoading && <p role="status" className="self-center text-xs text-muted-foreground">Loading stories…</p>}\n      {isError && <div role="alert" className="max-w-[220px] self-center text-xs text-destructive"><p>Stories couldn’t load{error instanceof Error && error.message ? `: ${error.message}` : "."}</p><button className="mt-1 font-semibold underline" onClick={() => void refetch()}>Try again</button></div>}
     </div>
     <StoryViewer stories={stories} index={selectedIndex ?? 0} viewerId={userId} onChange={setSelectedIndex} onClose={() => setSelectedIndex(null)} />
   </section>;
