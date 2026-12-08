@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Smile } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,8 @@ function GroupChat() {
   const [inviteUsername, setInviteUsername] = useState("");
   const [memberBusy, setMemberBusy] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [messageSearch, setMessageSearch] = useState("");
   const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
   const typingChannel = useRef<any>(null);
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,6 +63,8 @@ function GroupChat() {
     return (data ?? []).map((m: any) => ({ ...m, profile: (profiles ?? []).find((p: any) => p.id === m.user_id) }));
   }});
   const isOwner = group.data?.created_by === userId;
+  const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
+  const filteredMessages = (messages.data ?? []).filter((message: any) => !normalizedSearch || String(message.body ?? "").toLocaleLowerCase().includes(normalizedSearch));
 
   useEffect(() => {
     const channel = supabase.channel("group-chat-" + groupId)
@@ -234,9 +238,11 @@ function GroupChat() {
         {editingTitle ? <div className="flex gap-1"><Input autoFocus value={titleDraft} onChange={(e) => setTitleDraft(e.target.value)} maxLength={80} aria-label="Group name"/><Button size="icon" onClick={() => void saveTitle()} aria-label="Save group name"><Check/></Button><Button size="icon" variant="outline" onClick={() => setEditingTitle(false)} aria-label="Cancel"><X/></Button></div> : <h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1>}
         <button className="text-xs text-muted-foreground underline" onClick={() => setShowMembers((v) => !v)}>{members.data?.length ?? 0} members · {showMembers ? "Hide members" : "View members"}</button>
       </div>
+      <Button size="icon" variant="ghost" aria-label={showSearch ? "Close message search" : "Search messages"} onClick={() => { setShowSearch((value) => !value); setMessageSearch(""); }}><Search className="h-4 w-4"/></Button>
       {isOwner && !editingTitle && <Button size="icon" variant="ghost" aria-label="Rename group" onClick={() => { setTitleDraft(group.data?.title ?? ""); setEditingTitle(true); }}><Pencil className="h-4 w-4"/></Button>}
       <Button size="icon" variant="ghost" aria-label={isOwner ? "Delete group" : "Leave group"} onClick={() => void leaveGroup()}><LogOut className="h-4 w-4"/></Button>
     </header>
+    {showSearch && <div className="flex items-center gap-2 border-b border-ink/20 py-2"><Input autoFocus value={messageSearch} onChange={(event) => setMessageSearch(event.target.value)} placeholder="Search messages in this group…" aria-label="Search group messages"/><span className="shrink-0 text-xs text-muted-foreground">{normalizedSearch ? filteredMessages.length + " found" : (messages.data?.length ?? 0) + " messages"}</span><Button size="icon" variant="ghost" aria-label="Clear search" onClick={() => setMessageSearch("")}><X className="h-4 w-4"/></Button></div>}
     {showMembers && <section className="max-h-48 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
       {isOwner && <form onSubmit={addMember} className="flex gap-2"><Input value={inviteUsername} onChange={(e) => setInviteUsername(e.target.value)} placeholder="Add member by username" maxLength={20}/><Button type="submit" size="sm" disabled={memberBusy || !inviteUsername.trim()}><UserPlus className="mr-1 h-4 w-4"/>Add</Button></form>}
       {members.data?.map((member: any) => <div key={member.user_id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1 truncate">@{member.profile?.username ?? "member"} {member.user_id === userId ? "(you)" : ""}</span><span className="text-xs text-muted-foreground">{member.role === "owner" ? "Owner" : "Member"}</span>{isOwner && member.user_id !== userId && <Button size="icon" variant="ghost" aria-label={"Remove @" + (member.profile?.username ?? "member")} onClick={() => void removeMember(member.user_id)}><Trash2 className="h-4 w-4"/></Button>}</div>)}
@@ -244,7 +250,9 @@ function GroupChat() {
     <div className="flex-1 space-y-2 overflow-y-auto py-4">
       {messages.isLoading && <p className="text-center text-sm text-muted-foreground">Loading messages…</p>}
       {messages.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>}
-      {messages.data?.map((m: any) => {
+      {normalizedSearch && filteredMessages.length === 0 && <p className="text-center text-sm text-muted-foreground">No messages match “{messageSearch.trim()}”.</p>}
+      {normalizedSearch && filteredMessages.length > 0 && <p className="px-2 text-xs text-muted-foreground">Showing {filteredMessages.length} matching messages</p>}
+      {filteredMessages.map((m: any) => {
         const grouped = (reactions.data ?? []).filter((r: any) => r.message_id === m.id).reduce((acc: Record<string, any[]>, r: any) => { (acc[r.emoji] ??= []).push(r); return acc; }, {});
         return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
           <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
