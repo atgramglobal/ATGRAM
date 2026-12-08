@@ -32,7 +32,7 @@ export type PostRow = {
 
 export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
-export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
+export function PostCard({ post, meId, immersive = false }: { post: PostRow; meId: string; immersive?: boolean }) {
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
   const [showComments, setShowComments] = useState(false);
@@ -92,7 +92,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   }
 
   return (
-    <article className="-mx-3 overflow-hidden border-y-2 border-ink bg-card md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg">
+    <article className={cn("-mx-3 overflow-hidden border-y-2 border-ink bg-card md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
       <div className="flex items-center gap-3 p-3">
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
@@ -120,10 +120,10 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
         )}
       </div>
       {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
-      {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className="aspect-square w-full border-y-2 border-ink bg-muted" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+      {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className={cn("w-full border-y-2 border-ink bg-muted", immersive ? "h-[calc(100dvh-14rem)] aspect-auto" : "aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
-        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className="h-full w-full object-cover" loading="lazy" decoding="async" />}
+        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />}
       </div>}
       <div className="space-y-2 p-3">
         <div className="flex items-center gap-4">
