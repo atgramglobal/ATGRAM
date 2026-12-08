@@ -35,6 +35,27 @@ $function$;
 REVOKE ALL ON FUNCTION public.is_community_member(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_community_member(uuid, uuid) TO authenticated;
 
+CREATE OR REPLACE FUNCTION public.is_community_participant(_community uuid, _user uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $participant$
+  SELECT EXISTS (
+    SELECT 1 FROM public.community_members cm
+    WHERE cm.community_id = _community AND cm.user_id = _user
+  );
+$participant$;
+REVOKE ALL ON FUNCTION public.is_community_participant(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_community_participant(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.can_request_community(_community uuid, _status text)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $request$
+  SELECT EXISTS (
+    SELECT 1 FROM public.communities c
+    WHERE c.id = _community
+      AND ((c.visibility = 'public' AND _status = 'active') OR (c.visibility = 'private' AND _status = 'pending'))
+  );
+$request$;
+REVOKE ALL ON FUNCTION public.can_request_community(uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.can_request_community(uuid, text) TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.is_community_owner(_community uuid, _user uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $function$
   SELECT EXISTS (
@@ -49,7 +70,7 @@ CREATE POLICY "Communities visible to public or members"
   ON public.communities FOR SELECT TO authenticated
   USING (
     visibility = 'public' OR owner_id = auth.uid()
-    OR public.is_community_member(id, auth.uid())
+    OR public.is_community_participant(id, auth.uid())
   );
 CREATE POLICY "Users create communities"
   ON public.communities FOR INSERT TO authenticated
@@ -76,11 +97,7 @@ CREATE POLICY "Users join or request community access"
     user_id = auth.uid()
     AND role = 'member'
     AND NOT public.is_suspended(auth.uid())
-    AND EXISTS (
-      SELECT 1 FROM public.communities c
-      WHERE c.id = community_id
-        AND ((c.visibility = 'public' AND status = 'active') OR (c.visibility = 'private' AND status = 'pending'))
-    )
+    AND public.can_request_community(community_id, status)
   );
 CREATE POLICY "Members leave and owners remove members"
   ON public.community_members FOR DELETE TO authenticated
