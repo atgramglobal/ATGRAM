@@ -123,3 +123,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Saved posts/bookmarks: private per-user saved-post records, owner-only RLS, post-visibility and suspension checks, save/unsave action on feed cards, and a Saved Posts page that respects block/mute visibility. Migration `0018_saved_posts.sql` must be applied before the feature works against Supabase.
 - [x] Post caption editing: owner-only edit dialog and database update policy; migration `0019_post_edit.sql` must be applied before edits are accepted by Supabase.
 - [ ] Verify migrations `0018`–`0019` in the connected Supabase project and run build/lint/Android checks.
+
+## More native feature batches
+
+- [x] Saved posts: bookmark/unbookmark actions, private Saved Posts page, and row-level security that limits access to the owner and currently viewable posts. Migration `0018_saved_posts.sql`.
+- [x] Post editing: authors can edit their own post caption/text; database update policy blocks other users and suspended accounts. Migration `0019_post_edit.sql`.
+- [x] Groups & Communities foundation: create public/private communities, browse accessible spaces, join public communities, request private membership, leave/cancel requests, and approve requests as owner. Owner/member visibility and suspended-account controls are database-enforced. Migration `0020_communities.sql`.
+- [ ] Extend communities with discussion posts, announcements, group events, role management and invitations; apply migrations `0018`–`0020` and verify multi-account RLS.
+- [ ] Build/lint/test and Android visual verification remain outstanding; commits are source changes, not verified deployment.
