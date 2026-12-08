@@ -65,10 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       : isAiDestination
         ? "bg-[#050817]"
         : "";
-  const aiBackgroundStyle = isAiDestination ? {
-    backgroundImage: "radial-gradient(ellipse at 15% 10%, rgba(0,229,255,.18), transparent 42%), radial-gradient(ellipse at 85% 20%, rgba(168,85,247,.22), transparent 40%), radial-gradient(ellipse at 50% 100%, rgba(14,165,233,.13), transparent 48%), linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px)",
-    backgroundSize: "auto, auto, auto, 28px 28px, 28px 28px",
-  } : undefined;
+  const aiBackgroundStyle = isAiDestination ? { backgroundImage: "none" } : undefined;
 
   async function signOut() {
     await qc.cancelQueries();
