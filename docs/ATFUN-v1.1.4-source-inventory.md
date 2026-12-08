@@ -136,3 +136,10 @@ A checked item means its source implementation has been committed to GitHub, not
 - [ ] Apply migration `0022_story_highlights.sql` and verify private-profile visibility, media copy/delete permissions, and expiry of original stories.
 - [x] Interactive Story stickers: owners can attach polls, quizzes (with a correct answer), and question prompts to active stories; viewers can vote, answer, and see their own recorded response. Responses are private to the respondent and story owner. Migration `0023_story_interactive_stickers.sql`.
 - [ ] Apply migration `0023_story_interactive_stickers.sql`; verify poll/quiz/question flows and owner-only response visibility with multiple accounts.
+
+
+## Group messaging batch
+- [x] Create named group conversations and add existing ATFUN members by username.
+- [x] List a user's groups and open a group chat.
+- [x] Realtime group message delivery with member-only read/write policies; suspended accounts cannot send.
+- [ ] Apply `0024_group_messaging.sql`; verify create/invite/leave/send/access isolation with multiple accounts. Member management UI, attachments, read receipts and group admin tools remain open.
