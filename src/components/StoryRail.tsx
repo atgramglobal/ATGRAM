@@ -53,11 +53,35 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const [videoPaused, setVideoPaused] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
   const [photoPaused, setPhotoPaused] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+  const resumeVideoOnVisible = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const onChangeRef = useRef(onChange);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => { onChangeRef.current = onChange; onCloseRef.current = onClose; }, [onChange, onClose]);
+
+  useEffect(() => {
+    const syncVisibility = () => {
+      const hidden = document.visibilityState !== "visible";
+      setPageHidden(hidden);
+      const video = videoRef.current;
+      if (!video) return;
+      if (hidden) {
+        resumeVideoOnVisible.current = !video.paused;
+        if (!video.paused) {
+          video.pause();
+          setVideoPaused(true);
+        }
+      } else if (resumeVideoOnVisible.current) {
+        resumeVideoOnVisible.current = false;
+        void video.play().then(() => setVideoPaused(false)).catch(() => setVideoPaused(true));
+      }
+    };
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
 
   useEffect(() => {
     if (!story) return;
@@ -67,6 +91,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     setReplies(0);
     setReplyText("");
     setVideoPaused(false);
+    resumeVideoOnVisible.current = false;
     setVideoProgress(0);
     setPhotoPaused(false);
     void (async () => {
@@ -86,13 +111,13 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   }, [story?.id, viewerId, story?.user_id]);
 
   useEffect(() => {
-    if (!story || story.media_type !== "image" || photoPaused) return;
+    if (!story || story.media_type !== "image" || photoPaused || pageHidden) return;
     const timer = window.setTimeout(() => {
       if (index < stories.length - 1) onChangeRef.current(index + 1);
       else onCloseRef.current();
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [story?.id, story?.media_type, photoPaused, index, stories.length]);
+  }, [story?.id, story?.media_type, photoPaused, pageHidden, index, stories.length]);
 
   async function sendReply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
