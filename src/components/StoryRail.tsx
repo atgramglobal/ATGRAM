@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Plus, Send, X } from "lucide-react";
+import { Camera, Plus, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -28,6 +28,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const [sendingReply, setSendingReply] = useState(false);
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [reacting, setReacting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!story) return;
@@ -66,6 +67,25 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     finally { setSendingReply(false); }
   }
 
+  async function deleteStory() {
+    if (!story || story.user_id !== viewerId || deleting) return;
+    if (!window.confirm("Delete this story? This cannot be undone.")) return;
+    setDeleting(true);
+    try {
+      const { error } = await supabase.from("stories").delete().eq("id", story.id).eq("user_id", viewerId);
+      if (error) throw error;
+      const { error: storageError } = await supabase.storage.from("media").remove([story.media_path]);
+      await qc.invalidateQueries({ queryKey: ["stories", viewerId] });
+      onClose();
+      if (storageError) toast.warning("Story deleted, but its media cleanup will need retrying.");
+      else toast.success("Story deleted.");
+    } catch (error) {
+      toast.error((error as Error).message || "Could not delete story.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   async function react(emoji: string) {
     if (!story || reacting || story.user_id === viewerId) return;
     setReacting(true);
@@ -88,6 +108,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
       {story && <div className="relative flex h-full w-full flex-col items-center justify-center">
         <div className="absolute left-3 right-3 top-4 z-10 flex gap-1">{stories.map((s, i) => <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35"><span className={`block h-full rounded-full ${i <= index ? "bg-white" : "bg-transparent"}`} /></span>)}</div>
         <div className="absolute left-4 top-8 z-10 flex items-center gap-2">{story.profiles && <UserAvatar profile={story.profiles} size={34} />}<span className="font-bold">{story.profiles?.username ?? "member"}</span><span className="text-xs text-white/70">{new Date(story.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
+        {story.user_id === viewerId && <Button variant="ghost" size="icon" className="absolute right-14 top-7 z-10 text-white hover:bg-white/15" onClick={() => void deleteStory()} disabled={deleting} aria-label="Delete this story"><Trash2 className="h-5 w-5" /></Button>}
         <Button variant="ghost" size="icon" className="absolute right-3 top-7 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
         {media && (story.media_type === "video" ? <video key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
         <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
