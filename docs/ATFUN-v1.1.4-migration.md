@@ -109,3 +109,7 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Additional social parity — Story Highlights
 - [x] Persistent Story Highlights copied into independent user media paths, named, shown on profiles, viewable as images/videos, and removable by profile owners.
 - [ ] Apply `0022_story_highlights.sql` and verify RLS and storage operations before production use.
+
+### Interactive Story stickers
+- [x] Story owners can add polls, quizzes with a correct option, and question prompts. Viewers can respond; response RLS limits visibility to respondent and story owner.
+- [ ] Apply `0023_story_interactive_stickers.sql` and test with multiple accounts before release.
