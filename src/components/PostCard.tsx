@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Undo2, MapPin } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -114,7 +114,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
             <Download className="h-6 w-6 text-white" />
           </button>}
           {post.user_id === meId && (
-          <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Share on ATFUN" title="Share on ATFUN" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Repeat2 className="h-5 w-5 text-white" /></Button>
           )}
         </div>
         <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
