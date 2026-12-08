@@ -105,3 +105,7 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Community discussions: public/member-readable discussion feed, active-member posting, and author/owner/admin/moderator deletion. Migration `0021_community_discussions.sql`.
 
 **Database gate:** Migrations `0018`–`0021` must be applied in order after the existing migrations. Community RLS uses security-definer helper functions to avoid recursive policy evaluation and protects the owner role from self-removal. Apply and verify in the connected Supabase project before treating these features as live.
+
+### Additional social parity — Story Highlights
+- [x] Persistent Story Highlights copied into independent user media paths, named, shown on profiles, viewable as images/videos, and removable by profile owners.
+- [ ] Apply `0022_story_highlights.sql` and verify RLS and storage operations before production use.
