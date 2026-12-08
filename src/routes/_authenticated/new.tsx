@@ -28,6 +28,8 @@ function NewPost() {
   const [preview, setPreview] = useState<string | null>(null);
   const search = Route.useSearch();
   const [caption, setCaption] = useState(search.caption ?? "");
+  const [mentionMatches, setMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  const [mentionTerm, setMentionTerm] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [describing, setDescribing] = useState(false);
@@ -42,6 +44,35 @@ function NewPost() {
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => {
+    if (mentionTerm === null || mentionTerm.length > 20) { setMentionMatches([]); return; }
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const { data, error } = await supabase.from("profiles")
+        .select("id, username, display_name")
+        .ilike("username", `${mentionTerm}%`)
+        .neq("id", userId)
+        .order("username")
+        .limit(6);
+      if (!active) return;
+      if (error) { setMentionMatches([]); return; }
+      setMentionMatches(data ?? []);
+    }, 180);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [mentionTerm, userId]);
+
+  function updateCaption(value: string) {
+    setCaption(value);
+    const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
+    setMentionTerm(match ? match[1] : null);
+  }
+
+  function insertMention(username: string) {
+    setCaption((current) => current.replace(/(?:^|\\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\\n") ? "\\n" : ""}@${username} `));
+    setMentionTerm(null);
+    setMentionMatches([]);
+  }
+
 
   async function choosePhoto(chosen: File) {
     const version = ++selection.current;
@@ -146,7 +177,7 @@ function NewPost() {
       )}
       <textarea
         value={caption}
-        onChange={(e) => setCaption(e.target.value)}
+        onChange={(e) => updateCaption(e.target.value)}
         placeholder={mode === "text" ? "What's on your mind?" : "Write a caption…"}
         aria-label={mode === "text" ? "Post text" : "Caption"}
         disabled={busy}
@@ -154,6 +185,16 @@ function NewPost() {
         rows={3}
         className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
       />
+      {mentionMatches.length > 0 && mentionTerm !== null && (
+        <div role="listbox" aria-label="Mention suggestions" className="-mt-3 overflow-hidden rounded-xl border-2 border-ink bg-card shadow-pop">
+          {mentionMatches.map((person) => (
+            <button key={person.id} type="button" role="option" aria-selected="false" onClick={() => insertMention(person.username)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent">
+              <span className="font-bold">@{person.username}</span>
+              {person.display_name && <span className="truncate text-sm text-muted-foreground">{person.display_name}</span>}
+            </button>
+          ))}
+        </div>
+      )}
       {mode === "text" ? <div className="space-y-2">
         <div className="flex items-center justify-between"><span className="font-bold">Background</span><span className="text-xs text-muted-foreground">{Array.from(caption).length} / 2200</span></div>
         <div className="flex gap-3" role="group" aria-label="Text background">
