@@ -184,3 +184,11 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added reply-to links for group messages, a quoted parent preview in the message bubble, and a reply composer banner with cancel action.
 - [x] Database enforces that a reply target belongs to the same group conversation; deleting a parent clears the reply reference. Migration `0031_group_message_replies.sql`.
 - [ ] Apply migration `0031_group_message_replies.sql`; test replies across members, parent deletion, realtime delivery and cross-group rejection. Build/lint and Android checks remain outstanding.
+
+
+## Chats hub navigation
+- [x] Renamed the mobile bottom-navigation destination from Messages to CHATS; desktop sidebar now says Chats.
+- [x] Added a shared five-section Chats navigation: Messages, Private Groups, Public Groups, Public Channels, and Call. Added it to the Messages inbox, private group list, and community/public-group area.
+- [x] Private Groups connects to existing private group conversations; Public Groups connects to the existing communities feature.
+- [x] Added clearly labelled Public Channels and Calls destinations. These are honest placeholder screens, not falsely presented as working services: native public-channel discovery/broadcasts and voice/video calling still need implementation/provider setup.
+- [ ] Implement public channels and calling workflows; refine Public Groups listing to distinguish public communities from private communities; verify navigation on Android and desktop.
