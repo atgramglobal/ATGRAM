@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "@/lib/atgram";
+import type { Profile } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { Button } from "./ui/button";
 
