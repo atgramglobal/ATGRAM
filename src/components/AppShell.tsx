@@ -62,7 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             {mobileMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
             <span className="text-[10px] font-extrabold tracking-wider text-white">MENU</span>
           </button>
-          <Link to="/feed" className="flex min-w-0 items-center gap-1">\n            <img src={logo} alt="ATFUN" className="h-10 w-10 shrink-0 rounded-full object-cover" width={40} height={40} />\n            <span className="font-display whitespace-nowrap text-xl font-black tracking-tight text-white">ATFUN</span>
+          <Link to="/feed" className="flex min-w-0 items-center gap-1">
+            <img src={logo} alt="ATFUN" className="h-10 w-10 shrink-0 rounded-full object-cover" width={40} height={40} />\n            <span className="font-display whitespace-nowrap text-xl font-black tracking-tight text-white">ATFUN</span>
           </Link>
         </div>
         <div className="flex shrink-0 items-center gap-0">
