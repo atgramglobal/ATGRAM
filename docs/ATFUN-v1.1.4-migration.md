@@ -81,3 +81,14 @@ Move all persistent user-owned data to Supabase with RLS and storage policies. U
 - Mobile Android and desktop layouts are checked.
 - Tests/build/lint pass; migrations are reviewed; no secrets or private media URLs are committed.
 - Existing ATFUN users, posts, profiles, messages, and account access remain intact.
+
+
+## Implementation progress — December 8, 2026
+
+- [x] Profile post grid opens an immersive, vertically scrollable post viewer.
+- [x] Native Stories feed rail added: image/video uploads are stored under the authenticated user's `stories/` media folder, and story rows expire after 24 hours.
+- [x] Stories database migration added with RLS enforcing the existing profile visibility rules and owner-only creation/deletion.
+- [x] Native vertical Reels route added for video posts, with block/mute filtering and immersive post controls.
+- [x] Reels added to desktop and mobile navigation.
+
+**Deployment/testing status:** These are source-code commits on `main`. The Stories database migration still needs to be applied by the project's migration/deployment process before Stories can work against the live database. No successful build, lint, browser preview, or end-to-end test has been recorded yet; do not treat these items as production-verified.
