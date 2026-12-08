@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      communities: {
+        Row: { id: string; owner_id: string; name: string; description: string; visibility: string; created_at: string }
+        Insert: { id?: string; owner_id: string; name: string; description?: string; visibility?: string; created_at?: string }
+        Update: { id?: string; owner_id?: string; name?: string; description?: string; visibility?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "communities_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
+      },
+      community_members: {
+        Row: { community_id: string; user_id: string; role: string; status: string; joined_at: string }
+        Insert: { community_id: string; user_id: string; role?: string; status?: string; joined_at?: string }
+        Update: { community_id?: string; user_id?: string; role?: string; status?: string; joined_at?: string }
+        Relationships: [
+          { foreignKeyName: "community_members_community_id_fkey"; columns: ["community_id"]; isOneToOne: false; referencedRelation: "communities"; referencedColumns: ["id"] },
+          { foreignKeyName: "community_members_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
       saved_posts: {
         Row: { user_id: string; post_id: string; created_at: string }
         Insert: { user_id: string; post_id: string; created_at?: string }
