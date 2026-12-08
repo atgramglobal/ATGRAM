@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadMedia, useMe } from "@/lib/atgram";
+import { uploadMedia, useMe } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { preparePhoto } from "@/lib/photo";
