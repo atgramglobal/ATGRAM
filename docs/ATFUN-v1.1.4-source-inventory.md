@@ -78,3 +78,15 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 ## Important status
 
 A checked item means its source implementation has been committed to GitHub, not necessarily deployed or production-verified. No build or end-to-end test result is implied by this inventory. Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied through the project's database migration process before the new story functions are available against the live database.
+
+
+## Additional app audit fixes
+
+- [x] Saved account refresh tokens are now encrypted with AES-GCM using a non-extractable device key stored in IndexedDB; the previous plaintext localStorage format is migrated on read and is not retained if secure storage cannot be used.
+- [x] Account switching, removal and sign-out now await the asynchronous encrypted vault operations.
+- [x] Media upload helper now accepts only supported image/video MIME types, chooses the storage extension from the validated MIME type, and enforces a 50 MB ceiling.
+- [x] New-post video selection rejects unsupported video MIME types before upload.
+- [x] Reels and post cards recognize video paths with URL query/hash suffixes; immersive video cards autoplay muted and inline.
+- [x] Story creation policy hardening rejects future-dated stories and limits expiry to 24 hours from database time; suspended accounts cannot react to stories.
+
+**Security note:** Device-side encryption protects saved refresh tokens at rest from casual localStorage inspection. It is not a substitute for XSS prevention or server-side session controls; active same-origin script execution could still access a usable session.
