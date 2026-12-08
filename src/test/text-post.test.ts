@@ -3,7 +3,7 @@ import { canUseTextBackground, validateTextPost } from "@/lib/text-post";
 
 describe("Text-only posts", () => {
   it("allows a post without media when it has text", () => {
-    expect(validateTextPost("  Hello ATGRAM  ", null)).toEqual({ caption: "Hello ATGRAM", bg_gradient: null });
+    expect(validateTextPost("  Hello ATFUN  ", null)).toEqual({ caption: "Hello ATFUN", bg_gradient: null });
     expect(() => validateTextPost("   ", null)).toThrow();
   });
   it("only allows colorful backgrounds below 150 characters", () => {
