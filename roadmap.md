@@ -158,3 +158,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Enforced the preference inside the SECURITY INVOKER notification activity function, not just in client UI; followers-only checks whether the author follows the mentioned member.
 - [x] Corrected the PostgreSQL regex-match array alias in both mention notification migrations.
 - [ ] Apply migrations `0026_mention_notifications.sql` and `0027_mention_privacy.sql` in order, then test all three choices with multiple accounts, including private profiles, blocked users and existing unread markers. Build/lint and Android checks remain outstanding.
+
+
+## Group messaging batch — member and owner controls
+- [x] Group creators can rename their group chats; database update permission is restricted to the creator. Migration `0028_group_management.sql`.
+- [x] Added member directory with usernames and owner role labels, owner-only add/remove member controls, and self-service leave for regular members.
+- [x] Group creators can delete their group and its messages; deletion follows the existing creator-only conversation policy and cascades to dependent rows.
+- [ ] Apply migration `0028_group_management.sql`; verify owner/member permissions, group deletion, removal, leaving, and realtime membership refresh with multiple accounts. Build/lint and Android layout checks remain outstanding.
