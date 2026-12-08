@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
@@ -81,6 +81,7 @@ function ProfilePage() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
+  const [profileTab, setProfileTab] = useState<"posts" | "reels">("posts");
   const viewerStart = useRef<HTMLElement>(null);
   useEffect(() => {
     if (openPost) viewerStart.current?.scrollIntoView({ block: "start" });
@@ -132,6 +133,24 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
   const [list, setList] = useState<"followers" | "following" | null>(null);
+  const { data: mutualFollowers = [] } = useQuery({
+    queryKey: ["profile-mutual-followers", userId, data?.profile.id],
+    enabled: !!data?.profile.id && data.profile.id !== userId,
+    queryFn: async () => {
+      const [mine, theirs] = await Promise.all([
+        supabase.from("follows").select("following_id").eq("follower_id", userId),
+        supabase.from("follows").select("follower_id").eq("following_id", data!.profile.id),
+      ]);
+      if (mine.error) throw mine.error;
+      if (theirs.error) throw theirs.error;
+      const mineIds = new Set((mine.data ?? []).map((row) => row.following_id));
+      const ids = (theirs.data ?? []).map((row) => row.follower_id).filter((id) => id !== userId && mineIds.has(id)).slice(0, 3);
+      if (!ids.length) return [];
+      const { data: people, error } = await supabase.from("profiles").select("id, username, display_name, avatar_url").in("id", ids);
+      if (error) throw error;
+      return ids.map((id) => people?.find((person) => person.id === id)).filter(Boolean);
+    },
+  });
 
   const { data: blocked } = useBlockedIds(userId);
   const { data: muted } = useMutedIds(userId);
@@ -182,6 +201,7 @@ function ProfilePage() {
   const locked = !isMe && !!profile.is_private && !data.amFollowing;
   const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
   const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
+  const visiblePosts = useMemo(() => profileTab === "reels" ? posts.filter((post) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "")) : posts, [posts, profileTab]);
 
   return (
     <div className="space-y-4">
@@ -224,6 +244,10 @@ function ProfilePage() {
           {!!profile.interests?.length && <div className="flex flex-wrap gap-2 pt-1">{profile.interests.map((i) => <span key={i} className="text-sm font-semibold text-primary">#{i}</span>)}</div>}
         </div>
 
+        {!isMe && mutualFollowers.length > 0 && <div className="flex items-center gap-3 py-1">
+          <div className="flex -space-x-3">{mutualFollowers.map((person) => person && <span key={person.id} className="rounded-full border-2 border-background"><UserAvatar profile={person} size={34} /></span>)}</div>
+          <p className="min-w-0 text-sm leading-tight text-muted-foreground">Followed by <span className="font-semibold text-foreground">{mutualFollowers[0]?.username}</span>{mutualFollowers.length > 1 ? `, ${mutualFollowers[1]?.username}` : ""}{mutualFollowers.length > 2 ? " and others" : ""}</p>
+        </div>}
         <div className="flex gap-2">
           {isMe ? (
             <>
@@ -244,22 +268,20 @@ function ProfilePage() {
       {isMe && <FollowRequests meId={userId} />}
       {!isBlocked && !locked && <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />}
 
-      {!isBlocked && !locked && <nav aria-label="Profile content" className="grid grid-cols-4 border-y border-border py-3">
-        <span aria-current="page" className="flex justify-center text-foreground"><Grid3X3 className="h-6 w-6" /></span>
-        <span className="flex justify-center text-muted-foreground"><Clapperboard className="h-6 w-6" /></span>
-        <span className="flex justify-center text-muted-foreground"><Repeat2 className="h-6 w-6" /></span>
-        <span className="flex justify-center text-muted-foreground"><UserRound className="h-6 w-6" /></span>
+      {!isBlocked && !locked && <nav aria-label="Profile content" className="grid grid-cols-2 border-y border-border">
+        <button type="button" aria-label="Posts" aria-pressed={profileTab === "posts"} onClick={() => setProfileTab("posts")} className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}><Grid3X3 className="h-6 w-6" /></button>
+        <button type="button" aria-label="Reels" aria-pressed={profileTab === "reels"} onClick={() => setProfileTab("reels")} className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}><Clapperboard className="h-6 w-6" /></button>
       </nav>}
 
       {!isBlocked && locked ? (
         <div className="py-10 text-center"><Lock className="mx-auto h-8 w-8" /><p className="mt-2 font-bold">This account is private</p><p className="text-sm text-muted-foreground">Follow to see their posts.</p></div>
       ) : isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
-      ) : posts.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">No posts yet.</p>
+      ) : visiblePosts.length === 0 ? (
+        <p className="py-10 text-center text-muted-foreground">{profileTab === "reels" ? "No Reels yet." : "No posts yet."}</p>
       ) : (
         <div className="grid grid-cols-3 gap-0.5">
-          {posts.map((p) => <button key={p.id} onClick={() => setOpenPost(p.id)}><GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} /></button>)}
+          {visiblePosts.map((p) => <button key={p.id} onClick={() => setOpenPost(p.id)}><GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} /></button>)}
         </div>
       )}
       {!isMe && !isBlocked && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
