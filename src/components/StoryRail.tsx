@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Pause, Play, Plus, Send, Trash2, X, BookmarkPlus, Vote, HelpCircle, MessageCircleQuestion } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useMediaUrl, type Profile } from "@/lib/atgram";
+import { useMediaUrl, type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
