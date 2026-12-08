@@ -115,5 +115,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 
 ## Core social implementation batch — private feed controls
 - [x] Added per-user post hiding without deleting or modifying the author's post. Hidden posts are excluded from the signed-in user's feed, including discovery fallback. Migration `0025_hidden_posts.sql` applies owner-only RLS and verifies that a user can hide only posts they are allowed to view.
-- [ ] Add a Hidden Posts management screen with unhide controls; apply migration `0025_hidden_posts.sql` and verify with multiple accounts, private profiles, blocked users and suspended accounts.
+- [x] Added a private Hidden Posts management screen with restore-to-feed controls and navigation links; migration `0025_hidden_posts.sql` must still be applied and verified with multiple accounts, private profiles, blocked users and suspended accounts.
 - [ ] Build/lint/test and Android/desktop verification remain outstanding; source commits are not a verified deployment.
