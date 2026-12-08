@@ -59,9 +59,14 @@ function GroupChat() {
 
   useEffect(() => {
     const channel = supabase.channel("group-chat-" + groupId)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_messages", filter: "conversation_id=eq." + groupId }, (payload) => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_messages", filter: "conversation_id=eq." + groupId }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const deletedId = (payload.old as any)?.id;
+          if (deletedId) qc.setQueryData<any[]>(key, (old = []) => old.filter((m) => m.id !== deletedId));
+          return;
+        }
         const message = payload.new as any;
-        qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === message.id) ? old : [...old, message]);
+        if (message?.id) qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === message.id) ? old : [...old, message]);
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_message_reads", filter: "conversation_id=eq." + groupId }, (payload) => {
         const receipt = payload.new as any;
