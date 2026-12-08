@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { REPORT_CATEGORIES } from "@/lib/atgram";
+import { REPORT_CATEGORIES } from "@/lib/atfun";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
