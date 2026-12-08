@@ -96,3 +96,12 @@ Move all persistent user-owned data to Supabase with RLS and storage policies. U
 
 
 Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inventory.md`. Security and reliability fixes include encrypted saved-account refresh tokens, validated media MIME types/extensions/size, and surfaced chat query/send errors. These changes are committed but not build-verified.
+
+## Additional native parity work committed — not yet build-verified
+
+- [x] Saved posts/bookmarks: per-user private saved-post records, save/unsave action and Saved Posts page. Database migration `0018_saved_posts.sql`.
+- [x] Post caption/text editing: owner-only edit dialog and database update policy. Migration `0019_post_edit.sql`.
+- [x] Groups & Communities: create public/private communities, discover accessible groups, join public groups, request private membership, cancel/leave, and approve requests as owner. Migration `0020_communities.sql`.
+- [x] Community discussions: public/member-readable discussion feed, active-member posting, and author/owner/admin/moderator deletion. Migration `0021_community_discussions.sql`.
+
+**Database gate:** Migrations `0018`–`0021` must be applied in order after the existing migrations. Community RLS uses security-definer helper functions to avoid recursive policy evaluation and protects the owner role from self-removal. Apply and verify in the connected Supabase project before treating these features as live.
