@@ -5,7 +5,7 @@ import { Home, Search, PlusSquare, MessageCircle, LogOut, Bookmark, Users, Shiel
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsStaff, useMe, useMyRestriction } from "@/lib/atgram";
+import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { ThemeToggle, useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
