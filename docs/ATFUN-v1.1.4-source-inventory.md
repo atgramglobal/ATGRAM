@@ -166,3 +166,8 @@ A checked item means its source implementation has been committed to GitHub, not
 ## Core social implementation batch — mention autocomplete
 - [x] Added debounced @username suggestions to the New Post caption composer, with selectable profile matches and insertion into the current caption.
 - [ ] Mention notification delivery, editing support, privacy controls and production verification remain open.
+
+
+## Story experience batch — timed photo progression
+- [x] Photo Stories automatically advance after five seconds, with a pause/resume control; video Stories continue advancing on playback completion.
+- [ ] Animated progress bar, configurable timing, interaction-aware pausing and mobile verification remain open.
