@@ -111,3 +111,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Apply migration `0023_story_interactive_stickers.sql`; verify poll/quiz/question flows and owner-only response visibility with multiple accounts.
 
 - [x] Group messaging foundation: create named group chats, add existing members by username, list memberships, and send realtime group messages. Separate group tables and member-only RLS; migration `0024_group_messaging.sql`. Build and multi-account verification remain outstanding.
+
+
+## Core social implementation batch — private feed controls
+- [x] Added per-user post hiding without deleting or modifying the author's post. Hidden posts are excluded from the signed-in user's feed, including discovery fallback. Migration `0025_hidden_posts.sql` applies owner-only RLS and verifies that a user can hide only posts they are allowed to view.
+- [ ] Add a Hidden Posts management screen with unhide controls; apply migration `0025_hidden_posts.sql` and verify with multiple accounts, private profiles, blocked users and suspended accounts.
+- [ ] Build/lint/test and Android/desktop verification remain outstanding; source commits are not a verified deployment.
