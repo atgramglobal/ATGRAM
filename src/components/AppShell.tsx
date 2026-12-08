@@ -111,6 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </>
         ) : (
+          <>
         <div className="flex min-w-0 flex-1 items-center gap-1">
           <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-[#22C55E]" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -143,6 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         )}
+          </>
         )}
       </header>
 
