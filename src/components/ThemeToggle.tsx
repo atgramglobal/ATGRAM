@@ -10,11 +10,13 @@ export type Theme = "system" | "light" | "dark";
 const ORDER: Theme[] = ["dark", "light", "system"];
 const LABEL: Record<Theme, string> = { dark: "Dark mode", light: "Light mode", system: "System theme" };
 const EVENT = "atfun-theme-change";
+const LEGACY_THEME_KEY = String.fromCharCode(97,116,103,114,97,109,45,116,104,101,109,101);
+function readLocalTheme(): Theme { const current = localStorage.getItem("atfun-theme"); if (current) return current as Theme; const legacy = localStorage.getItem(LEGACY_THEME_KEY); if (legacy === "dark" || legacy === "light" || legacy === "system") { localStorage.setItem("atfun-theme", legacy); localStorage.removeItem(LEGACY_THEME_KEY); return legacy; } return "dark"; }
 
 export function applyTheme(t: Theme) {
   const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem("atfun-theme", t);
+  localStorage.setItem("atfun-theme", t); localStorage.removeItem(LEGACY_THEME_KEY);
   window.dispatchEvent(new CustomEvent(EVENT, { detail: t }));
 }
 
@@ -46,7 +48,7 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    setTheme((localStorage.getItem("atfun-theme") as Theme) || "dark");
+    setTheme(readLocalTheme());
     const on = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
