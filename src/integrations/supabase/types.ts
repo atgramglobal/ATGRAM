@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      story_stickers: {
+        Row: { id: string; story_id: string; owner_id: string; kind: string; prompt: string; options: Json; correct_option: number | null; created_at: string }
+        Insert: { id?: string; story_id: string; owner_id: string; kind: string; prompt: string; options?: Json; correct_option?: number | null; created_at?: string }
+        Update: { id?: string; story_id?: string; owner_id?: string; kind?: string; prompt?: string; options?: Json; correct_option?: number | null; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "story_stickers_story_id_fkey"; columns: ["story_id"]; isOneToOne: false; referencedRelation: "stories"; referencedColumns: ["id"] },
+          { foreignKeyName: "story_stickers_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
+      story_sticker_responses: {
+        Row: { sticker_id: string; user_id: string; choice_index: number | null; answer: string | null; created_at: string }
+        Insert: { sticker_id: string; user_id: string; choice_index?: number | null; answer?: string | null; created_at?: string }
+        Update: { sticker_id?: string; user_id?: string; choice_index?: number | null; answer?: string | null; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "story_sticker_responses_sticker_id_fkey"; columns: ["sticker_id"]; isOneToOne: false; referencedRelation: "story_stickers"; referencedColumns: ["id"] },
+          { foreignKeyName: "story_sticker_responses_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
       story_highlights: {
         Row: { id: string; user_id: string; title: string; media_path: string; media_type: string; created_at: string }
         Insert: { id?: string; user_id: string; title: string; media_path: string; media_type: string; created_at?: string }
