@@ -117,3 +117,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [ ] Diagnose and resolve the underlying live Stories query error after its actual PostgREST message is observed; confirm required story migrations and relationship metadata are applied in the connected Supabase project.
 - [ ] Verify the screenshot corrections on a real Android device after Lovable sync.
 - [x] Stories loading resilience: fetch story rows and owner profiles separately so a stale/missing PostgREST foreign-key relationship cache does not take down the entire Stories rail; the Stories table and RLS migrations are still required.
+
+## Additional native social features
+
+- [x] Saved posts/bookmarks: private per-user saved-post records, owner-only RLS, post-visibility and suspension checks, save/unsave action on feed cards, and a Saved Posts page that respects block/mute visibility. Migration `0018_saved_posts.sql` must be applied before the feature works against Supabase.
+- [x] Post caption editing: owner-only edit dialog and database update policy; migration `0019_post_edit.sql` must be applied before edits are accepted by Supabase.
+- [ ] Verify migrations `0018`–`0019` in the connected Supabase project and run build/lint/Android checks.
