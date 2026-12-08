@@ -23,7 +23,7 @@ function ReelsPage() {
   });
   const { data: blocked, isLoading: blocksLoading, isError: blocksError, refetch: retryBlocks } = useBlockedIds(userId);
   const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
-  const videos = (data ?? []).filter((post) => post.post_type !== "text" && /\.(mp4|webm|mov)$/i.test(post.image_url ?? "") && !blocked?.has(post.user_id) && !muted?.has(post.user_id));
+  const videos = (data ?? []).filter((post) => post.post_type !== "text" && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") && !blocked?.has(post.user_id) && !muted?.has(post.user_id));
   const retry = () => { refetch(); retryBlocks(); retryMutes(); };
   if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Reels couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
