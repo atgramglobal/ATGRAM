@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Pause, Play, Plus, Send, Trash2, X } from "lucide-react";
+import { Camera, Pause, Play, Plus, Send, Trash2, X, BookmarkPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -70,6 +70,26 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     finally { setSendingReply(false); }
   }
 
+  async function saveHighlight() {
+    if (!story || story.user_id !== viewerId) return;
+    const title = window.prompt("Name this highlight (up to 30 characters):", story.caption?.slice(0, 30) || "Highlights")?.trim().slice(0, 30);
+    if (!title) return;
+    const destination = `${viewerId}/highlights/${crypto.randomUUID()}${story.media_type === "video" ? ".mp4" : ".jpg"}`;
+    try {
+      const { error: copyError } = await supabase.storage.from("media").copy(story.media_path, destination);
+      if (copyError) throw copyError;
+      const { error } = await supabase.from("story_highlights").insert({ user_id: viewerId, title, media_path: destination, media_type: story.media_type });
+      if (error) {
+        await supabase.storage.from("media").remove([destination]);
+        throw error;
+      }
+      await qc.invalidateQueries({ queryKey: ["story-highlights", viewerId] });
+      toast.success("Added to profile highlights");
+    } catch (error) {
+      toast.error((error as Error).message || "Could not save this highlight.");
+    }
+  }
+
   async function deleteStory() {
     if (!story || story.user_id !== viewerId || deleting) return;
     if (!window.confirm("Delete this story? This cannot be undone.")) return;
@@ -111,7 +131,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
       {story && <div className="relative flex h-full w-full flex-col items-center justify-center">
         <div className="absolute left-3 right-3 top-4 z-10 flex gap-1">{stories.map((s, i) => <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35"><span className={`block h-full rounded-full ${i <= index ? "bg-white" : "bg-transparent"}`} /></span>)}</div>
         <div className="absolute left-4 top-8 z-10 flex items-center gap-2">{story.profiles && <UserAvatar profile={story.profiles} size={34} />}<span className="font-bold">{story.profiles?.username ?? "member"}</span><span className="text-xs text-white/70">{new Date(story.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
-        {story.user_id === viewerId && <Button variant="ghost" size="icon" className="absolute right-14 top-7 z-10 text-white hover:bg-white/15" onClick={() => void deleteStory()} disabled={deleting} aria-label="Delete this story"><Trash2 className="h-5 w-5" /></Button>}
+        {story.user_id === viewerId && <><Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => void saveHighlight()} aria-label="Add story to highlights"><BookmarkPlus className="h-5 w-5" /></Button><Button variant="ghost" size="icon" className="absolute right-14 top-7 z-10 text-white hover:bg-white/15" onClick={() => void deleteStory()} disabled={deleting} aria-label="Delete this story"><Trash2 className="h-5 w-5" /></Button></>}
         {story.media_type === "video" && <Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} aria-label={videoPaused ? "Resume story video" : "Pause story video"}>{videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>}
         <Button variant="ghost" size="icon" className="absolute right-3 top-7 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
         {media && (story.media_type === "video" ? <video ref={videoRef} key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
