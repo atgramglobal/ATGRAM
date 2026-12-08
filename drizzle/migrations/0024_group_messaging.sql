@@ -70,3 +70,17 @@ CREATE POLICY "Members send group messages" ON public.group_messages
     sender_id = auth.uid() AND NOT public.is_suspended(auth.uid())
     AND EXISTS (SELECT 1 FROM public.group_members gm WHERE gm.conversation_id = conversation_id AND gm.user_id = auth.uid())
   );
+
+-- Ensure group messages are published for the existing Supabase realtime client.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime'
+         AND schemaname = 'public'
+         AND tablename = 'group_messages'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.group_messages;
+  END IF;
+END $$;
