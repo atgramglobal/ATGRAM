@@ -1,4 +1,4 @@
-import { useMediaUrl, type Profile } from "@/lib/atgram";
+import { useMediaUrl, type Profile } from "@/lib/atfun";
 import { useOnlineStatus } from "@/lib/presence";
 import { cn } from "@/lib/utils";
 
