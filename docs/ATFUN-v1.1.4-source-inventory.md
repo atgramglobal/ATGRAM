@@ -70,7 +70,8 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 - [x] Native Stories rail, media upload, 24-hour row expiry, multiple-story navigation, view receipts and reactions committed in source.
 - [x] Native vertical Reels route and navigation committed in source.
 - [ ] Complete remaining story interactions: share/re-share, highlights and interactive stickers.
-- [ ] Complete Reels discovery tabs, sound pages, remix/duet, creator studio, publishing and analytics.
+- [x] Reels discovery tabs (For You, Following, Popular, Latest) and creator/caption search.
+- [ ] Complete sound pages, remix/duet, creator studio, publishing and analytics.
 - [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
 - [ ] Apply and verify all database migrations in the Lovable/Supabase project.
 - [ ] Run build, lint, automated tests, RLS tests and Android/desktop end-to-end checks before declaring production readiness.
