@@ -51,7 +51,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const [reacting, setReacting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [videoPaused, setVideoPaused] = useState(false);\n  const [photoPaused, setPhotoPaused] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);\n  const onChangeRef = useRef(onChange);\n  const onCloseRef = useRef(onClose);\n\n  useEffect(() => { onChangeRef.current = onChange; onCloseRef.current = onClose; }, [onChange, onClose]);
 
   useEffect(() => {
     if (!story) return;
@@ -84,7 +84,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
       else onClose();
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [story?.id, story?.media_type, photoPaused, index, stories.length, onChange, onClose]);
+  }, [story?.id, story?.media_type, photoPaused, index, stories.length]);
 
   async function sendReply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
