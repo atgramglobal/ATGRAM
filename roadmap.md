@@ -235,3 +235,8 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Search filters the currently loaded conversation messages as the user types, shows the match count, and reports when no messages match.
 - [ ] Add server-side paginated search for very large conversations; current search covers the messages already loaded by the chat query.
 - [ ] Verify keyboard/mobile usability and build output.
+
+## Group chat list improvements
+- [x] Group chat list now shows the latest available message preview, distinguishes messages sent by the signed-in user, displays the latest activity date, and sorts conversations by recent activity.
+- [x] Recent-message lookup is bounded to 200 rows across the member's groups and refreshes every 30 seconds to avoid unbounded message-history downloads.
+- [ ] Verify the preview query against the live group-message RLS policies and confirm the list refreshes correctly after sending and receiving messages. Build/lint and Android checks remain outstanding.
