@@ -249,3 +249,4 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] The active photo segment pauses and resumes with the existing photo pause control.
 - [ ] Video segment progress remains a static active indicator; wire it to actual video playback time in a follow-up.
 - [ ] Build/lint/test and Android verification remain outstanding; source changes are committed but not preview-verified.
+- [x] Video Story progress now follows the video's actual playback position and reaches completion when playback ends; pausing playback naturally pauses progress updates.
