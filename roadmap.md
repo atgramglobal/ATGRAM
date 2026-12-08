@@ -243,3 +243,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 
 - [x] Group chat list now calculates per-member unread counts from recent group messages and the signed-in member's own read receipts; unread counts appear as badges and are capped visually at 99+.
 - [ ] Unread badges currently cover the bounded recent-message window (up to 200 messages across the user's groups); validate against live RLS and consider a server-side unread-count function for exact totals at scale. Build/lint and multi-account verification remain outstanding.
+
+## Story viewer polish — timed progress
+- [x] Added a segmented progress indicator to the full-screen Story viewer; completed photo Stories fill their segment and the active photo segment animates over the five-second display interval.
+- [x] The active photo segment pauses and resumes with the existing photo pause control.
+- [ ] Video segment progress remains a static active indicator; wire it to actual video playback time in a follow-up.
+- [ ] Build/lint/test and Android verification remain outstanding; source changes are committed but not preview-verified.
