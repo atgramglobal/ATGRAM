@@ -91,7 +91,8 @@ function Feed() {
           <Button asChild variant="pop" className="mt-5"><Link to="/new">Create a post</Link></Button>
         </div>
       )}
-      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}\n      {hasNextPage && <div className="flex justify-center py-5"><Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>{isFetchingNextPage ? "Loading…" : "Load more posts"}</Button></div>}
+      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}
+      {hasNextPage && <div className="flex justify-center py-5"><Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>{isFetchingNextPage ? "Loading…" : "Load more posts"}</Button></div>}
     </div>
   );
 }
