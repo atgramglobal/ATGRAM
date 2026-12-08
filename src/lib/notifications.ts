@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "./atgram";
+import type { Profile } from "./atfun";
 
 export type Activity = {
   event_id: string;
