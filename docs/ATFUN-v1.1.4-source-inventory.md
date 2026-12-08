@@ -199,3 +199,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Opening a group marks incoming messages as read; outgoing messages show how many other members have seen them.
 - [x] Realtime receipt updates and duplicate-safe inserts.
 - [ ] Apply migration `0029_group_message_reads.sql` and verify multi-account, multi-device, privacy and realtime behaviour. Build/device checks remain outstanding.
+
+
+## Group messaging batch — emoji reactions
+- [x] Six emoji reactions on group messages, toggle per member, reaction counts and own-reaction highlighting.
+- [x] Database RLS limits reactions to group members, each member controls only their own reactions, suspended users are blocked, and duplicate reactions are constrained. Realtime publication included in migration `0030_group_message_reactions.sql`.
+- [ ] Apply migration `0030_group_message_reactions.sql` and test privacy, concurrent taps and realtime behaviour. Build/device checks remain outstanding.
