@@ -2,7 +2,7 @@
 
 ## Source and migration rule
 
-Reference source: `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` (2.36 MB, 10,740 lines, 91 script tags, approximately 758 delegated action identifiers). It is a standalone browser prototype, not the production app backend. Its local accounts, founder checks, localStorage/IndexedDB records, simulated service panels, and preview-only API connection screens are not production authorization or cloud data.
+Reference source: `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` (2.36 MB, 10,740 lines, 91 script tags, 743 delegated action occurrences across 526 distinct `data-a` action names). It is a standalone browser prototype, not the production app backend. Its local accounts, founder checks, localStorage/IndexedDB records, simulated service panels, and preview-only API connection screens are not production authorization or cloud data.
 
 **Do not replace the Lovable app with this HTML, embed it as an iframe, copy its local authentication, or trust its client-side founder/admin checks.** Rebuild the user-facing capabilities as native React routes/components using the existing ATFUN Supabase authentication, private media storage, database RLS, validated server functions, and staff-role checks. Preserve existing production features and user data. Do not create a second account system or duplicate social database.
 
