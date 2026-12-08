@@ -1,0 +1,80 @@
+# ATFUN v1.1.4 source feature inventory
+
+This inventory was checked against the uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` source (2,360,068 bytes; 10,740 lines; 91 script tags). The file contains 288 distinct static/dynamic screen headings after extraction and 526 distinct delegated `data-a` action names. These are source inventory counts, not counts of production-ready features.
+
+## Porting rule
+
+Every user-facing screen, workflow, control, and meaningful action from the source must be mapped to a native ATFUN implementation or explicitly documented as unavailable pending a lawful provider, backend dependency, or security review. No feature should be silently dropped. The source file is a browser prototype: localStorage/IndexedDB, simulated service calls, local draft records, client-side founder checks, and mock payment/diagnostic states must not be mistaken for production services. Preserve the existing React/Supabase account system, data, access rules, and staff authorization.
+
+## Feature families to preserve
+
+### 1. Social network and profiles
+- Feed, post publishing, photo/video/text posts, multi-media, captions, hashtags, mentions, music credit, location, sharing, downloads, edit/delete, reposts, saved posts, ranking/filter controls, activity counts.
+- Explore people, creators, posts, hashtags, and trending content.
+- Profile editing, avatar and cover tools/cropping, profile themes/layouts, profile music/intro, interests, creator storefront, follower/following lists, follow requests, blocking, muting, private profiles, sub-profiles, account directory and account switching.
+- Profile post grid and immersive viewer, Story highlights, saved content and recently deleted/recovery.
+
+### 2. Stories
+- Photo, video and text stories; captions; 24-hour expiry; grouped story circles; segmented progress; previous/next; pause/resume; viewer receipts/list; reactions; replies; resharing; highlights.
+- Interactive stickers: polls, quizzes, questions and other prompts.
+- Owner controls for deletion and story management.
+
+### 3. Reels and entertainment
+- Vertical Reels feed; For You, Following, Popular and Latest discovery; creator search; sound discovery and trending audio.
+- Playback controls, tap-to-pause, double-tap like, comments, save, repost, share, optional auto-scroll.
+- Reels Creator Studio, cover frame selection, drafts, publishing tools and insights.
+- Remix/Duet studio, music, LIVE TV and World Radio. Streaming/catalog playback requires lawful, supported providers and licensing.
+
+### 4. Messaging and communication
+- Direct messages and group chats; invitations; voice notes/messages; photos, video, attachments, shared links/files; reactions; read receipts; typing/presence.
+- Conversation search, message forwarding, drafts, retry/outbox reliability, notification preferences, privacy controls and optional encryption workflows.
+- Public channels/broadcasts and event discussion rooms.
+
+### 5. Groups and communities
+- Public and private groups, community pages, member roles, invitations and membership requests.
+- Group rules/governance, announcements, polls, events, attendance, member contributions, activity and participation insights.
+- Group files/media, voice and event discussion, moderation and temporary access restrictions.
+
+### 6. Events and tickets
+- Event discovery/categories, personal and hosted events, calendar and reminders, RSVP, guest management, capacity, ticket registration, QR check-in, event maps/directions, event memories/gallery, analytics and rescheduling.
+
+### 7. Marketplace, services and business
+- Shopping catalogue, product categories/search, seller registration and shops, product drafts, cart, orders/history, delivery/fulfilment and buyer/seller support.
+- Services directory/listings, service requests, saved services, business pages, business identity and public business information.
+- Advertising center, campaign drafts/planner and promotions. Real payment processing, ads delivery and transactions require provider credentials, server-side validation, verified webhooks, refunds/disputes and compliance.
+
+### 8. Jobs, education and productivity
+- Jobs/careers, opportunity listings, career readiness, applications, skills profiles and opportunity tracking.
+- Learning paths, lessons, classrooms/courses, assignments, practice assessments/exams, study planner, learning records and certificate drafts.
+- Digital office, projects/tasks, documents, Word/Excel/PowerPoint tools, invoices and collaboration workspaces.
+
+### 9. Knowledge, utilities and global content
+- Language and translation, dictionary, Bible/Qur'an and religious libraries, world data/statistics, weather, sports, news, games, music, radio and TV.
+- News must be source-attributed; sports/weather/data must use reliable current providers; scripture and licensed media require vetted sources and appropriate permissions.
+
+### 10. Support, safety, privacy and account controls
+- Customer support/help center, support requests/tickets, FAQs, reports, appeals, account recovery and safety center.
+- Moderation queue, moderator permissions, warnings/restrictions, suspended/blocked/muted account views, incident register and local case register.
+- Account verification/identity center, privacy/consent, device/session security, trusted browser, emergency account protection, notification preferences, data export/deletion and backup/restore.
+- Accessibility: high contrast, text size/spacing, underline links, large touch targets, reduced motion, screen shield, offline mode and data saver.
+
+### 11. Platform operations and administration
+- Founder/staff command centers, feature management/flags, premium entitlements, approved configuration changes, audit history, command history/queue, system health, runtime error recovery, integration inspector/readiness, backend health, deployment/launch gates, pre-release and production governance.
+- Rebuild privileged actions using server-side staff roles, explicit authorization, audit logs and safe deployment controls. Never trust prototype browser-side founder flags.
+
+## Porting and acceptance tracker
+
+- [x] Source file reopened and feature families inventoried.
+- [x] Existing production app audited at a high level; existing auth, profiles, feed, posts, comments, follows, DMs, notifications, presence, sub-profiles, moderation and AI are to be reused.
+- [x] Native immersive profile post viewer committed.
+- [x] Native Stories rail, media upload, 24-hour row expiry, multiple-story navigation, view receipts and reactions committed in source.
+- [x] Native vertical Reels route and navigation committed in source.
+- [ ] Complete all remaining story interactions: replies, share/re-share, highlights and interactive stickers.
+- [ ] Complete Reels discovery tabs, sound pages, remix/duet, creator studio, publishing and analytics.
+- [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
+- [ ] Apply and verify all database migrations in the Lovable/Supabase project.
+- [ ] Run build, lint, automated tests, RLS tests and Android/desktop end-to-end checks before declaring production readiness.
+
+## Important status
+
+A checked item means its source implementation has been committed to GitHub, not necessarily deployed or production-verified. No build or end-to-end test result is implied by this inventory. Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied through the project's database migration process before the new story functions are available against the live database.
