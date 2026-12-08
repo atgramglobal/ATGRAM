@@ -64,7 +64,7 @@ function GroupChat() {
     const alreadyRead = new Set((reads.data ?? []).filter((r: any) => r.user_id === userId).map((r: any) => r.message_id));
     const incoming = messages.data.filter((m: any) => m.sender_id !== userId && !alreadyRead.has(m.id));
     if (!incoming.length) return;
-    void db.from("group_message_reads").insert(incoming.map((m: any) => ({ message_id: m.id, conversation_id: groupId, user_id: userId })))
+    void db.from("group_message_reads").upsert(incoming.map((m: any) => ({ message_id: m.id, conversation_id: groupId, user_id: userId })), { onConflict: "message_id,user_id", ignoreDuplicates: true })
       .then(({ error }: { error: any }) => { if (!error) void qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] }); });
   }, [messages.data, reads.data, userId, groupId, db, qc]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
