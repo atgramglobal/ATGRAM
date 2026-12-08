@@ -51,7 +51,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.accept_follow_request(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.accept_follow_request(uuid) TO authenticated;
 
--- ATFUN AI saved conversations
+-- ATGRAM AI saved conversations
 CREATE TABLE public.ai_conversations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
