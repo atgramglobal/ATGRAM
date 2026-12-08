@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
+import { RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({ meta: [{ title: "Home — ATFUN" }, { name: "description", content: "Your ATFUN feed." }, { property: "og:title", content: "Home — ATFUN" }, { property: "og:description", content: "Your ATFUN feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -18,6 +19,7 @@ function Feed() {
   const {
     data,
     isLoading,
+    isRefetching,
     isError,
     refetch,
     fetchNextPage,
@@ -68,12 +70,13 @@ function Feed() {
   const posts = pages.flatMap((page) => page.posts).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
   const discover = pages[0]?.discover ?? false;
 
-  const retry = () => { refetch(); retryBlocks(); retryMutes(); };
+  const retry = () => { void refetch(); void retryBlocks(); void retryMutes(); };
   if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your feed couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
     <div className="space-y-0 md:space-y-6">
+      <div className="flex items-center justify-between px-3 py-2 md:px-0"><h1 className="text-xl font-extrabold">Home</h1><Button type="button" variant="outline" size="sm" onClick={() => void refetch()} disabled={isRefetching} aria-label="Refresh home feed"><RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />{isRefetching ? "Refreshing…" : "Refresh"}</Button></div>
       <StoryRail userId={userId} />
       <SuggestedPeople userId={userId} />
       {discover && posts.length > 0 && (
