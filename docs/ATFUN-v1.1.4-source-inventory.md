@@ -100,3 +100,10 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Chat reliability correction: profile/message query failures now surface with retry; failed sends preserve the draft, duplicate sends are guarded, and self-messaging is disabled.
 
 - [x] Story video pause/resume: full-screen video stories now have an explicit accessible pause/resume control and can also be toggled by tapping the video.
+
+## Screenshot-matched mobile home shell
+
+- [x] Mobile top bar uses the supplied layout: Menu toggle, ATFUN logo, Search, Settings and Sign out; the menu exposes secondary destinations, account switching and theme controls.
+- [x] Seven fixed bottom tabs match the screenshot order exactly: Home, Reels, Create, Messages, ATFUN AI, Notifications and Profile.
+- [x] Mobile feed uses the full viewport width; photo/video posts are media-first with the action row and likes before the author details, on a dark navy surface.
+- [ ] Visual verification on Android at narrow and wide phone widths; confirm no header or bottom-tab overflow and verify all navigation destinations.
