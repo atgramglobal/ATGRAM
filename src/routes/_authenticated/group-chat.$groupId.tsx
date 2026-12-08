@@ -28,6 +28,11 @@ function GroupChat() {
   const [inviteUsername, setInviteUsername] = useState("");
   const [memberBusy, setMemberBusy] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
+  const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
+  const typingChannel = useRef<any>(null);
+  const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingExpiryTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const lastTypingSent = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["group-messages", groupId];
   const group = useQuery({ queryKey: ["group", groupId], queryFn: async () => {
@@ -74,8 +79,33 @@ function GroupChat() {
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "group_message_reactions", filter: "conversation_id=eq." + groupId }, () => {
         void qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
-      }).subscribe();
-    return () => { void supabase.removeChannel(channel); };
+      })
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        const senderId = payload?.userId as string | undefined;
+        if (!senderId || senderId === userId) return;
+        const previous = typingExpiryTimers.current.get(senderId);
+        if (previous) clearTimeout(previous);
+        if (payload?.isTyping) {
+          setTypingUserIds((current) => current.includes(senderId) ? current : [...current, senderId]);
+          const expiry = setTimeout(() => {
+            setTypingUserIds((current) => current.filter((id) => id !== senderId));
+            typingExpiryTimers.current.delete(senderId);
+          }, 2400);
+          typingExpiryTimers.current.set(senderId, expiry);
+        } else {
+          setTypingUserIds((current) => current.filter((id) => id !== senderId));
+          typingExpiryTimers.current.delete(senderId);
+        }
+      }).subscribe((status) => {
+        if (status === "SUBSCRIBED") typingChannel.current = channel;
+      });
+    return () => {
+      typingChannel.current = null;
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      typingExpiryTimers.current.forEach((timer) => clearTimeout(timer));
+      typingExpiryTimers.current.clear();
+      void supabase.removeChannel(channel);
+    };
   }, [groupId, qc]);
   useEffect(() => {
     if (!messages.data?.length) return;
@@ -87,6 +117,27 @@ function GroupChat() {
   }, [messages.data, reads.data, userId, groupId, db, qc]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
 
+  function publishTyping(isTyping: boolean) {
+    const channel = typingChannel.current;
+    if (!channel) return;
+    const now = Date.now();
+    if (isTyping && now - lastTypingSent.current < 700) return;
+    lastTypingSent.current = now;
+    void channel.send({ type: "broadcast", event: "typing", payload: { userId, isTyping } });
+  }
+
+  function handleBodyChange(value: string) {
+    setBody(value);
+    if (value.trim()) {
+      publishTyping(true);
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      typingStopTimer.current = setTimeout(() => publishTyping(false), 1800);
+    } else {
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      publishTyping(false);
+    }
+  }
+
   async function send(e: React.FormEvent) {
     e.preventDefault(); const text = body.trim();
     if (!text || sending) return;
@@ -94,7 +145,7 @@ function GroupChat() {
     try {
       const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: text, reply_to_message_id: replyingTo?.id ?? null }).select().single();
       if (error) throw error;
-      setBody(""); setReplyingTo(null); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
+      setBody(""); setReplyingTo(null); if (typingStopTimer.current) clearTimeout(typingStopTimer.current); publishTyping(false); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
     finally { setSending(false); }
   }
@@ -204,9 +255,10 @@ function GroupChat() {
           </div>
         </div></div>;
       })}
+      {typingUserIds.length > 0 && <p className="px-2 text-xs italic text-muted-foreground">{typingUserIds.map((id) => members.data?.find((member: any) => member.user_id === id)?.profile?.username ?? "Someone").map((name) => "@" + name).join(", ")} {typingUserIds.length === 1 ? "is" : "are"} typing…</p>}
       <div ref={bottom}/>
     </div>
     {replyingTo && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs"><div className="min-w-0 flex-1"><span className="font-semibold">Replying to message</span><p className="truncate text-muted-foreground">{replyingTo.body}</p></div><button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply"><X className="h-4 w-4"/></button></div>}
-    <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
+    <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => handleBodyChange(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
   </div>;
 }
