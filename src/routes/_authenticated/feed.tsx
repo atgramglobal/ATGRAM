@@ -43,7 +43,7 @@ function Feed() {
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-0 md:space-y-6">
       <StoryRail userId={userId} />
       <SuggestedPeople userId={userId} />
       {data?.discover && posts.length > 0 && (
