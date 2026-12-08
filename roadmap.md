@@ -78,3 +78,6 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Direct-message reliability: surface query errors with retry and preserve unsent text when sending fails.
 
 - [x] Reels discovery controls: For You, Following, Popular and Latest tabs plus creator/caption search with block/mute filtering.
+
+
+- [x] Story owner management: added a delete control to the full-screen Story viewer, restricted to the owner; deletes the database row and attempts media-object cleanup. Committed in `2e0749e` (not yet build-verified).
