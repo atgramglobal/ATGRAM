@@ -84,6 +84,15 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   }, []);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (pageHidden && video && !video.paused) {
+      resumeVideoOnVisible.current = true;
+      video.pause();
+      setVideoPaused(true);
+    }
+  }, [pageHidden, story?.id, media]);
+
+  useEffect(() => {
     if (!story) return;
     let active = true;
     setMyReaction(null);
