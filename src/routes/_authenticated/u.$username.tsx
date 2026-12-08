@@ -293,8 +293,8 @@ function ProfilePage() {
       <Dialog open={openPost !== null} onOpenChange={(open) => { if (!open) setOpenPost(null); }}>
         <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 sm:rounded-none">
           <DialogTitle className="sr-only">Profile posts</DialogTitle>
-          <div className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
-            {visiblePosts.map((post) => <section key={post.id} ref={post.id === openPost ? viewerStart : undefined} className="flex min-h-full snap-start items-center justify-center"><PostCard post={post} meId={userId} immersive /></section>)}
+          <div ref={viewerScroller} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none]">
+            {visiblePosts.map((post) => <section key={post.id} className="h-full min-h-full w-full snap-start snap-always overflow-y-auto overscroll-y-contain"><PostCard post={post} meId={userId} immersive /></section>)}
           </div>
         </DialogContent>
       </Dialog>
