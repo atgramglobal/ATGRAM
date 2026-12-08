@@ -211,3 +211,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Reply to a group message, preview the selected parent, cancel before sending, and display the parent excerpt with the reply.
 - [x] Trigger rejects reply targets from another group conversation; parent deletion safely clears reply references. Migration `0031_group_message_replies.sql`.
 - [ ] Apply migration `0031_group_message_replies.sql` and verify cross-group isolation, parent deletion and realtime. Build/device checks remain outstanding.
+
+
+## Chats hub navigation
+- [x] Bottom navigation now labels the destination CHATS; desktop navigation label is Chats.
+- [x] Shared Chats section navigation provides Messages, Private Groups, Public Groups, Public Channels and Call across inbox, private group list and communities.
+- [x] Existing private group chats and community groups are linked from the appropriate tabs.
+- [x] Public Channels and Calls have explicit placeholder destinations; they are not yet active broadcast or calling services.
+- [ ] Build native channel subscriptions/broadcasts/moderation and calling workflows after supported providers are selected. Separate public from private communities in the public-group listing; perform Android/desktop verification.
