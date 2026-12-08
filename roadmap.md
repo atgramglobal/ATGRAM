@@ -151,3 +151,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Apply migration `0026_mention_notifications.sql` and verify mention delivery, private-profile visibility, duplicate tags, blocked accounts, and mark-read behaviour with two accounts. Build/lint/end-to-end checks remain outstanding.
 
 - [x] Added the same @username autocomplete to the Edit Post dialog, matching the New Post composer (up to six profile suggestions, debounced lookup, exact username insertion).
+
+
+## Social privacy batch — mention notification controls
+- [x] Added a profile preference for who may trigger @mention notifications: everyone, people the member follows, or nobody. Existing accounts default to everyone.
+- [x] Enforced the preference inside the SECURITY INVOKER notification activity function, not just in client UI; followers-only checks whether the author follows the mentioned member.
+- [x] Corrected the PostgreSQL regex-match array alias in both mention notification migrations.
+- [ ] Apply migrations `0026_mention_notifications.sql` and `0027_mention_privacy.sql` in order, then test all three choices with multiple accounts, including private profiles, blocked users and existing unread markers. Build/lint and Android checks remain outstanding.
