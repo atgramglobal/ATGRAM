@@ -178,3 +178,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added six supported emoji reactions to group messages (👍 ❤️ 😂 😮 😢 🎉), with per-member toggling, aggregate counts, and a visible indication when the current member reacted.
 - [x] Added member-only read access, self-only reaction creation/removal, suspended-account protection, unique message/member/emoji constraint, and realtime publication. Migration `0030_group_message_reactions.sql`.
 - [ ] Apply migration `0030_group_message_reactions.sql`; test reaction visibility, membership removal, duplicate/racing taps, and realtime updates with multiple accounts. Build/lint and Android checks remain outstanding.
+
+
+## Group messaging batch — threaded replies
+- [x] Added reply-to links for group messages, a quoted parent preview in the message bubble, and a reply composer banner with cancel action.
+- [x] Database enforces that a reply target belongs to the same group conversation; deleting a parent clears the reply reference. Migration `0031_group_message_replies.sql`.
+- [ ] Apply migration `0031_group_message_replies.sql`; test replies across members, parent deletion, realtime delivery and cross-group rejection. Build/lint and Android checks remain outstanding.
