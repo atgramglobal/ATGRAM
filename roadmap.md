@@ -172,3 +172,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Group chats mark incoming messages read when opened and display the number of other members who have seen each message sent by the current user.
 - [x] Receipt changes are delivered over Supabase Realtime; duplicate receipt attempts are ignored safely.
 - [ ] Apply migration `0029_group_message_reads.sql`; test receipt privacy, group membership changes, multi-device races and realtime updates with multiple accounts. Build/lint and Android verification remain outstanding.
+
+
+## Group messaging batch — emoji reactions
+- [x] Added six supported emoji reactions to group messages (👍 ❤️ 😂 😮 😢 🎉), with per-member toggling, aggregate counts, and a visible indication when the current member reacted.
+- [x] Added member-only read access, self-only reaction creation/removal, suspended-account protection, unique message/member/emoji constraint, and realtime publication. Migration `0030_group_message_reactions.sql`.
+- [ ] Apply migration `0030_group_message_reactions.sql`; test reaction visibility, membership removal, duplicate/racing taps, and realtime updates with multiple accounts. Build/lint and Android checks remain outstanding.
