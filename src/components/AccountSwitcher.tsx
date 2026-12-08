@@ -64,7 +64,7 @@ export function AccountSwitcher({ meId, username, className, withLabel }: { meId
                   {a.id === meId && <Check className="ml-auto h-4 w-4 text-primary" aria-label="Current account" />}
                 </button>
                 {a.id !== meId && (
-                  <Button variant="ghost" size="icon" aria-label={`Remove @${a.username} from this device`} onClick={async () => { await forgetAccount(a.id); setList(await readVault()); }}><X className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" aria-label={`Remove @${a.username} from this device`} onClick={async () => { try { await forgetAccount(a.id); setList(await readVault()); } catch (error) { toast.error((error as Error).message || "Could not remove this saved account."); } }}><X className="h-4 w-4" /></Button>
                 )}
               </li>
             ))}
