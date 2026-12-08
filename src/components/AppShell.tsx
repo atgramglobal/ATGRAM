@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
-    forgetAccount(userId);
+    await forgetAccount(userId);
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
