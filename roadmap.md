@@ -124,3 +124,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Explore accepts a hashtag search parameter and returns matching posts, while retaining existing people search and location filtering.
 - [ ] Improve hashtag matching for punctuation/Unicode variants and add pagination/trending hashtag pages; verify search behavior against production Postgres data.
 - [ ] Build, lint, automated tests and Android/desktop verification remain outstanding.
+
+
+## Core social implementation batch — feed pagination and mentions
+- [x] Home feed now loads posts in 25-item pages with an explicit Load more control, preserving followed-feed and discovery modes, hidden-post filtering, and blocked/muted-account filtering.
+- [x] Post-caption @mentions are clickable links to the referenced ATFUN profile; hashtag links remain available.
+- [ ] Add database-backed mention notifications, autocomplete when composing/editing captions, mention privacy controls, and stronger Unicode/username parsing.
+- [ ] Verify pagination with large feeds, empty followed feeds, hidden posts, deleted posts and blocked/muted users; build/lint/test and Android/desktop checks remain outstanding.
