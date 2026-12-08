@@ -134,9 +134,29 @@ export function StoryRail({ userId }: { userId: string }) {
   const { data: stories = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ["stories", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("stories").select("*, profiles!stories_user_id_fkey(*)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as unknown as Story[];
+      // Fetch stories and profiles separately so a missing/stale PostgREST
+      // relationship cache cannot break the entire Stories rail.
+      const { data: rows, error: storyError } = await supabase
+        .from("stories")
+        .select("id, user_id, media_path, media_type, caption, created_at, expires_at")
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: true });
+      if (storyError) throw storyError;
+      const storyRows = rows ?? [];
+      const ownerIds = [...new Set(storyRows.map((story) => story.user_id))];
+      let profilesById = new Map<string, Profile>();
+      if (ownerIds.length > 0) {
+        const { data: profiles, error: profileError } = await supabase
+          .from("profiles")
+          .select("*")
+          .in("id", ownerIds);
+        if (profileError) throw profileError;
+        profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile as Profile]));
+      }
+      return storyRows.map((story) => ({
+        ...story,
+        profiles: profilesById.get(story.user_id) ?? null,
+      })) as Story[];
     },
     refetchInterval: 60_000,
   });
