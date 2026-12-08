@@ -20,6 +20,15 @@ export type Database = {
         Update: { id?: string; user_id?: string; media_path?: string; media_type?: string; caption?: string | null; created_at?: string; expires_at?: string }
         Relationships: [{ foreignKeyName: "stories_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
       },
+      story_replies: {
+        Row: { id: string; story_id: string; sender_id: string; body: string; created_at: string }
+        Insert: { id?: string; story_id: string; sender_id: string; body: string; created_at?: string }
+        Update: { id?: string; story_id?: string; sender_id?: string; body?: string; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "story_replies_story_id_fkey"; columns: ["story_id"]; isOneToOne: false; referencedRelation: "stories"; referencedColumns: ["id"] },
+          { foreignKeyName: "story_replies_sender_id_fkey"; columns: ["sender_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
       story_views: {
         Row: { story_id: string; viewer_id: string; viewed_at: string }
         Insert: { story_id: string; viewer_id: string; viewed_at?: string }
