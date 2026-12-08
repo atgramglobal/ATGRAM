@@ -29,7 +29,8 @@ function Settings() {
   const [website, setWebsite] = useState("");
   const [interests, setInterests] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
-  const [showActivity, setShowActivity] = useState(true);\n  const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">("everyone");
+  const [showActivity, setShowActivity] = useState(true);
+  const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">("everyone");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -41,7 +42,8 @@ function Settings() {
     setWebsite(me.website ?? "");
     setInterests((me.interests ?? []).join(", "));
     setIsPrivate(!!me.is_private);
-    setShowActivity(me.show_activity_status !== false);\n    setMentionPrivacy(me.mention_privacy ?? "everyone");
+    setShowActivity(me.show_activity_status !== false);
+    setMentionPrivacy(me.mention_privacy ?? "everyone");
   }, [me]);
 
   async function changeImage(file: File, field: "avatar_url" | "cover_url") {
