@@ -29,7 +29,7 @@ function Index() {
   return (
     <div className="min-h-screen overflow-hidden bg-welcome">
       <header className="flex items-center justify-between px-5 py-5 md:px-12">
-        <span className="flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATFUN</span></span>
+        <span className="flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-12 w-auto max-w-[150px] object-contain" width={150} height={84} /></span>
         <Button asChild variant="popOutline" size="sm">
           <Link to={signedIn ? "/feed" : "/auth"}>{signedIn ? "Open app" : "Log in"}</Link>
         </Button>
