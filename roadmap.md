@@ -229,3 +229,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added ephemeral Supabase Realtime broadcast typing events in group chats; no message content or typing history is stored in the database.
 - [x] Shows the usernames of active typers and automatically clears the indicator after typing stops or the user leaves the chat.
 - [ ] Verify broadcast permissions/connectivity, multiple simultaneous typers, reconnect behaviour and Android layout; build and multi-account testing remain outstanding.
+
+## Group messaging batch — message search
+- [x] Added an in-chat search control to group conversations.
+- [x] Search filters the currently loaded conversation messages as the user types, shows the match count, and reports when no messages match.
+- [ ] Add server-side paginated search for very large conversations; current search covers the messages already loaded by the chat query.
+- [ ] Verify keyboard/mobile usability and build output.
