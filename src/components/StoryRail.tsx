@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Pause, Play, Plus, Send, Trash2, X, BookmarkPlus } from "lucide-react";
+import { Camera, Pause, Play, Plus, Send, Trash2, X, BookmarkPlus, Vote, HelpCircle, MessageCircleQuestion } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -8,6 +8,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
+type StorySticker = { id: string; story_id: string; owner_id: string; kind: "poll" | "quiz" | "question"; prompt: string; options: string[]; correct_option: number | null };
 type Story = { id: string; user_id: string; media_path: string; media_type: "image" | "video"; caption: string | null; created_at: string; expires_at: string; profiles: Profile | null };
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
@@ -21,6 +22,26 @@ function StoryItem({ story, count, onOpen }: { story: Story; count: number; onOp
 function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories: Story[]; index: number; viewerId: string; onChange: (index: number) => void; onClose: () => void }) {
   const story = stories[index] ?? null;
   const { data: media } = useMediaUrl(story?.media_path);
+  const [stickerAnswer, setStickerAnswer] = useState("");
+  const [stickerBusy, setStickerBusy] = useState(false);
+  const { data: stickers = [] } = useQuery({
+    queryKey: ["story-stickers", story?.id],
+    enabled: !!story?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("story_stickers").select("*").eq("story_id", story!.id).order("created_at");
+      if (error) throw error;
+      return (data ?? []).map((row) => ({ ...row, options: Array.isArray(row.options) ? row.options as string[] : [] })) as StorySticker[];
+    },
+  });
+  const { data: myStickerResponses = [] } = useQuery({
+    queryKey: ["story-sticker-responses", story?.id, viewerId],
+    enabled: !!story?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("story_sticker_responses").select("sticker_id,choice_index,answer").eq("user_id", viewerId).in("sticker_id", stickers.map((item) => item.id));
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const qc = useQueryClient();
   const [views, setViews] = useState(0);
   const [replies, setReplies] = useState(0);
@@ -68,6 +89,40 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
       toast.success("Story reply sent");
     } catch (error) { toast.error((error as Error).message || "Could not send story reply."); }
     finally { setSendingReply(false); }
+  }
+
+  async function addSticker(kind: "poll" | "quiz" | "question") {
+    if (!story || story.user_id !== viewerId) return;
+    const prompt = window.prompt(kind === "poll" ? "Poll question:" : kind === "quiz" ? "Quiz question:" : "Question sticker prompt:")?.trim().slice(0, 180);
+    if (!prompt) return;
+    let options: string[] = [];
+    let correctOption: number | null = null;
+    if (kind !== "question") {
+      options = (window.prompt("Enter 2–4 answer choices separated by |") ?? "").split("|").map((value) => value.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
+      if (options.length < 2) { toast.error("Add at least two answer choices."); return; }
+      if (kind === "quiz") {
+        const answer = Number(window.prompt(`Which choice is correct? Enter 1–${options.length}`));
+        if (!Number.isInteger(answer) || answer < 1 || answer > options.length) { toast.error("Choose a valid correct answer number."); return; }
+        correctOption = answer - 1;
+      }
+    }
+    setStickerBusy(true);
+    const { error } = await supabase.from("story_stickers").insert({ story_id: story.id, owner_id: viewerId, kind, prompt, options, correct_option: correctOption });
+    setStickerBusy(false);
+    if (error) { toast.error(error.message); return; }
+    await qc.invalidateQueries({ queryKey: ["story-stickers", story.id] });
+    toast.success("Interactive sticker added");
+  }
+
+  async function answerSticker(sticker: StorySticker, choiceIndex: number | null, answer: string | null) {
+    if (!story || story.user_id === viewerId || stickerBusy) return;
+    setStickerBusy(true);
+    const { error } = await supabase.from("story_sticker_responses").upsert({ sticker_id: sticker.id, user_id: viewerId, choice_index: choiceIndex, answer }, { onConflict: "sticker_id,user_id" });
+    setStickerBusy(false);
+    if (error) { toast.error(error.message); return; }
+    setStickerAnswer("");
+    await qc.invalidateQueries({ queryKey: ["story-sticker-responses", story.id, viewerId] });
+    toast.success(sticker.kind === "question" ? "Answer sent" : "Vote recorded");
   }
 
   async function saveHighlight() {
@@ -138,6 +193,11 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
         {media && (story.media_type === "video" ? <video ref={videoRef} key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
         <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
         <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
+        {story.user_id === viewerId && <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5"><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("poll")}><Vote className="mr-1 h-3.5 w-3.5" />Poll</Button><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("quiz")}><HelpCircle className="mr-1 h-3.5 w-3.5" />Quiz</Button><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("question")}><MessageCircleQuestion className="mr-1 h-3.5 w-3.5" />Question</Button></div>}
+        {stickers.length > 0 && <div className="absolute left-4 right-4 top-1/2 z-[4] max-h-[38dvh] -translate-y-1/2 space-y-2 overflow-y-auto">{stickers.map((sticker) => {
+          const response = myStickerResponses.find((item) => item.sticker_id === sticker.id);
+          return <div key={sticker.id} className="mx-auto max-w-sm rounded-2xl bg-white/95 p-3 text-center text-black shadow-xl"><p className="mb-2 text-sm font-bold">{sticker.prompt}</p>{sticker.kind === "question" ? story.user_id === viewerId ? <p className="text-xs text-slate-600">Question sticker · answers are private to you</p> : <form onSubmit={(event) => { event.preventDefault(); if (stickerAnswer.trim()) void answerSticker(sticker, null, stickerAnswer.trim().slice(0, 500)); }} className="flex gap-2"><input value={stickerAnswer} onChange={(event) => setStickerAnswer(event.target.value.slice(0, 500))} maxLength={500} placeholder="Your answer…" className="min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm" /><Button size="sm" type="submit" disabled={!stickerAnswer.trim() || stickerBusy}>Send</Button></form> : <div className="grid grid-cols-2 gap-2">{sticker.options.map((option, choice) => <button key={choice} disabled={story.user_id === viewerId || stickerBusy || !!response} onClick={() => void answerSticker(sticker, choice, null)} className={`rounded-lg border px-2 py-2 text-xs font-semibold ${response?.choice_index === choice ? "border-primary bg-primary/15" : "border-slate-300 bg-white"}`}>{option}{sticker.kind === "quiz" && response && response.choice_index === choice ? (choice === sticker.correct_option ? " ✓" : " ✕") : ""}</button>)}</div>}{response && <p className="mt-2 text-xs text-slate-600">{sticker.kind === "question" ? "Your answer was sent" : sticker.kind === "quiz" ? (response.choice_index === sticker.correct_option ? "Correct answer!" : "Thanks for playing!") : "Your vote is recorded"}</p>}</div>;
+        })}</div>}
         {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
         {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views · {replies} replies</p> : <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2"><div className="flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div><form onSubmit={sendReply} className="flex items-center gap-2"><input value={replyText} onChange={(e) => setReplyText(e.target.value.slice(0, 500))} maxLength={500} placeholder="Reply to story…" aria-label="Reply to story" className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70" /><Button type="submit" variant="ghost" size="icon" disabled={!replyText.trim() || sendingReply} aria-label="Send story reply" className="shrink-0 text-white"><Send className="h-5 w-5" /></Button></form></div>}
 
