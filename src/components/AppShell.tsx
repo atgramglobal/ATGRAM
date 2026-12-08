@@ -1,7 +1,7 @@
 import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
 import logo from "@/assets/atgram-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, Search, PlusSquare, MessageCircle, LogOut, Bookmark, Users, ShieldCheck, Bot, Clapperboard, Menu, Settings, X } from "lucide-react";
+import { Home, Search, PlusSquare, MessageCircle, LogOut, Bookmark, Users, ShieldCheck, Bot, Clapperboard, Menu, Settings, X, EyeOff } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
         <Link to="/saved" className={navCls} activeProps={activeCls}><Bookmark className="h-6 w-6" /> Saved posts</Link>
+        <Link to="/hidden" className={navCls} activeProps={activeCls}><EyeOff className="h-6 w-6" /> Hidden posts</Link>
         <Link to="/communities" className={navCls} activeProps={activeCls}><Users className="h-6 w-6" /> Communities</Link>
         <Link to="/reels" className={navCls} activeProps={activeCls}><Clapperboard className="h-6 w-6" /> Reels</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
@@ -81,6 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link onClick={() => setMobileMenuOpen(false)} to="/reels" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Clapperboard className="mr-2 inline h-5 w-5" />Reels</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/explore" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Search className="mr-2 inline h-5 w-5" />Explore</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/saved" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Bookmark className="mr-2 inline h-5 w-5" />Saved posts</Link>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/hidden" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><EyeOff className="mr-2 inline h-5 w-5" />Hidden posts</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/communities" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Users className="mr-2 inline h-5 w-5" />Communities</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/settings" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Settings className="mr-2 inline h-5 w-5" />Settings</Link>
               {isStaff && <Link onClick={() => setMobileMenuOpen(false)} to="/admin" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><ShieldCheck className="mr-2 inline h-5 w-5" />Admin</Link>}
