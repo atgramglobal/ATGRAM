@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/communities" className={navCls} activeProps={activeCls}><Users className="h-6 w-6" /> Communities</Link>
         <Link to="/reels" className={navCls} activeProps={activeCls}><Clapperboard className="h-6 w-6" /> Reels</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
-        <Link to="/inbox" className={navCls} activeProps={activeCls}><MessageCircle className="h-6 w-6" /> Messages</Link>
+        <Link to="/inbox" className={navCls} activeProps={activeCls}><MessageCircle className="h-6 w-6" /> Chats</Link>
         <Link to="/ai" className={navCls} activeProps={activeCls}><Bot className="h-6 w-6" /> ATFUN AI</Link>
         <Link to="/notifications" className={navCls} activeProps={activeCls}><NotificationBell userId={userId} /> Notifications</Link>
         {me && <Link to="/u/$username" params={{ username: me.username }} className={navCls} activeProps={activeCls}><UserAvatar profile={me} size={26} /> Profile</Link>}
@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home"><Home className="h-6 w-6" /><span>Home</span></Link>
         <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels"><Clapperboard className="h-6 w-6" /><span>Reels</span></Link>
         <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create"><PlusSquare className="h-6 w-6" /><span>Create</span></Link>
-        <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Messages"><MessageCircle className="h-6 w-6" /><span>Messages</span></Link>
+        <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Chats"><MessageCircle className="h-6 w-6" /><span>CHATS</span></Link>
         <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI"><Bot className="h-6 w-6" /><span>ATFUN AI</span></Link>
         <Link to="/notifications" className={bottomCls} activeProps={bottomActive} aria-label="Notifications"><NotificationBell userId={userId} /><span>Notifications</span></Link>
         {me && <Link to="/u/$username" params={{ username: me.username }} className={bottomCls} activeProps={bottomActive} aria-label="Profile"><UserAvatar profile={me} size={23} /><span>Profile</span></Link>}
