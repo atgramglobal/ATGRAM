@@ -29,9 +29,19 @@ ALTER TABLE public.group_conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_messages ENABLE ROW LEVEL SECURITY;
 
+CREATE OR REPLACE FUNCTION public.is_group_member(_conversation uuid, _user uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+  SELECT EXISTS (
+    SELECT 1 FROM public.group_members gm
+    WHERE gm.conversation_id = _conversation AND gm.user_id = _user
+  );
+$;
+REVOKE ALL ON FUNCTION public.is_group_member(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_group_member(uuid, uuid) TO authenticated;
+
 CREATE POLICY "Members view their group conversations" ON public.group_conversations
   FOR SELECT TO authenticated USING (
-    EXISTS (SELECT 1 FROM public.group_members gm WHERE gm.conversation_id = id AND gm.user_id = auth.uid())
+    (created_by = auth.uid() OR public.is_group_member(id, auth.uid()))
   );
 CREATE POLICY "Signed in users create group conversations" ON public.group_conversations
   FOR INSERT TO authenticated WITH CHECK (created_by = auth.uid() AND NOT public.is_suspended(auth.uid()));
@@ -40,7 +50,7 @@ CREATE POLICY "Group owners delete conversations" ON public.group_conversations
 
 CREATE POLICY "Members view group membership" ON public.group_members
   FOR SELECT TO authenticated USING (
-    EXISTS (SELECT 1 FROM public.group_members mine WHERE mine.conversation_id = conversation_id AND mine.user_id = auth.uid())
+    public.is_group_member(conversation_id, auth.uid())
   );
 CREATE POLICY "Creator adds initial group members" ON public.group_members
   FOR INSERT TO authenticated WITH CHECK (
@@ -53,7 +63,7 @@ CREATE POLICY "Members leave or creator removes members" ON public.group_members
 
 CREATE POLICY "Members read group messages" ON public.group_messages
   FOR SELECT TO authenticated USING (
-    EXISTS (SELECT 1 FROM public.group_members gm WHERE gm.conversation_id = conversation_id AND gm.user_id = auth.uid())
+    public.is_group_member(conversation_id, auth.uid())
   );
 CREATE POLICY "Members send group messages" ON public.group_messages
   FOR INSERT TO authenticated WITH CHECK (
