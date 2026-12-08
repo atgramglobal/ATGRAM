@@ -36,7 +36,7 @@ function GroupChat() {
     const { data, error } = await db.from("group_messages").select("*").eq("conversation_id", groupId).order("created_at");
     if (error) throw error; return data ?? [];
   }});
-  const members = useQuery({ queryKey: ["group-members", groupId], queryFn: async () => {
+  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {\n    const { data, error } = await db.from("group_message_reads").select("message_id,user_id,read_at").eq("conversation_id", groupId);\n    if (error) throw error; return data ?? [];\n  }});\n  const members = useQuery({ queryKey: ["group-members", groupId], queryFn: async () => {
     const { data, error } = await db.from("group_members").select("user_id,role,joined_at").eq("conversation_id", groupId).order("joined_at");
     if (error) throw error;
     const ids = (data ?? []).map((m: { user_id: string }) => m.user_id);
@@ -55,6 +55,14 @@ function GroupChat() {
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [groupId, qc]);
+  useEffect(() => {
+    if (!messages.data?.length) return;
+    const alreadyRead = new Set((reads.data ?? []).filter((r: any) => r.user_id === userId).map((r: any) => r.message_id));
+    const incoming = messages.data.filter((m: any) => m.sender_id !== userId && !alreadyRead.has(m.id));
+    if (!incoming.length) return;
+    void db.from("group_message_reads").insert(incoming.map((m: any) => ({ message_id: m.id, conversation_id: groupId, user_id: userId })))
+      .then(({ error }: { error: any }) => { if (!error) void qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] }); });
+  }, [messages.data, reads.data, userId, groupId, db, qc]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
 
   async function send(e: React.FormEvent) {
@@ -139,7 +147,7 @@ function GroupChat() {
     <div className="flex-1 space-y-2 overflow-y-auto py-4">
       {messages.isLoading && <p className="text-center text-sm text-muted-foreground">Loading messages…</p>}
       {messages.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>}
-      {messages.data?.map((m: any) => <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className={cn("max-w-[82%] rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p></div></div>)}
+      {messages.data?.map((m: any) => <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className={cn("max-w-[82%] rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div></div>)}
       <div ref={bottom}/>
     </div>
     <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
