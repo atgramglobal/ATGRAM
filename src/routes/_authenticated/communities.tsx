@@ -1,3 +1,4 @@
+import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -77,6 +78,7 @@ function Communities() {
   const requests = data.members.filter((member) => ownedIds.has(member.community_id) && member.status === "pending");
   return (
     <div className="space-y-5 px-4 py-4 md:px-0">
+      <ChatsHubNav/>
       <header className="flex items-center gap-3"><Users className="h-8 w-8 text-primary" /><div><h1 className="text-2xl font-extrabold">Groups & Communities</h1><p className="text-sm text-muted-foreground">Create a space or join people with shared interests.</p></div></header>
       <form onSubmit={createCommunity} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
         <h2 className="text-lg font-bold">Create a community</h2>
