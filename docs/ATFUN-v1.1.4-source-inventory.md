@@ -230,3 +230,10 @@ A checked item means its source implementation has been committed to GitHub, not
 ## Chats navigation continuity
 - [x] Added the shared Messages / Private Groups / Public Groups / Public Channels / Call navigation to both direct-message and group-chat detail screens.
 - [ ] Verify narrow-screen layout and active-tab routing on Android and desktop.
+
+
+## Full-screen navigation destination layout
+- [x] Expanded authenticated destination content to full available width.
+- [x] Added a bold top-left back arrow, adjacent destination title, and circular ATFUN logo at top right on mobile and desktop.
+- [x] Home retains its compact branded header; navigation destinations receive the title/back header.
+- [ ] Route-by-route responsive and device verification remains outstanding.
