@@ -131,3 +131,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Post-caption @mentions are clickable links to the referenced ATFUN profile; hashtag links remain available.
 - [ ] Add database-backed mention notifications, autocomplete when composing/editing captions, mention privacy controls, and stronger Unicode/username parsing.
 - [ ] Verify pagination with large feeds, empty followed feeds, hidden posts, deleted posts and blocked/muted users; build/lint/test and Android/desktop checks remain outstanding.
+
+
+## Core social implementation batch — mention autocomplete
+- [x] The New Post composer now detects an @username being typed and offers up to six matching ATFUN profiles; selecting one inserts the exact username mention into the caption.
+- [x] Suggestions are debounced and stale responses are ignored when the user changes the query.
+- [ ] Persisted mention notifications, edit-caption autocomplete, privacy controls and notification preferences remain open. Build/lint, RLS and multi-account tests are still required.
