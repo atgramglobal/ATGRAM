@@ -132,3 +132,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [ ] Extend communities with discussion posts, announcements, group events, role management and invitations; apply migrations `0018`–`0020` and verify multi-account RLS.
 - [ ] Build/lint/test and Android visual verification remain outstanding; commits are source changes, not verified deployment.
 - [x] Community discussion spaces: open a community, publish text discussions as an active member, view public discussions, and delete own posts or moderate as an owner/admin/moderator. Migration `0021_community_discussions.sql`.
+- [x] Persistent Story Highlights: owners can save a live story into a separate media object, name the highlight, display highlights on profiles, open image/video highlights, and remove them. Highlight media is independent of the original 24-hour Story and profile visibility follows the existing account access policy. Migration `0022_story_highlights.sql`.
+- [ ] Apply migration `0022_story_highlights.sql` and verify private-profile visibility, media copy/delete permissions, and expiry of original stories.
