@@ -29,3 +29,17 @@ WITH CHECK (
       AND gm.conversation_id = group_message_reads.conversation_id
   )
 );
+
+-- Publish receipts so other group members see read-state changes in realtime.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime'
+         AND schemaname = 'public'
+         AND tablename = 'group_message_reads'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.group_message_reads;
+  END IF;
+END $$;
