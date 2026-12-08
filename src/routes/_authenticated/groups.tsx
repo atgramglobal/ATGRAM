@@ -1,3 +1,4 @@
+import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -65,6 +66,7 @@ function Groups() {
   }
 
   return <div className="mx-auto max-w-2xl space-y-5">
+    <ChatsHubNav/>
     <div className="flex items-center gap-3"><Users className="h-7 w-7 text-primary"/><h1 className="text-3xl font-extrabold">Groups</h1></div>
     <form onSubmit={createGroup} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4 shadow-pop">
       <h2 className="text-lg font-bold">Create a group chat</h2>
