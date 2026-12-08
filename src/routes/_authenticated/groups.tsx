@@ -1,0 +1,84 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Users, Plus, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/groups")({
+  head: () => ({ meta: [{ title: "Groups — ATFUN" }] }),
+  component: Groups,
+});
+
+function Groups() {
+  const { userId } = Route.useRouteContext();
+  const db = supabase as any;
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [usernames, setUsernames] = useState("");
+  const [creating, setCreating] = useState(false);
+  const groupsQuery = useQuery({
+    queryKey: ["group-conversations", userId],
+    queryFn: async () => {
+      const { data: memberships, error } = await db.from("group_members").select("conversation_id").eq("user_id", userId);
+      if (error) throw error;
+      const ids = (memberships ?? []).map((m: { conversation_id: string }) => m.conversation_id);
+      if (!ids.length) return [];
+      const { data, error: groupError } = await db.from("group_conversations").select("*").in("id", ids).order("created_at", { ascending: false });
+      if (groupError) throw groupError;
+      return data ?? [];
+    },
+  });
+
+  async function createGroup(e: React.FormEvent) {
+    e.preventDefault();
+    if (creating) return;
+    const cleanTitle = title.trim();
+    const names = [...new Set(usernames.split(/[\s,]+/).map((n) => n.replace(/^@/, "").trim().toLowerCase()).filter(Boolean))];
+    if (!cleanTitle || !names.length) { toast.error("Enter a group name and at least one member username."); return; }
+    setCreating(true);
+    try {
+      const { data: profiles, error: profileError } = await db.from("profiles").select("id,username").in("username", names);
+      if (profileError) throw profileError;
+      const found = profiles ?? [];
+      const missing = names.filter((n) => !found.some((p: { username: string }) => p.username.toLowerCase() === n));
+      if (missing.length) throw new Error("Couldn't find: " + missing.map((n) => "@" + n).join(", "));
+      const { data: group, error } = await db.from("group_conversations").insert({ title: cleanTitle, created_by: userId }).select().single();
+      if (error) throw error;
+      const memberIds = [...new Set([userId, ...found.map((p: { id: string }) => p.id)])];
+      const { error: memberError } = await db.from("group_members").insert(memberIds.map((id) => ({ conversation_id: group.id, user_id: id, role: id === userId ? "owner" : "member" })));
+      if (memberError) {
+        await db.from("group_conversations").delete().eq("id", group.id);
+        throw memberError;
+      }
+      setTitle(""); setUsernames("");
+      await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+      toast.success("Group created.");
+      navigate({ to: "/group-chat/$groupId", params: { groupId: group.id } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create group.");
+    } finally { setCreating(false); }
+  }
+
+  return <div className="mx-auto max-w-2xl space-y-5">
+    <div className="flex items-center gap-3"><Users className="h-7 w-7 text-primary"/><h1 className="text-3xl font-extrabold">Groups</h1></div>
+    <form onSubmit={createGroup} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4 shadow-pop">
+      <h2 className="text-lg font-bold">Create a group chat</h2>
+      <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Group name" maxLength={80} required/>
+      <Textarea value={usernames} onChange={(e) => setUsernames(e.target.value)} placeholder="Add member usernames (comma or space separated, without @)" rows={2}/>
+      <Button type="submit" disabled={creating || !title.trim() || !usernames.trim()}><Plus className="mr-2 h-4 w-4"/>{creating ? "Creating…" : "Create group"}</Button>
+    </form>
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold">Your group chats</h2>
+      {groupsQuery.isLoading && <p className="text-sm text-muted-foreground">Loading groups…</p>}
+      {groupsQuery.isError && <Button variant="outline" onClick={() => void groupsQuery.refetch()}>Retry loading groups</Button>}
+      {!groupsQuery.isLoading && !groupsQuery.isError && groupsQuery.data?.length === 0 && <p className="rounded-xl border border-ink/30 p-5 text-center text-sm text-muted-foreground">You haven't joined a group chat yet.</p>}
+      {groupsQuery.data?.map((group: { id: string; title: string; created_at: string }) => <Link key={group.id} to="/group-chat/$groupId" params={{ groupId: group.id }} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><MessageCircle/></span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{group.title}</span><span className="text-xs text-muted-foreground">Group conversation</span></span></Link>)}
+    </section>
+    <Link to="/inbox" className="text-sm font-semibold text-primary">← Back to Messages</Link>
+  </div>;
+}
