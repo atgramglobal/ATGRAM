@@ -81,3 +81,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 
 
 - [x] Story owner management: added a delete control to the full-screen Story viewer, restricted to the owner; deletes the database row and attempts media-object cleanup. Committed in `2e0749e` (not yet build-verified).
+
+- [x] Story video playback: added tap-to-pause and an explicit accessible pause/resume control to the full-screen viewer. Committed in `90fdc47` (not yet build-verified).
