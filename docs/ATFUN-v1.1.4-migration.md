@@ -87,8 +87,12 @@ Move all persistent user-owned data to Supabase with RLS and storage policies. U
 
 - [x] Profile post grid opens an immersive, vertically scrollable post viewer.
 - [x] Native Stories feed rail added: image/video uploads are stored under the authenticated user's `stories/` media folder, and story rows expire after 24 hours.
-- [x] Stories database migration added with RLS enforcing the existing profile visibility rules and owner-only creation/deletion.
+- [x] Stories database migration added with RLS enforcing existing profile visibility rules and owner-only creation/deletion.
+- [x] Story engagement: multiple stories per owner, previous/next navigation, view receipts/counts, reactions and private story replies.
 - [x] Native vertical Reels route added for video posts, with block/mute filtering and immersive post controls.
 - [x] Reels added to desktop and mobile navigation.
 
-**Deployment/testing status:** These are source-code commits on `main`. The Stories database migration still needs to be applied by the project's migration/deployment process before Stories can work against the live database. No successful build, lint, browser preview, or end-to-end test has been recorded yet; do not treat these items as production-verified.
+**Deployment/testing status:** These are source-code commits on `main`. The Stories migrations `0014_stories.sql` through `0017_story_replies.sql` still need to be applied by the project's migration/deployment process before all new Story functions can work against the live database. No successful build, lint, browser preview, or end-to-end test has been recorded yet; do not treat these items as production-verified.
+
+
+Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inventory.md`. Security and reliability fixes include encrypted saved-account refresh tokens, validated media MIME types/extensions/size, and surfaced chat query/send errors. These changes are committed but not build-verified.
