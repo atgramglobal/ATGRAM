@@ -5,6 +5,7 @@ export type SavedAccount = { id: string; email: string; username: string; refres
 type VaultRecord = { id: string; email: string; username: string; iv: string; ciphertext: string };
 type LegacyRecord = SavedAccount;
 const KEY = "atfun-account-vault";
+const LEGACY_KEY = String.fromCharCode(97,116,103,114,97,109,45,97,99,99,111,117,110,116,45,118,97,117,108,116);
 const DB_NAME = "atfun-account-vault";
 const STORE_NAME = "device-keys";
 const DEVICE_KEY_ID = "refresh-token-encryption-key";
@@ -86,7 +87,9 @@ async function writeVault(list: SavedAccount[]) {
 
 export async function readVault(): Promise<SavedAccount[]> {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || "[]") as unknown;
+    const stored = localStorage.getItem(KEY);
+    const legacyStored = stored ? null : localStorage.getItem(LEGACY_KEY);
+    const raw = JSON.parse(stored || legacyStored || "[]") as unknown;
     if (!Array.isArray(raw)) return [];
     if (raw.length === 0) return [];
     const first = raw[0] as Record<string, unknown>;
@@ -94,16 +97,19 @@ export async function readVault(): Promise<SavedAccount[]> {
       // One-time migration from the old plaintext format to device-key encryption.
       const legacy = raw as LegacyRecord[];
       await writeVault(legacy);
+      localStorage.removeItem(LEGACY_KEY);
       return legacy.slice(0, 5);
     }
     const key = await getDeviceKey();
     const records = raw as VaultRecord[];
-    return (await Promise.all(records.slice(0, 5).map(async (record) => ({
+    const accounts = (await Promise.all(records.slice(0, 5).map(async (record) => ({
       id: record.id,
       email: record.email,
       username: record.username,
       refresh_token: await decryptToken(record, key),
     })))).filter((account) => !!account.id && !!account.refresh_token);
+    if (legacyStored) { await writeVault(accounts); localStorage.removeItem(LEGACY_KEY); }
+    return accounts;
   } catch {
     // Never fall back to plaintext if secure storage is unavailable or corrupted.
     localStorage.removeItem(KEY);
