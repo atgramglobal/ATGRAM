@@ -199,3 +199,8 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added public group creation, join/leave actions, membership counts and links into the existing group detail/discussion routes.
 - [x] Chats hub Public Groups tab now opens the public-only screen; private communities remain available through the broader Communities area.
 - [ ] Test public/private visibility and membership RLS with multiple accounts; add search, filters and pagination after core verification.
+
+
+## Chats navigation continuity
+- [x] Kept the five Chats destinations visible within individual direct-message conversations and group-chat conversations, not only on their list screens.
+- [ ] Verify compact five-column navigation and message composer/list sizing on narrow Android screens.
