@@ -149,3 +149,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Hide a post from the current user's feed without deleting the original post. Hidden-post records are private to their owner and protected by RLS; the feed filters hidden post IDs for both followed-post and discovery modes. Migration `0025_hidden_posts.sql`.
 - [x] Private Hidden Posts management page with restore-to-feed controls.
 - [ ] Apply migration `0025_hidden_posts.sql` and verify RLS/feed behavior with multiple accounts, private profiles, blocked users and suspended accounts.
+
+
+## Core social implementation batch — hashtag discovery
+- [x] Clickable hashtag links from post captions.
+- [x] Hashtag-specific Explore results using caption search, with existing profile search and location discovery preserved.
+- [ ] Trending hashtag directory, Unicode-aware matching, pagination and live DB verification remain open.
