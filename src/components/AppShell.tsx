@@ -1,7 +1,7 @@
 import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
 import logo from "@/assets/atgram-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck, Bot } from "lucide-react";
+import { Home, Search, PlusSquare, MessageCircle, LogOut, ShieldCheck, Bot, Clapperboard } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atgram";
@@ -41,6 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATFUN</span></Link>
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
+        <Link to="/reels" className={navCls} activeProps={activeCls}><Clapperboard className="h-6 w-6" /> Reels</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
         <Link to="/inbox" className={navCls} activeProps={activeCls}><MessageCircle className="h-6 w-6" /> Messages</Link>
         <Link to="/ai" className={navCls} activeProps={activeCls}><Bot className="h-6 w-6" /> ATFUN AI</Link>
@@ -79,9 +80,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 items-stretch border-t-2 border-ink bg-skybar md:hidden">
+      <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-20 grid grid-cols-8 items-stretch border-t-2 border-ink bg-skybar md:hidden">
         <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home"><Home className="h-6 w-6" /><span>Home</span></Link>
         <Link to="/explore" className={bottomCls} activeProps={bottomActive} aria-label="Explore"><Search className="h-6 w-6" /><span>Explore</span></Link>
+        <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels"><Clapperboard className="h-6 w-6" /><span>Reels</span></Link>
         <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create"><PlusSquare className="h-6 w-6" /><span>Create</span></Link>
         <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Messages"><MessageCircle className="h-6 w-6" /><span>Messages</span></Link>
         <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI"><Bot className="h-6 w-6" /><span>ATFUN AI</span></Link>
