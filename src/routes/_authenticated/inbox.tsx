@@ -1,3 +1,4 @@
+import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +39,7 @@ function Inbox() {
 
   return (
     <div className="space-y-4">
+      <ChatsHubNav/>
       <div className="flex items-center justify-between gap-3"><h1 className="text-3xl font-extrabold">Messages</h1><Link to="/groups" className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop">Group chats</Link></div>
       {isLoading && <div className="h-20 animate-pulse rounded-2xl bg-muted" />}
       {data?.length === 0 && (
