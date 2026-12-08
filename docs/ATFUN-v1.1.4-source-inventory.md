@@ -155,3 +155,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Clickable hashtag links from post captions.
 - [x] Hashtag-specific Explore results using caption search, with existing profile search and location discovery preserved.
 - [ ] Trending hashtag directory, Unicode-aware matching, pagination and live DB verification remain open.
+
+
+## Core social implementation batch — feed pagination and mentions
+- [x] Paginated Home feed (25 posts per request) with Load more, preserving followed and discovery modes and per-user hidden/blocked/muted filtering.
+- [x] Clickable @username mentions in captions route to profiles; clickable hashtag links route to Explore.
+- [ ] Mention autocomplete, notification delivery, privacy rules and Unicode-aware parsing remain open.
