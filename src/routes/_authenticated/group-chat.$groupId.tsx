@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,7 +36,7 @@ function GroupChat() {
     const { data, error } = await db.from("group_messages").select("*").eq("conversation_id", groupId).order("created_at");
     if (error) throw error; return data ?? [];
   }});
-  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {
+  const reactions = useQuery({ queryKey: ["group-message-reactions", groupId], queryFn: async () => {\n    const { data, error } = await db.from("group_message_reactions").select("id,message_id,user_id,emoji").eq("conversation_id", groupId);\n    if (error) throw error; return data ?? [];\n  }});\n  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {
     const { data, error } = await db.from("group_message_reads").select("message_id,user_id,read_at").eq("conversation_id", groupId);
     if (error) throw error; return data ?? [];
   }});
@@ -60,6 +60,9 @@ function GroupChat() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_message_reads", filter: "conversation_id=eq." + groupId }, (payload) => {
         const receipt = payload.new as any;
         qc.setQueryData<any[]>(["group-message-reads", groupId], (old = []) => old.some((r) => r.message_id === receipt.message_id && r.user_id === receipt.user_id) ? old : [...old, receipt]);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_message_reactions", filter: "conversation_id=eq." + groupId }, () => {
+        void qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [groupId, qc]);
@@ -83,6 +86,18 @@ function GroupChat() {
       setBody(""); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
     finally { setSending(false); }
+  }
+
+  async function toggleReaction(messageId: string, emoji: string) {
+    const existing = reactions.data?.find((r: any) => r.message_id === messageId && r.user_id === userId && r.emoji === emoji);
+    if (existing) {
+      const { error } = await db.from("group_message_reactions").delete().eq("id", existing.id);
+      if (error) { toast.error("Could not remove reaction."); return; }
+    } else {
+      const { error } = await db.from("group_message_reactions").insert({ message_id: messageId, conversation_id: groupId, user_id: userId, emoji });
+      if (error) { toast.error(error.code === "23505" ? "Reaction already added." : "Could not add reaction."); return; }
+    }
+    await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
   }
 
   async function saveTitle() {
@@ -155,7 +170,16 @@ function GroupChat() {
     <div className="flex-1 space-y-2 overflow-y-auto py-4">
       {messages.isLoading && <p className="text-center text-sm text-muted-foreground">Loading messages…</p>}
       {messages.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>}
-      {messages.data?.map((m: any) => <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className={cn("max-w-[82%] rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div></div>)}
+      {messages.data?.map((m: any) => {
+        const grouped = (reactions.data ?? []).filter((r: any) => r.message_id === m.id).reduce((acc: Record<string, any[]>, r: any) => { (acc[r.emoji] ??= []).push(r); return acc; }, {});
+        return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
+          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            {Object.entries(grouped).map(([emoji, list]) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={emoji + " reaction, " + (list as any[]).length + " people"} className={cn("rounded-full border px-2 py-0.5 text-xs", (list as any[]).some((r) => r.user_id === userId) ? "border-primary bg-primary/15" : "border-ink/30 bg-card")}>{emoji} {(list as any[]).length}</button>)}
+            <div className="flex gap-0.5">{["👍","❤️","😂","😮","😢","🎉"].map((emoji) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={"React with " + emoji} className="rounded p-1 text-sm opacity-80 hover:bg-muted"><span>{emoji}</span></button>)}</div>
+          </div>
+        </div></div>;
+      })}
       <div ref={bottom}/>
     </div>
     <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
