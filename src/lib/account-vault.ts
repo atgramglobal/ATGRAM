@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type SavedAccount = { id: string; email: string; username: string; refresh_token: string };
 type VaultRecord = { id: string; email: string; username: string; iv: string; ciphertext: string };
 type LegacyRecord = SavedAccount;
-const KEY = "atgram-account-vault";
+const KEY = "atfun-account-vault";
 const DB_NAME = "atfun-account-vault";
 const STORE_NAME = "device-keys";
 const DEVICE_KEY_ID = "refresh-token-encryption-key";
