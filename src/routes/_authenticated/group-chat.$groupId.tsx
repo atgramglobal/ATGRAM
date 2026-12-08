@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ChatsHubNav } from "@/components/ChatsHubNav";
 
 export const Route = createFileRoute("/_authenticated/group-chat/$groupId")({
   head: () => ({ meta: [{ title: "Group chat — ATFUN" }] }),
@@ -158,6 +159,7 @@ function GroupChat() {
 
   if (group.isError || messages.isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>This group conversation couldn't load.</p><Button variant="outline" onClick={() => { void group.refetch(); void messages.refetch(); void members.refetch(); }}>Try again</Button></div>;
   return <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
+    <ChatsHubNav/>
     <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
       <Link to="/groups" className="font-bold text-primary">←</Link>
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Users/></span>
