@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Profile } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
+import { ChatsHubNav } from "@/components/ChatsHubNav";
 
 export const Route = createFileRoute("/_authenticated/chat/$userId")({
   head: () => ({ meta: [{ title: "Chat — ATFUN" }, { name: "description", content: "Direct message on ATFUN." }, { property: "og:title", content: "Chat — ATFUN" }, { property: "og:description", content: "Direct message on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -88,6 +89,7 @@ function Chat() {
 
   return (
     <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
+      <ChatsHubNav/>
       <div className="flex items-center gap-3 border-b-2 border-ink pb-3">
         <Link to="/inbox" className="font-bold text-primary">←</Link>
         {other.data && (
