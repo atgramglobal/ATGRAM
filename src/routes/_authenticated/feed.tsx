@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useBlockedIds, useMutedIds } from "@/lib/atgram";
+import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
