@@ -6,6 +6,7 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
+import { StoryRail } from "@/components/StoryRail";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({ meta: [{ title: "Home — ATFUN" }, { name: "description", content: "Your ATFUN feed." }, { property: "og:title", content: "Home — ATFUN" }, { property: "og:description", content: "Your ATFUN feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -43,6 +44,7 @@ function Feed() {
 
   return (
     <div className="space-y-6">
+      <StoryRail userId={userId} />
       <SuggestedPeople userId={userId} />
       {data?.discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
