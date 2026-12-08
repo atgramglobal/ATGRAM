@@ -48,7 +48,17 @@ export function useMediaUrl(path: string | null | undefined) {
 }
 
 export async function uploadMedia(userId: string, file: File) {
-  const ext = file.name.split(".").pop() || "jpg";
+  const extensions: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+  };
+  const ext = extensions[file.type];
+  if (!ext) throw new Error("Choose a JPG, PNG, WebP photo or MP4, WebM, MOV video.");
+  if (file.size > 50 * 1024 * 1024) throw new Error("Media files must be 50 MB or smaller.");
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
   if (error) throw error;
