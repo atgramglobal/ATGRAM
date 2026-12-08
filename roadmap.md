@@ -54,3 +54,18 @@
 - Payments (Premium, promotions): needs user to pick/confirm provider
 - Live video/audio rooms, push notifications, video transcoding: need external services
 
+
+
+## ATFUN v1.1.4 reference parity — active migration
+
+The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened and inventoried. The source audit found 288 distinct extracted screen headings, 743 delegated action occurrences across 526 distinct action names, and 60 browser-storage key patterns. The detailed feature-family inventory and porting tracker is in `docs/ATFUN-v1.1.4-source-inventory.md`; the security/migration plan is in `docs/ATFUN-v1.1.4-migration.md`.
+
+### Native source changes committed (not yet build-verified)
+- [x] Profile grid immersive post viewer.
+- [x] Stories rail with photo/video uploads, 24-hour database expiry, grouped multiple stories, next/previous navigation, owner view receipts, and viewer reactions.
+- [x] Reels route with vertical snap feed, video filtering, immersive video autoplay, and desktop/mobile navigation.
+- [x] Media upload validation: MIME allowlist, server-safe extension selection, and 50 MB cap for shared media uploads.
+- [ ] Story replies, reshares, highlights, polls, quizzes, question stickers, pause/resume, and scheduled deletion of expired media.
+- [ ] Reels feed tabs, creator/sound discovery, remix/duet, creator studio, publishing tools, and analytics.
+
+**Verification gate:** Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied. No successful current build, lint, automated test, RLS test, or Android/desktop end-to-end result has yet been recorded for these new commits. Do not mark the full v1.1.4 migration complete until the remaining feature families in the source inventory are ported or explicitly provider-gated and verified.
