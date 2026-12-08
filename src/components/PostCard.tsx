@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -129,6 +129,18 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     });
   }
 
+  async function hidePost() {
+    if (post.user_id === meId) return;
+    const { error } = await supabase.from("hidden_posts").insert({ user_id: meId, post_id: post.id });
+    if (error) {
+      if (error.code === "23505") { toast.success("This post is already hidden"); return; }
+      toast.error(error.message);
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["posts"] });
+    toast.success("Post hidden from your feed");
+  }
+
   async function onDownload() {
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
     await downloadMedia(img, `atfun-${post.id.slice(0, 8)}`);
@@ -159,6 +171,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
             <Download className="h-6 w-6 text-white" />
           </button>}
+          {post.user_id !== meId && <button onClick={() => void hidePost()} aria-label="Hide post" title="Hide post" className="rounded-md p-1 text-white/80 hover:text-white"><EyeOff className="h-5 w-5" /></button>}
           {post.user_id === meId && (
           <Button variant="ghost" size="icon" aria-label="Share on ATFUN" title="Share on ATFUN" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Repeat2 className="h-5 w-5 text-white" /></Button>
           )}
