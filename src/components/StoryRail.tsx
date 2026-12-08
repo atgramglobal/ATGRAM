@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Plus, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -9,25 +9,67 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type Story = { id: string; user_id: string; media_path: string; media_type: "image" | "video"; caption: string | null; created_at: string; expires_at: string; profiles: Profile | null };
+const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
-function StoryItem({ story, onOpen }: { story: Story; onOpen: () => void }) {
-  return <button onClick={onOpen} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center" aria-label={`View story by @${story.profiles?.username ?? "member"}`}>
+function StoryItem({ story, count, onOpen }: { story: Story; count: number; onOpen: () => void }) {
+  return <button onClick={onOpen} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center" aria-label={`View ${count} stories by @${story.profiles?.username ?? "member"}`}>
     <span className="rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-yellow-300 p-[3px]"><span className="block rounded-full bg-background p-[2px]"><UserAvatar profile={story.profiles ?? { id: story.user_id, username: "member", display_name: null, bio: null, avatar_url: null }} size={52} /></span></span>
-    <span className="w-full truncate text-[11px] font-semibold">{story.profiles?.username ?? "member"}</span>
+    <span className="w-full truncate text-[11px] font-semibold">{story.profiles?.username ?? "member"}{count > 1 ? ` · ${count}` : ""}</span>
   </button>;
 }
 
-function StoryViewer({ story, onClose }: { story: Story | null; onClose: () => void }) {
+function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories: Story[]; index: number; viewerId: string; onChange: (index: number) => void; onClose: () => void }) {
+  const story = stories[index] ?? null;
   const { data: media } = useMediaUrl(story?.media_path);
+  const qc = useQueryClient();
+  const [views, setViews] = useState(0);
+  const [myReaction, setMyReaction] = useState<string | null>(null);
+  const [reacting, setReacting] = useState(false);
+
+  useEffect(() => {
+    if (!story) return;
+    let active = true;
+    setMyReaction(null);
+    setViews(0);
+    void supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId }).then(({ error }) => {
+      if (error && error.code !== "23505") console.warn("Story view could not be recorded", error.message);
+    });
+    if (story.user_id === viewerId) {
+      void supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id).then(({ count }) => { if (active) setViews(count ?? 0); });
+    }
+    void supabase.from("story_reactions").select("emoji").eq("story_id", story.id).eq("user_id", viewerId).maybeSingle().then(({ data }) => { if (active) setMyReaction(data?.emoji ?? null); });
+    return () => { active = false; };
+  }, [story?.id, viewerId, story?.user_id]);
+
+  async function react(emoji: string) {
+    if (!story || reacting || story.user_id === viewerId) return;
+    setReacting(true);
+    try {
+      if (myReaction) {
+        const { error } = await supabase.from("story_reactions").delete().eq("story_id", story.id).eq("user_id", viewerId);
+        if (error) throw error;
+      }
+      const { error } = await supabase.from("story_reactions").insert({ story_id: story.id, user_id: viewerId, emoji });
+      if (error) throw error;
+      setMyReaction(emoji);
+      toast.success("Reaction sent");
+    } catch (error) { toast.error((error as Error).message || "Could not send reaction."); }
+    finally { setReacting(false); await qc.invalidateQueries({ queryKey: ["stories", viewerId] }); }
+  }
+
   return <Dialog open={!!story} onOpenChange={(open) => !open && onClose()}>
     <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
       <DialogTitle className="sr-only">ATFUN story</DialogTitle>
       {story && <div className="relative flex h-full w-full flex-col items-center justify-center">
-        <div className="absolute left-4 right-4 top-5 z-10 h-1 overflow-hidden rounded-full bg-white/30"><div className="h-full w-full rounded-full bg-white" /></div>
-        <Button variant="ghost" size="icon" className="absolute right-3 top-8 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
-        {story.profiles && <div className="absolute left-4 top-8 z-10 flex items-center gap-2"><UserAvatar profile={story.profiles} size={34} /><span className="font-bold">{story.profiles.username}</span></div>}
-        {media && (story.media_type === "video" ? <video src={media} autoPlay controls playsInline className="max-h-full max-w-full object-contain" onEnded={onClose} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
-        {story.caption && <p className="absolute bottom-8 max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
+        <div className="absolute left-3 right-3 top-4 z-10 flex gap-1">{stories.map((s, i) => <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35"><span className={`block h-full rounded-full ${i <= index ? "bg-white" : "bg-transparent"}`} /></span>)}</div>
+        <div className="absolute left-4 top-8 z-10 flex items-center gap-2">{story.profiles && <UserAvatar profile={story.profiles} size={34} />}<span className="font-bold">{story.profiles?.username ?? "member"}</span><span className="text-xs text-white/70">{new Date(story.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
+        <Button variant="ghost" size="icon" className="absolute right-3 top-7 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
+        {media && (story.media_type === "video" ? <video key={story.id} src={media} autoPlay controls playsInline className="max-h-full max-w-full object-contain" onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
+        <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
+        <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
+        {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
+        {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views</p> : <div className="absolute bottom-5 left-3 right-3 z-[4] flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div>}
+        <div className="absolute bottom-0 left-0 right-0 z-[3] flex justify-between px-3 pb-2"><Button variant="ghost" size="sm" disabled={index === 0} onClick={() => onChange(index - 1)} className="text-white"><ChevronLeft />Previous</Button><Button variant="ghost" size="sm" disabled={index === stories.length - 1} onClick={() => onChange(index + 1)} className="text-white">Next<ChevronRight /></Button></div>
       </div>}
     </DialogContent>
   </Dialog>;
@@ -36,9 +78,10 @@ function StoryViewer({ story, onClose }: { story: Story | null; onClose: () => v
 export function StoryRail({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
-  const [selected, setSelected] = useState<Story | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
-  const { data: stories = [], isLoading } = useQuery({
+  const [caption, setCaption] = useState("");
+  const { data: stories = [], isLoading, isError } = useQuery({
     queryKey: ["stories", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("stories").select("*, profiles!stories_user_id_fkey(*)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
@@ -54,12 +97,15 @@ export function StoryRail({ userId }: { userId: string }) {
     setUploading(true);
     let path: string | null = null;
     try {
-      const extension = file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "jpg");
+      const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+      const extension = extensions[file.type];
+      if (!extension) throw new Error("This image or video format is not supported.");
       path = `${userId}/stories/${crypto.randomUUID()}.${extension}`;
       const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
-      const { error } = await supabase.from("stories").insert({ user_id: userId, media_path: path, media_type: file.type.startsWith("video/") ? "video" : "image" });
+      const { error } = await supabase.from("stories").insert({ user_id: userId, media_path: path, media_type: file.type.startsWith("video/") ? "video" : "image", caption: caption.trim() || null });
       if (error) throw error;
+      setCaption("");
       await qc.invalidateQueries({ queryKey: ["stories", userId] });
       toast.success("Story shared for 24 hours.");
     } catch (error) {
@@ -68,16 +114,18 @@ export function StoryRail({ userId }: { userId: string }) {
     } finally { setUploading(false); if (input.current) input.current.value = ""; }
   }
   return <section aria-label="Stories" className="mb-5">
+    <div className="mb-2 flex items-center gap-2"><input value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 500))} placeholder="Add a story caption (optional)" aria-label="Story caption" maxLength={500} className="min-w-0 flex-1 rounded-full border bg-card px-3 py-2 text-xs" /></div>
     <div className="flex items-center gap-3 overflow-x-auto pb-2">
       <button onClick={() => input.current?.click()} disabled={uploading} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5" aria-label="Add a story">
         <span className="relative flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-primary bg-accent"><Camera className="h-6 w-6" /><Plus className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-primary p-0.5 text-primary-foreground" /></span>
         <span className="text-[11px] font-semibold">{uploading ? "Uploading…" : "Your story"}</span>
       </button>
-      <input ref={input} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="hidden" aria-label="Choose story media" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void addStory(file); }} />
-      {owners.filter((s) => s.user_id !== userId).map((s) => <StoryItem key={s.user_id} story={s} onOpen={() => setSelected(s)} />)}
-      {owners.filter((s) => s.user_id === userId).map((s) => <StoryItem key={s.user_id} story={s} onOpen={() => setSelected(s)} />)}
-      {!isLoading && stories.length === 0 && <p className="self-center text-xs text-muted-foreground">Share a photo or video that disappears after 24 hours.</p>}
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="hidden" aria-label="Choose story media" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void addStory(file); }} />
+      {owners.filter((s) => s.user_id !== userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
+      {owners.filter((s) => s.user_id === userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
+      {!isLoading && !isError && stories.length === 0 && <p className="self-center text-xs text-muted-foreground">Share a photo or video that disappears after 24 hours.</p>}
+      {isError && <button className="text-xs text-destructive underline" onClick={() => qc.invalidateQueries({ queryKey: ["stories", userId] })}>Stories failed to load. Retry</button>}
     </div>
-    <StoryViewer story={selected} onClose={() => setSelected(null)} />
+    <StoryViewer stories={stories} index={selectedIndex ?? 0} viewerId={userId} onChange={setSelectedIndex} onClose={() => setSelectedIndex(null)} />
   </section>;
 }
