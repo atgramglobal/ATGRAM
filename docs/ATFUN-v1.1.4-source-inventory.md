@@ -143,3 +143,8 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] List a user's groups and open a group chat.
 - [x] Realtime group message delivery with member-only read/write policies; suspended accounts cannot send.
 - [ ] Apply `0024_group_messaging.sql`; verify create/invite/leave/send/access isolation with multiple accounts. Member management UI, attachments, read receipts and group admin tools remain open.
+
+
+## Core social implementation batch — private feed controls
+- [x] Hide a post from the current user's feed without deleting the original post. Hidden-post records are private to their owner and protected by RLS; the feed filters hidden post IDs for both followed-post and discovery modes. Migration `0025_hidden_posts.sql`.
+- [ ] Hidden Posts management/unhide screen and live migration/RLS verification remain open.
