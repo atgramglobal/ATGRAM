@@ -161,3 +161,8 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Paginated Home feed (25 posts per request) with Load more, preserving followed and discovery modes and per-user hidden/blocked/muted filtering.
 - [x] Clickable @username mentions in captions route to profiles; clickable hashtag links route to Explore.
 - [ ] Mention autocomplete, notification delivery, privacy rules and Unicode-aware parsing remain open.
+
+
+## Core social implementation batch — mention autocomplete
+- [x] Added debounced @username suggestions to the New Post caption composer, with selectable profile matches and insertion into the current caption.
+- [ ] Mention notification delivery, editing support, privacy controls and production verification remain open.
