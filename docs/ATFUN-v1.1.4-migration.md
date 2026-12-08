@@ -1,0 +1,83 @@
+# ATFUN v1.1.4 legacy app migration
+
+## Source and migration rule
+
+Reference source: `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` (2.36 MB, 10,740 lines, 91 script tags, approximately 758 delegated action identifiers). It is a standalone browser prototype, not the production app backend. Its local accounts, founder checks, localStorage/IndexedDB records, simulated service panels, and preview-only API connection screens are not production authorization or cloud data.
+
+**Do not replace the Lovable app with this HTML, embed it as an iframe, copy its local authentication, or trust its client-side founder/admin checks.** Rebuild the user-facing capabilities as native React routes/components using the existing ATFUN Supabase authentication, private media storage, database RLS, validated server functions, and staff-role checks. Preserve existing production features and user data. Do not create a second account system or duplicate social database.
+
+## Feature inventory from the reference
+
+### Core social and creator experience
+- Home feed with photo, video, text, and multi-media posts; captions, hashtags, mentions, music credit, location, audience controls, post sharing, downloads, and feed recommendations.
+- Instagram-style profiles with avatar/cover, bio, stats, follower/following lists, sub-profiles, highlights, profile post grid, and a full-screen post/Reel viewer.
+- Stories: photo/video/text stories, 24-hour expiry, segmented progress, pause/resume, previous/next, replies, reactions, reshares, views/viewer list, highlights, polls, quizzes, question stickers, and owner delete.
+- Reels: vertical full-screen viewer, For You/Following/Popular/Latest feeds, swipe/scroll navigation, tap-to-pause, double-tap like, comments, save/repost/share, sound discovery, creator search, optional auto-scroll, and creator-side upload/cover/analytics.
+- Creator Studio: post/Reel analytics, content planning, publishing drafts, and creator tools.
+- Music and sound discovery: post music credits, sound pages, trending sounds, and links to licensed/provider-hosted playback.
+
+### Messaging and communities
+- Direct and group conversations, group creation/invites, voice notes, attachments/media, reactions, read receipts, typing/presence, message drafts/retry, shared links/files, and conversation search.
+- Public channels/broadcast pages with follower-only participation, reactions, voice/photo broadcasts, and moderation.
+- Private invitation-only groups, membership requests/invites, group discussion, shared files/media, events, reminders, calendar, ticket registration, QR check-in, and event memories.
+- Interest communities with pages, discovery, membership, and discussions.
+
+### Discovery and utility spaces
+- Explore people, posts, hashtags, channels, private groups, Reels, and sounds.
+- Shopping marketplace: product catalogue, seller shops, product listing, cart, orders, delivery and buyer/seller workflows.
+- Services directory/marketplace, business pages, advertising campaign drafts, jobs/careers, education, office/productivity tools.
+- Language and translation, dictionary, Bible, Qur'an, religious books, world data/statistics, weather, sports updates, news, live TV, live radio, music, and games.
+- Customer support/help, safety/appeals, account verification, Recently Deleted/trash, offline/data saver, accessibility preferences, backup/restore, account switching, and sub-profiles.
+- Founder command center, feature flags, deployment/diagnostic panels, runtime error reporting, integration inspectors, and backend connection workspaces.
+
+## Existing Lovable implementation to reuse
+
+The connected project is a React + TanStack Start application backed by Supabase. It already has working native implementations for authentication/profile creation, feed, photo/text posts, likes, threaded comments and comment recovery, follows/private follow requests, profiles, explore, direct messages/realtime, notifications, presence, sub-profiles, account switching, moderation/admin, media sharing, post locations/music tags, and ATFUN AI. Reuse these instead of cloning the standalone prototype versions.
+
+Current main route/components include:
+- `src/routes/_authenticated/feed.tsx`, `explore.tsx`, `new.tsx`, `u.$username.tsx`, `inbox.tsx`, `chat.$userId.tsx`, `notifications.tsx`, `settings.tsx`, `admin.tsx`
+- `src/components/AppShell.tsx`, `PostCard.tsx`, `SubProfilesManager.tsx`, `NotificationBell.tsx`, `AiChat.tsx`
+- Database migrations in `drizzle/migrations/`; private media bucket and RLS are mandatory.
+
+## Migration sequence
+
+Work in small, reviewable, buildable stages. After each stage, add focused tests, verify mobile and desktop layouts, verify signed-in flows, and update the checklist below. Never claim a feature is live until its server-backed flow and permissions are tested.
+
+### Stage A — social media parity (highest priority)
+- [ ] Profile grid opens posts in an immersive, full-screen, vertically navigable viewer, with comments/actions accessible and proper back/close behavior.
+- [ ] Native Reels route and vertical viewer, including feed tabs, creator discovery, interactions, sound/music metadata, and creator publishing.
+- [ ] Native Stories: create/view/reply/react/seen list/highlights/polls/quizzes/questions and strict 24-hour expiry.
+- [ ] Multi-photo/video post publishing and playback; private media permissions and safe upload limits.
+- [ ] Bookmarks, reposts, post editing, mentions, hashtag pages, and feed ranking controls where not already present.
+
+### Stage B — messaging and community parity
+- [ ] Group chats, invitations, attachments, voice notes, reactions, read receipts, typing state, drafts/retry, and shared files/links.
+- [ ] Public channels and private groups with membership controls, moderation, broadcasts, and media.
+- [ ] Communities, group events, calendar/reminders, registration/tickets, and QR check-in.
+
+### Stage C — creator and commerce
+- [ ] Creator Studio, content planner, post/Reel analytics, cover selection, and creator tools.
+- [ ] Marketplace catalogue, seller accounts, cart, orders, fulfilment and disputes.
+- [ ] Business pages, services marketplace, jobs/careers, education/office tools, and advertising drafts.
+- [ ] Payment activation only after a provider is selected, credentials are configured server-side, webhook verification and refunds/disputes are implemented, and tests pass.
+
+### Stage D — content, utilities, and platform operations
+- [ ] News with source attribution/moderation; live TV/radio/music only through verified legal providers and supported embeds.
+- [ ] Language/translation, dictionary, scripture/religious libraries with vetted source text, world data, weather, sports, and games.
+- [ ] Support tickets, account appeals, verification workflows, offline/data saver, accessibility, account export/deletion, and secure cloud backup.
+- [ ] Founder/staff operations tools rebuilt with server-side role authorization and audit logs only; never migrate browser-side founder gates as security.
+
+## Prototype-only items and production gates
+
+The old file explicitly describes many workspaces as local drafts, local-device storage, simulated diagnostics, or placeholders. These are reference designs, not working cloud services. They must be labelled as drafts or remain disabled until implemented. This applies especially to payments, advertising delivery, job applications, marketplace orders, public business listings, support ticket submission, verification, live streaming, carrier-free data, TV/radio/music catalogues, AI media generation, and any feature requiring licensed data or external providers.
+
+Move all persistent user-owned data to Supabase with RLS and storage policies. Use database timestamps and scheduled server cleanup for expiring Stories and Recently Deleted items. Never rely on browser clocks, localStorage, hidden UI controls, or client-side role flags for security or expiry.
+
+## Completion criteria
+
+- Feature works across devices and accounts, not just in one browser.
+- RLS/authorization tests cover owner, viewer, blocked user, private account, and staff roles as applicable.
+- Upload, loading, empty, error, retry, and deletion/recovery states are present.
+- Mobile Android and desktop layouts are checked.
+- Tests/build/lint pass; migrations are reviewed; no secrets or private media URLs are committed.
+- Existing ATFUN users, posts, profiles, messages, and account access remain intact.
