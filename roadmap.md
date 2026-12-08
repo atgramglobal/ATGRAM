@@ -17,7 +17,7 @@
   - [ ] Recently Deleted for posts
 - [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATFUN AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
   - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
-  - [x] Seven labeled navigation tabs; Messages immediately before ATFUN AI; golden Notifications bell
+  - [x] Seven labeled navigation tabs in screenshot order: Home, Reels, Create, Messages, ATFUN AI, Notifications, Profile; golden Notifications bell
   - [x] Real likes/comments/follows/follow-request activity, unread badge and mark-as-read; signed-in read/write checked
   - [x] Genuine online indicators (5-min heartbeat, green dot, Activity Status privacy toggle, block-aware)
   - [x] Comment likes, threaded replies, owner pinning, author/owner soft-delete with 30-day restore window
@@ -84,4 +84,4 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 
 - [x] Story video playback: added tap-to-pause and an explicit accessible pause/resume control to the full-screen viewer. Committed in `90fdc47` (not yet build-verified).
 
-- [x] Mobile navigation correction: restored the seven labeled bottom tabs in the specified order (Home, Explore, Create, Messages, ATFUN AI, Notifications, Profile); kept Reels available in desktop navigation, added a notification bell to the mobile top bar, and changed both sky-blue bars to emerald #22C55E borders. Committed in `f7fef4c` (not yet build-verified).
+- [x] Mobile navigation and home layout updated to match the supplied screenshot: Menu + ATFUN logo + Search + Settings + Sign out header; seven labeled bottom tabs in the exact order Home, Reels, Create, Messages, ATFUN AI, Notifications, Profile; full-width mobile feed posts, media-first cards, dark navy post surfaces and emerald #22C55E bar borders. Reels remains available in the desktop sidebar. Commits `175b5e9`, `437fa79` and `f7fef4c` (not yet build-verified).
