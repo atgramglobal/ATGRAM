@@ -76,7 +76,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
       } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Could not share this post."); }
       return;
     }
-    if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
+    if (!img) { toast.error("Media is still loading — try again in a moment."); return; }
     await shareMedia({
       mediaUrl: img,
       filename: `atfun-${post.id.slice(0, 8)}`,
@@ -136,7 +136,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
             <Share2 className="h-6 w-6" />
           </button>
-          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download photo" className="transition-transform active:scale-110">
+          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
             <Download className="h-6 w-6" />
           </button>}
           {post.user_id === meId && (
