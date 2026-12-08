@@ -247,6 +247,7 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 ## Story viewer polish — timed progress
 - [x] Added a segmented progress indicator to the full-screen Story viewer; completed photo Stories fill their segment and the active photo segment animates over the five-second display interval.
 - [x] The active photo segment pauses and resumes with the existing photo pause control.
-- [ ] Video segment progress remains a static active indicator; wire it to actual video playback time in a follow-up.
+- [x] Video segment progress follows actual video playback time and reaches completion when playback ends.
 - [ ] Build/lint/test and Android verification remain outstanding; source changes are committed but not preview-verified.
-- [x] Video Story progress now follows the video's actual playback position and reaches completion when playback ends; pausing playback naturally pauses progress updates.
+- [x] Video Story progress follows actual playback position and pauses with playback.
+- [x] Story timers pause while the browser tab/app is backgrounded; video playback resumes only if it was playing before the app was backgrounded.
