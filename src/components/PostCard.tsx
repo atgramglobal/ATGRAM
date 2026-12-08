@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,7 @@ import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { TextPost } from "./TextPost";
 
 export type PostRow = {
@@ -37,6 +38,9 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const { data: img } = useMediaUrl(post.image_url);
   const [showComments, setShowComments] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editCaption, setEditCaption] = useState(post.caption ?? "");
+  const [savingEdit, setSavingEdit] = useState(false);
   const { data: savedRow } = useQuery({
     queryKey: ["saved-post", meId, post.id],
     enabled: !!meId,
@@ -85,6 +89,18 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
       setOptimistic(null);
     },
   });
+
+  async function saveEdit() {
+    if (savingEdit) return;
+    setSavingEdit(true);
+    const { error } = await supabase.from("posts").update({ caption: editCaption.trim() || null }).eq("id", post.id).eq("user_id", meId);
+    setSavingEdit(false);
+    if (error) { toast.error(error.message); return; }
+    setEditOpen(false);
+    await qc.invalidateQueries({ queryKey: ["posts"] });
+    await qc.invalidateQueries({ queryKey: ["profile"] });
+    toast.success("Post updated");
+  }
 
   async function remove() {
     if (!confirm("Delete this post?")) return;
@@ -172,9 +188,12 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
         )}
         <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
         {post.user_id === meId && (
-          <button onClick={remove} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Delete post">
+          <div className="ml-auto flex items-center gap-2">
+          <button onClick={() => { setEditCaption(post.caption ?? ""); setEditOpen(true); }} className="p-1 text-muted-foreground hover:text-primary" aria-label="Edit post"><Pencil className="h-4 w-4" /></button>
+          <button onClick={remove} className="p-1 text-muted-foreground hover:text-destructive" aria-label="Delete post">
             <Trash2 className="h-4 w-4" />
           </button>
+          </div>
         )}
         {post.user_id !== meId && (
           <button onClick={() => setReporting(true)} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Report post">
@@ -183,6 +202,19 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
         )}
       </div>
 
+      {post.user_id === meId && (
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          <DialogContent className="max-w-md">
+            <DialogTitle>Edit post</DialogTitle>
+            <label className="mt-3 block text-sm font-semibold" htmlFor={`edit-post-${post.id}`}>Caption or text</label>
+            <textarea id={`edit-post-${post.id}`} value={editCaption} onChange={(event) => setEditCaption(event.target.value.slice(0, 2200))} maxLength={2200} rows={5} className="mt-2 w-full rounded-xl border-2 border-ink bg-background p-3" />
+            <div className="mt-3 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+              <Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>{savingEdit ? "Saving…" : "Save changes"}</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
       {post.user_id !== meId && (
         <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />
       )}
