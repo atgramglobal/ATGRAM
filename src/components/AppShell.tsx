@@ -64,7 +64,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-[9px] font-extrabold tracking-wider text-white">MENU</span>
           </button>
           <Link to="/feed" className="flex min-w-0 items-center gap-1">
-            <img src={logo} alt="ATFUN" className="h-9 w-9 shrink-0 rounded-full object-cover" width={36} height={36} />\n            <span className="font-display whitespace-nowrap text-lg font-black tracking-tight text-white">ATFUN</span>
+            <img src={logo} alt="ATFUN" className="h-9 w-9 shrink-0 rounded-full object-cover" width={36} height={36} />
+            <span className="font-display whitespace-nowrap text-lg font-black tracking-tight text-white">ATFUN</span>
           </Link>
         </div>
         <div className="flex shrink-0 items-center gap-0">
