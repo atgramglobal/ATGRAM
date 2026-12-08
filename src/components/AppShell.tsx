@@ -44,6 +44,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     return labels[pathname] ?? (pathname.split("/").filter(Boolean).pop()?.replace(/[-_]/g, " ").replace(/\b\w/g, (s) => s.toUpperCase()) || "ATFUN");
   })();
   const isHome = pathname === "/feed" || pathname === "/";
+  const isChatsDestination =
+    pathname === "/inbox" || pathname.startsWith("/chat/") ||
+    pathname === "/groups" || pathname.startsWith("/group-chat/") ||
+    pathname === "/public-groups" || pathname === "/channels" ||
+    pathname === "/calls" || pathname === "/communities";
+  const isNotificationsDestination = pathname === "/notifications";
+  const isAiDestination = pathname === "/ai";
+  const destinationBackground = isChatsDestination
+    ? "bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#022c22]"
+    : isNotificationsDestination
+      ? "bg-gradient-to-br from-[#241044] via-[#1b1035] to-[#10091f]"
+      : isAiDestination
+        ? "bg-[#050817]"
+        : "";
+  const aiBackgroundStyle = isAiDestination ? {
+    backgroundImage: "radial-gradient(ellipse at 15% 10%, rgba(0,229,255,.18), transparent 42%), radial-gradient(ellipse at 85% 20%, rgba(168,85,247,.22), transparent 40%), radial-gradient(ellipse at 50% 100%, rgba(14,165,233,.13), transparent 48%), linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px)",
+    backgroundSize: "auto, auto, auto, 28px 28px, 28px 28px",
+  } : undefined;
 
   async function signOut() {
     await qc.cancelQueries();
@@ -105,9 +123,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="icon" onClick={signOut} className="h-8 w-8 text-white hover:bg-white/10" aria-label="Sign out"><LogOut className="h-6 w-6" /></Button>
         </div>
         {mobileMenuOpen && (
-          <div className="absolute left-0 right-0 top-full z-40 border-b-2 border-[#22C55E] bg-[#061936] p-3 shadow-xl">
+          <div className="absolute left-0 right-0 top-full z-40 border-b-2 border-red-400 bg-[#7f1d1d] p-3 shadow-xl">
             <div className="grid grid-cols-2 gap-2">
-              <Link onClick={() => setMobileMenuOpen(false)} to="/feed" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Home className="mr-2 inline h-5 w-5" />Home</Link>
+              <Link onClick={() => setMobileMenuOpen(false)} to="/feed" className="rounded-xl p-3 font-semibold text-white hover:bg-red-500/40"><Home className="mr-2 inline h-5 w-5" />Home</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/reels" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Clapperboard className="mr-2 inline h-5 w-5" />Reels</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/explore" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Search className="mr-2 inline h-5 w-5" />Explore</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/saved" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Bookmark className="mr-2 inline h-5 w-5" />Saved posts</Link>
@@ -115,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link onClick={() => setMobileMenuOpen(false)} to="/communities" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Users className="mr-2 inline h-5 w-5" />Communities</Link>
               <Link onClick={() => setMobileMenuOpen(false)} to="/settings" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><Settings className="mr-2 inline h-5 w-5" />Settings</Link>
               {isStaff && <Link onClick={() => setMobileMenuOpen(false)} to="/admin" className="rounded-xl p-3 font-semibold text-white hover:bg-white/10"><ShieldCheck className="mr-2 inline h-5 w-5" />Admin</Link>}
-              {me && <Link onClick={() => setMobileMenuOpen(false)} to="/u/$username" params={{ username: me.username }} className="flex items-center rounded-xl p-3 font-semibold text-white hover:bg-white/10"><UserAvatar profile={me} size={22} /><span className="ml-2">Profile</span></Link>}
+              {me && <Link onClick={() => setMobileMenuOpen(false)} to="/u/$username" params={{ username: me.username }} className="flex items-center rounded-xl p-3 font-semibold text-white hover:bg-red-500/40"><UserAvatar profile={me} size={22} /><span className="ml-2">Profile</span></Link>}
               <div className="flex items-center gap-2 rounded-xl p-3 text-white"><AccountSwitcher meId={userId} username={me?.username} /><span className="text-sm">Switch account</span></div>
               <div className="rounded-xl p-3 text-white"><ThemeToggle withLabel /></div>
             </div>
@@ -124,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0">
+      <main className={`min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
         {!isHome && <div className="sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] bg-[#061936] px-6 text-white md:flex">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
