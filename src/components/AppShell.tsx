@@ -56,9 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut} className={`${navCls} h-auto justify-start`}><LogOut className="h-6 w-6" /> Sign out</Button>
       </aside>
 
-      <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between border-b-2 border-[#22C55E] bg-[#061936] px-3 py-2 text-white md:hidden">
-        <div className="flex min-w-0 items-center gap-3">
-          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1.5 py-1 text-[#22C55E]" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
+      <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-1 border-b-2 border-[#22C55E] bg-[#061936] px-2 py-2 text-white md:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-[#22C55E]" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
             {mobileMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
             <span className="text-[10px] font-extrabold tracking-wider text-white">MENU</span>
           </button>
@@ -67,10 +67,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="font-display truncate text-2xl font-black tracking-tight text-white min-[430px]:text-3xl">ATFUN</span>
           </Link>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Link to="/explore" className="rounded-lg p-2 text-white" aria-label="Search"><Search className="h-8 w-8" /></Link>
-          <Link to="/settings" className="rounded-lg p-2 text-white" aria-label="Settings"><Settings className="h-8 w-8" /></Link>
-          <Button variant="ghost" size="icon" onClick={signOut} className="h-10 w-10 text-white hover:bg-white/10" aria-label="Sign out"><LogOut className="h-7 w-7" /></Button>
+        <div className="flex shrink-0 items-center gap-0">
+          <Link to="/explore" className="rounded-lg p-1.5 text-white" aria-label="Search"><Search className="h-7 w-7" /></Link>
+          <Link to="/settings" className="rounded-lg p-1.5 text-white" aria-label="Settings"><Settings className="h-7 w-7" /></Link>
+          <Button variant="ghost" size="icon" onClick={signOut} className="h-9 w-9 text-white hover:bg-white/10" aria-label="Sign out"><LogOut className="h-6 w-6" /></Button>
         </div>
         {mobileMenuOpen && (
           <div className="absolute left-0 right-0 top-full z-40 border-b-2 border-[#22C55E] bg-[#061936] p-3 shadow-xl">
