@@ -20,6 +20,24 @@ export type Database = {
         Update: { id?: string; user_id?: string; media_path?: string; media_type?: string; caption?: string | null; created_at?: string; expires_at?: string }
         Relationships: [{ foreignKeyName: "stories_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
       },
+      story_views: {
+        Row: { story_id: string; viewer_id: string; viewed_at: string }
+        Insert: { story_id: string; viewer_id: string; viewed_at?: string }
+        Update: { story_id?: string; viewer_id?: string; viewed_at?: string }
+        Relationships: [
+          { foreignKeyName: "story_views_story_id_fkey"; columns: ["story_id"]; isOneToOne: false; referencedRelation: "stories"; referencedColumns: ["id"] },
+          { foreignKeyName: "story_views_viewer_id_fkey"; columns: ["viewer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
+      story_reactions: {
+        Row: { story_id: string; user_id: string; emoji: string; created_at: string }
+        Insert: { story_id: string; user_id: string; emoji: string; created_at?: string }
+        Update: { story_id?: string; user_id?: string; emoji?: string; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "story_reactions_story_id_fkey"; columns: ["story_id"]; isOneToOne: false; referencedRelation: "stories"; referencedColumns: ["id"] },
+          { foreignKeyName: "story_reactions_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ]
+      },
       account_reports: {
         Row: {
           category: string
