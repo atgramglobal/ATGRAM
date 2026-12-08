@@ -109,3 +109,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Apply migration `0022_story_highlights.sql` and verify private-profile visibility, media copy/delete permissions, and expiry of original stories.
 - [x] Interactive Story stickers: owners can attach polls, quizzes (with a correct answer), and question prompts to active stories; viewers can vote, answer, and see their own recorded response. Responses are private to the respondent and story owner. Migration `0023_story_interactive_stickers.sql`.
 - [ ] Apply migration `0023_story_interactive_stickers.sql`; verify poll/quiz/question flows and owner-only response visibility with multiple accounts.
+
+- [x] Group messaging foundation: create named group chats, add existing members by username, list memberships, and send realtime group messages. Separate group tables and member-only RLS; migration `0024_group_messaging.sql`. Build and multi-account verification remain outstanding.
