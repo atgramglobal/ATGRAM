@@ -68,6 +68,7 @@ CREATE POLICY "Community members visible to active members"
     user_id = auth.uid()
     OR public.is_community_owner(community_id, auth.uid())
     OR public.is_community_member(community_id, auth.uid())
+    OR EXISTS (SELECT 1 FROM public.communities c WHERE c.id = community_id AND c.visibility = 'public')
   );
 CREATE POLICY "Users join or request community access"
   ON public.community_members FOR INSERT TO authenticated
