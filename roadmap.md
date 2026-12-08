@@ -204,3 +204,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 ## Chats navigation continuity
 - [x] Kept the five Chats destinations visible within individual direct-message conversations and group-chat conversations, not only on their list screens.
 - [ ] Verify compact five-column navigation and message composer/list sizing on narrow Android screens.
+
+
+## Full-screen navigation destination layout
+- [x] Navigation destinations now use a full-width app content area instead of the previous narrow desktop content column.
+- [x] On mobile and desktop destination pages, show a bold back arrow at the top left, the current page title beside it, and the circular ATFUN logo at the top right.
+- [x] Kept the compact original ATFUN home header on the Home feed; destination pages use the new title header.
+- [ ] Verify every route, browser/device back behavior, sticky header interactions, and bottom navigation clearance on small Android screens.
