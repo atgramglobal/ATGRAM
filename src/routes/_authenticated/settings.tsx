@@ -29,7 +29,7 @@ function Settings() {
   const [website, setWebsite] = useState("");
   const [interests, setInterests] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
-  const [showActivity, setShowActivity] = useState(true);
+  const [showActivity, setShowActivity] = useState(true);\n  const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">("everyone");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ function Settings() {
     setWebsite(me.website ?? "");
     setInterests((me.interests ?? []).join(", "));
     setIsPrivate(!!me.is_private);
-    setShowActivity(me.show_activity_status !== false);
+    setShowActivity(me.show_activity_status !== false);\n    setMentionPrivacy(me.mention_privacy ?? "everyone");
   }, [me]);
 
   async function changeImage(file: File, field: "avatar_url" | "cover_url") {
@@ -68,7 +68,7 @@ function Settings() {
     const { error } = await supabase.from("profiles").update({
       username: clean, display_name: displayName.trim() || null, bio: bio.trim() || null,
       location: location.trim() || null, website: website.trim() || null, interests: tags, is_private: isPrivate,
-      show_activity_status: showActivity,
+      show_activity_status: showActivity, mention_privacy: mentionPrivacy,
     }).eq("id", userId);
     setBusy(false);
     if (error) { toast.error(error.code === "23505" ? "That username is taken" : error.message); return; }
@@ -105,6 +105,14 @@ function Settings() {
       <label className="flex items-center justify-between rounded-xl border-2 border-ink bg-card px-4 py-3">
         <span><span className="font-bold">Activity status</span><span className="block text-sm text-muted-foreground">Show a green dot when you're online. Turn it off and you won't see others' either.</span></span>
         <input type="checkbox" className="h-5 w-5" checked={showActivity} onChange={(e) => setShowActivity(e.target.checked)} />
+      </label>
+      <label className="block space-y-2 rounded-xl border-2 border-ink bg-card px-4 py-3">
+        <span><span className="font-bold">Who can mention you?</span><span className="block text-sm text-muted-foreground">Control whose @mentions can create notifications for you.</span></span>
+        <select aria-label="Who can mention you" className={inputCls} value={mentionPrivacy} onChange={(e) => setMentionPrivacy(e.target.value as "everyone" | "followers" | "nobody")}>
+          <option value="everyone">Everyone</option>
+          <option value="followers">People you follow</option>
+          <option value="nobody">Nobody</option>
+        </select>
       </label>
       <Button variant="pop" className="h-12 w-full" disabled={busy}>Save</Button>
       <SubProfilesManager userId={userId} />
