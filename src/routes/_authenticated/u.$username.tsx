@@ -83,13 +83,6 @@ function ProfilePage() {
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileTab, setProfileTab] = useState<"posts" | "reels">("posts");
   const viewerScroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!openPost) return;
-    const index = visiblePosts.findIndex((post) => post.id === openPost);
-    const scroller = viewerScroller.current;
-    if (index < 0 || !scroller) return;
-    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
-  }, [openPost, visiblePosts]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["profile", username],
@@ -206,6 +199,13 @@ function ProfilePage() {
   const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
   const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
   const visiblePosts = useMemo(() => profileTab === "reels" ? posts.filter((post) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "")) : posts, [posts, profileTab]);
+  useEffect(() => {
+    if (!openPost) return;
+    const index = visiblePosts.findIndex((post) => post.id === openPost);
+    const scroller = viewerScroller.current;
+    if (index < 0 || !scroller) return;
+    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
+  }, [openPost, visiblePosts]);
 
   return (
     <div className="space-y-4">
