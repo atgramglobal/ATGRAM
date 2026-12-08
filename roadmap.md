@@ -95,3 +95,11 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Saved posts/bookmarks: save and unsave feed posts, private Saved Posts page, owner-only RLS, visibility and suspension checks. Migration `0018_saved_posts.sql`.
 - [x] Edit own post caption/text with an owner-only database update policy. Migration `0019_post_edit.sql`.
 - [ ] Apply migrations `0018` and `0019` in Supabase; verify saved posts and edits with two accounts, private profiles, blocked accounts and suspended-account cases.
+
+## More native feature batches
+
+- [x] Saved posts: bookmark/unbookmark actions, private Saved Posts page, and row-level security that limits access to the owner and currently viewable posts. Migration `0018_saved_posts.sql`.
+- [x] Post editing: authors can edit their own post caption/text; database update policy blocks other users and suspended accounts. Migration `0019_post_edit.sql`.
+- [x] Groups & Communities foundation: create public/private communities, browse accessible spaces, join public communities, request private membership, leave/cancel requests, and approve requests as owner. Owner/member visibility and suspended-account controls are database-enforced. Migration `0020_communities.sql`.
+- [ ] Extend communities with discussion posts, announcements, group events, role management and invitations; apply migrations `0018`–`0020` and verify multi-account RLS.
+- [ ] Build/lint/test and Android visual verification remain outstanding; commits are source changes, not verified deployment.
