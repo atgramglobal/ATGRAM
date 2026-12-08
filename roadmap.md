@@ -89,3 +89,4 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 
 - [x] Screenshot review fixes committed: mobile header no longer truncates the ATFUN wordmark, repost is visually distinguished from external share, and Stories now expose the actual loading/query error and a retry control.
 - [ ] Inspect the live Stories query error in the connected Supabase environment and apply/verify required migrations before marking Stories healthy.
+- [x] Stories query resilience: removed reliance on the embedded `profiles!stories_user_id_fkey` join; fetch stories and owner profiles in separate queries to avoid relationship-cache errors. Commit `184606c` (not yet build-verified); this does not replace the required database migrations or fix a missing Stories table/policy.
