@@ -25,11 +25,31 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.community_members TO authenticate
 GRANT ALL ON public.community_members TO service_role;
 ALTER TABLE public.community_members ENABLE ROW LEVEL SECURITY;
 
+CREATE OR REPLACE FUNCTION public.is_community_member(_community uuid, _user uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+  SELECT EXISTS (
+    SELECT 1 FROM public.community_members cm
+    WHERE cm.community_id = _community AND cm.user_id = _user AND cm.status = 'active'
+  );
+$;
+REVOKE ALL ON FUNCTION public.is_community_member(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_community_member(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.is_community_owner(_community uuid, _user uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+  SELECT EXISTS (
+    SELECT 1 FROM public.communities c
+    WHERE c.id = _community AND c.owner_id = _user
+  );
+$;
+REVOKE ALL ON FUNCTION public.is_community_owner(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_community_owner(uuid, uuid) TO authenticated;
+
 CREATE POLICY "Communities visible to public or members"
   ON public.communities FOR SELECT TO authenticated
   USING (
     visibility = 'public' OR owner_id = auth.uid()
-    OR EXISTS (SELECT 1 FROM public.community_members cm WHERE cm.community_id = id AND cm.user_id = auth.uid() AND cm.status = 'active')
+    OR public.is_community_member(id, auth.uid())
   );
 CREATE POLICY "Users create communities"
   ON public.communities FOR INSERT TO authenticated
@@ -46,8 +66,8 @@ CREATE POLICY "Community members visible to active members"
   ON public.community_members FOR SELECT TO authenticated
   USING (
     user_id = auth.uid()
-    OR EXISTS (SELECT 1 FROM public.communities c WHERE c.id = community_id AND c.owner_id = auth.uid())
-    OR EXISTS (SELECT 1 FROM public.community_members mine WHERE mine.community_id = community_id AND mine.user_id = auth.uid() AND mine.status = 'active')
+    OR public.is_community_owner(community_id, auth.uid())
+    OR public.is_community_member(community_id, auth.uid())
   );
 CREATE POLICY "Users join or request community access"
   ON public.community_members FOR INSERT TO authenticated
@@ -65,11 +85,11 @@ CREATE POLICY "Members leave and owners remove members"
   ON public.community_members FOR DELETE TO authenticated
   USING (
     user_id = auth.uid()
-    OR EXISTS (SELECT 1 FROM public.communities c WHERE c.id = community_id AND c.owner_id = auth.uid())
+    OR public.is_community_owner(community_id, auth.uid())
   );
 CREATE POLICY "Owners approve community requests"
   ON public.community_members FOR UPDATE TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.communities c WHERE c.id = community_id AND c.owner_id = auth.uid()))
+  USING (public.is_community_owner(community_id, auth.uid()))
   WITH CHECK (role IN ('admin','moderator','member') AND status = 'active');
 
 CREATE OR REPLACE FUNCTION public.add_community_owner()
