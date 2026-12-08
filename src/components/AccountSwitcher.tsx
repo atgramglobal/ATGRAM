@@ -15,8 +15,8 @@ export function AccountSwitcher({ meId, username, className, withLabel }: { meId
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  useEffect(() => { if (username) void saveCurrentAccount(username); }, [username, meId]);
-  useEffect(() => { if (open) setList(readVault()); }, [open]);
+  useEffect(() => { if (username) void saveCurrentAccount(username).catch(() => toast.error("Secure account switching is unavailable on this device.")); }, [username, meId]);
+  useEffect(() => { if (open) void readVault().then(setList); }, [open]);
 
   async function resetTo(path: "/feed" | "/auth") {
     await qc.cancelQueries();
@@ -28,16 +28,23 @@ export function AccountSwitcher({ meId, username, className, withLabel }: { meId
   async function pick(id: string) {
     if (id === meId) return setOpen(false);
     setBusy(true);
-    const ok = await switchToAccount(id, username);
-    setBusy(false);
-    if (!ok) { setList(readVault()); toast.error("That sign-in expired. Please sign in to it again."); return; }
-    await resetTo("/feed");
+    try {
+      const ok = await switchToAccount(id, username);
+      setBusy(false);
+      if (!ok) { setList(await readVault()); toast.error("That sign-in expired. Please sign in to it again."); return; }
+      await resetTo("/feed");
+    } catch (error) {
+      setBusy(false);
+      toast.error((error as Error).message || "Could not switch accounts securely.");
+    }
   }
 
   async function addAccount() {
-    if (username) await saveCurrentAccount(username);
-    await supabase.auth.signOut({ scope: "local" });
-    await resetTo("/auth");
+    try {
+      if (username) await saveCurrentAccount(username);
+      await supabase.auth.signOut({ scope: "local" });
+      await resetTo("/auth");
+    } catch (error) { toast.error((error as Error).message || "Could not save this account securely."); }
   }
 
   return (
@@ -57,7 +64,7 @@ export function AccountSwitcher({ meId, username, className, withLabel }: { meId
                   {a.id === meId && <Check className="ml-auto h-4 w-4 text-primary" aria-label="Current account" />}
                 </button>
                 {a.id !== meId && (
-                  <Button variant="ghost" size="icon" aria-label={`Remove @${a.username} from this device`} onClick={() => { forgetAccount(a.id); setList(readVault()); }}><X className="h-4 w-4" /></Button>
+                  <Button variant="ghost" size="icon" aria-label={`Remove @${a.username} from this device`} onClick={async () => { await forgetAccount(a.id); setList(await readVault()); }}><X className="h-4 w-4" /></Button>
                 )}
               </li>
             ))}
