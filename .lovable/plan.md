@@ -22,3 +22,9 @@ Check the actual signed-in flows for sharing, notifications, replying, liking, p
 
 ## Following sessions
 Continue with account switching and sub-profiles, followed by the remaining saved stages. Payments still require an approved payment service and merchant setup; carrier-free data and licensed entertainment require provider agreements. No payment, free-data or streaming availability will be claimed before it actually works.
+
+## ATFUN v1.1.4 reference migration
+- Use `docs/ATFUN-v1.1.4-migration.md` as the complete migration inventory and staged implementation checklist for the uploaded ATFUN v1.1.4 HTML reference.
+- Port its user-facing features into the existing React/Supabase app in reviewable stages; do not replace the app, iframe the prototype, or reuse local prototype authentication/storage/role checks.
+- First priority is social parity: immersive profile post viewer, native Reels, Stories, and richer media publishing. Preserve existing production features, Supabase identities, RLS and private media.
+- Continue only with buildable, tested increments. Mark a feature complete only after its backend persistence, permissions, and real signed-in flow are verified. Keep provider-dependent features disabled or clearly labelled drafts until integrations exist.
