@@ -11,7 +11,7 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ArrowLeft, Bell, Clapperboard, Globe, Grid3X3, Lock, MapPin, MoreHorizontal, Repeat2, Share2, BookmarkPlus, Trash2, UserRound, X } from "lucide-react";
+import { ArrowLeft, Bell, Clapperboard, Globe, Grid3X3, Lock, MapPin, MoreHorizontal, Share2, BookmarkPlus, Trash2, X } from "lucide-react";
 import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -290,7 +290,7 @@ function ProfilePage() {
         <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 sm:rounded-none">
           <DialogTitle className="sr-only">Profile posts</DialogTitle>
           <div className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
-            {posts.map((post) => <section key={post.id} ref={post.id === openPost ? viewerStart : undefined} className="flex min-h-full snap-start items-center justify-center"><PostCard post={post} meId={userId} immersive /></section>)}
+            {visiblePosts.map((post) => <section key={post.id} ref={post.id === openPost ? viewerStart : undefined} className="flex min-h-full snap-start items-center justify-center"><PostCard post={post} meId={userId} immersive /></section>)}
           </div>
         </DialogContent>
       </Dialog>
