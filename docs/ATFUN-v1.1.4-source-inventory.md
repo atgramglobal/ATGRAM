@@ -171,3 +171,9 @@ A checked item means its source implementation has been committed to GitHub, not
 ## Story experience batch — timed photo progression
 - [x] Photo Stories automatically advance after five seconds, with a pause/resume control; video Stories continue advancing on playback completion.
 - [ ] Animated progress bar, configurable timing, interaction-aware pausing and mobile verification remain open.
+
+
+## Social notifications batch — post mentions
+- [x] Added @mention activity to the existing notification feed through a SECURITY INVOKER database function; it uses existing RLS visibility, excludes self and blocked actors, and creates one event per post/recipient.
+- [x] Added a clear notification label for post mentions.
+- [ ] Apply migration `0026_mention_notifications.sql` and verify the multi-account, privacy, blocked-user and read-state cases.
