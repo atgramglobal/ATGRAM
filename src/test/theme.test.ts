@@ -17,7 +17,7 @@ describe("Account theme preference", () => {
     await saveTheme("light", "member-id");
     expect(update).toHaveBeenCalledWith({ theme_preference: "light" });
     expect(eq).toHaveBeenCalledWith("id", "member-id");
-    expect(localStorage.getItem("atgram-theme")).toBe("light");
+    expect(localStorage.getItem("atfun-theme")).toBe("light");
   });
 
   it("surfaces account-save failures instead of claiming theme synchronization", async () => {
@@ -28,6 +28,6 @@ describe("Account theme preference", () => {
   it("keeps signed-out theme choices on the device without writing an account", async () => {
     await saveTheme("system");
     expect(update).not.toHaveBeenCalled();
-    expect(localStorage.getItem("atgram-theme")).toBe("system");
+    expect(localStorage.getItem("atfun-theme")).toBe("system");
   });
 });
