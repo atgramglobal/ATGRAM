@@ -63,12 +63,12 @@ function NewPost() {
 
   function updateCaption(value: string) {
     setCaption(value);
-    const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
+    const match = value.match(/(?:^|\s)@([a-zA-Z0-9_]{0,20})$/);
     setMentionTerm(match ? match[1] : null);
   }
 
   function insertMention(username: string) {
-    setCaption((current) => current.replace(/(?:^|\\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\\n") ? "\\n" : ""}@${username} `));
+    setCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `));
     setMentionTerm(null);
     setMentionMatches([]);
   }
