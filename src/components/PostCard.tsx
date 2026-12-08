@@ -178,7 +178,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
         </div>
         <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
         {post.caption && post.post_type !== "text" && (
-          <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span> {post.caption}</p>
+          <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span>{" "}{post.caption.split(/(#[\\p{L}\\p{N}_]+)/gu).map((part, index) => part.startsWith("#") ? <Link key={index} to="/explore" search={{ hashtag: part.slice(1) }} className="font-semibold text-sky-300 hover:underline">{part}</Link> : part)}</p>
         )}
         <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">
           {showComments ? "Hide comments" : commentCount ? `View all ${commentCount} comments` : "Add a comment"}
