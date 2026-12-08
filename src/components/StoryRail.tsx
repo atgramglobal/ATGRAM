@@ -74,7 +74,8 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     if (!story || story.user_id !== viewerId) return;
     const title = window.prompt("Name this highlight (up to 30 characters):", story.caption?.slice(0, 30) || "Highlights")?.trim().slice(0, 30);
     if (!title) return;
-    const destination = `${viewerId}/highlights/${crypto.randomUUID()}${story.media_type === "video" ? ".mp4" : ".jpg"}`;
+    const extension = story.media_path.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || (story.media_type === "video" ? "mp4" : "jpg");
+    const destination = `${viewerId}/highlights/${crypto.randomUUID()}.${extension}`;
     try {
       const { error: copyError } = await supabase.storage.from("media").copy(story.media_path, destination);
       if (copyError) throw copyError;
