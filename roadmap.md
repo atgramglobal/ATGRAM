@@ -270,3 +270,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - Standardized bordered card surfaces to square corners and removed their decorative shadows; circular avatars and logos remain circular.
 - Applied the same clean, square treatment to shared Card components, suggested-person tiles, and post cards.
 - Visual confirmation in the live Lovable preview remains pending.
+
+
+## Profile page improvements
+- Reworked the profile header to follow the supplied social-profile reference, placing the account avatar on the right and profile statistics on the left.
+- Added a mutual-followers preview row for profiles with shared connections.
+- Added working Posts and Reels profile tabs; Reels filters the profile's own video posts and opens the selected tab's items in the immersive viewer.
+- Reposts and tagged-post tabs remain unimplemented because the current app schema does not yet provide corresponding profile-post relationships.
