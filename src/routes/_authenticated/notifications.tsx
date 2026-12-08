@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 
 const descriptions: Record<string, string> = {
   like: "liked your post", comment: "commented on your post",
-  follow: "started following you", request: "requested to follow you",
+  follow: "started following you", request: "requested to follow you",\n  mention: "mentioned you in a post",
 };
 
 function Notifications() {
