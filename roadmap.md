@@ -61,6 +61,8 @@
 The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened and inventoried. The source audit found 288 distinct extracted screen headings, 743 delegated action occurrences across 526 distinct action names, and 60 browser-storage key patterns. The detailed feature-family inventory and porting tracker is in `docs/ATFUN-v1.1.4-source-inventory.md`; the security/migration plan is in `docs/ATFUN-v1.1.4-migration.md`.
 
 ### Native source changes committed (not yet build-verified)
+
+- [x] Profile post viewer: tapping any visible profile grid item opens a full-screen, vertically snapping viewer positioned at that post; swipe/scroll up advances to the next post and down returns to the previous post. Each item occupies a full-height snap page.
 - [x] Profile grid immersive post viewer.
 - [x] Stories rail with photo/video uploads, 24-hour database expiry, grouped multiple stories, next/previous navigation, owner view receipts, and viewer reactions.
 - [x] Reels route with vertical snap feed, video filtering, immersive video autoplay, and desktop/mobile navigation.
