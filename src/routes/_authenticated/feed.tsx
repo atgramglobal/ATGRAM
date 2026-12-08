@@ -25,10 +25,10 @@ function Feed() {
     isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: ["posts", "feed", userId],
-    initialPageParam: 0,
+    initialPageParam: { offset: 0, discover: null as boolean | null },
     queryFn: async ({ pageParam }) => {
       const pageSize = 25;
-      const from = pageParam * pageSize;
+      const from = pageParam.offset * pageSize;
       const to = from + pageSize - 1;
       const [follows, hidden] = await Promise.all([
         supabase.from("follows").select("following_id").eq("follower_id", userId),
@@ -37,21 +37,28 @@ function Feed() {
       if (follows.error) throw follows.error;
       if (hidden.error) throw hidden.error;
       const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
-      const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
-      const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids)
-        .order("created_at", { ascending: false }).range(from, to);
-      if (following.error) throw following.error;
-      let source = following.data ?? [];
-      let discover = false;
-      if (pageParam === 0 && source.length === 0) {
+      let discover = pageParam.discover;
+      let source: { id: string; user_id: string }[] = [];
+      if (discover !== true) {
+        const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
+        const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids)
+          .order("created_at", { ascending: false }).range(from, to);
+        if (following.error) throw following.error;
+        source = following.data ?? [];
+        if (pageParam.offset === 0 && source.length === 0) discover = true;
+      }
+      if (discover === true) {
         const fallback = await supabase.from("posts").select(POST_SELECT)
           .order("created_at", { ascending: false }).range(from, to);
         if (fallback.error) throw fallback.error;
         source = fallback.data ?? [];
-        discover = true;
       }
       const posts = source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[];
-      return { posts, discover, nextPage: source.length === pageSize ? pageParam + 1 : undefined };
+      return {
+        posts,
+        discover: discover === true,
+        nextPage: source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
+      };
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
   });
