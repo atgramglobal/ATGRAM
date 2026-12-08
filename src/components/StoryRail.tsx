@@ -31,12 +31,14 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     let active = true;
     setMyReaction(null);
     setViews(0);
-    void supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId }).then(({ error }) => {
+    void (async () => {
+      const { error } = await supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId });
       if (error && error.code !== "23505") console.warn("Story view could not be recorded", error.message);
-    });
-    if (story.user_id === viewerId) {
-      void supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id).then(({ count }) => { if (active) setViews(count ?? 0); });
-    }
+      if (story.user_id === viewerId) {
+        const { count, error: countError } = await supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id);
+        if (!countError && active) setViews(count ?? 0);
+      }
+    })();
     void supabase.from("story_reactions").select("emoji").eq("story_id", story.id).eq("user_id", viewerId).maybeSingle().then(({ data }) => { if (active) setMyReaction(data?.emoji ?? null); });
     return () => { active = false; };
   }, [story?.id, viewerId, story?.user_id]);
@@ -69,7 +71,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
         <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
         {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
         {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views</p> : <div className="absolute bottom-5 left-3 right-3 z-[4] flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div>}
-        <div className="absolute bottom-0 left-0 right-0 z-[3] flex justify-between px-3 pb-2"><Button variant="ghost" size="sm" disabled={index === 0} onClick={() => onChange(index - 1)} className="text-white"><ChevronLeft />Previous</Button><Button variant="ghost" size="sm" disabled={index === stories.length - 1} onClick={() => onChange(index + 1)} className="text-white">Next<ChevronRight /></Button></div>
+
       </div>}
     </DialogContent>
   </Dialog>;
