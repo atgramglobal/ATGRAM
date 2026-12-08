@@ -31,8 +31,32 @@ function Groups() {
       if (!ids.length) return [];
       const { data, error: groupError } = await db.from("group_conversations").select("*").in("id", ids).order("created_at", { ascending: false });
       if (groupError) throw groupError;
-      return data ?? [];
+
+      // Fetch a bounded recent window so the list can show useful previews without
+      // downloading every message in every conversation.
+      const { data: recentMessages, error: messageError } = await db
+        .from("group_messages")
+        .select("id,conversation_id,sender_id,body,created_at")
+        .in("conversation_id", ids)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (messageError) throw messageError;
+
+      const latestByGroup = new Map<string, { sender_id: string; body: string; created_at: string }>();
+      for (const message of recentMessages ?? []) {
+        if (!latestByGroup.has(message.conversation_id)) latestByGroup.set(message.conversation_id, message);
+      }
+      return (data ?? [])
+        .map((group: { id: string; created_at: string }) => ({
+          ...group,
+          latestMessage: latestByGroup.get(group.id) ?? null,
+        }))
+        .sort((a: any, b: any) =>
+          new Date(b.latestMessage?.created_at ?? b.created_at).getTime() -
+          new Date(a.latestMessage?.created_at ?? a.created_at).getTime(),
+        );
     },
+    refetchInterval: 30_000,
   });
 
   async function createGroup(e: React.FormEvent) {
@@ -79,7 +103,7 @@ function Groups() {
       {groupsQuery.isLoading && <p className="text-sm text-muted-foreground">Loading groups…</p>}
       {groupsQuery.isError && <Button variant="outline" onClick={() => void groupsQuery.refetch()}>Retry loading groups</Button>}
       {!groupsQuery.isLoading && !groupsQuery.isError && groupsQuery.data?.length === 0 && <p className="rounded-xl border border-ink/30 p-5 text-center text-sm text-muted-foreground">You haven't joined a group chat yet.</p>}
-      {groupsQuery.data?.map((group: { id: string; title: string; created_at: string }) => <Link key={group.id} to="/group-chat/$groupId" params={{ groupId: group.id }} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><MessageCircle/></span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{group.title}</span><span className="text-xs text-muted-foreground">Group conversation</span></span></Link>)}
+      {groupsQuery.data?.map((group: { id: string; title: string; created_at: string; latestMessage?: { sender_id: string; body: string; created_at: string } | null }) => <Link key={group.id} to="/group-chat/$groupId" params={{ groupId: group.id }} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><MessageCircle/></span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{group.title}</span><span className="block truncate text-xs text-muted-foreground">{group.latestMessage ? (group.latestMessage.sender_id === userId ? "You: " : "") + group.latestMessage.body : "No messages yet"}</span></span><time className="shrink-0 text-[10px] text-muted-foreground" dateTime={group.latestMessage?.created_at ?? group.created_at}>{new Date(group.latestMessage?.created_at ?? group.created_at).toLocaleDateString([], { month: "short", day: "numeric" })}</time></Link>)}
     </section>
     <Link to="/inbox" className="text-sm font-semibold text-primary">← Back to Messages</Link>
   </div>;
