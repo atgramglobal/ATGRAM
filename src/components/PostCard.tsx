@@ -53,7 +53,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     const timer = window.setTimeout(async () => {
       const { data, error } = await supabase.from("profiles")
         .select("id, username, display_name")
-        .ilike("username", \`\${editMentionTerm}%\`)
+        .ilike("username", `${editMentionTerm}%`)
         .neq("id", meId)
         .order("username")
         .limit(6);
@@ -70,7 +70,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   function insertEditMention(username: string) {
-    setEditCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => \`\${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@\${username} \`));
+    setEditCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `));
     setEditMentionTerm(null);
     setEditMentionMatches([]);
   }
