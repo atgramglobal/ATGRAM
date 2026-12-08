@@ -19,18 +19,21 @@ function Feed() {
     queryKey: ["posts", "feed", userId],
     queryFn: async () => {
       // Start fallback discovery alongside follows, avoiding a third network round trip.
-      const [follows, all] = await Promise.all([
+      const [follows, all, hidden] = await Promise.all([
         supabase.from("follows").select("following_id").eq("follower_id", userId),
         supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(50),
+        supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
       ]);
       if (follows.error) throw follows.error;
+      if (hidden.error) throw hidden.error;
+      const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
       const f = follows.data;
       const ids = [userId, ...(f ?? []).map((r) => r.following_id)];
       const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids).order("created_at", { ascending: false }).limit(50);
       if (following.error) { console.error("Feed request failed", following.error.message); throw following.error; }
-      if (following.data.length > 0) return { posts: following.data as unknown as PostRow[], discover: false };
       if (all.error) throw all.error;
-      return { posts: (all.data ?? []) as unknown as PostRow[], discover: true };
+      const source = following.data.length > 0 ? following.data : all.data ?? [];
+      return { posts: source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[], discover: following.data.length === 0 };
     },
   });
 
