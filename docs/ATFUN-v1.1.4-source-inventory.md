@@ -192,3 +192,10 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] View group member usernames and roles; creators can add existing members and remove other members.
 - [x] Members can leave groups; creators can delete the group conversation.
 - [ ] Apply migration `0028_group_management.sql` and test membership isolation, creator privileges, removal/leave flows and cascading deletion with multiple accounts. Automated build and device testing remain outstanding.
+
+
+## Group messaging batch — read receipts
+- [x] Per-member read receipts for group messages with member-only visibility and self-only receipt insertion (migration `0029_group_message_reads.sql`).
+- [x] Opening a group marks incoming messages as read; outgoing messages show how many other members have seen them.
+- [x] Realtime receipt updates and duplicate-safe inserts.
+- [ ] Apply migration `0029_group_message_reads.sql` and verify multi-account, multi-device, privacy and realtime behaviour. Build/device checks remain outstanding.
