@@ -9,7 +9,7 @@ CREATE TABLE public.stories (
   expires_at timestamptz NOT NULL DEFAULT (now() + interval '24 hours'),
   CHECK (expires_at > created_at AND expires_at <= created_at + interval '24 hours 5 minutes')
 );
-CREATE INDEX stories_active_user_created_idx ON public.stories (user_id, created_at DESC) WHERE expires_at > now();
+CREATE INDEX stories_user_expires_idx ON public.stories (user_id, expires_at DESC);
 GRANT SELECT, INSERT, DELETE ON public.stories TO authenticated;
 GRANT ALL ON public.stories TO service_role;
 ALTER TABLE public.stories ENABLE ROW LEVEL SECURITY;
