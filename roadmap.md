@@ -165,3 +165,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added member directory with usernames and owner role labels, owner-only add/remove member controls, and self-service leave for regular members.
 - [x] Group creators can delete their group and its messages; deletion follows the existing creator-only conversation policy and cascades to dependent rows.
 - [ ] Apply migration `0028_group_management.sql`; verify owner/member permissions, group deletion, removal, leaving, and realtime membership refresh with multiple accounts. Build/lint and Android layout checks remain outstanding.
+
+
+## Group messaging batch — read receipts
+- [x] Added per-message, per-member read receipts with a database uniqueness constraint and RLS: members can view receipts, and each member can only record their own read state for messages in that group. Migration `0029_group_message_reads.sql`.
+- [x] Group chats mark incoming messages read when opened and display the number of other members who have seen each message sent by the current user.
+- [x] Receipt changes are delivered over Supabase Realtime; duplicate receipt attempts are ignored safely.
+- [ ] Apply migration `0029_group_message_reads.sql`; test receipt privacy, group membership changes, multi-device races and realtime updates with multiple accounts. Build/lint and Android verification remain outstanding.
