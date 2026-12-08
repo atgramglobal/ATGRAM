@@ -1,11 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useBlockedIds, useMutedIds } from "@/lib/atgram";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/reels")({
   head: () => ({ meta: [{ title: "Reels — ATFUN" }, { name: "description", content: "Watch short videos from the ATFUN community." }] }),
