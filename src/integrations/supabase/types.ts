@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      story_highlights: {
+        Row: { id: string; user_id: string; title: string; media_path: string; media_type: string; created_at: string }
+        Insert: { id?: string; user_id: string; title: string; media_path: string; media_type: string; created_at?: string }
+        Update: { id?: string; user_id?: string; title?: string; media_path?: string; media_type?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "story_highlights_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }]
+      },
       community_posts: {
         Row: { id: string; community_id: string; user_id: string; body: string; created_at: string }
         Insert: { id?: string; community_id: string; user_id: string; body: string; created_at?: string }
