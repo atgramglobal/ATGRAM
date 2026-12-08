@@ -1,4 +1,4 @@
-import { Link, useNavigate, getRouteApi } from "@tanstack/react-router";
+import { Link, useNavigate, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atgram-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Search, PlusSquare, MessageCircle, LogOut, Bookmark, Users, ShieldCheck, Bot, Clapperboard, Menu, Settings, X, EyeOff } from "lucide-react";
@@ -21,6 +21,7 @@ const bottomActive = { className: `${bottomCls} bg-white/10 text-white` };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: me } = useMe();
   useSyncedTheme(me?.theme_preference);
   const { data: isStaff } = useIsStaff(userId);
@@ -28,6 +29,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pageTitle = (() => {
+    if (pathname === "/feed" || pathname === "/") return "Home";
+    if (pathname.startsWith("/u/")) return "Profile";
+    if (pathname.startsWith("/chat/")) return "Messages";
+    if (pathname.startsWith("/group-chat/")) return "Group Chat";
+    const labels: Record<string, string> = {
+      "/reels": "Reels", "/new": "Create", "/inbox": "Chats", "/groups": "Private Groups",
+      "/public-groups": "Public Groups", "/communities": "Communities", "/channels": "Public Channels",
+      "/calls": "Call", "/ai": "ATFUN AI", "/notifications": "Notifications", "/explore": "Explore",
+      "/settings": "Settings", "/saved": "Saved Posts", "/hidden": "Hidden Posts", "/admin": "Admin",
+      "/guidelines": "Guidelines", "/privacy": "Privacy",
+    };
+    return labels[pathname] ?? (pathname.split("/").filter(Boolean).pop()?.replace(/[-_]/g, " ").replace(/\b\w/g, (s) => s.toUpperCase()) || "ATFUN");
+  })();
+  const isHome = pathname === "/feed" || pathname === "/";
 
   async function signOut() {
     await qc.cancelQueries();
@@ -59,7 +75,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut} className={`${navCls} h-auto justify-start`}><LogOut className="h-5 w-5" /> Sign out</Button>
       </aside>
 
-      <header className="sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-1 border-b-2 border-[#22C55E] bg-[#061936] px-2 py-2 text-white md:hidden">
+      <header className="sticky top-0 z-30 flex min-h-[58px] items-center justify-between gap-2 border-b-2 border-[#22C55E] bg-[#061936] px-3 py-2 text-white md:hidden">
+        {!isHome ? (
+          <>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10">
+                <span className="text-4xl font-black leading-none">‹</span>
+              </button>
+              <h1 className="truncate text-lg font-extrabold tracking-tight">{pageTitle}</h1>
+            </div>
+            <Link to="/feed" aria-label="ATFUN home" className="shrink-0">
+              <img src={logo} alt="ATFUN" className="h-10 w-10 rounded-full border border-white/30 object-cover" width={40} height={40}/>
+            </Link>
+          </>
+        ) : (
         <div className="flex min-w-0 flex-1 items-center gap-1">
           <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-[#22C55E]" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -92,9 +121,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         )}
+        )}
       </header>
 
-      <main className="mx-auto w-full max-w-none flex-1 px-0 pb-24 pt-0 md:max-w-xl md:px-3 md:pb-10 md:pt-8">
+      <main className="min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0">
         {restriction && (
           <div role="alert" className="mb-4 rounded-2xl border-2 border-destructive bg-card p-4 text-sm">
             <p className="font-bold text-destructive">Your account is restricted</p>
