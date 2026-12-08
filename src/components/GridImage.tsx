@@ -1,4 +1,4 @@
-import { useMediaUrl } from "@/lib/atgram";
+import { useMediaUrl } from "@/lib/atfun";
 import { TextPost } from "./TextPost";
 
 export function GridImage({ path, text, background }: { path: string; text?: string | null; background?: string | null | undefined }) {
