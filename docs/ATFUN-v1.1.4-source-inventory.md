@@ -205,3 +205,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Six emoji reactions on group messages, toggle per member, reaction counts and own-reaction highlighting.
 - [x] Database RLS limits reactions to group members, each member controls only their own reactions, suspended users are blocked, and duplicate reactions are constrained. Realtime publication included in migration `0030_group_message_reactions.sql`.
 - [ ] Apply migration `0030_group_message_reactions.sql` and test privacy, concurrent taps and realtime behaviour. Build/device checks remain outstanding.
+
+
+## Group messaging batch — threaded replies
+- [x] Reply to a group message, preview the selected parent, cancel before sending, and display the parent excerpt with the reply.
+- [x] Trigger rejects reply targets from another group conversation; parent deletion safely clears reply references. Migration `0031_group_message_replies.sql`.
+- [ ] Apply migration `0031_group_message_replies.sql` and verify cross-group isolation, parent deletion and realtime. Build/device checks remain outstanding.
