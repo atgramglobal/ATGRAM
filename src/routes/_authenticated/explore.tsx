@@ -9,7 +9,7 @@ import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { normalizePostLocation } from "@/lib/post-location";
 import { Button } from "@/components/ui/button";
-import { MapPin, X } from "lucide-react";
+import { MapPin, X, Hash } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/explore")({
   head: () => ({ meta: [{ title: "Explore — ATFUN" }, { name: "description", content: "Find people and photos on ATFUN." }, { property: "og:title", content: "Explore — ATFUN" }, { property: "og:description", content: "Find people and photos on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -29,7 +29,7 @@ function Explore() {
   const tagTerm = term.startsWith("#") ? term.slice(1).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 64) : "";
   const users = useQuery({
     queryKey: ["users", term],
-    enabled: term.length > 0,
+    enabled: term.length > 0 && !tagTerm,
     queryFn: async () => {
       const { data } = await supabase
         .from("profiles")
@@ -54,7 +54,7 @@ function Explore() {
 
   return (
     <div className="space-y-5">
-      {(location || hashtag) && <div className="flex items-center gap-2"><MapPin className="h-5 w-5 shrink-0 text-primary" /><h1 className="min-w-0 flex-1 break-words text-xl font-bold">{location ?? `#${hashtag}`}</h1><Button asChild variant="ghost" size="icon"><Link to="/explore" search={{}} aria-label="Clear location filter"><X className="h-4 w-4" /></Link></Button></div>}
+      {(location || hashtag) && <div className="flex items-center gap-2">{hashtag ? <Hash className="h-5 w-5 shrink-0 text-primary" /> : <MapPin className="h-5 w-5 shrink-0 text-primary" />}<h1 className="min-w-0 flex-1 break-words text-xl font-bold">{location ?? `#${hashtag}`}</h1><Button asChild variant="ghost" size="icon"><Link to="/explore" search={{}} aria-label="Clear discovery filter"><X className="h-4 w-4" /></Link></Button></div>}
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
