@@ -83,3 +83,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Story owner management: added a delete control to the full-screen Story viewer, restricted to the owner; deletes the database row and attempts media-object cleanup. Committed in `2e0749e` (not yet build-verified).
 
 - [x] Story video playback: added tap-to-pause and an explicit accessible pause/resume control to the full-screen viewer. Committed in `90fdc47` (not yet build-verified).
+
+- [x] Mobile navigation correction: restored the seven labeled bottom tabs in the specified order (Home, Explore, Create, Messages, ATFUN AI, Notifications, Profile); kept Reels available in desktop navigation, added a notification bell to the mobile top bar, and changed both sky-blue bars to emerald #22C55E borders. Committed in `f7fef4c` (not yet build-verified).
