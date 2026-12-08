@@ -51,6 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname === "/calls" || pathname === "/communities";
   const isNotificationsDestination = pathname === "/notifications";
   const isAiDestination = pathname === "/ai";
+  const destinationHeaderClass = isChatsDestination
+    ? "bg-gradient-to-r from-[#065f46] to-[#022c22]"
+    : isNotificationsDestination
+      ? "bg-gradient-to-r from-[#241044] to-[#10091f]"
+      : isAiDestination
+        ? "bg-gradient-to-r from-[#071326] via-[#11102d] to-[#1b1035]"
+        : "bg-[#061936]";
   const destinationBackground = isChatsDestination
     ? "bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#022c22]"
     : isNotificationsDestination
@@ -93,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut} className={`${navCls} h-auto justify-start`}><LogOut className="h-5 w-5" /> Sign out</Button>
       </aside>
 
-      <header className="sticky top-0 z-30 flex min-h-[58px] items-center justify-between gap-2 border-b-2 border-[#22C55E] bg-[#061936] px-3 py-2 text-white md:hidden">
+      <header className={`sticky top-0 z-30 flex min-h-[58px] items-center justify-between gap-2 border-b-2 border-[#22C55E] ${destinationHeaderClass} px-3 py-2 text-white md:hidden`}>
         {!isHome ? (
           <>
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -143,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className={`min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
-        {!isHome && <div className="sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] bg-[#061936] px-6 text-white md:flex">
+        {!isHome && <div className={`sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] ${destinationHeaderClass} px-6 text-white md:flex`}>
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
             <h1 className="truncate text-xl font-extrabold">{pageTitle}</h1>
