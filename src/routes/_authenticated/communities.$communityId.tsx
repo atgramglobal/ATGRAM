@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
-import { timeAgo } from "@/lib/atgram";
+import { timeAgo } from "@/lib/atfun";
 
 type GroupPost = { id: string; community_id: string; user_id: string; body: string; created_at: string; profiles: { username: string } | null };
 
