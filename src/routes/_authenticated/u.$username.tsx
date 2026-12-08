@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atgram";
@@ -17,6 +17,7 @@ import { useMediaUrl } from "@/lib/atgram";
 import { FollowRequests } from "@/components/FollowRequests";
 import { PeopleListDialog } from "@/components/PeopleListDialog";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
@@ -33,6 +34,10 @@ function ProfilePage() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
+  const viewerStart = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (openPost) viewerStart.current?.scrollIntoView({ block: "start" });
+  }, [openPost]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["profile", username],
@@ -127,7 +132,6 @@ function ProfilePage() {
   const { profile, posts } = data;
   const isMe = profile.id === userId;
   const isBlocked = !!blocked?.has(profile.id);
-  const selected = posts.find((p) => p.id === openPost);
   const locked = !isMe && !!profile.is_private && !data.amFollowing;
   const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
   const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
@@ -205,11 +209,6 @@ function ProfilePage() {
           <p className="mt-2 font-bold">This account is private</p>
           <p className="text-sm text-muted-foreground">Follow to see their photos.</p>
         </div>
-      ) : selected ? (
-        <div className="space-y-3">
-          <button onClick={() => setOpenPost(null)} className="text-sm font-bold text-primary">← Back to grid</button>
-          <PostCard post={selected} meId={userId} />
-        </div>
       ) : posts.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">No posts yet.</p>
       ) : (
@@ -221,6 +220,22 @@ function ProfilePage() {
           ))}
         </div>
       )}
+      <Dialog open={openPost !== null} onOpenChange={(open) => { if (!open) setOpenPost(null); }}>
+        <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 sm:rounded-none">
+          <DialogTitle className="sr-only">Profile posts</DialogTitle>
+          <div className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
+            {posts.map((post) => (
+              <section
+                key={post.id}
+                ref={post.id === openPost ? viewerStart : undefined}
+                className="flex min-h-full snap-start items-center justify-center"
+              >
+                <PostCard post={post} meId={userId} immersive />
+              </section>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
