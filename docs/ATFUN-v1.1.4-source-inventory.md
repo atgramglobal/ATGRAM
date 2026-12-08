@@ -185,3 +185,10 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added account-level mention notification preferences: everyone, people you follow, or nobody.
 - [x] The notification database function enforces the preference server-side; default behaviour for existing profiles remains everyone.
 - [ ] Apply migrations `0026_mention_notifications.sql` and `0027_mention_privacy.sql` in order and verify the privacy cases with multiple accounts.
+
+
+## Group messaging batch — member and owner controls
+- [x] Rename group chats with creator-only database authorization (migration `0028_group_management.sql`).
+- [x] View group member usernames and roles; creators can add existing members and remove other members.
+- [x] Members can leave groups; creators can delete the group conversation.
+- [ ] Apply migration `0028_group_management.sql` and test membership isolation, creator privileges, removal/leave flows and cascading deletion with multiple accounts. Automated build and device testing remain outstanding.
