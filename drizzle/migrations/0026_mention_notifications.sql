@@ -73,9 +73,9 @@ AS $$
       coalesce(p.caption, ''),
       '(^|[^a-zA-Z0-9_])@([a-zA-Z0-9_]{2,20})',
       'g'
-    ) AS mention_match
+    ) AS matches(parts)
     JOIN public.profiles mentioned
-      ON lower(mentioned.username) = lower(mention_match[2])
+      ON lower(mentioned.username) = lower(matches.parts[2])
     WHERE mentioned.id = auth.uid()
       AND p.user_id <> auth.uid()
   )
