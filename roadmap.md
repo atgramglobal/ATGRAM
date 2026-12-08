@@ -105,3 +105,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Build/lint/test and Android visual verification remain outstanding; commits are source changes, not verified deployment.
 - [x] Community discussion spaces: open a community, publish text discussions as an active member, view public discussions, and delete own posts or moderate as an owner/admin/moderator. Migration `0021_community_discussions.sql`.
 - [ ] Community invitations, events, media attachments, announcements and richer role management remain open.
+- [x] Persistent Story Highlights: owners can save a live story into a separate media object, name the highlight, display highlights on profiles, open image/video highlights, and remove them. Highlight media is independent of the original 24-hour Story and profile visibility follows the existing account access policy. Migration `0022_story_highlights.sql`.
+- [ ] Apply migration `0022_story_highlights.sql` and verify private-profile visibility, media copy/delete permissions, and expiry of original stories.
