@@ -85,3 +85,7 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Story video playback: added tap-to-pause and an explicit accessible pause/resume control to the full-screen viewer. Committed in `90fdc47` (not yet build-verified).
 
 - [x] Mobile navigation and home layout updated to match the supplied screenshot: Menu + ATFUN logo + Search + Settings + Sign out header; seven labeled bottom tabs in the exact order Home, Reels, Create, Messages, ATFUN AI, Notifications, Profile; full-width mobile feed posts, media-first cards, dark navy post surfaces and emerald #22C55E bar borders. Reels remains available in the desktop sidebar. Commits `175b5e9`, `437fa79` and `f7fef4c` (not yet build-verified).
+
+
+- [x] Screenshot review fixes committed: mobile header no longer truncates the ATFUN wordmark, repost is visually distinguished from external share, and Stories now expose the actual loading/query error and a retry control.
+- [ ] Inspect the live Stories query error in the connected Supabase environment and apply/verify required migrations before marking Stories healthy.
