@@ -263,3 +263,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Fixed an invalid literal escaped newline in the native Home feed JSX that could prevent the route from compiling/rendering.
 - [x] Added a visible Home heading and a refresh action that reloads the feed without navigating away; retry actions now explicitly handle asynchronous refetch calls.
 - [ ] Confirm successful Lovable preview/build, live Supabase feed loading, pagination, empty states and refresh on Android and desktop. Source edits are committed but not yet runtime-verified.
+
+
+## Visual cleanup — decorative geometry
+- Removed decorative gradient blobs and grid-square background patterns from welcome/legal and ATFUN AI surfaces.
+- Standardized bordered card surfaces to square corners and removed their decorative shadows; circular avatars and logos remain circular.
+- Applied the same clean, square treatment to shared Card components, suggested-person tiles, and post cards.
+- Visual confirmation in the live Lovable preview remains pending.
