@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden w-64 shrink-0 flex-col gap-2 border-r-2 border-ink p-6 md:flex md:sticky md:top-0 md:h-screen">
-        <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATFUN</span></Link>
+        <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-12 w-auto max-w-[150px] object-contain" width={150} height={84} /></Link>
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
         <Link to="/saved" className={navCls} activeProps={activeCls}><Bookmark className="h-6 w-6" /> Saved posts</Link>
@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <h1 className="truncate text-lg font-extrabold tracking-tight">{pageTitle}</h1>
             </div>
             <Link to="/feed" aria-label="ATFUN home" className="shrink-0">
-              <img src={logo} alt="ATFUN" className="h-10 w-10 rounded-full border border-white/30 object-cover" width={40} height={40}/>
+              <img src={logo} alt="ATFUN" className="h-11 w-auto max-w-[112px] object-contain" width={112} height={63}/>
             </Link>
           </>
         ) : (
@@ -118,8 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-[9px] font-extrabold tracking-wider text-white">MENU</span>
           </button>
           <Link to="/feed" className="flex min-w-0 items-center gap-1">
-            <img src={logo} alt="ATFUN" className="h-9 w-9 shrink-0 rounded-full object-cover" width={36} height={36} />
-            <span className="font-display whitespace-nowrap text-lg font-black tracking-tight text-white">ATFUN</span>
+            <img src={logo} alt="ATFUN" className="h-11 w-auto max-w-[112px] shrink-0 object-contain" width={112} height={63} />
           </Link>
         </div>
         <div className="flex shrink-0 items-center gap-0">
@@ -154,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
             <h1 className="truncate text-xl font-extrabold">{pageTitle}</h1>
           </div>
-          <Link to="/feed" aria-label="ATFUN home"><img src={logo} alt="ATFUN" className="h-10 w-10 rounded-full border border-white/30 object-cover" width={40} height={40}/></Link>
+          <Link to="/feed" aria-label="ATFUN home"><img src={logo} alt="ATFUN" className="h-11 w-auto max-w-[112px] object-contain" width={112} height={63}/></Link>
         </div>}
         {restriction && (
           <div role="alert" className="mb-4 rounded-2xl border-2 border-destructive bg-card p-4 text-sm">
