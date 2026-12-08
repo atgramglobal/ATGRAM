@@ -113,3 +113,8 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Interactive Story stickers
 - [x] Story owners can add polls, quizzes with a correct option, and question prompts. Viewers can respond; response RLS limits visibility to respondent and story owner.
 - [ ] Apply `0023_story_interactive_stickers.sql` and test with multiple accounts before release.
+
+
+### Group messaging foundation
+- Native group creation, username-based member addition, member list, and realtime group chat have been added using dedicated group tables and RLS in migration `0024_group_messaging.sql`.
+- Apply the migration and complete multi-account authorization/realtime verification before production use. Attachments, member-management controls and read receipts are not yet included.
