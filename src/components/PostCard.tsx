@@ -181,7 +181,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   return (
-    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
+    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
       {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
       {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-[calc(100dvh-14rem)] items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "h-[calc(100dvh-14rem)] aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
