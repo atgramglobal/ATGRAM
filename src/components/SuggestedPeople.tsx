@@ -50,7 +50,7 @@ export function SuggestedPeople({ userId }: { userId: string }) {
       <h2 className="mb-3 font-display text-lg font-extrabold">Suggested for you</h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {list.map((p) => (
-          <div key={p.id} className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-2xl border-2 border-ink p-3 text-center">
+          <div key={p.id} className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-none border-2 border-ink p-3 text-center">
             <Link to="/u/$username" params={{ username: p.username }} className="flex flex-col items-center gap-1">
               <UserAvatar profile={p} size={56} ring />
               <span className="flex max-w-[7rem] items-center gap-1 truncate text-sm font-bold">{p.is_private && <Lock className="h-3 w-3 shrink-0" aria-label="Private" />}{p.username}</span>
