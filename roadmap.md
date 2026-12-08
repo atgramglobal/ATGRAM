@@ -143,3 +143,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Photo Stories now advance automatically after five seconds, moving to the next Story in the current owner's sequence or closing the viewer at the end.
 - [x] Added a pause/resume control for photo Stories; changing Stories resets the pause state. Video Stories retain their existing playback controls and advance on video end.
 - [ ] Add a visible animated progress indicator, allow configurable duration, pause progression during interactive sticker/reply use, and verify on Android/iOS browsers. Build/lint and live Story migration checks remain outstanding.
+
+
+## Social notifications batch — post mentions
+- [x] Extended the existing notification activity RPC to include users tagged with @username in post captions. Events are deduplicated per post and recipient, respect post/profile row-level access, exclude self-mentions and blocked relationships, and reuse existing read/unread markers.
+- [x] Notifications screen now labels these events as “mentioned you in a post”.
+- [ ] Apply migration `0026_mention_notifications.sql` and verify mention delivery, private-profile visibility, duplicate tags, blocked accounts, and mark-read behaviour with two accounts. Build/lint/end-to-end checks remain outstanding.
