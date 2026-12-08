@@ -1,5 +1,5 @@
 import { Link, useNavigate, getRouteApi, useRouterState } from "@tanstack/react-router";
-import logo from "@/assets/atgram-logo.webp";
+import logo from "@/assets/atfun-logo.webp";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Search, PlusSquare, MessageCircle, LogOut, Bookmark, Users, ShieldCheck, Bot, Clapperboard, Menu, Settings, X, EyeOff } from "lucide-react";
 import { useState } from "react";
