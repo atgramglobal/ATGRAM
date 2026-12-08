@@ -31,14 +31,25 @@ async function getDeviceKey(): Promise<CryptoKey> {
     });
     if (existing) return existing;
     const generated = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(generated, DEVICE_KEY_ID);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? new Error("Could not save the device encryption key."));
-    });
-    return generated;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).add(generated, DEVICE_KEY_ID);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error ?? new Error("Could not save the device encryption key."));
+      });
+      return generated;
+    } catch {
+      // Another app tab may have created the key first; always use the stored winner.
+      const raced = await new Promise<CryptoKey | undefined>((resolve, reject) => {
+        const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(DEVICE_KEY_ID);
+        request.onsuccess = () => resolve(request.result as CryptoKey | undefined);
+        request.onerror = () => reject(request.error);
+      });
+      if (raced) return raced;
+      throw new Error("Could not initialize secure account storage.");
+    }
   } finally { db.close(); }
 }
 
