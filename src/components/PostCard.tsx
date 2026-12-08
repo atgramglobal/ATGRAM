@@ -4,7 +4,7 @@ import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Und
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
+import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
 import { downloadMedia, publishShare, shareMedia } from "@/lib/sharing";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
