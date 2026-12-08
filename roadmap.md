@@ -257,3 +257,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Reels discovery now includes every eligible post type: videos, photos and text-only posts, with the existing For You, Following, Popular, Latest and creator/caption search controls.
 - [x] Immersive text posts receive a tall, centered presentation in the vertical Reels stream; photo posts use the same immersive media frame as video posts.
 - [ ] Verify mixed-media ordering, private-account visibility, blocked/muted filtering, and mobile snap/scroll behaviour in the live app. Build/lint/test and preview verification remain outstanding.
+
+
+## Home tab reliability repair
+- [x] Fixed an invalid literal escaped newline in the native Home feed JSX that could prevent the route from compiling/rendering.
+- [x] Added a visible Home heading and a refresh action that reloads the feed without navigating away; retry actions now explicitly handle asynchronous refetch calls.
+- [ ] Confirm successful Lovable preview/build, live Supabase feed loading, pagination, empty states and refresh on Android and desktop. Source edits are committed but not yet runtime-verified.
