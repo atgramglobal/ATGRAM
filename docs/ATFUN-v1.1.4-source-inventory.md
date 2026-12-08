@@ -219,3 +219,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Existing private group chats and community groups are linked from the appropriate tabs.
 - [x] Public Channels and Calls have explicit placeholder destinations; they are not yet active broadcast or calling services.
 - [ ] Build native channel subscriptions/broadcasts/moderation and calling workflows after supported providers are selected. Separate public from private communities in the public-group listing; perform Android/desktop verification.
+
+
+## Public Groups destination
+- [x] Dedicated public-only group discovery, public group creation, join/leave controls, member counts and existing community discussion links.
+- [x] Chats hub Public Groups tab now opens this public-only view; private communities are not listed here.
+- [ ] Verify public/private access policies and membership operations with multiple accounts; search, filtering and pagination remain open.
