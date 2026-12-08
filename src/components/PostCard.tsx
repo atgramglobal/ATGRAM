@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +37,33 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const { data: img } = useMediaUrl(post.image_url);
   const [showComments, setShowComments] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const { data: savedRow } = useQuery({
+    queryKey: ["saved-post", meId, post.id],
+    enabled: !!meId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("saved_posts").select("post_id").eq("user_id", meId).eq("post_id", post.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
+  const isSaved = savedOverride ?? !!savedRow;
+  async function toggleSaved() {
+    const next = !isSaved;
+    setSavedOverride(next);
+    const result = next
+      ? await supabase.from("saved_posts").insert({ user_id: meId, post_id: post.id })
+      : await supabase.from("saved_posts").delete().eq("user_id", meId).eq("post_id", post.id);
+    if (result.error) {
+      setSavedOverride(null);
+      toast.error(result.error.message);
+      return;
+    }
+    setSavedOverride(null);
+    await qc.invalidateQueries({ queryKey: ["saved-post", meId, post.id] });
+    await qc.invalidateQueries({ queryKey: ["saved-posts", meId] });
+    toast.success(next ? "Post saved" : "Removed from saved posts");
+  }
   const liked = post.likes.some((l) => l.user_id === meId);
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const isLiked = optimistic ?? liked;
@@ -106,6 +133,9 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           </button>
           <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
             <MessageCircle className="h-7 w-7 text-white" />
+          </button>
+          <button onClick={toggleSaved} aria-label={isSaved ? "Remove saved post" : "Save post"} aria-pressed={isSaved} className="transition-transform active:scale-110">
+            <Bookmark className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-white")} />
           </button>
           <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
             <Share2 className="h-6 w-6 text-white" />
