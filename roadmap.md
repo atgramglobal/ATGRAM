@@ -76,3 +76,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Story replies and owner-visible reply counts, with sender/owner-only row access and suspended-account protection.
 
 - [x] Direct-message reliability: surface query errors with retry and preserve unsent text when sending fails.
+
+- [x] Reels discovery controls: For You, Following, Popular and Latest tabs plus creator/caption search with block/mute filtering.
