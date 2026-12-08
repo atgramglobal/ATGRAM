@@ -10,7 +10,7 @@ export type Profile = {
   avatar_url: string | null;
   is_private?: boolean;
   is_verified?: boolean;
-  show_activity_status?: boolean;
+  show_activity_status?: boolean;\n  mention_privacy?: "everyone" | "followers" | "nobody";
   theme_preference?: string;
   cover_url?: string | null;
   location?: string | null;
