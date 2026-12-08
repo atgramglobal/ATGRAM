@@ -12,7 +12,7 @@ CREATE TABLE public.story_stickers (
     (kind = 'question' AND jsonb_typeof(options) = 'array' AND jsonb_array_length(options) = 0 AND correct_option IS NULL)
     OR
     (kind IN ('poll','quiz') AND jsonb_typeof(options) = 'array' AND jsonb_array_length(options) BETWEEN 2 AND 4
-      AND (SELECT true) AND (kind = 'poll' AND correct_option IS NULL OR kind = 'quiz' AND correct_option >= 0 AND correct_option < jsonb_array_length(options)))
+      AND ((kind = 'poll' AND correct_option IS NULL) OR (kind = 'quiz' AND correct_option >= 0 AND correct_option < jsonb_array_length(options))))
   )
 );
 CREATE INDEX story_stickers_story_idx ON public.story_stickers (story_id, created_at);
