@@ -42,6 +42,20 @@ function Groups() {
         .limit(200);
       if (messageError) throw messageError;
 
+      const { data: myReceipts, error: receiptError } = await db
+        .from("group_message_reads")
+        .select("message_id")
+        .eq("user_id", userId)
+        .in("conversation_id", ids);
+      if (receiptError) throw receiptError;
+      const readMessageIds = new Set((myReceipts ?? []).map((receipt: { message_id: string }) => receipt.message_id));
+      const unreadByGroup = new Map<string, number>();
+      for (const message of recentMessages ?? []) {
+        if (message.sender_id !== userId && !readMessageIds.has(message.id)) {
+          unreadByGroup.set(message.conversation_id, (unreadByGroup.get(message.conversation_id) ?? 0) + 1);
+        }
+      }
+
       const latestByGroup = new Map<string, { sender_id: string; body: string; created_at: string }>();
       for (const message of recentMessages ?? []) {
         if (!latestByGroup.has(message.conversation_id)) latestByGroup.set(message.conversation_id, message);
@@ -50,6 +64,7 @@ function Groups() {
         .map((group: { id: string; created_at: string }) => ({
           ...group,
           latestMessage: latestByGroup.get(group.id) ?? null,
+          unreadCount: unreadByGroup.get(group.id) ?? 0,
         }))
         .sort((a: any, b: any) =>
           new Date(b.latestMessage?.created_at ?? b.created_at).getTime() -
@@ -103,7 +118,7 @@ function Groups() {
       {groupsQuery.isLoading && <p className="text-sm text-muted-foreground">Loading groups…</p>}
       {groupsQuery.isError && <Button variant="outline" onClick={() => void groupsQuery.refetch()}>Retry loading groups</Button>}
       {!groupsQuery.isLoading && !groupsQuery.isError && groupsQuery.data?.length === 0 && <p className="rounded-xl border border-ink/30 p-5 text-center text-sm text-muted-foreground">You haven't joined a group chat yet.</p>}
-      {groupsQuery.data?.map((group: { id: string; title: string; created_at: string; latestMessage?: { sender_id: string; body: string; created_at: string } | null }) => <Link key={group.id} to="/group-chat/$groupId" params={{ groupId: group.id }} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><MessageCircle/></span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{group.title}</span><span className="block truncate text-xs text-muted-foreground">{group.latestMessage ? (group.latestMessage.sender_id === userId ? "You: " : "") + group.latestMessage.body : "No messages yet"}</span></span><time className="shrink-0 text-[10px] text-muted-foreground" dateTime={group.latestMessage?.created_at ?? group.created_at}>{new Date(group.latestMessage?.created_at ?? group.created_at).toLocaleDateString([], { month: "short", day: "numeric" })}</time></Link>)}
+      {groupsQuery.data?.map((group: { id: string; title: string; created_at: string; unreadCount: number; latestMessage?: { sender_id: string; body: string; created_at: string } | null }) => <Link key={group.id} to="/group-chat/$groupId" params={{ groupId: group.id }} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><MessageCircle/></span><span className="min-w-0 flex-1"><span className="block truncate font-bold">{group.title}</span><span className={`block truncate text-xs ${group.unreadCount ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{group.latestMessage ? (group.latestMessage.sender_id === userId ? "You: " : "") + group.latestMessage.body : "No messages yet"}</span></span><span className="flex shrink-0 flex-col items-end gap-1">{group.unreadCount > 0 && <span aria-label={group.unreadCount + " unread messages"} className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-bold text-primary-foreground">{group.unreadCount > 99 ? "99+" : group.unreadCount}</span>}<time className="text-[10px] text-muted-foreground" dateTime={group.latestMessage?.created_at ?? group.created_at}>{new Date(group.latestMessage?.created_at ?? group.created_at).toLocaleDateString([], { month: "short", day: "numeric" })}</time></span></Link>)}
     </section>
     <Link to="/inbox" className="text-sm font-semibold text-primary">← Back to Messages</Link>
   </div>;
