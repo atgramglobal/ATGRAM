@@ -70,7 +70,8 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 - [x] Native Stories rail, media upload, 24-hour row expiry, multiple-story navigation, view receipts and reactions committed in source.
 - [x] Native vertical Reels route and navigation committed in source.
 - [x] Story owner controls: delete an owned Story from the full-screen viewer; remove its database row and attempt uploaded-media cleanup.
-- [ ] Complete remaining story interactions: share/re-share, highlights and interactive stickers, pause/resume and detailed viewer lists.
+- [x] Video Story playback can be paused and resumed from the full-screen viewer.
+- [ ] Complete remaining story interactions: share/re-share, highlights, interactive stickers, timed photo-story progression and detailed viewer lists.
 - [x] Reels discovery tabs (For You, Following, Popular, Latest) and creator/caption search.
 - [ ] Complete sound pages, remix/duet, creator studio, publishing and analytics.
 - [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
@@ -97,3 +98,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Story deletion: owner-only UI action backed by the existing database ownership policy; media cleanup is attempted after row deletion.
 
 - [x] Chat reliability correction: profile/message query failures now surface with retry; failed sends preserve the draft, duplicate sends are guarded, and self-messaging is disabled.
+
+- [x] Story video pause/resume: full-screen video stories now have an explicit accessible pause/resume control and can also be toggled by tapping the video.
