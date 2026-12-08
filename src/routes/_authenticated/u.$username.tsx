@@ -11,7 +11,7 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Globe, Lock, MapPin, MoreHorizontal, Share2 } from "lucide-react";
+import { Globe, Lock, MapPin, MoreHorizontal, Share2, BookmarkPlus, Trash2, X } from "lucide-react";
 import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atgram";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -22,6 +22,53 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
   return <div className="h-32 bg-muted">{url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}</div>;
+}
+
+type HighlightRow = { id: string; user_id: string; title: string; media_path: string; media_type: "image" | "video"; created_at: string };
+
+function HighlightThumb({ item, onOpen }: { item: HighlightRow; onOpen: () => void }) {
+  const { data: url } = useMediaUrl(item.media_path);
+  return <button onClick={onOpen} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5" aria-label={`View highlight ${item.title}`}>
+    <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-accent">{url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <BookmarkPlus className="h-6 w-6" />}</span>
+    <span className="w-full truncate text-center text-[11px] font-semibold">{item.title}</span>
+  </button>;
+}
+
+function StoryHighlights({ profileId, viewerId, isOwner }: { profileId: string; viewerId: string; isOwner: boolean }) {
+  const qc = useQueryClient();
+  const [selected, setSelected] = useState<HighlightRow | null>(null);
+  const { data: highlights = [] } = useQuery({
+    queryKey: ["story-highlights", profileId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("story_highlights").select("*").eq("user_id", profileId).order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as HighlightRow[];
+    },
+  });
+  const { data: selectedUrl } = useMediaUrl(selected?.media_path);
+  async function remove(item: HighlightRow) {
+    if (!isOwner || !confirm(`Remove "${item.title}" from highlights?`)) return;
+    const { error } = await supabase.from("story_highlights").delete().eq("id", item.id).eq("user_id", viewerId);
+    if (error) { toast.error(error.message); return; }
+    const { error: storageError } = await supabase.storage.from("media").remove([item.media_path]);
+    await qc.invalidateQueries({ queryKey: ["story-highlights", profileId] });
+    setSelected(null);
+    if (storageError) toast.warning("Highlight removed, but its media file could not be deleted.");
+    else toast.success("Highlight removed");
+  }
+  if (highlights.length === 0) return null;
+  return <>
+    <section aria-label="Story highlights" className="flex gap-3 overflow-x-auto py-1">
+      {highlights.map((item) => <div key={item.id} className="relative"><HighlightThumb item={item} onOpen={() => setSelected(item)} />{isOwner && <button onClick={() => void remove(item)} aria-label={`Delete ${item.title}`} className="absolute right-0 top-0 rounded-full bg-destructive p-1 text-white"><X className="h-3 w-3" /></button>}</div>)}
+    </section>
+    <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+      <DialogContent className="max-w-lg">
+        <DialogTitle>{selected?.title}</DialogTitle>
+        {selectedUrl && selected?.media_type === "video" ? <video src={selectedUrl} controls playsInline className="max-h-[70dvh] w-full rounded-xl" /> : selectedUrl ? <img src={selectedUrl} alt={selected?.title ?? "Story highlight"} className="max-h-[70dvh] w-full rounded-xl object-contain" /> : <p>Loading highlight…</p>}
+        {isOwner && selected && <Button variant="destructive" onClick={() => void remove(selected)}><Trash2 className="mr-2 h-4 w-4" />Remove highlight</Button>}
+      </DialogContent>
+    </Dialog>
+  </>;
 }
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
@@ -200,6 +247,7 @@ function ProfilePage() {
       </div>
       {!isMe && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
       <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
+      {!isBlocked && !locked && <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />}
 
       {isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
