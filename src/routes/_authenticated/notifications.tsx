@@ -3,7 +3,7 @@ import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { Bell, Check, CheckCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
-import { timeAgo } from "@/lib/atgram";
+import { timeAgo } from "@/lib/atfun";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/UserAvatar";
 import { FollowRequests } from "@/components/FollowRequests";
