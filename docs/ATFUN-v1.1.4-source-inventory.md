@@ -92,3 +92,5 @@ A checked item means its source implementation has been committed to GitHub, not
 **Security note:** Device-side encryption protects saved refresh tokens at rest from casual localStorage inspection. It is not a substitute for XSS prevention or server-side session controls; active same-origin script execution could still access a usable session.
 
 - [x] Story replies: sender/owner-only visibility and active-story/private-profile authorization committed in migration `0017_story_replies.sql`.
+
+- [x] Chat reliability correction: profile/message query failures now surface with retry; failed sends preserve the draft, duplicate sends are guarded, and self-messaging is disabled.
