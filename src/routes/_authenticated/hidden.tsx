@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EyeOff, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useBlockedIds, useMutedIds } from "@/lib/atgram";
+import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Button } from "@/components/ui/button";
