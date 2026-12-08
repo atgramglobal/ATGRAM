@@ -92,7 +92,40 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   return (
-    <article className={cn("-mx-3 overflow-hidden border-y-2 border-ink bg-card md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
+    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-3xl md:border-2 md:shadow-pop-lg", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
+      {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
+      {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "h-[calc(100dvh-14rem)] aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+        {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
+          <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
+        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />}
+      </div>}
+      <div className="space-y-3 px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125 text-white">
+            <Heart className={cn("h-7 w-7", isLiked ? "fill-rose-500 text-rose-500" : "text-white")} />
+          </button>
+          <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
+            <MessageCircle className="h-7 w-7 text-white" />
+          </button>
+          <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
+            <Share2 className="h-6 w-6 text-white" />
+          </button>
+          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
+            <Download className="h-6 w-6 text-white" />
+          </button>}
+          {post.user_id === meId && (
+          <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
+          )}
+        </div>
+        <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
+        {post.caption && post.post_type !== "text" && (
+          <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span> {post.caption}</p>
+        )}
+        <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">
+          {showComments ? "Hide comments" : commentCount ? `View all ${commentCount} comments` : "Add a comment"}
+        </button>
+        {showComments && <Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} />}
+      </div>
       <div className="flex items-center gap-3 p-3">
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
@@ -119,39 +152,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           </button>
         )}
       </div>
-      {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
-      {post.post_type === "text" ? <TextPost text={post.caption ?? ""} background={post.bg_gradient} /> : <div className={cn("w-full border-y-2 border-ink bg-muted", immersive ? "h-[calc(100dvh-14rem)] aspect-auto" : "aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-        {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
-          <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
-        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />}
-      </div>}
-      <div className="space-y-2 p-3">
-        <div className="flex items-center gap-4">
-          <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125">
-            <Heart className={cn("h-7 w-7", isLiked && "fill-primary text-primary")} />
-          </button>
-          <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
-            <MessageCircle className="h-7 w-7" />
-          </button>
-          <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
-            <Share2 className="h-6 w-6" />
-          </button>
-          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
-            <Download className="h-6 w-6" />
-          </button>}
-          {post.user_id === meId && (
-          <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
-          )}
-        </div>
-        <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
-        {post.caption && post.post_type !== "text" && (
-          <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span> {post.caption}</p>
-        )}
-        <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">
-          {showComments ? "Hide comments" : commentCount ? `View all ${commentCount} comments` : "Add a comment"}
-        </button>
-        {showComments && <Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} />}
-      </div>
+
       {post.user_id !== meId && (
         <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />
       )}
