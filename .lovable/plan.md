@@ -1,10 +1,10 @@
-# ATGRAM — first build session
+# ATFUN — first build session
 
 Continue the agreed build order without removing any saved feature from the roadmap.
 
 ## This session
 1. **Green outlines:** change rectangular borders to the chosen emerald green (#22C55E), identical in light and dark mode. Preserve the original logo and brand colors elsewhere.
-2. **Bottom navigation:** show icons and readable labels for Home, Explore, Create, Messages, ATGRAM AI, Notifications and Profile. Place Messages immediately before ATGRAM AI. Use a golden notification bell and fit all seven items on small screens.
+2. **Bottom navigation:** show icons and readable labels for Home, Explore, Create, Messages, ATFUN AI, Notifications and Profile. Place Messages immediately before ATFUN AI. Use a golden notification bell and fit all seven items on small screens.
 3. **Notifications:** make the bell open real account activity, with unread counts and mark-as-read controls. Cover likes, comments/replies, follows and follow requests; do not invent activity or show news alerts before news is built.
 4. **Online indicators:** show a small green dot on avatars in profiles, posts, comments, inbox and chats only when genuine live activity is known. Add an Activity Status privacy control.
 5. **Comments:** add likes, threaded replies and a favorite pinned comment controlled by the post owner. Let comment authors and post owners remove comments. Deleted comments go into Recently Deleted rather than being immediately destroyed, with restore and permanent-delete controls and the requested 30-day retention.
