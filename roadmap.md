@@ -224,3 +224,8 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Notifications uses a dark-purple background.
 - [x] ATFUN AI uses a futuristic dark interface backdrop with cyan/purple glow and a subtle grid.
 - [ ] Verify contrast, content-card layering, and scrolling on Android and desktop; source change is committed but not build-verified.
+
+## Group messaging batch — live typing indicators
+- [x] Added ephemeral Supabase Realtime broadcast typing events in group chats; no message content or typing history is stored in the database.
+- [x] Shows the usernames of active typers and automatically clears the indicator after typing stops or the user leaves the chat.
+- [ ] Verify broadcast permissions/connectivity, multiple simultaneous typers, reconnect behaviour and Android layout; build and multi-account testing remain outstanding.
