@@ -69,7 +69,7 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 - [x] Native immersive profile post viewer committed.
 - [x] Native Stories rail, media upload, 24-hour row expiry, multiple-story navigation, view receipts and reactions committed in source.
 - [x] Native vertical Reels route and navigation committed in source.
-- [ ] Complete all remaining story interactions: replies, share/re-share, highlights and interactive stickers.
+- [ ] Complete remaining story interactions: share/re-share, highlights and interactive stickers.
 - [ ] Complete Reels discovery tabs, sound pages, remix/duet, creator studio, publishing and analytics.
 - [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
 - [ ] Apply and verify all database migrations in the Lovable/Supabase project.
@@ -90,3 +90,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Story creation policy hardening rejects future-dated stories and limits expiry to 24 hours from database time; suspended accounts cannot react to stories.
 
 **Security note:** Device-side encryption protects saved refresh tokens at rest from casual localStorage inspection. It is not a substitute for XSS prevention or server-side session controls; active same-origin script execution could still access a usable session.
+
+- [x] Story replies: sender/owner-only visibility and active-story/private-profile authorization committed in migration `0017_story_replies.sql`.
