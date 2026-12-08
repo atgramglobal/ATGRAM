@@ -1,6 +1,6 @@
-# ATGRAM 
+# ATFUN
 
-I want to create a social media app called ATGRAM
+ATFUN is a social media app for sharing moments, connecting with friends and discovering content.
 
 This project was built with [Lovable](https://lovable.dev).
 
