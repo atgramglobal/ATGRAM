@@ -225,3 +225,8 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Dedicated public-only group discovery, public group creation, join/leave controls, member counts and existing community discussion links.
 - [x] Chats hub Public Groups tab now opens this public-only view; private communities are not listed here.
 - [ ] Verify public/private access policies and membership operations with multiple accounts; search, filtering and pagination remain open.
+
+
+## Chats navigation continuity
+- [x] Added the shared Messages / Private Groups / Public Groups / Public Channels / Call navigation to both direct-message and group-chat detail screens.
+- [ ] Verify narrow-screen layout and active-tab routing on Android and desktop.
