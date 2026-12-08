@@ -56,6 +56,10 @@ function GroupChat() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_messages", filter: "conversation_id=eq." + groupId }, (payload) => {
         const message = payload.new as any;
         qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === message.id) ? old : [...old, message]);
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_message_reads", filter: "conversation_id=eq." + groupId }, (payload) => {
+        const receipt = payload.new as any;
+        qc.setQueryData<any[]>(["group-message-reads", groupId], (old = []) => old.some((r) => r.message_id === receipt.message_id && r.user_id === receipt.user_id) ? old : [...old, receipt]);
       }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [groupId, qc]);
