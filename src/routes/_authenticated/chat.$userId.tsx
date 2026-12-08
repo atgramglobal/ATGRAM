@@ -9,7 +9,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/chat/$userId")({
-  head: () => ({ meta: [{ title: "Chat — ATGRAM" }, { name: "description", content: "Direct message on ATGRAM." }, { property: "og:title", content: "Chat — ATGRAM" }, { property: "og:description", content: "Direct message on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Chat — ATFUN" }, { name: "description", content: "Direct message on ATFUN." }, { property: "og:title", content: "Chat — ATFUN" }, { property: "og:description", content: "Direct message on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Chat,
 });
 

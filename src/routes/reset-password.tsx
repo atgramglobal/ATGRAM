@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a new password — ATGRAM" },
-      { name: "description", content: "Choose a new password for your ATGRAM account." },
-      { property: "og:title", content: "Set a new password — ATGRAM" },
-      { property: "og:description", content: "Choose a new password for your ATGRAM account." },
+      { title: "Set a new password — ATFUN" },
+      { name: "description", content: "Choose a new password for your ATFUN account." },
+      { property: "og:title", content: "Set a new password — ATFUN" },
+      { property: "og:description", content: "Choose a new password for your ATFUN account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -11,7 +11,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SubProfilesManager } from "@/components/SubProfilesManager";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Edit profile — ATGRAM" }, { name: "description", content: "Edit your ATGRAM profile." }, { property: "og:title", content: "Edit profile — ATGRAM" }, { property: "og:description", content: "Edit your ATGRAM profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Edit profile — ATFUN" }, { name: "description", content: "Edit your ATFUN profile." }, { property: "og:title", content: "Edit profile — ATFUN" }, { property: "og:description", content: "Edit your ATFUN profile." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Settings,
 });
 

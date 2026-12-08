@@ -15,7 +15,7 @@ import { canUseTextBackground, TEXT_BACKGROUNDS, validateTextPost, type TextBack
 import { normalizePostLocation } from "@/lib/post-location";
 
 export const Route = createFileRoute("/_authenticated/new")({
-  head: () => ({ meta: [{ title: "New post — ATGRAM" }, { name: "description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:title", content: "New post — ATGRAM" }, { property: "og:description", content: "Share a thought, photo or video on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "New post — ATFUN" }, { name: "description", content: "Share a thought, photo or video on ATFUN." }, { property: "og:title", content: "New post — ATFUN" }, { property: "og:description", content: "Share a thought, photo or video on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>): { caption?: string } => (typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {}),
   component: NewPost,
 });

@@ -24,7 +24,7 @@ function Cover({ path }: { path: string }) {
 }
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
-  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATGRAM` }, { name: "description", content: `@${params.username} on ATGRAM` }, { property: "og:title", content: `@${params.username} — ATGRAM` }, { property: "og:description", content: `@${params.username} on ATGRAM` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
+  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATFUN` }, { name: "description", content: `@${params.username} on ATFUN` }, { property: "og:title", content: `@${params.username} — ATFUN` }, { property: "og:description", content: `@${params.username} on ATFUN` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
   component: ProfilePage,
 });
 
@@ -160,7 +160,7 @@ function ProfilePage() {
           {isMe ? (
             <>
               <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
-              <Button variant="popOutline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATGRAM`, description: profile.bio || `Follow @${profile.username} on ATGRAM.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
+              <Button variant="popOutline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
             </>
           ) : isBlocked ? (
             <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>

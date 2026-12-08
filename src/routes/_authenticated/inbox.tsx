@@ -5,7 +5,7 @@ import { timeAgo, type Profile } from "@/lib/atgram";
 import { UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/_authenticated/inbox")({
-  head: () => ({ meta: [{ title: "Messages — ATGRAM" }, { name: "description", content: "Your ATGRAM direct messages." }, { property: "og:title", content: "Messages — ATGRAM" }, { property: "og:description", content: "Your ATGRAM direct messages." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Messages — ATFUN" }, { name: "description", content: "Your ATFUN direct messages." }, { property: "og:title", content: "Messages — ATFUN" }, { property: "og:description", content: "Your ATFUN direct messages." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Inbox,
 });
 

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/explore")({
-  head: () => ({ meta: [{ title: "Explore — ATGRAM" }, { name: "description", content: "Find people and photos on ATGRAM." }, { property: "og:title", content: "Explore — ATGRAM" }, { property: "og:description", content: "Find people and photos on ATGRAM." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Explore — ATFUN" }, { name: "description", content: "Find people and photos on ATFUN." }, { property: "og:title", content: "Explore — ATFUN" }, { property: "og:description", content: "Find people and photos on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Explore,
   validateSearch: (search: Record<string, unknown>): { location?: string } => {
     const location = normalizePostLocation(search["location"]);

@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — ATGRAM" }, { name: "description", content: "ATGRAM moderation and platform administration." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ATGRAM" }, { property: "og:description", content: "ATGRAM moderation and platform administration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Admin — ATFUN" }, { name: "description", content: "ATFUN moderation and platform administration." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ATFUN" }, { property: "og:description", content: "ATFUN moderation and platform administration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Admin,
 });
 

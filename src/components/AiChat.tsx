@@ -68,7 +68,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         if (res.conversationId !== threadId) navigate({ to: "/ai/$threadId", params: { threadId: res.conversationId } });
       }
     } catch {
-      setError("Couldn't reach ATGRAM AI. Check your connection and try again."); setText(v);
+      setError("Couldn't reach ATFUN AI. Check your connection and try again."); setText(v);
     } finally { setPending(null); }
   }
 
@@ -85,7 +85,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-primary-foreground"><Bot className="h-6 w-6" /></div>
         <div className="flex-1">
-          <h1 className="font-display text-2xl font-extrabold">ATGRAM AI</h1>
+          <h1 className="font-display text-2xl font-extrabold">ATFUN AI</h1>
           <p className="text-xs text-muted-foreground">Answers, captions and post ideas. AI can make mistakes.</p>
         </div>
         <Button asChild variant="popOutline" size="sm"><Link to="/ai"><Plus className="h-4 w-4" /> New</Link></Button>
@@ -128,7 +128,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             )}
           </div>
         ))}
-        {pending && <p className="animate-pulse text-sm text-muted-foreground">ATGRAM AI is thinking…</p>}
+        {pending && <p className="animate-pulse text-sm text-muted-foreground">ATFUN AI is thinking…</p>}
         {error && <p role="alert" className="rounded-xl border-2 border-destructive p-3 text-sm text-destructive">{error}</p>}
         <div ref={endRef} />
       </div>
@@ -139,7 +139,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-          placeholder="Ask ATGRAM AI…"
+          placeholder="Ask ATFUN AI…"
           rows={2}
           maxLength={4000}
           className="flex-1 resize-none rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"

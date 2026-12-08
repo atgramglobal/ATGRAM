@@ -9,10 +9,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "preload", as: "image", href: hero, fetchPriority: "high" }],
     meta: [
-      { title: "ATGRAM — Connect. Create. Discover." },
-      { name: "description", content: "Post photos, follow friends, like, comment and chat on ATGRAM." },
-      { property: "og:title", content: "ATGRAM — Connect. Create. Discover." },
-      { property: "og:description", content: "Post photos, follow friends, like, comment and chat on ATGRAM." },
+      { title: "ATFUN — Connect. Create. Discover." },
+      { name: "description", content: "Post photos, follow friends, like, comment and chat on ATFUN." },
+      { property: "og:title", content: "ATFUN — Connect. Create. Discover." },
+      { property: "og:description", content: "Post photos, follow friends, like, comment and chat on ATFUN." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,7 +29,7 @@ function Index() {
   return (
     <div className="min-h-screen overflow-hidden bg-welcome">
       <header className="flex items-center justify-between px-5 py-5 md:px-12">
-        <span className="flex items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATGRAM</span></span>
+        <span className="flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATFUN</span></span>
         <Button asChild variant="popOutline" size="sm">
           <Link to={signedIn ? "/feed" : "/auth"}>{signedIn ? "Open app" : "Log in"}</Link>
         </Button>
@@ -43,7 +43,7 @@ function Index() {
             Your people. <span className="text-brand">Your stage.</span>
           </h1>
           <p className="mt-5 max-w-md text-lg text-muted-foreground">
-            Post your photos, follow your people, drop likes and comments, and slide into DMs — all on ATGRAM.
+            Post your photos, follow your people, drop likes and comments, and slide into DMs — all on ATFUN.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="pop" size="lg" className="h-12 px-8 text-base">

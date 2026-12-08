@@ -71,7 +71,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
   async function onShare() {
     if (post.post_type === "text") {
       try {
-        if (navigator.share) await navigator.share({ title: "ATGRAM", text: post.caption ?? "" });
+        if (navigator.share) await navigator.share({ title: "ATFUN", text: post.caption ?? "" });
         else { await navigator.clipboard.writeText(post.caption ?? ""); toast.success("Post text copied"); }
       } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Could not share this post."); }
       return;
@@ -79,8 +79,8 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
     await shareMedia({
       mediaUrl: img,
-      filename: `atgram-${post.id.slice(0, 8)}`,
-      title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`,
+      filename: `atfun-${post.id.slice(0, 8)}`,
+      title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`,
       text: post.caption ?? undefined,
       link: shareLink,
     });
@@ -88,7 +88,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
 
   async function onDownload() {
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
-    await downloadMedia(img, `atgram-${post.id.slice(0, 8)}`);
+    await downloadMedia(img, `atfun-${post.id.slice(0, 8)}`);
   }
 
   return (
@@ -140,7 +140,7 @@ export function PostCard({ post, meId }: { post: PostRow; meId: string }) {
             <Download className="h-6 w-6" />
           </button>}
           {post.user_id === meId && (
-            <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATGRAM`, description: post.caption || post.alt_text || "A photo shared on ATGRAM." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Share public link" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Share2 className="h-5 w-5" /></Button>
           )}
         </div>
         <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>

@@ -8,7 +8,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 
 export const Route = createFileRoute("/_authenticated/feed")({
-  head: () => ({ meta: [{ title: "Home — ATGRAM" }, { name: "description", content: "Your ATGRAM feed." }, { property: "og:title", content: "Home — ATGRAM" }, { property: "og:description", content: "Your ATGRAM feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Home — ATFUN" }, { name: "description", content: "Your ATFUN feed." }, { property: "og:title", content: "Home — ATFUN" }, { property: "og:description", content: "Your ATFUN feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Feed,
 });
 
@@ -46,7 +46,7 @@ function Feed() {
       <SuggestedPeople userId={userId} />
       {data?.discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
-          Follow people to fill your feed — here's what's new on ATGRAM.
+          Follow people to fill your feed — here's what's new on ATFUN.
         </p>
       )}
       {data && posts.length === 0 && (

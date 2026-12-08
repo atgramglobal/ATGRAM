@@ -38,12 +38,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden w-64 shrink-0 flex-col gap-2 border-r-2 border-ink p-6 md:flex md:sticky md:top-0 md:h-screen">
-        <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATGRAM</span></Link>
+        <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 rounded-full" width={36} height={36} /><span className="font-display text-3xl font-extrabold text-brand">ATFUN</span></Link>
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
         <Link to="/new" className={navCls} activeProps={activeCls}><PlusSquare className="h-6 w-6" /> Create</Link>
         <Link to="/inbox" className={navCls} activeProps={activeCls}><MessageCircle className="h-6 w-6" /> Messages</Link>
-        <Link to="/ai" className={navCls} activeProps={activeCls}><Bot className="h-6 w-6" /> ATGRAM AI</Link>
+        <Link to="/ai" className={navCls} activeProps={activeCls}><Bot className="h-6 w-6" /> ATFUN AI</Link>
         <Link to="/notifications" className={navCls} activeProps={activeCls}><NotificationBell userId={userId} /> Notifications</Link>
         {me && (
           <Link to="/u/$username" params={{ username: me.username }} className={navCls} activeProps={activeCls}>
@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-ink bg-skybar px-4 py-3 text-skybar-foreground md:hidden">
-        <Link to="/feed" className="flex min-w-0 items-center gap-2"><img src={logo} alt="ATGRAM" className="h-9 w-9 shrink-0 rounded-full" width={36} height={36} /><span className="font-display truncate text-lg font-extrabold text-brand min-[430px]:text-2xl">ATGRAM</span></Link>
+        <Link to="/feed" className="flex min-w-0 items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 shrink-0 rounded-full" width={36} height={36} /><span className="font-display truncate text-lg font-extrabold text-brand min-[430px]:text-2xl">ATFUN</span></Link>
         <div className="flex shrink-0 items-center gap-1">
           {isStaff && <Link to="/admin" className="p-2" aria-label="Admin"><ShieldCheck className="h-6 w-6" /></Link>}
           <AccountSwitcher meId={userId} username={me?.username} className="p-2" />
@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/explore" className={bottomCls} activeProps={bottomActive} aria-label="Explore"><Search className="h-6 w-6" /><span>Explore</span></Link>
         <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create"><PlusSquare className="h-6 w-6" /><span>Create</span></Link>
         <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Messages"><MessageCircle className="h-6 w-6" /><span>Messages</span></Link>
-        <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATGRAM AI"><Bot className="h-6 w-6" /><span>ATGRAM AI</span></Link>
+        <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI"><Bot className="h-6 w-6" /><span>ATFUN AI</span></Link>
         <Link to="/notifications" className={bottomCls} activeProps={bottomActive} aria-label="Notifications"><NotificationBell userId={userId} /><span>Notifications</span></Link>
         {me && (
           <Link to="/u/$username" params={{ username: me.username }} className={bottomCls} activeProps={bottomActive} aria-label="Profile">

@@ -11,10 +11,10 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({ meta: [
-    { title: "Notifications — ATGRAM" },
-    { name: "description", content: "Your ATGRAM likes, comments, followers and follow requests." },
-    { property: "og:title", content: "Notifications — ATGRAM" },
-    { property: "og:description", content: "Your ATGRAM likes, comments, followers and follow requests." },
+    { title: "Notifications — ATFUN" },
+    { name: "description", content: "Your ATFUN likes, comments, followers and follow requests." },
+    { property: "og:title", content: "Notifications — ATFUN" },
+    { property: "og:description", content: "Your ATFUN likes, comments, followers and follow requests." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
