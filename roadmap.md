@@ -137,3 +137,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] The New Post composer now detects an @username being typed and offers up to six matching ATFUN profiles; selecting one inserts the exact username mention into the caption.
 - [x] Suggestions are debounced and stale responses are ignored when the user changes the query.
 - [ ] Persisted mention notifications, edit-caption autocomplete, privacy controls and notification preferences remain open. Build/lint, RLS and multi-account tests are still required.
+
+
+## Story experience batch — timed photo progression
+- [x] Photo Stories now advance automatically after five seconds, moving to the next Story in the current owner's sequence or closing the viewer at the end.
+- [x] Added a pause/resume control for photo Stories; changing Stories resets the pause state. Video Stories retain their existing playback controls and advance on video end.
+- [ ] Add a visible animated progress indicator, allow configurable duration, pause progression during interactive sticker/reply use, and verify on Android/iOS browsers. Build/lint and live Story migration checks remain outstanding.
