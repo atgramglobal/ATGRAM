@@ -211,3 +211,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] On mobile and desktop destination pages, show a bold back arrow at the top left, the current page title beside it, and the circular ATFUN logo at the top right.
 - [x] Kept the compact original ATFUN home header on the Home feed; destination pages use the new title header.
 - [ ] Verify every route, browser/device back behavior, sticky header interactions, and bottom navigation clearance on small Android screens.
+
+
+## Group messaging batch — message deletion and moderation
+- [x] Added per-message deletion for the sender and group owner; deletion removes the message from the shared conversation and the UI immediately removes the deleted item.
+- [x] Added a database DELETE policy that permits the original sender to delete their own message and the group creator to moderate any message, while requiring active group membership.
+- [ ] Apply migration `0032_group_message_deletion.sql`; verify sender-only deletion, owner moderation, non-member denial, cascading read/reaction cleanup, and realtime updates with multiple accounts. Build/lint and Android checks remain outstanding.
