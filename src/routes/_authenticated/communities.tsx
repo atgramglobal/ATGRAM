@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Globe2, Lock, Users } from "lucide-react";
@@ -90,7 +90,7 @@ function Communities() {
         {data.groups.map((group) => {
           const membership = data.members.find((member) => member.community_id === group.id && member.user_id === userId);
           const count = data.members.filter((member) => member.community_id === group.id && member.status === "active").length;
-          return <article key={group.id} className="rounded-2xl border-2 border-ink bg-card p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><h3 className="break-words font-bold">{group.name}</h3>{group.visibility === "private" ? <Lock className="h-4 w-4 shrink-0 text-muted-foreground" /> : <Globe2 className="h-4 w-4 shrink-0 text-muted-foreground" />}</div><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{group.description || "A community on ATFUN."}</p><p className="mt-2 text-xs text-muted-foreground">{count} members · {group.visibility}</p></div>
+          return <article key={group.id} className="rounded-2xl border-2 border-ink bg-card p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><h3 className="break-words font-bold"><Link to="/communities/$communityId" params={{ communityId: group.id }} className="hover:text-primary">{group.name}</Link></h3>{group.visibility === "private" ? <Lock className="h-4 w-4 shrink-0 text-muted-foreground" /> : <Globe2 className="h-4 w-4 shrink-0 text-muted-foreground" />}</div><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{group.description || "A community on ATFUN."}</p><p className="mt-2 text-xs text-muted-foreground">{count} members · {group.visibility}</p></div>
             {group.owner_id === userId ? <span className="text-xs font-bold text-primary">Owner</span> : <Button size="sm" variant={membership?.status === "active" ? "outline" : "default"} onClick={() => void membershipAction(group, membership)}>{membership?.status === "active" ? "Leave" : membership?.status === "pending" ? "Cancel request" : group.visibility === "public" ? "Join" : "Request to join"}</Button>}
           </div></article>;
         })}
