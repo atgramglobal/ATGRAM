@@ -6,7 +6,7 @@
       "idx": 0,
       "version": "7",
       "when": 1793114935899,
-      "tag": "0000_atfun_schema",
+      "tag": "0000_atgram_schema",
       "breakpoints": true
     },
     {
@@ -41,7 +41,7 @@
       "idx": 5,
       "version": "7",
       "when": 1793363589438,
-      "tag": "0005_stage3_social_and_atfun_ai",
+      "tag": "0005_stage3_social_and_atgram_ai",
       "breakpoints": true
     },
     {
