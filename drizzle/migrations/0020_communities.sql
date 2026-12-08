@@ -26,22 +26,22 @@ GRANT ALL ON public.community_members TO service_role;
 ALTER TABLE public.community_members ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION public.is_community_member(_community uuid, _user uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $function$
   SELECT EXISTS (
     SELECT 1 FROM public.community_members cm
     WHERE cm.community_id = _community AND cm.user_id = _user AND cm.status = 'active'
   );
-$;
+$function$;
 REVOKE ALL ON FUNCTION public.is_community_member(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_community_member(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.is_community_owner(_community uuid, _user uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $function$
   SELECT EXISTS (
     SELECT 1 FROM public.communities c
     WHERE c.id = _community AND c.owner_id = _user
   );
-$;
+$function$;
 REVOKE ALL ON FUNCTION public.is_community_owner(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_community_owner(uuid, uuid) TO authenticated;
 
