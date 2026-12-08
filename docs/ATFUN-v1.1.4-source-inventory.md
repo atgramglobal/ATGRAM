@@ -107,3 +107,12 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Seven fixed bottom tabs match the screenshot order exactly: Home, Reels, Create, Messages, ATFUN AI, Notifications and Profile.
 - [x] Mobile feed uses the full viewport width; photo/video posts are media-first with the action row and likes before the author details, on a dark navy surface.
 - [ ] Visual verification on Android at narrow and wide phone widths; confirm no header or bottom-tab overflow and verify all navigation destinations.
+
+
+## Screenshot review corrections
+
+- [x] Mobile header spacing tightened and the ATFUN wordmark no longer uses truncation on narrow phones.
+- [x] Distinct in-app repost/share action now uses a repeat icon so it is not visually confused with external sharing.
+- [x] Story rail now shows a loading state and the actual query error with a direct retry action, instead of the generic failure text.
+- [ ] Diagnose and resolve the underlying live Stories query error after its actual PostgREST message is observed; confirm required story migrations and relationship metadata are applied in the connected Supabase project.
+- [ ] Verify the screenshot corrections on a real Android device after Lovable sync.
