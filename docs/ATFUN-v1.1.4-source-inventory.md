@@ -1,6 +1,6 @@
 # ATFUN v1.1.4 source feature inventory
 
-This inventory was checked against the uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` source (2,360,068 bytes; 10,740 lines; 91 script tags). The file contains 288 distinct static/dynamic screen headings after extraction and 526 distinct delegated `data-a` action names. These are source inventory counts, not counts of production-ready features.
+This inventory was checked against the uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` source (2,360,068 bytes; 10,740 lines; 91 script tags). The file contains 288 distinct extracted screen headings, 743 `data-a` action occurrences across 526 distinct action names, and 60 browser-storage key patterns. These are source inventory counts, not counts of production-ready features.
 
 ## Porting rule
 
