@@ -74,3 +74,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Upload correction: allowlisted media MIME types, generated safe extensions and upload-size limits; video paths with query strings remain recognized in the Reels feed.
 
 - [x] Story replies and owner-visible reply counts, with sender/owner-only row access and suspended-account protection.
+
+- [x] Direct-message reliability: surface query errors with retry and preserve unsent text when sending fails.
