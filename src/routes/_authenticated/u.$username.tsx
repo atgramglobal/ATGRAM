@@ -11,7 +11,7 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Globe, Lock, MapPin, MoreHorizontal, Share2, BookmarkPlus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Bell, Clapperboard, Globe, Grid3X3, Lock, MapPin, MoreHorizontal, Repeat2, Share2, BookmarkPlus, Trash2, UserRound, X } from "lucide-react";
 import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -184,103 +184,98 @@ function ProfilePage() {
   const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
 
   return (
-    <div className="space-y-6">
-      {isMe && <FollowRequests meId={userId} />}
-      <div className="overflow-hidden rounded-3xl border-2 border-ink bg-card shadow-pop-lg">
-        {profile.cover_url ? <Cover path={profile.cover_url} /> : <div className="h-32 bg-accent" />}
-        <div className="p-5">
-        <div className="flex items-center gap-5">
-          <div className="relative -mt-12 shrink-0 rounded-full border-4 border-card bg-card"><UserAvatar profile={profile} size={88} ring /></div>
-          <div className="flex flex-1 justify-around text-center">
+    <div className="space-y-4">
+      <header className="flex items-center justify-between gap-3 py-1">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1"><ArrowLeft className="h-7 w-7" /></Link>
+          <h1 className="truncate text-xl font-extrabold">{profile.username}</h1>
+          <VerifiedBadge verified={profile.is_verified} size={19} />
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <Link to="/notifications" aria-label="Notifications" className="p-1"><Bell className="h-6 w-6" /></Link>
+          {!isMe && !isBlocked && <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="More options"><MoreHorizontal className="h-6 w-6" /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>{muted?.has(profile.id) ? "Unmute" : "Mute"}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setReporting(true)}>Report account</DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive" onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}>Block</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>}
+          {isMe && <Button variant="ghost" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><MoreHorizontal className="h-6 w-6" /></Button>}
+        </div>
+      </header>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 justify-around gap-2 text-center">
             <Stat n={locked ? null : posts.length} label="posts" />
-            <Button variant="ghost" className="h-auto px-1" disabled={locked} onClick={() => setList("followers")}><Stat n={data.followers} label="followers" /></Button>
-            <Button variant="ghost" className="h-auto px-1" disabled={locked} onClick={() => setList("following")}><Stat n={data.following} label="following" /></Button>
+            <button disabled={locked} onClick={() => setList("followers")} className="disabled:opacity-60"><Stat n={data.followers} label="followers" /></button>
+            <button disabled={locked} onClick={() => setList("following")} className="disabled:opacity-60"><Stat n={data.following} label="following" /></button>
           </div>
+          <div className="shrink-0"><UserAvatar profile={profile} size={112} ring /></div>
         </div>
-        <h1 className="mt-4 flex items-center gap-2 text-xl font-extrabold">{profile.display_name || profile.username}<VerifiedBadge verified={profile.is_verified} size={20} />{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h1>
-        <p className="text-sm text-muted-foreground">@{profile.username}</p>
-        {profile.bio && <p className="mt-2 whitespace-pre-line text-sm">{profile.bio}</p>}
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          {profile.location && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{profile.location}</span>}
-          {site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 text-primary"><Globe className="h-4 w-4" />{profile.website}</a>}
+
+        <div className="space-y-1">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h2>
+          <p className="text-sm text-muted-foreground">@{profile.username}</p>
+          {profile.bio && <p className="whitespace-pre-line text-sm leading-snug">{profile.bio}</p>}
+          {profile.location && <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4" />{profile.location}</span>}
+          {site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 text-sm font-semibold text-primary"><Globe className="h-4 w-4" />{profile.website}</a>}
+          {!!profile.interests?.length && <div className="flex flex-wrap gap-2 pt-1">{profile.interests.map((i) => <span key={i} className="text-sm font-semibold text-primary">#{i}</span>)}</div>}
         </div>
-        {!!profile.interests?.length && (
-          <div className="mt-2 flex flex-wrap gap-1">{profile.interests.map((i) => <span key={i} className="rounded-full bg-accent px-3 py-0.5 text-xs font-semibold">{i}</span>)}</div>
-        )}
-        <div className="mt-4 flex gap-2">
+
+        <div className="flex gap-2">
           {isMe ? (
             <>
-              <Button asChild variant="popOutline" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
-              <Button variant="popOutline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
+              <Button asChild variant="secondary" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
+              <Button variant="outline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
             </>
           ) : isBlocked ? (
-            <Button variant="popOutline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
+            <Button variant="outline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
           ) : (
             <>
-              <Button variant={data.amFollowing || data.requested ? "popOutline" : "pop"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>
-                {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
-              </Button>
-              <Button asChild variant="popOutline" className="flex-1">
-                <Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link>
-              </Button>
+              <Button variant={data.amFollowing || data.requested ? "secondary" : "default"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>{data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}</Button>
+              <Button asChild variant="secondary" className="flex-1"><Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link></Button>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="popOutline" size="icon" aria-label="More options"><MoreHorizontal className="h-5 w-5" /></Button>
-                </DropdownMenuTrigger>
+                <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="More profile actions"><UserRound className="h-5 w-5" /></Button></DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>
-                    {muted?.has(profile.id) ? "Unmute" : "Mute"}
-                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>{muted?.has(profile.id) ? "Unmute" : "Mute"}</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setReporting(true)}>Report account</DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}
-                  >
-                    Block
-                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-destructive" onClick={() => confirm(`Block @${profile.username}?`) && block.mutate(true)}>Block</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           )}
         </div>
-        </div>
-      </div>
-      {!isMe && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
-      <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
+      </section>
+      {isMe && <FollowRequests meId={userId} />}
       {!isBlocked && !locked && <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />}
 
-      {isBlocked ? (
+      {!isBlocked && !locked && <nav aria-label="Profile content" className="grid grid-cols-4 border-y border-border py-3">
+        <span aria-current="page" className="flex justify-center text-foreground"><Grid3X3 className="h-6 w-6" /></span>
+        <span className="flex justify-center text-muted-foreground"><Clapperboard className="h-6 w-6" /></span>
+        <span className="flex justify-center text-muted-foreground"><Repeat2 className="h-6 w-6" /></span>
+        <span className="flex justify-center text-muted-foreground"><UserRound className="h-6 w-6" /></span>
+      </nav>}
+
+      {!isBlocked && locked ? (
+        <div className="py-10 text-center"><Lock className="mx-auto h-8 w-8" /><p className="mt-2 font-bold">This account is private</p><p className="text-sm text-muted-foreground">Follow to see their posts.</p></div>
+      ) : isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
-      ) : locked ? (
-        <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center">
-          <Lock className="mx-auto h-8 w-8" />
-          <p className="mt-2 font-bold">This account is private</p>
-          <p className="text-sm text-muted-foreground">Follow to see their photos.</p>
-        </div>
       ) : posts.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">No posts yet.</p>
       ) : (
-        <div className="grid grid-cols-3 gap-1">
-          {posts.map((p) => (
-            <button key={p.id} onClick={() => setOpenPost(p.id)}>
-              <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
-            </button>
-          ))}
+        <div className="grid grid-cols-3 gap-0.5">
+          {posts.map((p) => <button key={p.id} onClick={() => setOpenPost(p.id)}><GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} /></button>)}
         </div>
       )}
+      {!isMe && !isBlocked && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
+      <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
       <Dialog open={openPost !== null} onOpenChange={(open) => { if (!open) setOpenPost(null); }}>
         <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 sm:rounded-none">
           <DialogTitle className="sr-only">Profile posts</DialogTitle>
           <div className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
-            {posts.map((post) => (
-              <section
-                key={post.id}
-                ref={post.id === openPost ? viewerStart : undefined}
-                className="flex min-h-full snap-start items-center justify-center"
-              >
-                <PostCard post={post} meId={userId} immersive />
-              </section>
-            ))}
+            {posts.map((post) => <section key={post.id} ref={post.id === openPost ? viewerStart : undefined} className="flex min-h-full snap-start items-center justify-center"><PostCard post={post} meId={userId} immersive /></section>)}
           </div>
         </DialogContent>
       </Dialog>
