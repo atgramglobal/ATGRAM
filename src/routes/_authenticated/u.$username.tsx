@@ -236,14 +236,7 @@ function ProfilePage() {
             <>
               <Button variant={data.amFollowing || data.requested ? "secondary" : "default"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>{data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}</Button>
               <Button asChild variant="secondary" className="flex-1"><Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link></Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="More profile actions"><UserRound className="h-5 w-5" /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>{muted?.has(profile.id) ? "Unmute" : "Mute"}</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setReporting(true)}>Report account</DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => confirm(`Block @${profile.username}?`) && block.mutate(true)}>Block</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button variant="outline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
             </>
           )}
         </div>
