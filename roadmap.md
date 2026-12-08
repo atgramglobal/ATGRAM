@@ -251,3 +251,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Build/lint/test and Android verification remain outstanding; source changes are committed but not preview-verified.
 - [x] Video Story progress follows actual playback position and pauses with playback.
 - [x] Story timers pause while the browser tab/app is backgrounded; video playback resumes only if it was playing before the app was backgrounded.
+
+
+## Reels format expansion
+- [x] Reels discovery now includes every eligible post type: videos, photos and text-only posts, with the existing For You, Following, Popular, Latest and creator/caption search controls.
+- [x] Immersive text posts receive a tall, centered presentation in the vertical Reels stream; photo posts use the same immersive media frame as video posts.
+- [ ] Verify mixed-media ordering, private-account visibility, blocked/muted filtering, and mobile snap/scroll behaviour in the live app. Build/lint/test and preview verification remain outstanding.
