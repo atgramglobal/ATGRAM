@@ -149,3 +149,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Extended the existing notification activity RPC to include users tagged with @username in post captions. Events are deduplicated per post and recipient, respect post/profile row-level access, exclude self-mentions and blocked relationships, and reuse existing read/unread markers.
 - [x] Notifications screen now labels these events as “mentioned you in a post”.
 - [ ] Apply migration `0026_mention_notifications.sql` and verify mention delivery, private-profile visibility, duplicate tags, blocked accounts, and mark-read behaviour with two accounts. Build/lint/end-to-end checks remain outstanding.
+
+- [x] Added the same @username autocomplete to the Edit Post dialog, matching the New Post composer (up to six profile suggestions, debounced lookup, exact username insertion).
