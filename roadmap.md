@@ -17,7 +17,7 @@
   - [ ] Recently Deleted for posts
 - [ ] Session 1 UI/social polish — emerald borders in both themes; seven labeled bottom tabs with Messages before ATFUN AI and a golden Notifications bell; real online indicators; comment likes/replies/pinning; universal sharing/downloads
   - [x] Emerald rectangular outlines remain #22C55E in light and dark mode
-  - [x] Seven labeled navigation tabs; Messages immediately before ATGRAM AI; golden Notifications bell
+  - [x] Seven labeled navigation tabs; Messages immediately before ATFUN AI; golden Notifications bell
   - [x] Real likes/comments/follows/follow-request activity, unread badge and mark-as-read; signed-in read/write checked
   - [x] Genuine online indicators (5-min heartbeat, green dot, Activity Status privacy toggle, block-aware)
   - [x] Comment likes, threaded replies, owner pinning, author/owner soft-delete with 30-day restore window
