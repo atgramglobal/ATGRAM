@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -17,8 +18,14 @@ function GroupChat() {
   const { userId } = Route.useRouteContext();
   const db = supabase as any;
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
+  const [inviteUsername, setInviteUsername] = useState("");
+  const [memberBusy, setMemberBusy] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["group-messages", groupId];
   const group = useQuery({ queryKey: ["group", groupId], queryFn: async () => {
@@ -30,9 +37,16 @@ function GroupChat() {
     if (error) throw error; return data ?? [];
   }});
   const members = useQuery({ queryKey: ["group-members", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_members").select("user_id,role").eq("conversation_id", groupId);
-    if (error) throw error; return data ?? [];
+    const { data, error } = await db.from("group_members").select("user_id,role,joined_at").eq("conversation_id", groupId).order("joined_at");
+    if (error) throw error;
+    const ids = (data ?? []).map((m: { user_id: string }) => m.user_id);
+    if (!ids.length) return [];
+    const { data: profiles, error: profileError } = await db.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
+    if (profileError) throw profileError;
+    return (data ?? []).map((m: any) => ({ ...m, profile: (profiles ?? []).find((p: any) => p.id === m.user_id) }));
   }});
+  const isOwner = group.data?.created_by === userId;
+
   useEffect(() => {
     const channel = supabase.channel("group-chat-" + groupId)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_messages", filter: "conversation_id=eq." + groupId }, (payload) => {
@@ -42,6 +56,7 @@ function GroupChat() {
     return () => { void supabase.removeChannel(channel); };
   }, [groupId, qc]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
+
   async function send(e: React.FormEvent) {
     e.preventDefault(); const text = body.trim();
     if (!text || sending) return;
@@ -53,9 +68,74 @@ function GroupChat() {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
     finally { setSending(false); }
   }
+
+  async function saveTitle() {
+    const title = titleDraft.trim();
+    if (!title || title.length > 80) { toast.error("Group name must be 1–80 characters."); return; }
+    const { error } = await db.from("group_conversations").update({ title }).eq("id", groupId).eq("created_by", userId);
+    if (error) { toast.error(error.message); return; }
+    setEditingTitle(false); await qc.invalidateQueries({ queryKey: ["group", groupId] }); await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+    toast.success("Group name updated.");
+  }
+
+  async function addMember(e: React.FormEvent) {
+    e.preventDefault();
+    const username = inviteUsername.trim().replace(/^@/, "").toLowerCase();
+    if (!username || memberBusy) return;
+    setMemberBusy(true);
+    try {
+      const { data: profile, error: lookupError } = await db.from("profiles").select("id,username").eq("username", username).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!profile) throw new Error("That username was not found.");
+      if (profile.id === userId || members.data?.some((m: any) => m.user_id === profile.id)) throw new Error("That person is already in this group.");
+      const { error } = await db.from("group_members").insert({ conversation_id: groupId, user_id: profile.id, role: "member" });
+      if (error) throw error;
+      setInviteUsername(""); await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
+      toast.success("Member added.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not add member."); }
+    finally { setMemberBusy(false); }
+  }
+
+  async function removeMember(memberId: string) {
+    if (!isOwner || memberId === userId) return;
+    const { error } = await db.from("group_members").delete().eq("conversation_id", groupId).eq("user_id", memberId);
+    if (error) { toast.error(error.message); return; }
+    await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
+    toast.success("Member removed.");
+  }
+
+  async function leaveGroup() {
+    if (isOwner) {
+      const confirmed = window.confirm("Delete this group and its messages for everyone?");
+      if (!confirmed) return;
+      const { error } = await db.from("group_conversations").delete().eq("id", groupId).eq("created_by", userId);
+      if (error) { toast.error(error.message); return; }
+      toast.success("Group deleted.");
+    } else {
+      const { error } = await db.from("group_members").delete().eq("conversation_id", groupId).eq("user_id", userId);
+      if (error) { toast.error(error.message); return; }
+      toast.success("You left the group.");
+    }
+    await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+    navigate({ to: "/groups" });
+  }
+
   if (group.isError || messages.isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>This group conversation couldn't load.</p><Button variant="outline" onClick={() => { void group.refetch(); void messages.refetch(); void members.refetch(); }}>Try again</Button></div>;
   return <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
-    <header className="flex items-center gap-3 border-b-2 border-ink pb-3"><Link to="/groups" className="font-bold text-primary">←</Link><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Users/></span><div className="min-w-0 flex-1"><h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1><p className="text-xs text-muted-foreground">{members.data?.length ?? 0} members</p></div></header>
+    <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
+      <Link to="/groups" className="font-bold text-primary">←</Link>
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Users/></span>
+      <div className="min-w-0 flex-1">
+        {editingTitle ? <div className="flex gap-1"><Input autoFocus value={titleDraft} onChange={(e) => setTitleDraft(e.target.value)} maxLength={80} aria-label="Group name"/><Button size="icon" onClick={() => void saveTitle()} aria-label="Save group name"><Check/></Button><Button size="icon" variant="outline" onClick={() => setEditingTitle(false)} aria-label="Cancel"><X/></Button></div> : <h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1>}
+        <button className="text-xs text-muted-foreground underline" onClick={() => setShowMembers((v) => !v)}>{members.data?.length ?? 0} members · {showMembers ? "Hide members" : "View members"}</button>
+      </div>
+      {isOwner && !editingTitle && <Button size="icon" variant="ghost" aria-label="Rename group" onClick={() => { setTitleDraft(group.data?.title ?? ""); setEditingTitle(true); }}><Pencil className="h-4 w-4"/></Button>}
+      <Button size="icon" variant="ghost" aria-label={isOwner ? "Delete group" : "Leave group"} onClick={() => void leaveGroup()}><LogOut className="h-4 w-4"/></Button>
+    </header>
+    {showMembers && <section className="max-h-48 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
+      {isOwner && <form onSubmit={addMember} className="flex gap-2"><Input value={inviteUsername} onChange={(e) => setInviteUsername(e.target.value)} placeholder="Add member by username" maxLength={20}/><Button type="submit" size="sm" disabled={memberBusy || !inviteUsername.trim()}><UserPlus className="mr-1 h-4 w-4"/>Add</Button></form>}
+      {members.data?.map((member: any) => <div key={member.user_id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1 truncate">@{member.profile?.username ?? "member"} {member.user_id === userId ? "(you)" : ""}</span><span className="text-xs text-muted-foreground">{member.role === "owner" ? "Owner" : "Member"}</span>{isOwner && member.user_id !== userId && <Button size="icon" variant="ghost" aria-label={"Remove @" + (member.profile?.username ?? "member")} onClick={() => void removeMember(member.user_id)}><Trash2 className="h-4 w-4"/></Button>}</div>)}
+    </section>}
     <div className="flex-1 space-y-2 overflow-y-auto py-4">
       {messages.isLoading && <p className="text-center text-sm text-muted-foreground">Loading messages…</p>}
       {messages.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>}
