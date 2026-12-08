@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atgram";
@@ -40,7 +40,38 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption ?? "");
-  const [savingEdit, setSavingEdit] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);\n  const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);\n  const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  useEffect(() => {
+    if (!editOpen || editMentionTerm === null || editMentionTerm.length > 20) {
+      setEditMentionMatches([]);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const { data, error } = await supabase.from("profiles")
+        .select("id, username, display_name")
+        .ilike("username", `${editMentionTerm}%`)
+        .neq("id", meId)
+        .order("username")
+        .limit(6);
+      if (!active) return;
+      setEditMentionMatches(error ? [] : data ?? []);
+    }, 180);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [editOpen, editMentionTerm, meId]);
+
+  function updateEditCaption(value: string) {
+    setEditCaption(value.slice(0, 2200));
+    const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
+    setEditMentionTerm(match ? match[1] : null);
+  }
+
+  function insertEditMention(username: string) {
+    setEditCaption((current) => current.replace(/(?:^|\\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\\n") ? "\\n" : ""}@${username} `));
+    setEditMentionTerm(null);
+    setEditMentionMatches([]);
+  }
+
   const { data: savedRow } = useQuery({
     queryKey: ["saved-post", meId, post.id],
     enabled: !!meId,
@@ -220,7 +251,17 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           <DialogContent className="max-w-md">
             <DialogTitle>Edit post</DialogTitle>
             <label className="mt-3 block text-sm font-semibold" htmlFor={`edit-post-${post.id}`}>Caption or text</label>
-            <textarea id={`edit-post-${post.id}`} value={editCaption} onChange={(event) => setEditCaption(event.target.value.slice(0, 2200))} maxLength={2200} rows={5} className="mt-2 w-full rounded-xl border-2 border-ink bg-background p-3" />
+            {editMentionMatches.length > 0 && editMentionTerm !== null && (
+              <div role="listbox" aria-label="Mention suggestions" className="mt-2 overflow-hidden rounded-xl border border-ink bg-card">
+                {editMentionMatches.map((person) => (
+                  <button key={person.id} type="button" role="option" aria-selected="false" onClick={() => insertEditMention(person.username)} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent">
+                    <span className="font-semibold">@{person.username}</span>
+                    {person.display_name && <span className="truncate text-xs text-muted-foreground">{person.display_name}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+            <textarea id={`edit-post-${post.id}`} value={editCaption} onChange={(event) => updateEditCaption(event.target.value)} maxLength={2200} rows={5} className="mt-2 w-full rounded-xl border-2 border-ink bg-background p-3" />
             <div className="mt-3 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
               <Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>{savingEdit ? "Saving…" : "Save changes"}</Button>
