@@ -217,3 +217,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added per-message deletion for the sender and group owner; deletion removes the message from the shared conversation and the UI immediately removes the deleted item.
 - [x] Added a database DELETE policy that permits the original sender to delete their own message and the group creator to moderate any message, while requiring active group membership.
 - [ ] Apply migration `0032_group_message_deletion.sql`; verify sender-only deletion, owner moderation, non-member denial, cascading read/reaction cleanup, and realtime updates with multiple accounts. Build/lint and Android checks remain outstanding.
+
+## Navigation destination colour themes
+- [x] Chats destinations (Messages, Private Groups, Public Groups, Public Channels, Calls, and conversation screens) use a deep green background.
+- [x] The expanded Home Menu panel uses a red background with a red border.
+- [x] Notifications uses a dark-purple background.
+- [x] ATFUN AI uses a futuristic dark interface backdrop with cyan/purple glow and a subtle grid.
+- [ ] Verify contrast, content-card layering, and scrolling on Android and desktop; source change is committed but not build-verified.
