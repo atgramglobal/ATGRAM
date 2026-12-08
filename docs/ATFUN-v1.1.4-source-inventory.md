@@ -179,3 +179,9 @@ A checked item means its source implementation has been committed to GitHub, not
 - [ ] Apply migration `0026_mention_notifications.sql` and verify the multi-account, privacy, blocked-user and read-state cases.
 
 - [x] @mention autocomplete is available both when creating a post and when editing an existing post caption.
+
+
+## Social privacy batch — mention notification controls
+- [x] Added account-level mention notification preferences: everyone, people you follow, or nobody.
+- [x] The notification database function enforces the preference server-side; default behaviour for existing profiles remains everyone.
+- [ ] Apply migrations `0026_mention_notifications.sql` and `0027_mention_privacy.sql` in order and verify the privacy cases with multiple accounts.
