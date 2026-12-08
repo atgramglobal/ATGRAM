@@ -14,6 +14,15 @@ export type Database = {
   }
   public: {
     Tables: {
+      saved_posts: {
+        Row: { user_id: string; post_id: string; created_at: string }
+        Insert: { user_id: string; post_id: string; created_at?: string }
+        Update: { user_id?: string; post_id?: string; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "saved_posts_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "saved_posts_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] }
+        ]
+      },
       stories: {
         Row: { id: string; user_id: string; media_path: string; media_type: string; caption: string | null; created_at: string; expires_at: string }
         Insert: { id?: string; user_id: string; media_path: string; media_type: string; caption?: string | null; created_at?: string; expires_at?: string }
