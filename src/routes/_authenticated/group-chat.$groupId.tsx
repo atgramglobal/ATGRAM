@@ -36,7 +36,11 @@ function GroupChat() {
     const { data, error } = await db.from("group_messages").select("*").eq("conversation_id", groupId).order("created_at");
     if (error) throw error; return data ?? [];
   }});
-  const reactions = useQuery({ queryKey: ["group-message-reactions", groupId], queryFn: async () => {\n    const { data, error } = await db.from("group_message_reactions").select("id,message_id,user_id,emoji").eq("conversation_id", groupId);\n    if (error) throw error; return data ?? [];\n  }});\n  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {
+  const reactions = useQuery({ queryKey: ["group-message-reactions", groupId], queryFn: async () => {
+    const { data, error } = await db.from("group_message_reactions").select("id,message_id,user_id,emoji").eq("conversation_id", groupId);
+    if (error) throw error; return data ?? [];
+  }});
+  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {
     const { data, error } = await db.from("group_message_reads").select("message_id,user_id,read_at").eq("conversation_id", groupId);
     if (error) throw error; return data ?? [];
   }});
