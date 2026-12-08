@@ -69,3 +69,6 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Reels feed tabs, creator/sound discovery, remix/duet, creator studio, publishing tools, and analytics.
 
 **Verification gate:** Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied. No successful current build, lint, automated test, RLS test, or Android/desktop end-to-end result has yet been recorded for these new commits. Do not mark the full v1.1.4 migration complete until the remaining feature families in the source inventory are ported or explicitly provider-gated and verified.
+
+- [x] Security correction: saved account refresh tokens encrypted at rest with a non-extractable device key; account switching now uses asynchronous secure vault operations.
+- [x] Upload correction: allowlisted media MIME types, generated safe extensions and upload-size limits; video paths with query strings remain recognized in the Reels feed.
