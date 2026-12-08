@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Plus, Send, Trash2, X } from "lucide-react";
+import { Camera, Pause, Play, Plus, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atgram";
@@ -29,6 +29,8 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [reacting, setReacting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (!story) return;
@@ -37,6 +39,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     setViews(0);
     setReplies(0);
     setReplyText("");
+    setVideoPaused(false);
     void (async () => {
       const { error } = await supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId });
       if (error && error.code !== "23505") console.warn("Story view could not be recorded", error.message);
@@ -109,8 +112,9 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
         <div className="absolute left-3 right-3 top-4 z-10 flex gap-1">{stories.map((s, i) => <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35"><span className={`block h-full rounded-full ${i <= index ? "bg-white" : "bg-transparent"}`} /></span>)}</div>
         <div className="absolute left-4 top-8 z-10 flex items-center gap-2">{story.profiles && <UserAvatar profile={story.profiles} size={34} />}<span className="font-bold">{story.profiles?.username ?? "member"}</span><span className="text-xs text-white/70">{new Date(story.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
         {story.user_id === viewerId && <Button variant="ghost" size="icon" className="absolute right-14 top-7 z-10 text-white hover:bg-white/15" onClick={() => void deleteStory()} disabled={deleting} aria-label="Delete this story"><Trash2 className="h-5 w-5" /></Button>}
+        {story.media_type === "video" && <Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} aria-label={videoPaused ? "Resume story video" : "Pause story video"}>{videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>}
         <Button variant="ghost" size="icon" className="absolute right-3 top-7 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
-        {media && (story.media_type === "video" ? <video key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
+        {media && (story.media_type === "video" ? <video ref={videoRef} key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} onEnded={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
         <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
         <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
         {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
