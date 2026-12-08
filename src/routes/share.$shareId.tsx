@@ -22,5 +22,5 @@ export const Route = createFileRoute("/share/$shareId")({
 
 function SharedPage() {
   const { share, image } = Route.useLoaderData();
-  return <main className="mx-auto max-w-xl space-y-5 px-5 py-10"><img src={image || "/atgram-share.jpg"} width={1200} height={630} alt="ATFUN multicolor logo on a grey circle" className="w-full" /><h1 className="text-2xl font-extrabold">{share?.title}</h1><p className="whitespace-pre-wrap text-muted-foreground">{share?.description}</p><Button asChild><Link to="/auth">Open ATFUN</Link></Button></main>;
+  return <main className="mx-auto max-w-xl space-y-5 px-5 py-10"><img src={image || "/atfun-share.jpg"} width={1200} height={630} alt="ATFUN multicolor logo on a grey circle" className="w-full" /><h1 className="text-2xl font-extrabold">{share?.title}</h1><p className="whitespace-pre-wrap text-muted-foreground">{share?.description}</p><Button asChild><Link to="/auth">Open ATFUN</Link></Button></main>;
 }
