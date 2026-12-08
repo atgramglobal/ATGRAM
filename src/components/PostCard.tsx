@@ -40,7 +40,10 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption ?? "");
-  const [savingEdit, setSavingEdit] = useState(false);\n  const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);\n  const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);
+  const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+
   useEffect(() => {
     if (!editOpen || editMentionTerm === null || editMentionTerm.length > 20) {
       setEditMentionMatches([]);
@@ -50,7 +53,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     const timer = window.setTimeout(async () => {
       const { data, error } = await supabase.from("profiles")
         .select("id, username, display_name")
-        .ilike("username", `${editMentionTerm}%`)
+        .ilike("username", \`\${editMentionTerm}%\`)
         .neq("id", meId)
         .order("username")
         .limit(6);
@@ -62,12 +65,12 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
 
   function updateEditCaption(value: string) {
     setEditCaption(value.slice(0, 2200));
-    const match = value.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
+    const match = value.match(/(?:^|\s)@([a-zA-Z0-9_]{0,20})$/);
     setEditMentionTerm(match ? match[1] : null);
   }
 
   function insertEditMention(username: string) {
-    setEditCaption((current) => current.replace(/(?:^|\\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\\n") ? "\\n" : ""}@${username} `));
+    setEditCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => \`\${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@\${username} \`));
     setEditMentionTerm(null);
     setEditMentionMatches([]);
   }
