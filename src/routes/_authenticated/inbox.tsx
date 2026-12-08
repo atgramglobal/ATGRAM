@@ -38,7 +38,7 @@ function Inbox() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-extrabold">Messages</h1>
+      <div className="flex items-center justify-between gap-3"><h1 className="text-3xl font-extrabold">Messages</h1><Link to="/groups" className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop">Group chats</Link></div>
       {isLoading && <div className="h-20 animate-pulse rounded-2xl bg-muted" />}
       {data?.length === 0 && (
         <p className="rounded-2xl border-2 border-ink bg-card p-6 text-center text-muted-foreground shadow-pop">
