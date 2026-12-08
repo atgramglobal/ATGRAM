@@ -2,7 +2,7 @@ import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { timeAgo, type Profile } from "@/lib/atgram";
+import { timeAgo, type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 
 export const Route = createFileRoute("/_authenticated/inbox")({
