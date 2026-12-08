@@ -117,3 +117,10 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Added per-user post hiding without deleting or modifying the author's post. Hidden posts are excluded from the signed-in user's feed, including discovery fallback. Migration `0025_hidden_posts.sql` applies owner-only RLS and verifies that a user can hide only posts they are allowed to view.
 - [x] Added a private Hidden Posts management screen with restore-to-feed controls and navigation links; migration `0025_hidden_posts.sql` must still be applied and verified with multiple accounts, private profiles, blocked users and suspended accounts.
 - [ ] Build/lint/test and Android/desktop verification remain outstanding; source commits are not a verified deployment.
+
+
+## Core social implementation batch — hashtag discovery
+- [x] Hashtags in post captions are interactive links to Explore.
+- [x] Explore accepts a hashtag search parameter and returns matching posts, while retaining existing people search and location filtering.
+- [ ] Improve hashtag matching for punctuation/Unicode variants and add pagination/trending hashtag pages; verify search behavior against production Postgres data.
+- [ ] Build, lint, automated tests and Android/desktop verification remain outstanding.
