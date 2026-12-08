@@ -60,9 +60,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut} className={`${navCls} h-auto justify-start`}><LogOut className="h-6 w-6" /> Sign out</Button>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-ink bg-skybar px-4 py-3 text-skybar-foreground md:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-[#22C55E] bg-skybar px-4 py-3 text-skybar-foreground md:hidden">
         <Link to="/feed" className="flex min-w-0 items-center gap-2"><img src={logo} alt="ATFUN" className="h-9 w-9 shrink-0 rounded-full" width={36} height={36} /><span className="font-display truncate text-lg font-extrabold text-brand min-[430px]:text-2xl">ATFUN</span></Link>
         <div className="flex shrink-0 items-center gap-1">
+          <Link to="/notifications" className="rounded-lg p-2" aria-label="Notifications"><NotificationBell userId={userId} /></Link>
           {isStaff && <Link to="/admin" className="p-2" aria-label="Admin"><ShieldCheck className="h-6 w-6" /></Link>}
           <AccountSwitcher meId={userId} username={me?.username} className="p-2" />
           <ThemeToggle className="p-2" />
@@ -80,10 +81,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-20 grid grid-cols-8 items-stretch border-t-2 border-ink bg-skybar md:hidden">
+      <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 items-stretch border-t-2 border-[#22C55E] bg-skybar md:hidden">
         <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home"><Home className="h-6 w-6" /><span>Home</span></Link>
         <Link to="/explore" className={bottomCls} activeProps={bottomActive} aria-label="Explore"><Search className="h-6 w-6" /><span>Explore</span></Link>
-        <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels"><Clapperboard className="h-6 w-6" /><span>Reels</span></Link>
         <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create"><PlusSquare className="h-6 w-6" /><span>Create</span></Link>
         <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Messages"><MessageCircle className="h-6 w-6" /><span>Messages</span></Link>
         <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI"><Bot className="h-6 w-6" /><span>ATFUN AI</span></Link>
