@@ -52,6 +52,7 @@ function NewPost() {
     setDescriptionError(null);
     if (chosen.type.startsWith("video/")) {
       setPreparing(false);
+      if (!["video/mp4", "video/webm", "video/quicktime"].includes(chosen.type)) { toast.error("Choose an MP4, WebM or MOV video."); return; }
       if (chosen.size > 50 * 1024 * 1024) { toast.error("Videos must be 50 MB or smaller."); return; }
       setFile(chosen);
       setPreview(URL.createObjectURL(chosen));
