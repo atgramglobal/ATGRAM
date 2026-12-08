@@ -34,7 +34,7 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     },
   });
   const { data: myStickerResponses = [] } = useQuery({
-    queryKey: ["story-sticker-responses", story?.id, viewerId],
+    queryKey: ["story-sticker-responses", story?.id, viewerId, stickers.map((item) => item.id).join(",")],
     enabled: !!story?.id,
     queryFn: async () => {
       const { data, error } = await supabase.from("story_sticker_responses").select("sticker_id,choice_index,answer").eq("user_id", viewerId).in("sticker_id", stickers.map((item) => item.id));
