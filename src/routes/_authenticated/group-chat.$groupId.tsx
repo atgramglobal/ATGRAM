@@ -20,6 +20,7 @@ function GroupChat() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [body, setBody] = useState("");
+  const [replyingTo, setReplyingTo] = useState<any>(null);
   const [sending, setSending] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
@@ -85,9 +86,9 @@ function GroupChat() {
     if (!text || sending) return;
     setSending(true);
     try {
-      const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: text }).select().single();
+      const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: text, reply_to_message_id: replyingTo?.id ?? null }).select().single();
       if (error) throw error;
-      setBody(""); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
+      setBody(""); setReplyingTo(null); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
     finally { setSending(false); }
   }
@@ -177,8 +178,8 @@ function GroupChat() {
       {messages.data?.map((m: any) => {
         const grouped = (reactions.data ?? []).filter((r: any) => r.message_id === m.id).reduce((acc: Record<string, any[]>, r: any) => { (acc[r.emoji] ??= []).push(r); return acc; }, {});
         return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
-          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}><p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
+          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
+          <div className="mt-1 flex flex-wrap items-center gap-1"><button type="button" onClick={() => setReplyingTo(m)} className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted" aria-label="Reply to message">Reply</button>
             {Object.entries(grouped).map(([emoji, list]) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={emoji + " reaction, " + (list as any[]).length + " people"} className={cn("rounded-full border px-2 py-0.5 text-xs", (list as any[]).some((r) => r.user_id === userId) ? "border-primary bg-primary/15" : "border-ink/30 bg-card")}>{emoji} {(list as any[]).length}</button>)}
             <div className="flex gap-0.5">{["👍","❤️","😂","😮","😢","🎉"].map((emoji) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={"React with " + emoji} className="rounded p-1 text-sm opacity-80 hover:bg-muted"><span>{emoji}</span></button>)}</div>
           </div>
@@ -186,6 +187,7 @@ function GroupChat() {
       })}
       <div ref={bottom}/>
     </div>
+    {replyingTo && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs"><div className="min-w-0 flex-1"><span className="font-semibold">Replying to message</span><p className="truncate text-muted-foreground">{replyingTo.body}</p></div><button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply"><X className="h-4 w-4"/></button></div>}
     <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
   </div>;
 }
