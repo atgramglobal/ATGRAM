@@ -107,3 +107,5 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Community invitations, events, media attachments, announcements and richer role management remain open.
 - [x] Persistent Story Highlights: owners can save a live story into a separate media object, name the highlight, display highlights on profiles, open image/video highlights, and remove them. Highlight media is independent of the original 24-hour Story and profile visibility follows the existing account access policy. Migration `0022_story_highlights.sql`.
 - [ ] Apply migration `0022_story_highlights.sql` and verify private-profile visibility, media copy/delete permissions, and expiry of original stories.
+- [x] Interactive Story stickers: owners can attach polls, quizzes (with a correct answer), and question prompts to active stories; viewers can vote, answer, and see their own recorded response. Responses are private to the respondent and story owner. Migration `0023_story_interactive_stickers.sql`.
+- [ ] Apply migration `0023_story_interactive_stickers.sql`; verify poll/quiz/question flows and owner-only response visibility with multiple accounts.
