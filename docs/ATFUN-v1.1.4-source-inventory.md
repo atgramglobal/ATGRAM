@@ -116,3 +116,4 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Story rail now shows a loading state and the actual query error with a direct retry action, instead of the generic failure text.
 - [ ] Diagnose and resolve the underlying live Stories query error after its actual PostgREST message is observed; confirm required story migrations and relationship metadata are applied in the connected Supabase project.
 - [ ] Verify the screenshot corrections on a real Android device after Lovable sync.
+- [x] Stories loading resilience: fetch story rows and owner profiles separately so a stale/missing PostgREST foreign-key relationship cache does not take down the entire Stories rail; the Stories table and RLS migrations are still required.
