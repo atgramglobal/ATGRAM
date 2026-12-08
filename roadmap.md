@@ -240,3 +240,6 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Group chat list now shows the latest available message preview, distinguishes messages sent by the signed-in user, displays the latest activity date, and sorts conversations by recent activity.
 - [x] Recent-message lookup is bounded to 200 rows across the member's groups and refreshes every 30 seconds to avoid unbounded message-history downloads.
 - [ ] Verify the preview query against the live group-message RLS policies and confirm the list refreshes correctly after sending and receiving messages. Build/lint and Android checks remain outstanding.
+
+- [x] Group chat list now calculates per-member unread counts from recent group messages and the signed-in member's own read receipts; unread counts appear as badges and are capped visually at 99+.
+- [ ] Unread badges currently cover the bounded recent-message window (up to 200 messages across the user's groups); validate against live RLS and consider a server-side unread-count function for exact totals at scale. Build/lint and multi-account verification remain outstanding.
