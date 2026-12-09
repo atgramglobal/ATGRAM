@@ -210,7 +210,7 @@ function GroupChat() {
   async function deleteMessage(message: any) {
     if (message.sender_id !== userId && !isOwner) return;
     if (!window.confirm("Delete this group message for everyone?")) return;
-    const ownAttachments = (attachments.data ?? []).filter((item: any) => item.message_id === message.id && item.sender_id === userId);
+    const ownAttachments = (attachments.data ?? []).filter((item: any) => item.message_id === message.id && (item.sender_id === userId || isOwner));
     const { error } = await db.from("group_messages").delete().eq("id", message.id).eq("conversation_id", groupId);
     if (error) { toast.error(error.message || "Could not delete message."); return; }
     qc.setQueryData<any[]>(key, (old = []) => old.filter((item) => item.id !== message.id));
