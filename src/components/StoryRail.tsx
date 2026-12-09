@@ -503,7 +503,7 @@ function StoryViewer({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                  className="absolute right-36 top-7 z-10 text-white hover:bg-white/15"
                   onClick={() => void saveHighlight()}
                   aria-label="Add story to highlights"
                 >
@@ -512,7 +512,7 @@ function StoryViewer({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
+                  className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
                   onClick={() => void deleteStory()}
                   disabled={deleting}
                   aria-label="Delete this story"
