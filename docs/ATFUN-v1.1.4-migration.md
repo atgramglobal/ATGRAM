@@ -231,3 +231,7 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Channel deletion relies on the channel foreign-key cascade to remove follower records, broadcasts and their comments; the route collects channel-owned broadcast media and avatar paths before deleting the channel, then removes those stored objects after the database delete succeeds.
 - [ ] Verify editing, duplicate-handle errors, cancellation and deletion with owner/follower accounts; confirm storage cleanup and database cascade behavior in Supabase after migrations 0039–0041 are applied.
 - [ ] Run GitHub Actions verification and test the owner controls in Lovable preview on Android and desktop.
+
+### Public channel moderation — December 9, 2026
+- [x] Added comment deletion for the comment author and channel owner, matching the existing database row-level DELETE policy.
+- [ ] Verify author, owner and unrelated-follower permissions and realtime updates in the connected Supabase project after migrations `0039`–`0041` are applied.
