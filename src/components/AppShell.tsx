@@ -207,6 +207,31 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   useEffect(() => {
+    const applyAccessibility = () => {
+      let preferences: Record<string, unknown> = {};
+      try {
+        preferences = JSON.parse(localStorage.getItem("atfun_settings_v1_" + userId) || "{}");
+      } catch {
+        preferences = {};
+      }
+      const root = document.documentElement;
+      root.classList.toggle("atfun-high-contrast", preferences.highContrast === true);
+      root.classList.toggle("atfun-underline-links", preferences.underlineLinks === true);
+      root.classList.toggle("atfun-reduce-motion", preferences.reduceMotion === true);
+      const textScale = preferences.textScale;
+      root.dataset.atfunTextSize =
+        textScale === "small" || textScale === "large" ? textScale : "normal";
+    };
+    applyAccessibility();
+    window.addEventListener("atfun-settings-update", applyAccessibility);
+    window.addEventListener("storage", applyAccessibility);
+    return () => {
+      window.removeEventListener("atfun-settings-update", applyAccessibility);
+      window.removeEventListener("storage", applyAccessibility);
+    };
+  }, [userId]);
+
+  useEffect(() => {
     const key = "atfun_wellbeing_" + userId;
     let lastTick = Date.now();
     const tick = () => {
