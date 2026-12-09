@@ -1,46 +1,57 @@
 import { Link, useNavigate, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-logo.webp";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Home,
   Search,
   PlusSquare,
   MessageCircle,
-  LogOut,
-  Bookmark,
-  Users,
-  ShieldCheck,
-  LockKeyhole,
   Bot,
   Clapperboard,
   Menu,
   Settings,
   X,
-  EyeOff,
 } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
-import { ThemeToggle, useSyncedTheme } from "./ThemeToggle";
+import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
 import { AccountSwitcher } from "./AccountSwitcher";
-import { forgetAccount } from "@/lib/account-vault";
 
 const bottomCls =
   "flex min-w-0 min-h-[64px] flex-col items-center justify-center gap-[3px] px-px py-2 text-center text-[11px] font-medium leading-[1.15] text-white transition-colors hover:text-white";
 const bottomActive = { className: `${bottomCls} bg-white/25` };
+
+const menuItems = [
+  { key: "advertise", label: "ATFUN ADVERTISEMENTS", icon: "📣", search: "advertising ads paid campaigns promotions sponsored posts reels", gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)" },
+  { key: "education", label: "ATFUN EDUCATION", icon: "🎓", search: "education school learning courses lessons students", gradient: "linear-gradient(135deg,#123c69,#2563a6 55%,#38bdf8)" },
+  { key: "office", label: "ATFUN OFFICE", icon: "🏢", search: "documents productivity office", gradient: "linear-gradient(135deg,#334155,#64748b 55%,#94a3b8)" },
+  { key: "shopping", label: "ATFUN SHOPPING", icon: "🛍️", search: "marketplace buy sell products sellers global orders", gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)" },
+  { key: "bible", label: "BIBLE", icon: "✝️", search: "bible scripture", gradient: "linear-gradient(135deg,#4c1d95,#7c3aed 55%,#c4b5fd)" },
+  { key: "communities", label: "COMMUNITIES & EVENTS", icon: "👥", search: "communities groups events gatherings", gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)" },
+  { key: "constitution", label: "CONSTITUTION", icon: "⚖️", search: "constitution law rights", gradient: "linear-gradient(135deg,#292524,#78716c 55%,#d6d3d1)" },
+  { key: "support", label: "CUSTOMER SUPPORT & HELP CENTER", icon: "🛟", search: "customer support help center assistance tickets", gradient: "linear-gradient(135deg,#075985,#0284c7 55%,#7dd3fc)" },
+  { key: "dictionary", label: "DICTIONARY", icon: "📘", search: "dictionary definitions words", gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)" },
+  { key: "founder", label: "FOUNDER COMMAND CENTER", icon: "🛡️", search: "founder command center private founder accounts", gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)" },
+  { key: "language", label: "LANGUAGE & TRANSLATION", icon: "🌐", search: "language translation translate", gradient: "linear-gradient(135deg,#164e63,#0e7490 55%,#2dd4bf)" },
+  { key: "radio", label: "LIVE RADIO", icon: "📻", search: "live radio audio stations", gradient: "linear-gradient(135deg,#581c87,#9333ea 55%,#e879f9)" },
+  { key: "tv", label: "LIVE TV", icon: "📺", search: "live tv television", gradient: "linear-gradient(135deg,#312e81,#4f46e5 55%,#a5b4fc)" },
+  { key: "music", label: "MUSIC", icon: "🎵", search: "music songs artists", gradient: "linear-gradient(135deg,#831843,#db2777 55%,#f9a8d4)" },
+  { key: "news", label: "NEWS UPDATES", icon: "📰", search: "news updates headlines", gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)" },
+  { key: "quran", label: "QUARAN", icon: "📖", search: "quran quaran koran surah ayah", gradient: "linear-gradient(135deg,#064e3b,#047857 55%,#a3e635)" },
+  { key: "verified", label: "VERIFIED BADGE", icon: "☑️", search: "verified badge verification", gradient: "linear-gradient(135deg,#713f12,#ca8a04 55%,#fde047)" },
+  { key: "world-data", label: "WORLD DATA & STATISTICS", icon: "📊", search: "world data statistics economy population indicators", gradient: "linear-gradient(135deg,#14532d,#15803d 55%,#facc15)" },
+] as const;
+
+
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: me } = useMe();
   useSyncedTheme(me?.theme_preference);
-  const { data: isStaff } = useIsStaff(userId);
   const { data: restriction } = useMyRestriction(userId);
-  const qc = useQueryClient();
-  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
@@ -140,14 +151,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     .filter((item) => item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
-    await forgetAccount(userId);
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
-
   return (
     <div className="min-h-screen md:flex">
       <header
@@ -207,14 +210,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <aside
               aria-label="Menu"
-              className="absolute inset-y-0 left-0 flex h-full w-[min(78vw,300px)] max-w-[300px] flex-col overflow-hidden border-r-[3px] border-[#22c55e] bg-card text-foreground shadow-xl"
+              className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] text-white"
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#0ea5e9] px-4 py-3 text-[22px] font-extrabold text-white">
+              <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#15803d] px-4 py-3 text-[22px] font-extrabold text-white">
                 Menu
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
                   className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/15"
                   aria-label="Close menu"
                 >
@@ -222,8 +225,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
-                <div className="px-3 pb-2 pt-3">
-                  <label htmlFor="atfun-menu-search" className="mb-2 block text-sm font-bold">
+                <div className="px-3 pb-1 pt-3">
+                  <label htmlFor="atfun-menu-search" className="mb-2 block text-sm font-bold text-white">
                     Find a feature
                   </label>
                   <input
@@ -231,106 +234,64 @@ export function AppShell({ children }: { children: ReactNode }) {
                     type="search"
                     value={menuSearch}
                     onChange={(event) => setMenuSearch(event.target.value)}
-                    placeholder="Search any feature…"
+                    placeholder="Search any feature… (e.g. translate, words)"
+                    maxLength={80}
                     autoComplete="off"
-                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                   />
-                  <p
-                    className="mt-1.5 text-xs text-muted-foreground"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {filteredMenuItems.length} menu sections available
+                  <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
+                    {menuItems.filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())).length} menu features · 2 app tools
                   </p>
                 </div>
-                <nav
-                  aria-label="Menu destinations"
-                  className="grid grid-cols-3 items-stretch gap-2 p-2.5"
-                >
-                  {filteredMenuItems.map((item) => (
+                <nav aria-label="Menu destinations" className="grid grid-cols-3 items-start gap-x-2 gap-y-3 px-2.5 py-3">
+                  {menuItems
+                    .filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+                    .map((item) => (
+                      <Link
+                        key={item.key}
+                        to="/menu/$feature"
+                        params={{ feature: item.key }}
+                        onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                        aria-label={item.label}
+                        title={item.label}
+                        className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
+                      >
+                        <span
+                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
+                          style={{ background: item.gradient }}
+                          aria-hidden="true"
+                        >
+                          {item.icon}
+                        </span>
+                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                          {item.label}
+                        </span>
+                      </Link>
+                    ))}
+                </nav>
+                {menuItems.every((item) => !`${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())) && menuSearch.trim() && (
+                  <p className="px-4 py-5 text-center text-sm text-white/85">No matching features. Try another search.</p>
+                )}
+                <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
+                  <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
+                  {[
+                    { key: "offline", icon: "📥", label: "ATFUN Offline Center", search: "offline no internet saved local downloads connection" },
+                    { key: "language", icon: "🌍", label: "Language & Translation Center", search: "language translation multilingual words" },
+                  ].filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())).map((item) => (
                     <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setMenuSearch("");
-                      }}
-                      className={`flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br ${item.theme} px-1.5 py-2.5 text-center text-white shadow-md transition-transform active:scale-[0.97]`}
+                      key={item.key}
+                      to="/menu/$feature"
+                      params={{ feature: item.key }}
+                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
                     >
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] border border-white/25 bg-white/15 text-white shadow-sm">
-                        {item.icon}
-                      </span>
-                      <span className="w-full break-words text-[11px] font-bold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
-                        {item.label}
-                      </span>
+                      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]" aria-hidden="true">{item.icon}</span>
+                      <span>{item.label}</span>
                     </Link>
                   ))}
-                  {me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase()) && (
-                    <Link
-                      to="/u/$username"
-                      params={{ username: me.username }}
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setMenuSearch("");
-                      }}
-                      className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-red-900 to-rose-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
-                        <UserAvatar profile={me} size={34} />
-                      </span>
-                      <span className="w-full break-words text-[11px] font-bold leading-tight">
-                        Profile
-                      </span>
-                    </Link>
-                  )}
-                  {isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase()) && (
-                    <Link
-                      to="/admin"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setMenuSearch("");
-                      }}
-                      className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-slate-900 to-violet-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
-                        <ShieldCheck className="h-8 w-8" />
-                      </span>
-                      <span className="w-full break-words text-[11px] font-bold leading-tight">
-                        Admin
-                      </span>
-                    </Link>
-                  )}
-                </nav>
-                {filteredMenuItems.length === 0 &&
-                  !(me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase())) &&
-                  !(isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase())) && (
-                    <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                      No matching features. Try another search.
-                    </p>
-                  )}
-                <div className="mx-3 my-2 border-t border-border" />
-                <div className="space-y-1 px-3 pb-4">
-                  <AccountSwitcher meId={userId} username={me?.username} withLabel />
-                  <ThemeToggle withLabel />
-                  <button
-                    type="button"
-                    onClick={() => void signOut()}
-                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent"
-                  >
-                    <LogOut className="h-6 w-6" />
-                    Sign out
-                  </button>
-                  <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
-                    <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>
-                      Guidelines
-                    </Link>
-                    <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>
-                      Privacy
-                    </Link>
-                  </div>
-                </div>
+                </section>
               </div>
-            </aside>
+            </aside>    </aside>
           </div>
         )}
       </header>
