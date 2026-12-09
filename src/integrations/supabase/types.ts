@@ -598,6 +598,64 @@ export type Database = {
           },
         ]
       }
+      direct_message_attachments: {
+        Row: {
+          id: string;
+          message_id: string;
+          sender_id: string;
+          recipient_id: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          file_size: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          message_id: string;
+          sender_id: string;
+          recipient_id: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          file_size: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          message_id?: string;
+          sender_id?: string;
+          recipient_id?: string;
+          storage_path?: string;
+          file_name?: string;
+          mime_type?: string;
+          file_size?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "direct_message_attachments_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "direct_message_attachments_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "direct_message_attachments_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      }
       mutes: {
         Row: {
           created_at: string
