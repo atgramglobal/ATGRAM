@@ -126,12 +126,15 @@ function ProfileShareDialog({
       <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-purple-200/60 bg-gradient-to-br from-[#6d28d9] via-[#581cba] to-[#4c1d95] p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-white shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
         <DialogTitle>Share this profile</DialogTitle>
         <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-2xl border border-purple-200/25 bg-[#300c69]/40 p-2.5">
-          <Button className="col-span-2 min-h-11" onClick={() => void shareToApps()}>
+          <Button
+            className="col-span-2 min-h-11 border-2 border-[#e9d5ff] bg-white font-extrabold text-[#581cba] shadow-md hover:bg-white/90"
+            onClick={() => void shareToApps()}
+          >
             Share to apps
           </Button>
           <Button
             variant="outline"
-            className="col-span-2 min-h-11"
+            className="col-span-2 min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
             onClick={() => void copyProfileLink()}
           >
             Copy profile link
@@ -157,10 +160,10 @@ function ProfileShareDialog({
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {isLoading && (
-                <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>
+                <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>
               )}
               {!isLoading && filteredFriends.length === 0 && (
-                <p className="p-3 text-sm text-muted-foreground">
+                <p className="p-3 text-sm text-purple-100">
                   No matching ATFUN accounts found.
                 </p>
               )}
@@ -170,18 +173,18 @@ function ProfileShareDialog({
                   type="button"
                   disabled={!!sendingTo}
                   onClick={() => void sendToFriend(friend)}
-                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-white hover:bg-purple-800/70 disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-xl border border-[#e9d5ff] bg-white px-2 py-2 text-left text-[#241044] hover:bg-[#f5f3ff] disabled:opacity-50"
                 >
                   <UserAvatar profile={friend} size={38} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">
                       {friend.display_name || friend.username}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block truncate text-xs text-[#5b4778]">
                       @{friend.username}
                     </span>
                   </span>
-                  <span className="text-xs font-bold text-purple-100">
+                  <span className="text-xs font-extrabold text-[#6d28d9]">
                     {sendingTo === friend.id ? "Sending…" : "Send"}
                   </span>
                 </button>
