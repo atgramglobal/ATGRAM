@@ -53,8 +53,8 @@ export type PostRow = {
 };
 
 // Keep the core post query independent of optional multi-photo schema.
- // Post media is fetched separately in PostCard so an unapplied migration
- // cannot make Home, Explore, Reels, Saved, Hidden, or profile feeds fail.
+// Post media is fetched separately in PostCard so an unapplied migration
+// cannot make Home, Explore, Reels, Saved, Hidden, or profile feeds fail.
 export const POST_SELECT =
   "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
@@ -90,11 +90,7 @@ export function PostCard({
     retry: false,
   });
   const { data: galleryUrls = [] } = useQuery({
-    queryKey: [
-      "post-media-urls",
-      post.id,
-      postMedia.map((item) => item.media_path).join("|"),
-    ],
+    queryKey: ["post-media-urls", post.id, postMedia.map((item) => item.media_path).join("|")],
     enabled: postMedia.length > 0,
     queryFn: async () => {
       const paths = [...postMedia]
