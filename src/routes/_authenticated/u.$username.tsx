@@ -500,7 +500,6 @@ function StoryHighlights({
   );
 }
 
-
 type ProfilePhotoKind = "avatar" | "cover";
 const PROFILE_PHOTO_FILTERS = {
   none: "none",
@@ -565,13 +564,28 @@ function ProfilePhotoEditor({
     if (!image || !image.naturalWidth || processing) return;
     setProcessing(true);
     try {
-      const baseScale = Math.max(outputWidth / image.naturalWidth, outputHeight / image.naturalHeight);
+      const baseScale = Math.max(
+        outputWidth / image.naturalWidth,
+        outputHeight / image.naturalHeight,
+      );
       const cropWidth = outputWidth / (baseScale * zoom);
       const cropHeight = outputHeight / (baseScale * zoom);
       const maxX = Math.max(0, (image.naturalWidth - cropWidth) / 2);
       const maxY = Math.max(0, (image.naturalHeight - cropHeight) / 2);
-      const sx = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 + panX * maxX));
-      const sy = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 + panY * maxY));
+      const sx = Math.max(
+        0,
+        Math.min(
+          image.naturalWidth - cropWidth,
+          (image.naturalWidth - cropWidth) / 2 + panX * maxX,
+        ),
+      );
+      const sy = Math.max(
+        0,
+        Math.min(
+          image.naturalHeight - cropHeight,
+          (image.naturalHeight - cropHeight) / 2 + panY * maxY,
+        ),
+      );
       const canvas = document.createElement("canvas");
       canvas.width = outputWidth;
       canvas.height = outputHeight;
@@ -594,13 +608,25 @@ function ProfilePhotoEditor({
         context.textBaseline = "bottom";
         context.shadowColor = "rgba(0,0,0,.55)";
         context.shadowBlur = Math.max(4, Math.round(Math.min(outputWidth, outputHeight) * 0.025));
-        context.fillText(sticker, outputWidth - Math.round(outputWidth * 0.07), outputHeight - Math.round(outputHeight * 0.06));
+        context.fillText(
+          sticker,
+          outputWidth - Math.round(outputWidth * 0.07),
+          outputHeight - Math.round(outputHeight * 0.06),
+        );
         context.restore();
       }
       const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create the edited photo.")), "image/jpeg", 0.88);
+        canvas.toBlob(
+          (value) =>
+            value ? resolve(value) : reject(new Error("Could not create the edited photo.")),
+          "image/jpeg",
+          0.88,
+        );
       });
-      const output = new File([blob], `atfun-${kind}-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      const output = new File([blob], `atfun-${kind}-${Date.now()}.jpg`, {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
       onApply(output);
       onOpenChange(false);
     } catch (error) {
@@ -614,7 +640,10 @@ function ProfilePhotoEditor({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94dvh] w-[calc(100%-20px)] max-w-lg overflow-y-auto rounded-2xl p-4">
         <DialogTitle>Adjust {isAvatar ? "profile photo" : "cover photo"}</DialogTitle>
-        <p className="text-xs text-muted-foreground">Drag the photo to reposition it, then adjust zoom, effects and decorations. The saved image uses this exact crop.</p>
+        <p className="text-xs text-muted-foreground">
+          Drag the photo to reposition it, then adjust zoom, effects and decorations. The saved
+          image uses this exact crop.
+        </p>
         <div className="grid grid-cols-1 gap-3">
           <div
             className={`mx-auto w-full max-w-[360px] touch-none overflow-hidden rounded-xl bg-black ${isAvatar ? "aspect-square" : "aspect-[8/3]"}`}
@@ -626,11 +655,35 @@ function ProfilePhotoEditor({
               if (!drag.current) return;
               const bounds = event.currentTarget.getBoundingClientRect();
               const scale = Math.max(1, zoom);
-              setPanX(Math.max(-1, Math.min(1, drag.current.panX - ((event.clientX - drag.current.x) / Math.max(1, bounds.width)) * 2 / (scale - 1 || 1))));
-              setPanY(Math.max(-1, Math.min(1, drag.current.panY - ((event.clientY - drag.current.y) / Math.max(1, bounds.height)) * 2 / (scale - 1 || 1))));
+              setPanX(
+                Math.max(
+                  -1,
+                  Math.min(
+                    1,
+                    drag.current.panX -
+                      (((event.clientX - drag.current.x) / Math.max(1, bounds.width)) * 2) /
+                        (scale - 1 || 1),
+                  ),
+                ),
+              );
+              setPanY(
+                Math.max(
+                  -1,
+                  Math.min(
+                    1,
+                    drag.current.panY -
+                      (((event.clientY - drag.current.y) / Math.max(1, bounds.height)) * 2) /
+                        (scale - 1 || 1),
+                  ),
+                ),
+              );
             }}
-            onPointerUp={() => { drag.current = null; }}
-            onPointerCancel={() => { drag.current = null; }}
+            onPointerUp={() => {
+              drag.current = null;
+            }}
+            onPointerCancel={() => {
+              drag.current = null;
+            }}
             aria-label="Drag to reposition photo"
           >
             {source && (
@@ -647,32 +700,97 @@ function ProfilePhotoEditor({
               />
             )}
           </div>
-          <p className="text-center text-[11px] text-muted-foreground">Touch and drag to move the photo. Use the zoom slider for precise sizing.</p>
+          <p className="text-center text-[11px] text-muted-foreground">
+            Touch and drag to move the photo. Use the zoom slider for precise sizing.
+          </p>
           <div className="grid grid-cols-1 gap-2">
-            <label className="text-xs font-bold" htmlFor="profile-photo-zoom">Photo size / zoom</label>
-            <input id="profile-photo-zoom" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-red-600" />
-            <div className="flex justify-between text-[11px] text-muted-foreground"><span>Fit</span><span>{zoom.toFixed(2)}×</span><span>Zoom</span></div>
+            <label className="text-xs font-bold" htmlFor="profile-photo-zoom">
+              Photo size / zoom
+            </label>
+            <input
+              id="profile-photo-zoom"
+              type="range"
+              min="1"
+              max="3"
+              step="0.01"
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+              className="w-full accent-red-600"
+            />
+            <div className="flex justify-between text-[11px] text-muted-foreground">
+              <span>Fit</span>
+              <span>{zoom.toFixed(2)}×</span>
+              <span>Zoom</span>
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <label className="grid gap-1 text-xs font-bold">Photo effect
-              <select value={filter} onChange={(event) => setFilter(event.target.value as keyof typeof PROFILE_PHOTO_FILTERS)} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
-                <option value="none">Original</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black & white</option><option value="vintage">Vintage</option><option value="vivid">Vivid</option>
+            <label className="grid gap-1 text-xs font-bold">
+              Photo effect
+              <select
+                value={filter}
+                onChange={(event) =>
+                  setFilter(event.target.value as keyof typeof PROFILE_PHOTO_FILTERS)
+                }
+                className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal"
+              >
+                <option value="none">Original</option>
+                <option value="bright">Bright</option>
+                <option value="warm">Warm</option>
+                <option value="cool">Cool</option>
+                <option value="mono">Black & white</option>
+                <option value="vintage">Vintage</option>
+                <option value="vivid">Vivid</option>
               </select>
             </label>
-            <label className="grid gap-1 text-xs font-bold">Photo frame
-              <select value={frame} onChange={(event) => setFrame(event.target.value as keyof typeof PROFILE_PHOTO_FRAMES)} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
-                <option value="none">No frame</option><option value="white">Classic white</option><option value="gold">Gold</option><option value="blue">Electric blue</option><option value="pink">Pink</option>
+            <label className="grid gap-1 text-xs font-bold">
+              Photo frame
+              <select
+                value={frame}
+                onChange={(event) =>
+                  setFrame(event.target.value as keyof typeof PROFILE_PHOTO_FRAMES)
+                }
+                className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal"
+              >
+                <option value="none">No frame</option>
+                <option value="white">Classic white</option>
+                <option value="gold">Gold</option>
+                <option value="blue">Electric blue</option>
+                <option value="pink">Pink</option>
               </select>
             </label>
-            <label className="grid gap-1 text-xs font-bold">Sticker
-              <select value={sticker} onChange={(event) => setSticker(event.target.value as (typeof PROFILE_PHOTO_STICKERS)[number])} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
-                <option value="none">No sticker</option><option value="❤️">❤️ Heart</option><option value="✨">✨ Sparkles</option><option value="🌸">🌸 Flower</option><option value="👑">👑 Crown</option>
+            <label className="grid gap-1 text-xs font-bold">
+              Sticker
+              <select
+                value={sticker}
+                onChange={(event) =>
+                  setSticker(event.target.value as (typeof PROFILE_PHOTO_STICKERS)[number])
+                }
+                className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal"
+              >
+                <option value="none">No sticker</option>
+                <option value="❤️">❤️ Heart</option>
+                <option value="✨">✨ Sparkles</option>
+                <option value="🌸">🌸 Flower</option>
+                <option value="👑">👑 Crown</option>
               </select>
             </label>
           </div>
           <div className="grid grid-cols-2 gap-2 pt-1">
-            <Button type="button" variant="outline" disabled={processing} onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="button" disabled={!source || processing} onClick={() => void applyPhoto()}>{processing ? "Applying…" : "Use this photo"}</Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={processing}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!source || processing}
+              onClick={() => void applyPhoto()}
+            >
+              {processing ? "Applying…" : "Use this photo"}
+            </Button>
           </div>
         </div>
       </DialogContent>
@@ -706,7 +824,9 @@ function ProfilePage() {
   const [profileLayout, setProfileLayout] = useState("classic");
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [interestsSaving, setInterestsSaving] = useState(false);
-  const [photoEditor, setPhotoEditor] = useState<{ kind: ProfilePhotoKind; file: File } | null>(null);
+  const [photoEditor, setPhotoEditor] = useState<{ kind: ProfilePhotoKind; file: File } | null>(
+    null,
+  );
   const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
@@ -1104,7 +1224,8 @@ function ProfilePage() {
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) {
-                if (file.size > 10 * 1024 * 1024) toast.error("Cover photos must be 10 MB or smaller.");
+                if (file.size > 10 * 1024 * 1024)
+                  toast.error("Cover photos must be 10 MB or smaller.");
                 else setPhotoEditor({ kind: "cover", file });
               }
               event.currentTarget.value = "";
@@ -1237,7 +1358,9 @@ function ProfilePage() {
           open={photoEditor !== null}
           kind={photoEditor?.kind ?? "avatar"}
           file={photoEditor?.file ?? null}
-          onOpenChange={(open) => { if (!open) setPhotoEditor(null); }}
+          onOpenChange={(open) => {
+            if (!open) setPhotoEditor(null);
+          }}
           onApply={(editedFile) => {
             if (photoEditor?.kind === "cover") coverUpload.mutate(editedFile);
             else if (photoEditor?.kind === "avatar") avatarUpload.mutate(editedFile);
@@ -1313,7 +1436,8 @@ function ProfilePage() {
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) {
-                        if (file.size > 10 * 1024 * 1024) toast.error("Profile photos must be 10 MB or smaller.");
+                        if (file.size > 10 * 1024 * 1024)
+                          toast.error("Profile photos must be 10 MB or smaller.");
                         else setPhotoEditor({ kind: "avatar", file });
                       }
                       event.currentTarget.value = "";
