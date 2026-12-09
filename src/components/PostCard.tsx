@@ -1087,24 +1087,25 @@ function Comments({
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
   const isOwner = meId === postOwnerId;
 
-  const { data } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["comments", postId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("comments")
-        .select("*, profiles(username), comment_likes(user_id)")
+        .select("*, profiles(*), comment_likes(user_id)")
         .eq("post_id", postId)
-        .order("created_at");
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as CommentRow[];
     },
   });
 
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["comments", postId] });
-    qc.invalidateQueries({ queryKey: ["posts"] });
+    void qc.invalidateQueries({ queryKey: ["comments", postId] });
+    void qc.invalidateQueries({ queryKey: ["posts"] });
   };
 
   const add = useMutation({
@@ -1146,7 +1147,7 @@ function Comments({
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Moved to Recently Deleted — restorable for 30 days");
+      toast.success("Comment moved to Recently Deleted");
       refresh();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -1175,7 +1176,7 @@ function Comments({
         .eq("id", postId);
       if (error) throw error;
     },
-    onSuccess: (_d, id) => {
+    onSuccess: (_data, id) => {
       toast.success(id ? "Comment pinned" : "Comment unpinned");
       refresh();
     },
@@ -1183,122 +1184,145 @@ function Comments({
   });
 
   const all = data ?? [];
-  const roots = all.filter((c) => !c.parent_id);
-  const repliesOf = (id: string) => all.filter((c) => c.parent_id === id);
-  const pinned = pinnedId ? all.find((c) => c.id === pinnedId && !c.deleted_at) : undefined;
-  const ordered = pinned ? [pinned, ...roots.filter((c) => c.id !== pinned.id)] : roots;
+  const roots = all.filter((comment) => !comment.parent_id);
+  const repliesOf = (id: string) => all.filter((comment) => comment.parent_id === id);
+  const pinned = pinnedId ? all.find((comment) => comment.id === pinnedId && !comment.deleted_at) : undefined;
+  const orderedRoots = [...roots].sort((a, b) =>
+    sort === "newest"
+      ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      : new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+  );
+  const ordered = pinned
+    ? [pinned, ...orderedRoots.filter((comment) => comment.id !== pinned.id)]
+    : orderedRoots;
 
-  function CommentItem({ c, depth }: { c: CommentRow; depth: number }) {
-    const liked = c.comment_likes.some((l) => l.user_id === meId);
-    const canDelete = c.user_id === meId || isOwner;
-    const isPinned = c.id === pinnedId && !c.deleted_at;
+  function CommentItem({ comment, depth = 0 }: { comment: CommentRow; depth?: number }) {
+    const liked = comment.comment_likes.some((like) => like.user_id === meId);
+    const canDelete = comment.user_id === meId || isOwner;
+    const isPinned = comment.id === pinnedId && !comment.deleted_at;
+    const profile = comment.profiles as unknown as Profile | null;
     return (
-      <div className={cn("space-y-1", depth > 0 && "ml-6 border-l-2 border-ink/40 pl-3")}>
-        <div className="text-sm">
+      <article className={cn(
+        "border-b border-emerald-100/15 px-0 py-4 text-emerald-50",
+        depth > 0 && "ml-9 border-l-2 border-l-emerald-300/70 bg-emerald-950/30 pl-3",
+      )}>
+        <div className="flex min-h-9 items-center gap-2">
+          <UserAvatar profile={profile} size={38} />
+          <span className="max-w-[52%] truncate text-sm font-extrabold text-emerald-100">
+            {profile?.username ?? "member"}
+          </span>
+          <span className="shrink-0 text-[11px] text-emerald-200/75">
+            {timeAgo(comment.created_at)}
+          </span>
           {isPinned && (
-            <span className="mr-1 inline-flex items-center gap-0.5 text-xs font-bold text-primary">
-              <Pin className="h-3 w-3" />
-              Pinned
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[10px] font-bold text-emerald-100">
+              <Pin className="h-3 w-3" /> Pinned
             </span>
           )}
-          <span className="font-bold">{c.profiles?.username ?? "member"}</span>{" "}
-          {c.deleted_at ? (
-            <span className="italic text-muted-foreground">Comment deleted</span>
-          ) : (
-            c.body
-          )}
-          <span className="ml-2 text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
         </div>
-        <div className="flex items-center gap-3 text-xs">
-          {!c.deleted_at && (
+        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-medium leading-relaxed text-emerald-50">
+          {comment.deleted_at ? <span className="italic text-emerald-200/60">Comment deleted</span> : comment.body}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-emerald-200/80">
+          {!comment.deleted_at && (
             <>
               <button
-                onClick={() => likeComment.mutate({ commentId: c.id, next: !liked })}
-                className={cn(
-                  "inline-flex items-center gap-1 font-semibold",
-                  liked ? "text-primary" : "text-muted-foreground",
-                )}
+                type="button"
+                onClick={() => likeComment.mutate({ commentId: comment.id, next: !liked })}
                 aria-label={liked ? "Unlike comment" : "Like comment"}
+                aria-pressed={liked}
+                className={cn("inline-flex items-center gap-1", liked && "text-rose-300")}
               >
-                <Heart className={cn("h-3.5 w-3.5", liked && "fill-primary")} />
-                {c.comment_likes.length > 0 && c.comment_likes.length}
+                <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} />
+                {comment.comment_likes.length > 0 && comment.comment_likes.length}
               </button>
-              <button
-                onClick={() => setReplyTo(c)}
-                className="font-semibold text-muted-foreground hover:text-foreground"
-              >
-                Reply
-              </button>
+              <button type="button" onClick={() => setReplyTo(comment)} className="hover:text-white">Reply</button>
               {isOwner && (
-                <button
-                  onClick={() => pin.mutate(isPinned ? null : c.id)}
-                  className="font-semibold text-muted-foreground hover:text-foreground"
-                >
+                <button type="button" onClick={() => pin.mutate(isPinned ? null : comment.id)} className="hover:text-white">
                   {isPinned ? "Unpin" : "Pin"}
                 </button>
               )}
             </>
           )}
-          {c.deleted_at && canDelete && (
-            <button
-              onClick={() => restore.mutate(c.id)}
-              className="inline-flex items-center gap-1 font-semibold text-primary"
-            >
+          {comment.deleted_at && canDelete && (
+            <button type="button" onClick={() => restore.mutate(comment.id)} className="inline-flex items-center gap-1 text-emerald-200">
               <Undo2 className="h-3.5 w-3.5" /> Restore
             </button>
           )}
-          {!c.deleted_at && canDelete && (
-            <button
-              onClick={() => softDelete.mutate(c.id)}
-              className="font-semibold text-muted-foreground hover:text-destructive"
-            >
-              Delete
-            </button>
+          {!comment.deleted_at && canDelete && (
+            <button type="button" onClick={() => softDelete.mutate(comment.id)} className="hover:text-rose-300">Delete</button>
           )}
         </div>
-        {repliesOf(c.id).map((r) => (
-          <CommentItem key={r.id} c={r} depth={depth + 1} />
+        {repliesOf(comment.id).map((reply) => (
+          <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
         ))}
-      </div>
+      </article>
     );
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border-2 border-ink bg-card p-3">
-      {ordered.map((c) => (
-        <CommentItem key={c.id} c={c} depth={0} />
-      ))}
-      {replyTo && (
-        <div className="flex items-center justify-between rounded-xl bg-accent px-3 py-1.5 text-xs">
-          <span>
-            Replying to <span className="font-bold">{replyTo.profiles?.username}</span>
-          </span>
-          <button onClick={() => setReplyTo(null)} className="font-bold text-primary">
-            Cancel
-          </button>
+    <section className="flex h-full min-h-0 flex-col bg-[#064e3b] text-emerald-50">
+      <header className="shrink-0 border-b border-emerald-100/20 bg-[#064e3b] px-4 pb-3 pt-2">
+        <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-emerald-300/80" />
+        <div className="flex min-h-10 items-center justify-between gap-3">
+          <h2 className="text-xl font-extrabold text-emerald-50">
+            Comments <span className="ml-1 text-[15px] text-emerald-200">{all.length}</span>
+          </h2>
+          <label className="flex items-center gap-2 text-xs font-semibold text-emerald-100">
+            Sort
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as "newest" | "oldest")}
+              className="rounded-full border border-emerald-300/70 bg-[#145c43] px-3 py-2 text-xs text-white outline-none"
+              aria-label="Sort comments"
+            >
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+          </label>
         </div>
-      )}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (body.trim()) add.mutate();
-        }}
-        className="flex gap-2"
-      >
-        <input
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder={replyTo ? "Write a reply…" : "Add a comment…"}
-          maxLength={1000}
-          className="flex-1 rounded-full border-2 border-ink bg-background px-4 py-2 text-sm outline-none focus:border-primary"
-        />
-        <button
-          disabled={!body.trim() || add.isPending}
-          className="font-bold text-primary disabled:opacity-40"
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
+        {isLoading && <p className="py-8 text-center text-sm text-emerald-100/70">Loading comments…</p>}
+        {isError && <p role="alert" className="py-8 text-center text-sm text-emerald-100">Comments couldn’t load. Close and try again.</p>}
+        {!isLoading && !isError && ordered.length === 0 && (
+          <p className="py-10 text-center text-sm text-emerald-100/75">No comments yet. Start the conversation.</p>
+        )}
+        {ordered.map((comment) => <CommentItem key={comment.id} comment={comment} />)}
+      </div>
+      <footer className="shrink-0 border-t border-emerald-100/20 bg-[#064e3b] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+        {replyTo && (
+          <div className="mb-2 flex items-center justify-between rounded-xl bg-[#145c43] px-3 py-2 text-xs text-emerald-50">
+            <span>Replying to <b>@{replyTo.profiles?.username ?? "member"}</b></span>
+            <button type="button" onClick={() => setReplyTo(null)} className="font-bold text-emerald-200">Cancel</button>
+          </div>
+        )}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (body.trim() && !add.isPending) add.mutate();
+          }}
+          className="flex items-end gap-2"
         >
-          Post
-        </button>
-      </form>
-    </div>
+          <textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value.slice(0, 5000))}
+            placeholder={replyTo ? "Write a reply…" : "Write a comment…"}
+            maxLength={5000}
+            rows={2}
+            aria-label={replyTo ? "Write a reply" : "Write a comment"}
+            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-emerald-300/60 bg-[#0b5a43] px-3 py-2.5 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:border-emerald-200"
+          />
+          <button
+            type="submit"
+            disabled={!body.trim() || add.isPending}
+            className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-[#145c43] px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
+          >
+            {add.isPending ? "Sending…" : "Send"}
+          </button>
+        </form>
+        <p className="mt-1 text-right text-[10px] text-emerald-100/65">{body.length}/5000</p>
+      </footer>
+    </section>
   );
 }
