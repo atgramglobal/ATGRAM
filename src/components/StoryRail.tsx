@@ -489,7 +489,7 @@ function StoryViewer({
                   />
                 </span>
               ))}
-            </div>
+            </div>}
             {!mediaFull && <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
               {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
               <span className="font-bold">{story.profiles?.username ?? "member"}</span>
@@ -527,7 +527,7 @@ function StoryViewer({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
                 onClick={() => setPhotoPaused((paused) => !paused)}
                 aria-label={photoPaused ? "Resume story" : "Pause story"}
               >
@@ -538,7 +538,7 @@ function StoryViewer({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
                 onClick={() => {
                   const video = videoRef.current;
                   if (!video) return;
@@ -595,16 +595,20 @@ function StoryViewer({
                   onClick={() => setMediaFull((full) => !full)}
                 />
               ))}
-            {!mediaFull && <button
-              className="absolute inset-y-20 left-0 z-[2] w-1/4"
-              aria-label="Previous story"
-              onClick={() => (index > 0 ? onChange(index - 1) : onClose())}
-            />
-            <button
-              className="absolute inset-y-20 right-0 z-[2] w-1/4"
-              aria-label="Next story"
-              onClick={() => (index < stories.length - 1 ? onChange(index + 1) : onClose())}
-            />}
+            {!mediaFull && (
+              <>
+                <button
+                  className="absolute inset-y-20 left-0 z-[2] w-1/4"
+                  aria-label="Previous story"
+                  onClick={() => (index > 0 ? onChange(index - 1) : onClose())}
+                />
+                <button
+                  className="absolute inset-y-20 right-0 z-[2] w-1/4"
+                  aria-label="Next story"
+                  onClick={() => (index < stories.length - 1 ? onChange(index + 1) : onClose())}
+                />
+              </>
+            )}
             {!mediaFull && story.user_id === viewerId && (
               <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5">
                 <Button
