@@ -154,6 +154,17 @@ export function PostCard({
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
+    if (window.location.hash !== `#post-${encodeURIComponent(post.id)}`) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`post-${encodeURIComponent(post.id)}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [post.id]);
+
+  useEffect(() => {
     if (!editOpen || editMentionTerm === null || editMentionTerm.length > 20) {
       setEditMentionMatches([]);
       return;
@@ -343,7 +354,7 @@ export function PostCard({
   if (immersive) {
     const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
     return (
-      <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
+      <article id={`post-${encodeURIComponent(post.id)}`} className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
         <div
           className="relative min-h-0 flex-1 overflow-hidden bg-black"
           onTouchStart={handleMediaTouchStart}
