@@ -119,7 +119,12 @@ function Settings() {
     profileDiscovery: true,
   });
   const [youthChecks, setYouthChecks] = useState<Record<string, boolean>>({});
-  const [wellbeing, setWellbeing] = useState({ day: new Date().toISOString().slice(0, 10), ms: 0, goal: 120, quiet: false });
+  const [wellbeing, setWellbeing] = useState({
+    day: new Date().toISOString().slice(0, 10),
+    ms: 0,
+    goal: 120,
+    quiet: false,
+  });
   useEffect(() => {
     const key = "atfun_wellbeing_" + userId;
     const read = () => {
@@ -134,7 +139,12 @@ function Settings() {
           quiet: parsed.quiet === true,
         });
       } catch {
-        setWellbeing({ day: new Date().toISOString().slice(0, 10), ms: 0, goal: 120, quiet: false });
+        setWellbeing({
+          day: new Date().toISOString().slice(0, 10),
+          ms: 0,
+          goal: 120,
+          quiet: false,
+        });
       }
     };
     read();
@@ -154,7 +164,6 @@ function Settings() {
       return next;
     });
   }
-
 
   useSyncedTheme(me?.theme_preference);
 
@@ -1157,18 +1166,26 @@ function Settings() {
           <div className="rounded-xl border border-ink/10 p-3">
             <div className="flex items-center justify-between gap-3">
               <b>Today's ATFUN time</b>
-              <strong className="text-2xl tabular-nums">{Math.floor(wellbeing.ms / 60000)} min</strong>
+              <strong className="text-2xl tabular-nums">
+                {Math.floor(wellbeing.ms / 60000)} min
+              </strong>
             </div>
             <div className="my-3 h-2 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-primary transition-[width]"
-                style={{ width: Math.min(100, (Math.floor(wellbeing.ms / 60000) / wellbeing.goal) * 100) + "%" }}
+                style={{
+                  width:
+                    Math.min(100, (Math.floor(wellbeing.ms / 60000) / wellbeing.goal) * 100) + "%",
+                }}
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              {Math.floor(wellbeing.ms / 60000)} of {wellbeing.goal} minute daily goal. Time is estimated while ATFUN is open and this tab is visible and focused.
+              {Math.floor(wellbeing.ms / 60000)} of {wellbeing.goal} minute daily goal. Time is
+              estimated while ATFUN is open and this tab is visible and focused.
             </p>
-            <label className="mt-3 block text-sm font-bold" htmlFor="wellbeing-goal">Daily goal</label>
+            <label className="mt-3 block text-sm font-bold" htmlFor="wellbeing-goal">
+              Daily goal
+            </label>
             <select
               id="wellbeing-goal"
               className={inputCls + " mt-1"}
@@ -1176,7 +1193,9 @@ function Settings() {
               onChange={(event) => updateWellbeing({ goal: Number(event.target.value) })}
             >
               {[30, 60, 90, 120, 180, 240, 300, 360, 420, 480].map((minutes) => (
-                <option key={minutes} value={minutes}>{minutes} minutes</option>
+                <option key={minutes} value={minutes}>
+                  {minutes} minutes
+                </option>
               ))}
             </select>
           </div>
@@ -1188,7 +1207,8 @@ function Settings() {
               (value) => updateWellbeing({ quiet: value }),
             )}
             <p className="mt-2 text-xs text-muted-foreground">
-              Quiet mode affects ATFUN's in-app unread badge only. It does not change Android system notifications or notifications from other apps.
+              Quiet mode affects ATFUN's in-app unread badge only. It does not change Android system
+              notifications or notifications from other apps.
             </p>
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
@@ -1207,7 +1227,8 @@ function Settings() {
             (value) => updatePrefs({ dataSaver: value }),
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Daily usage estimates and well-being preferences are stored locally on this device. This is not a device-wide screen-time report.
+            Daily usage estimates and well-being preferences are stored locally on this device. This
+            is not a device-wide screen-time report.
           </p>
         </section>
       )}

@@ -233,7 +233,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     };
     const timer = window.setInterval(tick, 15_000);
-    const resetClock = () => { lastTick = Date.now(); };
+    const resetClock = () => {
+      lastTick = Date.now();
+    };
     document.addEventListener("visibilitychange", resetClock);
     window.addEventListener("focus", resetClock);
     window.addEventListener("blur", resetClock);
