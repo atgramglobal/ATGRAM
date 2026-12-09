@@ -33,6 +33,7 @@ import {
   LayoutGrid,
   Trash2,
   X,
+  Star,
 } from "lucide-react";
 import { uploadMedia, useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -1064,6 +1065,40 @@ function ProfilePage() {
       return ids.map((id) => byId.get(id)).filter((post): post is PostRow => !!post);
     },
   });
+  const { data: featuredPostIds = [], refetch: refetchFeatured } = useQuery({
+    queryKey: ["profile-featured-posts", data?.profile.id],
+    enabled: !!data?.profile.id && !locked && !isBlocked,
+    queryFn: async () => {
+      const { data: rows, error } = await supabase.from("profile_featured_posts").select("post_id, position").eq("user_id", data!.profile.id).order("position", { ascending: true });
+      if (error) throw error;
+      return (rows ?? []).map((row) => row.post_id);
+    },
+  });
+  const featuredPosts = useMemo(
+    () => featuredPostIds.map((id) => data?.posts.find((post) => post.id === id)).filter(Boolean) as PostRow[],
+    [featuredPostIds, data?.posts],
+  );
+  const toggleFeaturedPost = useMutation({
+    mutationFn: async (postId: string) => {
+      const profileId = data?.profile.id;
+      if (!profileId || !isMe) throw new Error("Only the profile owner can feature posts.");
+      if (featuredPostIds.includes(postId)) {
+        const { error } = await supabase.from("profile_featured_posts").delete().eq("user_id", profileId).eq("post_id", postId);
+        if (error) throw error;
+        return false;
+      }
+      if (featuredPostIds.length >= 3) throw new Error("You can feature up to 3 posts. Remove one first.");
+      const { error } = await supabase.from("profile_featured_posts").insert({ user_id: profileId, post_id: postId, position: featuredPostIds.length });
+      if (error) throw error;
+      return true;
+    },
+    onSuccess: async (added) => {
+      toast.success(added ? "Post added to your featured section." : "Post removed from featured section.");
+      await refetchFeatured();
+    },
+    onError: (error) => toast.error(error.message || "Could not update featured posts."),
+  });
+
   const visiblePosts = useMemo(
     () =>
       profileTab === "reels"
@@ -1580,6 +1615,21 @@ function ProfilePage() {
           <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
         )}
 
+        {!isBlocked && !locked && featuredPosts.length > 0 && (
+          <section className="space-y-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-extrabold"><Star className="h-4 w-4 text-amber-500" /> Featured posts</h3>
+              <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {featuredPosts.map((post) => (
+                <button key={post.id} type="button" onClick={() => { setProfileTab("posts"); setOpenPost(post.id); }} className="overflow-hidden rounded-lg">
+                  <GridImage path={post.image_url} text={post.caption} background={post.bg_gradient} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
         {!isBlocked && !locked && (
           <nav
             aria-label="Profile content"
@@ -1643,9 +1693,16 @@ function ProfilePage() {
         ) : (
           <div className="grid grid-cols-3 gap-0.5">
             {visiblePosts.map((p) => (
-              <button key={p.id} onClick={() => setOpenPost(p.id)}>
-                <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
-              </button>
+              <div key={p.id} className="group relative min-w-0">
+                <button type="button" onClick={() => setOpenPost(p.id)} className="block w-full">
+                  <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
+                </button>
+                {isMe && profileTab === "posts" && (
+                  <button type="button" aria-label={featuredPostIds.includes(p.id) ? "Remove featured post" : "Feature post"} title={featuredPostIds.includes(p.id) ? "Remove featured post" : "Feature post"} disabled={toggleFeaturedPost.isPending} onClick={() => toggleFeaturedPost.mutate(p.id)} className={`absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/70 shadow-md disabled:opacity-50 ${featuredPostIds.includes(p.id) ? "bg-amber-400 text-black" : "bg-black/65 text-white"}`}>
+                    <Star className="h-4 w-4" fill={featuredPostIds.includes(p.id) ? "currentColor" : "none"} />
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}
