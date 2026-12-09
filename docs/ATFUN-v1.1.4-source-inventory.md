@@ -293,3 +293,4 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Profile sharing uses the selected member's `/u/:username` route; it does not attempt to create a public-share record owned by another member.
 
 - [x] Profile share sheet now matches the post/Reel sharing pattern with device sharing, copyable profile deep links, and searchable private ATFUN message recipients.
+- [x] Profile share sheet offers native app sharing, copy-profile-link, and private delivery to a searchable ATFUN account list; profile links open the selected member's `/u/:username` page.
