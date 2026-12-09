@@ -297,6 +297,11 @@ function StoryHighlights({
 }) {
   const qc = useQueryClient();
   const [selected, setSelected] = useState<HighlightRow | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newFile, setNewFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const { data: highlights = [] } = useQuery({
     queryKey: ["story-highlights", profileId],
     queryFn: async () => {
@@ -327,13 +332,64 @@ function StoryHighlights({
     if (storageError) toast.warning("Highlight removed, but its media file could not be deleted.");
     else toast.success("Highlight removed");
   }
-  if (highlights.length === 0) return null;
+  async function addHighlight() {
+    if (!isOwner || !newFile || saving) return;
+    const title = newTitle.trim().slice(0, 30);
+    if (!title) {
+      toast.error("Give this highlight a name first.");
+      return;
+    }
+    if (!newFile.type.startsWith("image/") && !newFile.type.startsWith("video/")) {
+      toast.error("Choose a photo or video.");
+      return;
+    }
+    if (newFile.size > 50 * 1024 * 1024) {
+      toast.error("Highlight media must be 50 MB or smaller.");
+      return;
+    }
+    setSaving(true);
+    let mediaPath: string | null = null;
+    try {
+      mediaPath = await uploadMedia(viewerId, newFile);
+      const { error } = await supabase.from("story_highlights").insert({
+        user_id: viewerId,
+        title,
+        media_path: mediaPath,
+        media_type: newFile.type.startsWith("video/") ? "video" : "image",
+      });
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["story-highlights", profileId] });
+      setAdding(false);
+      setNewTitle("");
+      setNewFile(null);
+      toast.success("Story highlight added to your profile.");
+    } catch (error) {
+      if (mediaPath) await supabase.storage.from("media").remove([mediaPath]);
+      const e = error as { message?: string };
+      toast.error(e.message || "Could not add this highlight.");
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
     <>
       <section
         aria-label="Story highlights"
         className="atfun-story-highlights flex gap-3 overflow-x-auto py-1"
       >
+        {isOwner && (
+          <button
+            type="button"
+            onClick={() => setAdding((value) => !value)}
+            className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+            aria-expanded={adding}
+          >
+            <span className="flex h-[66px] w-[66px] items-center justify-center rounded-full border-2 border-dashed border-white/80 bg-white/10 text-3xl font-light">
+              +
+            </span>
+            <span className="w-full truncate text-center text-[11px] font-semibold">New</span>
+          </button>
+        )}
         {highlights.map((item) => (
           <div key={item.id} className="relative">
             <HighlightThumb item={item} onOpen={() => setSelected(item)} />
@@ -349,6 +405,46 @@ function StoryHighlights({
           </div>
         ))}
       </section>
+      {isOwner && adding && (
+        <section className="mb-3 rounded-xl border border-white/35 bg-black/10 p-3">
+          <h3 className="text-sm font-bold">Create a Story Highlight</h3>
+          <input
+            value={newTitle}
+            onChange={(event) => setNewTitle(event.target.value.slice(0, 30))}
+            maxLength={30}
+            placeholder="Highlight name"
+            aria-label="Highlight name"
+            className="mt-2 h-10 w-full rounded-lg border border-white/40 bg-white/10 px-3 text-sm text-white placeholder:text-white/65"
+          />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*,video/*"
+            className="mt-2 block w-full text-xs text-white file:mr-2 file:rounded-full file:border-0 file:bg-white file:px-3 file:py-2 file:font-bold file:text-red-700"
+            aria-label="Choose highlight photo or video"
+            onChange={(event) => setNewFile(event.target.files?.[0] ?? null)}
+          />
+          {newFile && <p className="mt-1 text-xs text-white/75">{newFile.name}</p>}
+          <div className="mt-3 flex gap-2">
+            <Button disabled={saving} onClick={() => void addHighlight()}>
+              {saving ? "Saving…" : "Add highlight"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => {
+                setAdding(false);
+                setNewTitle("");
+                setNewFile(null);
+                if (fileRef.current) fileRef.current.value = "";
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </section>
+      )}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-w-lg">
           <DialogTitle>{selected?.title}</DialogTitle>
