@@ -29,7 +29,6 @@ function Chat() {
   const recordingStream = useRef<MediaStream | null>(null);
   const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const attachmentInput = useRef<HTMLInputElement>(null);
-  const db = supabase as any;
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["chat", userId, otherId];
@@ -46,14 +45,14 @@ function Chat() {
     queryKey: ["direct-message-attachments", userId, otherId],
     enabled: otherId !== userId,
     queryFn: async () => {
-      const { data, error } = await db.from("direct_message_attachments").select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
+      const { data, error } = await supabase.from("direct_message_attachments").select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
         .or(`and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`);
       if (error) throw error;
       const rows = data ?? [];
       if (!rows.length) return [];
-      const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row: any) => row.storage_path), 60 * 60);
+      const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row) => row.storage_path), 60 * 60);
       if (signedError) throw signedError;
-      return rows.map((row: any, index: number) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
+      return rows.map((row, index) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
     },
   });
   const msgs = useQuery({
@@ -217,7 +216,7 @@ function Chat() {
               )}
             >
               {m.body}
-              {(attachments.data ?? []).filter((item: any) => item.message_id === m.id).map((item: any) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
+              {(attachments.data ?? []).filter((item) => item.message_id === m.id).map((item) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
                 {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="h-20 max-w-28 rounded object-cover"/> : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded"/> : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-48"/> : <FileText className="h-5 w-5 shrink-0"/>}
                 <span className="min-w-0 break-all">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
               </a>)}
