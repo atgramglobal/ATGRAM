@@ -86,9 +86,18 @@ const features: Record<
     title: "WORLD DATA & STATISTICS",
     description: "World information, population and economic statistics.",
   },
-  weather: { title: "WEATHER FORECAST", description: "Current conditions and worldwide weather forecasts." },
-  "service-center": { title: "SERVICE CENTER", description: "Organise service-provider contacts and local service information." },
-  "atfun-live": { title: "ATFUN LIVE", description: "Prepare live sessions and record video locally." },
+  weather: {
+    title: "WEATHER FORECAST",
+    description: "Current conditions and worldwide weather forecasts.",
+  },
+  "service-center": {
+    title: "SERVICE CENTER",
+    description: "Organise service-provider contacts and local service information.",
+  },
+  "atfun-live": {
+    title: "ATFUN LIVE",
+    description: "Prepare live sessions and record video locally.",
+  },
   offline: {
     title: "ATFUN Offline Center",
     description:
@@ -3694,8 +3703,6 @@ function QuranCenter() {
   );
 }
 
-
-
 type VerificationDraft = {
   accountType: string;
   profileUrl: string;
@@ -3737,7 +3744,9 @@ function VerifiedBadgeCenter() {
         setDraft({
           ...emptyDraft,
           ...parsed,
-          evidence: Array.isArray(parsed.evidence) ? parsed.evidence.filter((x: string) => verificationEvidence.some(([id]) => id === x)) : [],
+          evidence: Array.isArray(parsed.evidence)
+            ? parsed.evidence.filter((x: string) => verificationEvidence.some(([id]) => id === x))
+            : [],
           declaration: parsed.declaration === true,
         });
         setSavedAt(typeof parsed.updatedAt === "number" ? parsed.updatedAt : null);
@@ -3762,7 +3771,13 @@ function VerifiedBadgeCenter() {
       toast.error("Use a public HTTPS profile or website link.");
       return;
     }
-    const next = { ...draft, publicName: draft.publicName.trim(), profileUrl: draft.profileUrl.trim(), reason: draft.reason.trim(), updatedAt: Date.now() };
+    const next = {
+      ...draft,
+      publicName: draft.publicName.trim(),
+      profileUrl: draft.profileUrl.trim(),
+      reason: draft.reason.trim(),
+      updatedAt: Date.now(),
+    };
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
       setDraft(next);
@@ -3781,7 +3796,10 @@ function VerifiedBadgeCenter() {
       "Public name: " + draft.publicName,
       "Profile / official website: " + (draft.profileUrl || "Not supplied"),
       "Reason for verification: " + (draft.reason || "Not supplied"),
-      "Evidence checklist: " + (draft.evidence.map((id) => verificationEvidence.find(([key]) => key === id)?.[1]).join("; ") || "None selected"),
+      "Evidence checklist: " +
+        (draft.evidence
+          .map((id) => verificationEvidence.find(([key]) => key === id)?.[1])
+          .join("; ") || "None selected"),
       "Declaration: " + (draft.declaration ? "Confirmed" : "Not confirmed"),
       "Saved: " + (savedAt ? new Date(savedAt).toLocaleString() : "Not saved"),
       "This is a preparation copy, not a submitted request or verification decision.",
@@ -3805,102 +3823,294 @@ function VerifiedBadgeCenter() {
     }
   }
 
-  if (!loaded) return <section className="mx-auto max-w-2xl p-4">Loading verification center…</section>;
+  if (!loaded)
+    return <section className="mx-auto max-w-2xl p-4">Loading verification center…</section>;
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-amber-950 via-yellow-700 to-amber-400 p-4 text-white shadow-lg">
         <div className="flex items-center gap-3">
-          <Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link>
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
           <span className="text-2xl">☑️</span>
           <h1 className="text-xl font-black">ATFUN VERIFIED BADGE</h1>
         </div>
-        <p className="mt-2 text-sm text-amber-50">Learn about verification and prepare an application for your authentic public profile or organisation.</p>
+        <p className="mt-2 text-sm text-amber-50">
+          Learn about verification and prepare an application for your authentic public profile or
+          organisation.
+        </p>
         <div className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
-          A badge must be granted only after a genuine review by authorised ATFUN staff. This page does not verify an account, issue a badge, collect payment or submit an application to ATFUN.
+          A badge must be granted only after a genuine review by authorised ATFUN staff. This page
+          does not verify an account, issue a badge, collect payment or submit an application to
+          ATFUN.
         </div>
       </div>
 
       <div className="rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">What verification means</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">A verified badge should indicate that ATFUN has checked that an account represents the person, creator, business or organisation it claims to represent. It is not an endorsement, guarantee of safety, proof of expertise or a popularity award.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          A verified badge should indicate that ATFUN has checked that an account represents the
+          person, creator, business or organisation it claims to represent. It is not an
+          endorsement, guarantee of safety, proof of expertise or a popularity award.
+        </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {["Authentic identity or organisation", "Complete and active public profile", "Consistent public information", "Independent evidence of public presence"].map((item) => <div key={item} className="rounded-lg bg-muted/60 p-3 text-sm font-semibold">✓ {item}</div>)}
+          {[
+            "Authentic identity or organisation",
+            "Complete and active public profile",
+            "Consistent public information",
+            "Independent evidence of public presence",
+          ].map((item) => (
+            <div key={item} className="rounded-lg bg-muted/60 p-3 text-sm font-semibold">
+              ✓ {item}
+            </div>
+          ))}
         </div>
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="text-lg font-extrabold">Prepare your verification application</h2>
-        <label className="block text-sm font-bold">Account category
-          <select value={draft.accountType} onChange={(e) => update("accountType", e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal">
+        <label className="block text-sm font-bold">
+          Account category
+          <select
+            value={draft.accountType}
+            onChange={(e) => update("accountType", e.target.value)}
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          >
             <option>Individual / public figure</option>
             <option>Creator / artist / professional</option>
             <option>Business / brand</option>
             <option>Registered organisation / community</option>
           </select>
         </label>
-        <label className="block text-sm font-bold">Public name displayed on ATFUN
-          <input maxLength={100} value={draft.publicName} onChange={(e) => update("publicName", e.target.value)} placeholder="Person, business or organisation name" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        <label className="block text-sm font-bold">
+          Public name displayed on ATFUN
+          <input
+            maxLength={100}
+            value={draft.publicName}
+            onChange={(e) => update("publicName", e.target.value)}
+            placeholder="Person, business or organisation name"
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          />
         </label>
-        <label className="block text-sm font-bold">ATFUN profile or official website (optional)
-          <input type="url" maxLength={300} value={draft.profileUrl} onChange={(e) => update("profileUrl", e.target.value)} placeholder="https://…" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        <label className="block text-sm font-bold">
+          ATFUN profile or official website (optional)
+          <input
+            type="url"
+            maxLength={300}
+            value={draft.profileUrl}
+            onChange={(e) => update("profileUrl", e.target.value)}
+            placeholder="https://…"
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          />
         </label>
-        <label className="block text-sm font-bold">Why should this account be verified?
-          <textarea rows={4} maxLength={1200} value={draft.reason} onChange={(e) => update("reason", e.target.value)} placeholder="Describe the public identity, work or organisation this account represents." className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        <label className="block text-sm font-bold">
+          Why should this account be verified?
+          <textarea
+            rows={4}
+            maxLength={1200}
+            value={draft.reason}
+            onChange={(e) => update("reason", e.target.value)}
+            placeholder="Describe the public identity, work or organisation this account represents."
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          />
         </label>
         <div>
           <h3 className="font-bold">Evidence readiness checklist</h3>
-          <p className="mb-2 text-xs text-muted-foreground">Select the evidence you can provide through an official secure review process. Do not upload or paste identity documents here.</p>
+          <p className="mb-2 text-xs text-muted-foreground">
+            Select the evidence you can provide through an official secure review process. Do not
+            upload or paste identity documents here.
+          </p>
           <div className="space-y-2">
-            {verificationEvidence.map(([id, label]) => <label key={id} className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={draft.evidence.includes(id)} onChange={(e) => update("evidence", e.target.checked ? [...draft.evidence, id] : draft.evidence.filter((x) => x !== id))} className="mt-0.5 h-4 w-4 accent-amber-600" /><span>{label}</span></label>)}
+            {verificationEvidence.map(([id, label]) => (
+              <label
+                key={id}
+                className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  checked={draft.evidence.includes(id)}
+                  onChange={(e) =>
+                    update(
+                      "evidence",
+                      e.target.checked
+                        ? [...draft.evidence, id]
+                        : draft.evidence.filter((x) => x !== id),
+                    )
+                  }
+                  className="mt-0.5 h-4 w-4 accent-amber-600"
+                />
+                <span>{label}</span>
+              </label>
+            ))}
           </div>
         </div>
-        <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={draft.declaration} onChange={(e) => update("declaration", e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" /><span>I confirm that the information I have entered is accurate and that I am authorised to represent this person, business or organisation.</span></label>
+        <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.declaration}
+            onChange={(e) => update("declaration", e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-amber-600"
+          />
+          <span>
+            I confirm that the information I have entered is accurate and that I am authorised to
+            represent this person, business or organisation.
+          </span>
+        </label>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button type="button" onClick={saveDraft} className="min-h-11 rounded-xl bg-amber-700 px-4 py-2 font-bold text-white">Save application draft</button>
-          <button type="button" onClick={copySummary} className="min-h-11 rounded-xl border border-border px-4 py-2 font-bold">Copy summary</button>
+          <button
+            type="button"
+            onClick={saveDraft}
+            className="min-h-11 rounded-xl bg-amber-700 px-4 py-2 font-bold text-white"
+          >
+            Save application draft
+          </button>
+          <button
+            type="button"
+            onClick={copySummary}
+            className="min-h-11 rounded-xl border border-border px-4 py-2 font-bold"
+          >
+            Copy summary
+          </button>
         </div>
-        {savedAt && <p className="text-xs text-muted-foreground">Saved on this device: {new Date(savedAt).toLocaleString()}</p>}
-        <button type="button" onClick={clearDraft} className="text-sm font-semibold text-destructive underline">Clear saved draft</button>
+        {savedAt && (
+          <p className="text-xs text-muted-foreground">
+            Saved on this device: {new Date(savedAt).toLocaleString()}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={clearDraft}
+          className="text-sm font-semibold text-destructive underline"
+        >
+          Clear saved draft
+        </button>
       </div>
 
       <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
         <h2 className="font-extrabold">Protect your identity</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Never send passwords, PINs, one-time codes or payment details as verification evidence.</li>
-          <li>Do not upload identity cards, passports, certificates or private documents into this draft form.</li>
-          <li>ATFUN should provide a secure, privacy-reviewed submission channel and publish its review criteria before collecting sensitive evidence or fees.</li>
+          <li>
+            Never send passwords, PINs, one-time codes or payment details as verification evidence.
+          </li>
+          <li>
+            Do not upload identity cards, passports, certificates or private documents into this
+            draft form.
+          </li>
+          <li>
+            ATFUN should provide a secure, privacy-reviewed submission channel and publish its
+            review criteria before collecting sensitive evidence or fees.
+          </li>
           <li>Beware of people promising a badge in exchange for money or login credentials.</li>
         </ul>
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">Your draft is stored in this browser on this device only. It is not visible to ATFUN reviewers and does not change your account badge. Real applications, secure evidence review, application status, appeals and staff decisions still require a protected server-side verification workflow.</p>
+      <p className="text-xs leading-5 text-muted-foreground">
+        Your draft is stored in this browser on this device only. It is not visible to ATFUN
+        reviewers and does not change your account badge. Real applications, secure evidence review,
+        application status, appeals and staff decisions still require a protected server-side
+        verification workflow.
+      </p>
     </section>
   );
 }
 
-
-
-
-type WorldCountry = { id: string; name: string; region?: { value?: string }; incomeLevel?: { value?: string } };
+type WorldCountry = {
+  id: string;
+  name: string;
+  region?: { value?: string };
+  incomeLevel?: { value?: string };
+};
 type WorldIndicatorPoint = { date: string; value: number | null };
-type WorldIndicator = { id: string; label: string; unit: string; format: "number" | "percent" | "currency" | "years"; description: string };
+type WorldIndicator = {
+  id: string;
+  label: string;
+  unit: string;
+  format: "number" | "percent" | "currency" | "years";
+  description: string;
+};
 const worldIndicators: WorldIndicator[] = [
-  { id: "SP.POP.TOTL", label: "Population", unit: "people", format: "number", description: "Total population" },
-  { id: "NY.GDP.MKTP.CD", label: "GDP", unit: "current US dollars", format: "currency", description: "Gross domestic product at current prices" },
-  { id: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", unit: "% annual", format: "percent", description: "Annual percentage growth of GDP" },
-  { id: "FP.CPI.TOTL.ZG", label: "Inflation", unit: "% annual", format: "percent", description: "Consumer price inflation" },
-  { id: "SP.DYN.LE00.IN", label: "Life expectancy", unit: "years", format: "years", description: "Life expectancy at birth" },
-  { id: "SL.UEM.TOTL.ZS", label: "Unemployment", unit: "% of labour force", format: "percent", description: "Modelled ILO estimate" },
-  { id: "SP.POP.GROW", label: "Population growth", unit: "% annual", format: "percent", description: "Annual population growth rate" },
-  { id: "SP.URB.TOTL.IN.ZS", label: "Urban population", unit: "% of total", format: "percent", description: "Share of population living in urban areas" },
-  { id: "SP.DYN.TFRT.IN", label: "Fertility rate", unit: "births per woman", format: "years", description: "Total fertility rate" },
+  {
+    id: "SP.POP.TOTL",
+    label: "Population",
+    unit: "people",
+    format: "number",
+    description: "Total population",
+  },
+  {
+    id: "NY.GDP.MKTP.CD",
+    label: "GDP",
+    unit: "current US dollars",
+    format: "currency",
+    description: "Gross domestic product at current prices",
+  },
+  {
+    id: "NY.GDP.MKTP.KD.ZG",
+    label: "GDP growth",
+    unit: "% annual",
+    format: "percent",
+    description: "Annual percentage growth of GDP",
+  },
+  {
+    id: "FP.CPI.TOTL.ZG",
+    label: "Inflation",
+    unit: "% annual",
+    format: "percent",
+    description: "Consumer price inflation",
+  },
+  {
+    id: "SP.DYN.LE00.IN",
+    label: "Life expectancy",
+    unit: "years",
+    format: "years",
+    description: "Life expectancy at birth",
+  },
+  {
+    id: "SL.UEM.TOTL.ZS",
+    label: "Unemployment",
+    unit: "% of labour force",
+    format: "percent",
+    description: "Modelled ILO estimate",
+  },
+  {
+    id: "SP.POP.GROW",
+    label: "Population growth",
+    unit: "% annual",
+    format: "percent",
+    description: "Annual population growth rate",
+  },
+  {
+    id: "SP.URB.TOTL.IN.ZS",
+    label: "Urban population",
+    unit: "% of total",
+    format: "percent",
+    description: "Share of population living in urban areas",
+  },
+  {
+    id: "SP.DYN.TFRT.IN",
+    label: "Fertility rate",
+    unit: "births per woman",
+    format: "years",
+    description: "Total fertility rate",
+  },
 ];
 const worldNumber = (value: number | null | undefined, format: WorldIndicator["format"]) => {
   if (value === null || value === undefined || !Number.isFinite(value)) return "Not available";
-  if (format === "currency") return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
+  if (format === "currency")
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      notation: "compact",
+      maximumFractionDigits: 2,
+    }).format(value);
   if (format === "percent") return value.toFixed(2) + "%";
   if (format === "years") return value.toFixed(1) + " years";
-  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(
+    value,
+  );
 };
 
 function WorldDataCenter() {
@@ -3915,7 +4125,16 @@ function WorldDataCenter() {
   const [search, setSearch] = useState("");
   const [yearRange, setYearRange] = useState("2015:2024");
   const [tab, setTab] = useState("overview");
-  const [sportsEntries, setSportsEntries] = useState<{id:string;match:string;competition:string;date:string;note:string;createdAt:number}[]>([]);
+  const [sportsEntries, setSportsEntries] = useState<
+    {
+      id: string;
+      match: string;
+      competition: string;
+      date: string;
+      note: string;
+      createdAt: number;
+    }[]
+  >([]);
   const [sportsMatch, setSportsMatch] = useState("");
   const [sportsCompetition, setSportsCompetition] = useState("");
   const [sportsDate, setSportsDate] = useState("");
@@ -3928,7 +4147,11 @@ function WorldDataCenter() {
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
-      setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string") : []);
+      setFavorites(
+        Array.isArray(saved.favorites)
+          ? saved.favorites.filter((x: unknown) => typeof x === "string")
+          : [],
+      );
       setSportsEntries(Array.isArray(saved.sportsEntries) ? saved.sportsEntries : []);
     } catch {
       toast.error("Saved country list could not be loaded.");
@@ -3938,15 +4161,27 @@ function WorldDataCenter() {
   useEffect(() => {
     let active = true;
     fetch("https://api.worldbank.org/v2/country?format=json&per_page=400")
-      .then((response) => { if (!response.ok) throw new Error("Country catalogue unavailable."); return response.json(); })
+      .then((response) => {
+        if (!response.ok) throw new Error("Country catalogue unavailable.");
+        return response.json();
+      })
       .then((data) => {
-        if (!Array.isArray(data) || !Array.isArray(data[1])) throw new Error("Unexpected country catalogue response.");
-        const list = (data[1] as WorldCountry[]).filter((item) => item.id && item.name && item.region?.value !== "Aggregates").sort((a, b) => a.name.localeCompare(b.name));
+        if (!Array.isArray(data) || !Array.isArray(data[1]))
+          throw new Error("Unexpected country catalogue response.");
+        const list = (data[1] as WorldCountry[])
+          .filter((item) => item.id && item.name && item.region?.value !== "Aggregates")
+          .sort((a, b) => a.name.localeCompare(b.name));
         if (active) setCountries(list);
       })
-      .catch((e) => { if (active) setError(e instanceof Error ? e.message : "Could not load country list."); })
-      .finally(() => { if (active) setLoadingCountries(false); });
-    return () => { active = false; };
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : "Could not load country list.");
+      })
+      .finally(() => {
+        if (active) setLoadingCountries(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -3955,14 +4190,36 @@ function WorldDataCenter() {
       setLoadingData(true);
       setError("");
       const fetchCountry = async (code: string) => {
-        const entries = await Promise.all(worldIndicators.map(async (indicator) => {
-          const url = "https://api.worldbank.org/v2/country/" + encodeURIComponent(code) + "/indicator/" + indicator.id + "?date=" + yearRange + "&format=json&per_page=100";
-          const response = await fetch(url);
-          if (!response.ok) throw new Error("The World Bank data service is temporarily unavailable.");
-          const json = await response.json();
-          const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
-          return [indicator.id, rows.map((row: { date: string; value: number | null }) => ({ date: row.date, value: row.value })).filter((row: WorldIndicatorPoint) => row.value !== null).sort((a: WorldIndicatorPoint, b: WorldIndicatorPoint) => Number(a.date) - Number(b.date))] as const;
-        }));
+        const entries = await Promise.all(
+          worldIndicators.map(async (indicator) => {
+            const url =
+              "https://api.worldbank.org/v2/country/" +
+              encodeURIComponent(code) +
+              "/indicator/" +
+              indicator.id +
+              "?date=" +
+              yearRange +
+              "&format=json&per_page=100";
+            const response = await fetch(url);
+            if (!response.ok)
+              throw new Error("The World Bank data service is temporarily unavailable.");
+            const json = await response.json();
+            const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+            return [
+              indicator.id,
+              rows
+                .map((row: { date: string; value: number | null }) => ({
+                  date: row.date,
+                  value: row.value,
+                }))
+                .filter((row: WorldIndicatorPoint) => row.value !== null)
+                .sort(
+                  (a: WorldIndicatorPoint, b: WorldIndicatorPoint) =>
+                    Number(a.date) - Number(b.date),
+                ),
+            ] as const;
+          }),
+        );
         return Object.fromEntries(entries) as Record<string, WorldIndicatorPoint[]>;
       };
       try {
@@ -3980,35 +4237,86 @@ function WorldDataCenter() {
       }
     }
     void load();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [country, compareCountry, yearRange]);
 
-  const filteredCountries = useMemo(() => countries.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()) || item.id.toLowerCase() === search.toLowerCase()), [countries, search]);
+  const filteredCountries = useMemo(
+    () =>
+      countries.filter(
+        (item) =>
+          item.name.toLowerCase().includes(search.toLowerCase()) ||
+          item.id.toLowerCase() === search.toLowerCase(),
+      ),
+    [countries, search],
+  );
   const selectedCountry = countries.find((item) => item.id === country);
   const selectedComparison = countries.find((item) => item.id === compareCountry);
   function toggleFavorite(code: string) {
-    const next = favorites.includes(code) ? favorites.filter((x) => x !== code) : [...favorites, code];
+    const next = favorites.includes(code)
+      ? favorites.filter((x) => x !== code)
+      : [...favorites, code];
     setFavorites(next);
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites: next, sportsEntries })); }
-    catch { toast.error("Could not save your country favourites."); }
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ favorites: next, sportsEntries }));
+    } catch {
+      toast.error("Could not save your country favourites.");
+    }
   }
   function saveSportsEntry() {
-    if (!sportsMatch.trim() || !sportsCompetition.trim() || !sportsDate) { toast.error("Enter a match, competition and date."); return; }
-    const next = [{ id: crypto.randomUUID(), match: sportsMatch.trim(), competition: sportsCompetition.trim(), date: sportsDate, note: sportsNote.trim(), createdAt: Date.now() }, ...sportsEntries].slice(0, 100);
+    if (!sportsMatch.trim() || !sportsCompetition.trim() || !sportsDate) {
+      toast.error("Enter a match, competition and date.");
+      return;
+    }
+    const next = [
+      {
+        id: crypto.randomUUID(),
+        match: sportsMatch.trim(),
+        competition: sportsCompetition.trim(),
+        date: sportsDate,
+        note: sportsNote.trim(),
+        createdAt: Date.now(),
+      },
+      ...sportsEntries,
+    ].slice(0, 100);
     setSportsEntries(next);
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next })); }
-    catch { toast.error("Could not save your sports tracker."); return; }
-    setSportsMatch(""); setSportsCompetition(""); setSportsDate(""); setSportsNote(""); toast.success("Match added to your personal tracker.");
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next }));
+    } catch {
+      toast.error("Could not save your sports tracker.");
+      return;
+    }
+    setSportsMatch("");
+    setSportsCompetition("");
+    setSportsDate("");
+    setSportsNote("");
+    toast.success("Match added to your personal tracker.");
   }
   function removeSportsEntry(id: string) {
-    const next = sportsEntries.filter((entry) => entry.id !== id); setSportsEntries(next);
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next })); }
-    catch { toast.error("Could not update your saved tracker."); }
+    const next = sportsEntries.filter((entry) => entry.id !== id);
+    setSportsEntries(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next }));
+    } catch {
+      toast.error("Could not update your saved tracker.");
+    }
   }
   function exportCsv() {
     const rows = [["Country", "Indicator", "Year", "Value", "Unit", "Source"]];
-    for (const indicator of worldIndicators) for (const point of points[indicator.id] || []) rows.push([selectedCountry?.name || country, indicator.label, point.date, String(point.value), indicator.unit, "World Bank"]);
-    const csv = rows.map((row) => row.map((cell) => '"' + cell.replace(/"/g, '""') + '"').join(",")).join("\n");
+    for (const indicator of worldIndicators)
+      for (const point of points[indicator.id] || [])
+        rows.push([
+          selectedCountry?.name || country,
+          indicator.label,
+          point.date,
+          String(point.value),
+          indicator.unit,
+          "World Bank",
+        ]);
+    const csv = rows
+      .map((row) => row.map((cell) => '"' + cell.replace(/"/g, '""') + '"').join(","))
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -4022,83 +4330,563 @@ function WorldDataCenter() {
   return (
     <section className="mx-auto w-full max-w-4xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-green-950 via-green-800 to-lime-600 p-4 text-white shadow-lg">
-        <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-2xl">📊</span><h1 className="text-xl font-black">WORLD DATA & STATISTICS</h1></div>
-        <p className="mt-2 text-sm text-green-100">Explore countries, compare economic and demographic indicators, and download source data.</p>
-        <p className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">Statistics are retrieved from the World Bank Open Data API. Each indicator may have a different latest reporting year. Figures are estimates or official national submissions as defined by the source.</p>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
+          <span className="text-2xl">📊</span>
+          <h1 className="text-xl font-black">WORLD DATA & STATISTICS</h1>
+        </div>
+        <p className="mt-2 text-sm text-green-100">
+          Explore countries, compare economic and demographic indicators, and download source data.
+        </p>
+        <p className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
+          Statistics are retrieved from the World Bank Open Data API. Each indicator may have a
+          different latest reporting year. Figures are estimates or official national submissions as
+          defined by the source.
+        </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-bold">Select country
-          <select value={country} onChange={(e) => setCountry(e.target.value)} disabled={loadingCountries} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal">{countries.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        <label className="block text-sm font-bold">
+          Select country
+          <select
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            disabled={loadingCountries}
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          >
+            {countries.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
         </label>
-        <label className="block text-sm font-bold">Compare with (optional)
-          <select value={compareCountry} onChange={(e) => setCompareCountry(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"><option value="">No comparison</option>{countries.filter((item) => item.id !== country).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        <label className="block text-sm font-bold">
+          Compare with (optional)
+          <select
+            value={compareCountry}
+            onChange={(e) => setCompareCountry(e.target.value)}
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+          >
+            <option value="">No comparison</option>
+            {countries
+              .filter((item) => item.id !== country)
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+          </select>
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => toggleFavorite(country)} className="rounded-full border border-border px-3 py-2 text-sm font-bold">{favorites.includes(country) ? "★ Saved country" : "☆ Save country"}</button>
-        <button type="button" onClick={exportCsv} disabled={!Object.values(points).some((values) => values.length)} className="rounded-full border border-border px-3 py-2 text-sm font-bold disabled:opacity-40">↓ Export CSV</button>
-        <label className="ml-auto text-xs font-semibold text-muted-foreground">History
-          <select value={yearRange} onChange={(e) => setYearRange(e.target.value)} className="ml-2 rounded-lg border border-border bg-background px-2 py-2 text-xs"><option value="2015:2024">2015–2024</option><option value="2010:2024">2010–2024</option><option value="2000:2024">2000–2024</option></select>
+        <button
+          type="button"
+          onClick={() => toggleFavorite(country)}
+          className="rounded-full border border-border px-3 py-2 text-sm font-bold"
+        >
+          {favorites.includes(country) ? "★ Saved country" : "☆ Save country"}
+        </button>
+        <button
+          type="button"
+          onClick={exportCsv}
+          disabled={!Object.values(points).some((values) => values.length)}
+          className="rounded-full border border-border px-3 py-2 text-sm font-bold disabled:opacity-40"
+        >
+          ↓ Export CSV
+        </button>
+        <label className="ml-auto text-xs font-semibold text-muted-foreground">
+          History
+          <select
+            value={yearRange}
+            onChange={(e) => setYearRange(e.target.value)}
+            className="ml-2 rounded-lg border border-border bg-background px-2 py-2 text-xs"
+          >
+            <option value="2015:2024">2015–2024</option>
+            <option value="2010:2024">2010–2024</option>
+            <option value="2000:2024">2000–2024</option>
+          </select>
         </label>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        {([["overview", "Overview"], ["trends", "Trends"], ["population", "Population"], ["sports", "Sports"], ["saved", "Saved"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} className={"min-h-10 rounded-xl border px-2 py-2 text-sm font-extrabold " + (tab === id ? "border-green-800 bg-green-800 text-white" : "border-border bg-card")}>{label}</button>)}
+        {(
+          [
+            ["overview", "Overview"],
+            ["trends", "Trends"],
+            ["population", "Population"],
+            ["sports", "Sports"],
+            ["saved", "Saved"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={
+              "min-h-10 rounded-xl border px-2 py-2 text-sm font-extrabold " +
+              (tab === id ? "border-green-800 bg-green-800 text-white" : "border-border bg-card")
+            }
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error} <button type="button" onClick={() => setYearRange((v) => v === "2015:2024" ? "2010:2024" : "2015:2024")} className="font-bold underline">Retry</button></div>}
-      {loadingData && <p className="py-5 text-center text-sm text-muted-foreground">Loading official country indicators…</p>}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200"
+        >
+          {error}{" "}
+          <button
+            type="button"
+            onClick={() => setYearRange((v) => (v === "2015:2024" ? "2010:2024" : "2015:2024"))}
+            className="font-bold underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {loadingData && (
+        <p className="py-5 text-center text-sm text-muted-foreground">
+          Loading official country indicators…
+        </p>
+      )}
 
       {tab === "overview" && !loadingData && (
         <div className="space-y-3">
-          <div className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-green-700">Country profile</p><h2 className="text-xl font-black">{selectedCountry?.name || country}</h2><p className="text-xs text-muted-foreground">{selectedCountry?.region?.value || "Region not available"} · {selectedCountry?.incomeLevel?.value || "Income group not available"}</p></div><span className="text-3xl">🌍</span></div></div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-green-700">
+                  Country profile
+                </p>
+                <h2 className="text-xl font-black">{selectedCountry?.name || country}</h2>
+                <p className="text-xs text-muted-foreground">
+                  {selectedCountry?.region?.value || "Region not available"} ·{" "}
+                  {selectedCountry?.incomeLevel?.value || "Income group not available"}
+                </p>
+              </div>
+              <span className="text-3xl">🌍</span>
+            </div>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {worldIndicators.map((indicator) => {
               const values = points[indicator.id] || [];
               const latest = values[values.length - 1];
               const compareValues = comparePoints[indicator.id] || [];
               const compareLatest = compareValues[compareValues.length - 1];
-              return <article key={indicator.id} className="rounded-xl border border-border bg-card p-4"><p className="text-xs font-bold text-muted-foreground">{indicator.label}</p><p className="mt-1 text-2xl font-black">{worldNumber(latest?.value, indicator.format)}</p><p className="mt-1 text-xs text-muted-foreground">{latest ? "Year: " + latest.date : "No value reported for selected period"} · {indicator.unit}</p>{compareCountry && <p className="mt-2 border-t border-border pt-2 text-xs"> {selectedComparison?.name || compareCountry}: <b>{worldNumber(compareLatest?.value, indicator.format)}</b>{compareLatest ? " (" + compareLatest.date + ")" : ""}</p>}</article>;
+              return (
+                <article key={indicator.id} className="rounded-xl border border-border bg-card p-4">
+                  <p className="text-xs font-bold text-muted-foreground">{indicator.label}</p>
+                  <p className="mt-1 text-2xl font-black">
+                    {worldNumber(latest?.value, indicator.format)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {latest ? "Year: " + latest.date : "No value reported for selected period"} ·{" "}
+                    {indicator.unit}
+                  </p>
+                  {compareCountry && (
+                    <p className="mt-2 border-t border-border pt-2 text-xs">
+                      {" "}
+                      {selectedComparison?.name || compareCountry}:{" "}
+                      <b>{worldNumber(compareLatest?.value, indicator.format)}</b>
+                      {compareLatest ? " (" + compareLatest.date + ")" : ""}
+                    </p>
+                  )}
+                </article>
+              );
             })}
           </div>
         </div>
       )}
 
-      {tab === "trends" && <div className="space-y-4">{worldIndicators.map((indicator) => {
-        const values = points[indicator.id] || [];
-        const max = Math.max(...values.map((point) => point.value || 0), 1);
-        return <article key={indicator.id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-extrabold">{indicator.label}</h3><p className="text-xs text-muted-foreground">{indicator.description}</p></div><span className="text-xs text-muted-foreground">{indicator.unit}</span></div><div className="mt-3 flex h-36 items-end gap-1 border-b border-border pb-1">{values.map((point) => <div key={point.date} className="group relative flex h-full min-w-0 flex-1 items-end justify-center" title={point.date + ": " + point.value}><div className="w-full max-w-8 rounded-t bg-green-600/80" style={{ height: Math.max(3, ((point.value || 0) / max) * 100) + "%" }} /><span className="absolute -bottom-5 text-[9px] text-muted-foreground">{point.date.slice(2)}</span></div>)}</div><p className="mt-6 text-xs text-muted-foreground">{values.length} annual observations</p></article>;
-      })}</div>}
+      {tab === "trends" && (
+        <div className="space-y-4">
+          {worldIndicators.map((indicator) => {
+            const values = points[indicator.id] || [];
+            const max = Math.max(...values.map((point) => point.value || 0), 1);
+            return (
+              <article key={indicator.id} className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold">{indicator.label}</h3>
+                    <p className="text-xs text-muted-foreground">{indicator.description}</p>
+                  </div>
+                  <span className="text-xs text-muted-foreground">{indicator.unit}</span>
+                </div>
+                <div className="mt-3 flex h-36 items-end gap-1 border-b border-border pb-1">
+                  {values.map((point) => (
+                    <div
+                      key={point.date}
+                      className="group relative flex h-full min-w-0 flex-1 items-end justify-center"
+                      title={point.date + ": " + point.value}
+                    >
+                      <div
+                        className="w-full max-w-8 rounded-t bg-green-600/80"
+                        style={{ height: Math.max(3, ((point.value || 0) / max) * 100) + "%" }}
+                      />
+                      <span className="absolute -bottom-5 text-[9px] text-muted-foreground">
+                        {point.date.slice(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-6 text-xs text-muted-foreground">
+                  {values.length} annual observations
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
-      {tab === "population" && <div className="space-y-3">
-        <div className="rounded-xl border border-border bg-card p-4"><h2 className="text-lg font-black">👥 Population Growth & Demographics</h2><p className="mt-1 text-sm text-muted-foreground">Explore population change, urbanisation and fertility using World Bank indicators. These are historical reported observations, not real-time population counts.</p></div>
-        {(["SP.POP.TOTL", "SP.POP.GROW", "SP.URB.TOTL.IN.ZS", "SP.DYN.TFRT.IN", "SP.DYN.LE00.IN"] as const).map((id) => { const indicator = worldIndicators.find((item) => item.id === id)!; const values = points[id] || []; const latest = values[values.length - 1]; const comparison = comparePoints[id] || []; const other = comparison[comparison.length - 1]; return <article key={id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-extrabold">{indicator.label}</h3><p className="text-xs text-muted-foreground">{indicator.description}</p></div><span className="text-right text-[10px] text-muted-foreground">{indicator.unit}</span></div><p className="mt-2 text-2xl font-black">{worldNumber(latest?.value, indicator.format)}</p><p className="text-xs text-muted-foreground">{latest ? "Latest available year: " + latest.date : "No reported value in this period"}</p>{compareCountry && <p className="mt-2 border-t border-border pt-2 text-xs">{selectedComparison?.name}: <b>{worldNumber(other?.value, indicator.format)}</b>{other ? " (" + other.date + ")" : ""}</p>}<div className="mt-3 flex h-20 items-end gap-1">{values.map((point) => { const max = Math.max(...values.map((x) => x.value || 0), 1); return <div key={point.date} title={point.date + ": " + point.value} className="min-w-0 flex-1 rounded-t bg-green-600/75" style={{height: Math.max(3, ((point.value || 0) / max) * 100) + "%"}} />; })}</div></article>; })}
-        <p className="text-xs text-muted-foreground">Population definitions, census schedules and estimates differ by country. Check the source metadata before comparing figures.</p>
-      </div>}
+      {tab === "population" && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h2 className="text-lg font-black">👥 Population Growth & Demographics</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Explore population change, urbanisation and fertility using World Bank indicators.
+              These are historical reported observations, not real-time population counts.
+            </p>
+          </div>
+          {(
+            [
+              "SP.POP.TOTL",
+              "SP.POP.GROW",
+              "SP.URB.TOTL.IN.ZS",
+              "SP.DYN.TFRT.IN",
+              "SP.DYN.LE00.IN",
+            ] as const
+          ).map((id) => {
+            const indicator = worldIndicators.find((item) => item.id === id)!;
+            const values = points[id] || [];
+            const latest = values[values.length - 1];
+            const comparison = comparePoints[id] || [];
+            const other = comparison[comparison.length - 1];
+            return (
+              <article key={id} className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold">{indicator.label}</h3>
+                    <p className="text-xs text-muted-foreground">{indicator.description}</p>
+                  </div>
+                  <span className="text-right text-[10px] text-muted-foreground">
+                    {indicator.unit}
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-black">
+                  {worldNumber(latest?.value, indicator.format)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {latest
+                    ? "Latest available year: " + latest.date
+                    : "No reported value in this period"}
+                </p>
+                {compareCountry && (
+                  <p className="mt-2 border-t border-border pt-2 text-xs">
+                    {selectedComparison?.name}: <b>{worldNumber(other?.value, indicator.format)}</b>
+                    {other ? " (" + other.date + ")" : ""}
+                  </p>
+                )}
+                <div className="mt-3 flex h-20 items-end gap-1">
+                  {values.map((point) => {
+                    const max = Math.max(...values.map((x) => x.value || 0), 1);
+                    return (
+                      <div
+                        key={point.date}
+                        title={point.date + ": " + point.value}
+                        className="min-w-0 flex-1 rounded-t bg-green-600/75"
+                        style={{ height: Math.max(3, ((point.value || 0) / max) * 100) + "%" }}
+                      />
+                    );
+                  })}
+                </div>
+              </article>
+            );
+          })}
+          <p className="text-xs text-muted-foreground">
+            Population definitions, census schedules and estimates differ by country. Check the
+            source metadata before comparing figures.
+          </p>
+        </div>
+      )}
 
-      {tab === "sports" && <div className="space-y-3">
-        <div className="rounded-xl border border-border bg-card p-4"><h2 className="text-lg font-black">🏆 World Sports Updates</h2><p className="mt-1 text-sm text-muted-foreground">Keep a personal fixture and result notebook. No live score feed or licensed sports-data connection is currently enabled, so entries you add are clearly personal notes—not verified live scores.</p><div className="mt-3 flex flex-wrap gap-2"><a href="https://www.fifa.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">FIFA</a><a href="https://www.espn.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">ESPN</a><a href="https://www.cafonline.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">CAF</a><a href="https://www.premierleague.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">Premier League</a></div></div>
-        <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Add a fixture or result note</h3><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="text-sm font-semibold">Match / teams<input value={sportsMatch} onChange={(e) => setSportsMatch(e.target.value)} maxLength={100} placeholder="e.g. Kenya vs Uganda" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Competition<input value={sportsCompetition} onChange={(e) => setSportsCompetition(e.target.value)} maxLength={80} placeholder="e.g. AFCON qualifiers" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Fixture / result date<input type="date" value={sportsDate} onChange={(e) => setSportsDate(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Score or personal note<input value={sportsNote} onChange={(e) => setSportsNote(e.target.value)} maxLength={180} placeholder="Optional note; verify scores with source" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label></div><button type="button" onClick={saveSportsEntry} className="mt-3 rounded-xl bg-green-800 px-4 py-3 font-bold text-white">Save match note</button></div>
-        <div className="space-y-2"><h3 className="font-extrabold">Your saved matches ({sportsEntries.length})</h3>{sportsEntries.length ? sportsEntries.map((entry) => <article key={entry.id} className="rounded-xl border border-border bg-card p-3"><div className="flex items-start justify-between gap-2"><div><p className="font-bold">{entry.match}</p><p className="text-xs text-muted-foreground">{entry.competition} · {entry.date}</p>{entry.note && <p className="mt-2 text-sm">{entry.note}</p>}</div><button type="button" onClick={() => removeSportsEntry(entry.id)} className="text-xs font-bold text-destructive underline">Delete</button></div></article>) : <p className="text-sm text-muted-foreground">No saved match notes yet.</p>}</div>
-      </div>}
+      {tab === "sports" && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h2 className="text-lg font-black">🏆 World Sports Updates</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Keep a personal fixture and result notebook. No live score feed or licensed
+              sports-data connection is currently enabled, so entries you add are clearly personal
+              notes—not verified live scores.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href="https://www.fifa.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold underline"
+              >
+                FIFA
+              </a>
+              <a
+                href="https://www.espn.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold underline"
+              >
+                ESPN
+              </a>
+              <a
+                href="https://www.cafonline.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold underline"
+              >
+                CAF
+              </a>
+              <a
+                href="https://www.premierleague.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold underline"
+              >
+                Premier League
+              </a>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h3 className="font-extrabold">Add a fixture or result note</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-semibold">
+                Match / teams
+                <input
+                  value={sportsMatch}
+                  onChange={(e) => setSportsMatch(e.target.value)}
+                  maxLength={100}
+                  placeholder="e.g. Kenya vs Uganda"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Competition
+                <input
+                  value={sportsCompetition}
+                  onChange={(e) => setSportsCompetition(e.target.value)}
+                  maxLength={80}
+                  placeholder="e.g. AFCON qualifiers"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Fixture / result date
+                <input
+                  type="date"
+                  value={sportsDate}
+                  onChange={(e) => setSportsDate(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+                />
+              </label>
+              <label className="text-sm font-semibold">
+                Score or personal note
+                <input
+                  value={sportsNote}
+                  onChange={(e) => setSportsNote(e.target.value)}
+                  maxLength={180}
+                  placeholder="Optional note; verify scores with source"
+                  className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              onClick={saveSportsEntry}
+              className="mt-3 rounded-xl bg-green-800 px-4 py-3 font-bold text-white"
+            >
+              Save match note
+            </button>
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-extrabold">Your saved matches ({sportsEntries.length})</h3>
+            {sportsEntries.length ? (
+              sportsEntries.map((entry) => (
+                <article key={entry.id} className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-bold">{entry.match}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {entry.competition} · {entry.date}
+                      </p>
+                      {entry.note && <p className="mt-2 text-sm">{entry.note}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeSportsEntry(entry.id)}
+                      className="text-xs font-bold text-destructive underline"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">No saved match notes yet.</p>
+            )}
+          </div>
+        </div>
+      )}
 
-      {tab === "saved" && <div className="space-y-2"><h2 className="font-extrabold">Saved countries</h2>{favorites.length ? favorites.map((code) => { const item = countries.find((x) => x.id === code); return <div key={code} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => { setCountry(code); setTab("overview"); }} className="text-left font-bold">{item?.name || code}</button><button type="button" onClick={() => toggleFavorite(code)} className="text-sm text-destructive underline">Remove</button></div>; }) : <p className="text-sm text-muted-foreground">No saved countries yet. Save a country from its profile.</p>}</div>}
+      {tab === "saved" && (
+        <div className="space-y-2">
+          <h2 className="font-extrabold">Saved countries</h2>
+          {favorites.length ? (
+            favorites.map((code) => {
+              const item = countries.find((x) => x.id === code);
+              return (
+                <div
+                  key={code}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCountry(code);
+                      setTab("overview");
+                    }}
+                    className="text-left font-bold"
+                  >
+                    {item?.name || code}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleFavorite(code)}
+                    className="text-sm text-destructive underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No saved countries yet. Save a country from its profile.
+            </p>
+          )}
+        </div>
+      )}
 
-      {updatedAt && <p className="text-right text-[11px] text-muted-foreground">Retrieved {new Date(updatedAt).toLocaleString()}</p>}
-      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Source: World Bank Open Data API · <a href="https://data.worldbank.org/" target="_blank" rel="noreferrer" className="font-bold underline">data.worldbank.org</a> · <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation" target="_blank" rel="noreferrer" className="font-bold underline">API documentation</a>. Some indicators are delayed, revised or unavailable for certain countries and years. This is a statistics explorer, not financial or policy advice.</div>
+      {updatedAt && (
+        <p className="text-right text-[11px] text-muted-foreground">
+          Retrieved {new Date(updatedAt).toLocaleString()}
+        </p>
+      )}
+      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
+        Source: World Bank Open Data API ·{" "}
+        <a
+          href="https://data.worldbank.org/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-bold underline"
+        >
+          data.worldbank.org
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation"
+          target="_blank"
+          rel="noreferrer"
+          className="font-bold underline"
+        >
+          API documentation
+        </a>
+        . Some indicators are delayed, revised or unavailable for certain countries and years. This
+        is a statistics explorer, not financial or policy advice.
+      </div>
     </section>
   );
 }
 
-
-
-
-type WeatherPlace = { id: number; name: string; country?: string; admin1?: string; latitude: number; longitude: number; timezone?: string };
-type WeatherSnapshot = { current?: { time: string; temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; is_day: number; precipitation: number; wind_speed_10m: number; weather_code: number }; hourly?: { time: string[]; temperature_2m: number[]; precipitation_probability: number[]; weather_code: number[] }; daily?: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[]; sunrise: string[]; sunset: string[] }; };
-const weatherDescription = (code: number) => code === 0 ? "Clear sky" : code <= 3 ? "Partly cloudy" : code === 45 || code === 48 ? "Fog" : code <= 57 ? "Drizzle" : code <= 67 ? "Rain" : code <= 77 ? "Snow" : code <= 82 ? "Rain showers" : code <= 86 ? "Snow showers" : code <= 99 ? "Thunderstorm" : "Conditions unavailable";
-const weatherIcon = (code: number, day = true) => code === 0 ? (day ? "☀️" : "🌙") : code <= 3 ? "⛅" : code <= 48 ? "🌫️" : code <= 67 || (code >= 80 && code <= 82) ? "🌧️" : code <= 77 || code <= 86 ? "🌨️" : "⛈️";
-const weatherTemp = (n: number | undefined) => Number.isFinite(n) ? Math.round(n as number) + "°" : "—";
+type WeatherPlace = {
+  id: number;
+  name: string;
+  country?: string;
+  admin1?: string;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
+};
+type WeatherSnapshot = {
+  current?: {
+    time: string;
+    temperature_2m: number;
+    apparent_temperature: number;
+    relative_humidity_2m: number;
+    is_day: number;
+    precipitation: number;
+    wind_speed_10m: number;
+    weather_code: number;
+  };
+  hourly?: {
+    time: string[];
+    temperature_2m: number[];
+    precipitation_probability: number[];
+    weather_code: number[];
+  };
+  daily?: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    precipitation_probability_max: number[];
+    sunrise: string[];
+    sunset: string[];
+  };
+};
+const weatherDescription = (code: number) =>
+  code === 0
+    ? "Clear sky"
+    : code <= 3
+      ? "Partly cloudy"
+      : code === 45 || code === 48
+        ? "Fog"
+        : code <= 57
+          ? "Drizzle"
+          : code <= 67
+            ? "Rain"
+            : code <= 77
+              ? "Snow"
+              : code <= 82
+                ? "Rain showers"
+                : code <= 86
+                  ? "Snow showers"
+                  : code <= 99
+                    ? "Thunderstorm"
+                    : "Conditions unavailable";
+const weatherIcon = (code: number, day = true) =>
+  code === 0
+    ? day
+      ? "☀️"
+      : "🌙"
+    : code <= 3
+      ? "⛅"
+      : code <= 48
+        ? "🌫️"
+        : code <= 67 || (code >= 80 && code <= 82)
+          ? "🌧️"
+          : code <= 77 || code <= 86
+            ? "🌨️"
+            : "⛈️";
+const weatherTemp = (n: number | undefined) =>
+  Number.isFinite(n) ? Math.round(n as number) + "°" : "—";
 
 function WeatherForecastCenter() {
   const { userId } = Route.useRouteContext();
@@ -4119,7 +4907,9 @@ function WeatherForecastCenter() {
       const data = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
       if (Array.isArray(data.saved)) setSaved(data.saved);
       if (data.place && typeof data.place.latitude === "number") setPlace(data.place);
-    } catch { toast.error("Saved weather locations could not be loaded."); }
+    } catch {
+      toast.error("Saved weather locations could not be loaded.");
+    }
   }, [storageKey]);
 
   useEffect(() => {
@@ -4128,79 +4918,409 @@ function WeatherForecastCenter() {
     setLoadingWeather(true);
     setError("");
     const params = new URLSearchParams({
-      latitude: String(place.latitude), longitude: String(place.longitude),
-      current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+      latitude: String(place.latitude),
+      longitude: String(place.longitude),
+      current:
+        "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
       hourly: "temperature_2m,precipitation_probability,weather_code",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
-      forecast_days: "7", timezone: "auto", temperature_unit: unit,
+      daily:
+        "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
+      forecast_days: "7",
+      timezone: "auto",
+      temperature_unit: unit,
     });
     fetch("https://api.open-meteo.com/v1/forecast?" + params.toString())
-      .then((response) => { if (!response.ok) throw new Error("Weather service is unavailable. Please try again."); return response.json(); })
-      .then((data: WeatherSnapshot) => { if (active) setWeather(data); })
-      .catch((e) => { if (active) setError(e instanceof Error ? e.message : "Could not retrieve forecast."); })
-      .finally(() => { if (active) setLoadingWeather(false); });
-    return () => { active = false; };
+      .then((response) => {
+        if (!response.ok) throw new Error("Weather service is unavailable. Please try again.");
+        return response.json();
+      })
+      .then((data: WeatherSnapshot) => {
+        if (active) setWeather(data);
+      })
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : "Could not retrieve forecast.");
+      })
+      .finally(() => {
+        if (active) setLoadingWeather(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [place, unit]);
 
   async function searchPlaces(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (query.trim().length < 2) { setError("Enter at least two characters for a location."); return; }
-    setLoadingSearch(true); setError(""); setPlaces([]);
+    if (query.trim().length < 2) {
+      setError("Enter at least two characters for a location.");
+      return;
+    }
+    setLoadingSearch(true);
+    setError("");
+    setPlaces([]);
     try {
-      const params = new URLSearchParams({ name: query.trim(), count: "8", language: "en", format: "json" });
-      const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
+      const params = new URLSearchParams({
+        name: query.trim(),
+        count: "8",
+        language: "en",
+        format: "json",
+      });
+      const response = await fetch(
+        "https://geocoding-api.open-meteo.com/v1/search?" + params.toString(),
+      );
       if (!response.ok) throw new Error("Location search is unavailable.");
       const data = await response.json();
       setPlaces(Array.isArray(data.results) ? data.results : []);
       if (!data.results?.length) setError("No matching places found. Try a nearby town or city.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not search for this place."); }
-    finally { setLoadingSearch(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not search for this place.");
+    } finally {
+      setLoadingSearch(false);
+    }
   }
   function choosePlace(next: WeatherPlace) {
-    setPlace(next); setWeather(null); setPlaces([]); setTab("today");
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ place: next, saved })); }
-    catch { toast.error("Could not remember the selected location."); }
+    setPlace(next);
+    setWeather(null);
+    setPlaces([]);
+    setTab("today");
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ place: next, saved }));
+    } catch {
+      toast.error("Could not remember the selected location.");
+    }
   }
   function toggleSaved(next: WeatherPlace) {
     const exists = saved.some((item) => item.id === next.id);
-    const updated = exists ? saved.filter((item) => item.id !== next.id) : [...saved, next].slice(0, 20);
+    const updated = exists
+      ? saved.filter((item) => item.id !== next.id)
+      : [...saved, next].slice(0, 20);
     setSaved(updated);
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ place, saved: updated })); }
-    catch { toast.error("Could not save this location."); }
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ place, saved: updated }));
+    } catch {
+      toast.error("Could not save this location.");
+    }
   }
   const current = weather?.current;
   const hourly = weather?.hourly;
   const daily = weather?.daily;
-  const locationLabel = place ? [place.name, place.admin1, place.country].filter(Boolean).join(", ") : "Choose a location";
+  const locationLabel = place
+    ? [place.name, place.admin1, place.country].filter(Boolean).join(", ")
+    : "Choose a location";
 
   return (
     <section className="mx-auto w-full max-w-4xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-sky-950 via-blue-800 to-cyan-500 p-4 text-white shadow-lg">
-        <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-2xl">🌦️</span><h1 className="text-xl font-black">WEATHER FORECAST</h1></div>
-        <p className="mt-2 text-sm text-sky-100">Current conditions, hourly outlook and seven-day forecasts for locations worldwide.</p>
-        <form onSubmit={searchPlaces} className="mt-4 flex gap-2"><input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={90} placeholder="Search town, city or country…" className="min-w-0 flex-1 rounded-xl bg-white px-3 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-500"/><button disabled={loadingSearch} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{loadingSearch ? "…" : "Search"}</button></form>
-        {places.length > 0 && <div className="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-xl bg-white p-2 text-slate-900">{places.map((item) => <button type="button" key={item.id} onClick={() => choosePlace(item)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sky-50"><b>{item.name}</b><span className="block text-xs text-slate-500">{[item.admin1, item.country].filter(Boolean).join(", ")}</span></button>)}</div>}
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
+          <span className="text-2xl">🌦️</span>
+          <h1 className="text-xl font-black">WEATHER FORECAST</h1>
+        </div>
+        <p className="mt-2 text-sm text-sky-100">
+          Current conditions, hourly outlook and seven-day forecasts for locations worldwide.
+        </p>
+        <form onSubmit={searchPlaces} className="mt-4 flex gap-2">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            maxLength={90}
+            placeholder="Search town, city or country…"
+            className="min-w-0 flex-1 rounded-xl bg-white px-3 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-500"
+          />
+          <button
+            disabled={loadingSearch}
+            className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+          >
+            {loadingSearch ? "…" : "Search"}
+          </button>
+        </form>
+        {places.length > 0 && (
+          <div className="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-xl bg-white p-2 text-slate-900">
+            {places.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => choosePlace(item)}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sky-50"
+              >
+                <b>{item.name}</b>
+                <span className="block text-xs text-slate-500">
+                  {[item.admin1, item.country].filter(Boolean).join(", ")}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</div>}
-      <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selected location</p><h2 className="text-lg font-black">{locationLabel}</h2></div><div className="flex gap-1 rounded-full border border-border p-1"><button type="button" onClick={() => setUnit("celsius")} className={"rounded-full px-3 py-1 text-sm font-bold " + (unit === "celsius" ? "bg-primary text-primary-foreground" : "")}>°C</button><button type="button" onClick={() => setUnit("fahrenheit")} className={"rounded-full px-3 py-1 text-sm font-bold " + (unit === "fahrenheit" ? "bg-primary text-primary-foreground" : "")}>°F</button></div></div>
-      <div className="grid grid-cols-3 gap-2"><button type="button" onClick={() => setTab("today")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "today" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>Today</button><button type="button" onClick={() => setTab("week")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "week" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>7 days</button><button type="button" onClick={() => setTab("saved")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "saved" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>Saved</button></div>
-      {!place && tab !== "saved" && <div className="rounded-xl border border-dashed border-border p-6 text-center"><span className="text-4xl">🌍</span><p className="mt-2 font-bold">Search for a place to see its forecast</p><p className="mt-1 text-sm text-muted-foreground">Try Nairobi, Kisumu, Mombasa or any city worldwide.</p></div>}
-      {loadingWeather && <p className="py-5 text-center text-sm text-muted-foreground">Loading forecast…</p>}
-      {tab === "today" && current && !loadingWeather && <div className="space-y-3">
-        <div className="rounded-2xl border border-border bg-card p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">Current conditions</p><p className="text-5xl font-black">{weatherTemp(current.temperature_2m)}</p><p className="font-bold">{weatherDescription(current.weather_code)}</p><p className="text-xs text-muted-foreground">Feels like {weatherTemp(current.apparent_temperature)}</p></div><span className="text-6xl">{weatherIcon(current.weather_code, current.is_day === 1)}</span></div><div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm"><p>💧 Humidity <b>{current.relative_humidity_2m}%</b></p><p>💨 Wind <b>{Math.round(current.wind_speed_10m)} km/h</b></p><p>🌧️ Precipitation <b>{current.precipitation} mm</b></p><p>🕒 Local time <b>{weather?.current ? new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "—"}</b></p></div><button type="button" onClick={() => place && toggleSaved(place)} className="mt-4 rounded-full border border-border px-3 py-2 text-sm font-bold">{saved.some((item) => item.id === place?.id) ? "★ Saved location" : "☆ Save location"}</button></div>
-        <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Next 24 hours</h3><div className="mt-3 flex gap-3 overflow-x-auto pb-2">{(hourly?.time || []).slice(Math.max(0, (hourly?.time || []).findIndex((time) => time >= (current?.time || new Date().toISOString().slice(0, 13))), 0), Math.max(0, (hourly?.time || []).findIndex((time) => time >= (current?.time || new Date().toISOString().slice(0, 13))), 0) + 24).map((time,index) => <div key={time} className="min-w-16 text-center"><p className="text-xs text-muted-foreground">{new Date(time).toLocaleTimeString([], {hour:"2-digit"})}</p><p className="my-2 text-xl">{weatherIcon(hourly?.weather_code[index] ?? 0)}</p><p className="text-sm font-black">{weatherTemp(hourly?.temperature_2m[index])}</p><p className="text-[10px] text-muted-foreground">💧 {hourly?.precipitation_probability[index] ?? 0}%</p></div>)}</div></div>
-      </div>}
-      {tab === "week" && daily && <div className="space-y-2">{daily.time.map((date,index) => <article key={date} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"><div className="min-w-0"><p className="font-bold">{new Date(date + "T12:00:00").toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}</p><p className="text-xs text-muted-foreground">{weatherDescription(daily.weather_code[index])} · Rain chance {daily.precipitation_probability_max[index] ?? 0}%</p></div><span className="text-2xl">{weatherIcon(daily.weather_code[index])}</span><div className="text-right text-sm font-black">{weatherTemp(daily.temperature_2m_max[index])} <span className="text-muted-foreground">{weatherTemp(daily.temperature_2m_min[index])}</span></div></article>)}</div>}
-      {tab === "saved" && <div className="space-y-2"><h3 className="font-extrabold">Saved locations</h3>{saved.length ? saved.map((item) => <div key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => choosePlace(item)} className="min-w-0 text-left font-bold">{[item.name,item.admin1,item.country].filter(Boolean).join(", ")}</button><button type="button" onClick={() => toggleSaved(item)} className="text-sm font-bold text-destructive underline">Remove</button></div>) : <p className="text-sm text-muted-foreground">No saved locations yet.</p>}</div>}
-      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="font-bold underline">Open-Meteo</a>. Forecasts are model-based estimates, can change, and should not replace official severe-weather alerts. Internet access is required. Location searches use Open-Meteo Geocoding.</div>
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200"
+        >
+          {error}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Selected location
+          </p>
+          <h2 className="text-lg font-black">{locationLabel}</h2>
+        </div>
+        <div className="flex gap-1 rounded-full border border-border p-1">
+          <button
+            type="button"
+            onClick={() => setUnit("celsius")}
+            className={
+              "rounded-full px-3 py-1 text-sm font-bold " +
+              (unit === "celsius" ? "bg-primary text-primary-foreground" : "")
+            }
+          >
+            °C
+          </button>
+          <button
+            type="button"
+            onClick={() => setUnit("fahrenheit")}
+            className={
+              "rounded-full px-3 py-1 text-sm font-bold " +
+              (unit === "fahrenheit" ? "bg-primary text-primary-foreground" : "")
+            }
+          >
+            °F
+          </button>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => setTab("today")}
+          className={
+            "rounded-xl border p-2 text-sm font-bold " +
+            (tab === "today" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")
+          }
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("week")}
+          className={
+            "rounded-xl border p-2 text-sm font-bold " +
+            (tab === "week" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")
+          }
+        >
+          7 days
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("saved")}
+          className={
+            "rounded-xl border p-2 text-sm font-bold " +
+            (tab === "saved" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")
+          }
+        >
+          Saved
+        </button>
+      </div>
+      {!place && tab !== "saved" && (
+        <div className="rounded-xl border border-dashed border-border p-6 text-center">
+          <span className="text-4xl">🌍</span>
+          <p className="mt-2 font-bold">Search for a place to see its forecast</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Try Nairobi, Kisumu, Mombasa or any city worldwide.
+          </p>
+        </div>
+      )}
+      {loadingWeather && (
+        <p className="py-5 text-center text-sm text-muted-foreground">Loading forecast…</p>
+      )}
+      {tab === "today" && current && !loadingWeather && (
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-muted-foreground">Current conditions</p>
+                <p className="text-5xl font-black">{weatherTemp(current.temperature_2m)}</p>
+                <p className="font-bold">{weatherDescription(current.weather_code)}</p>
+                <p className="text-xs text-muted-foreground">
+                  Feels like {weatherTemp(current.apparent_temperature)}
+                </p>
+              </div>
+              <span className="text-6xl">
+                {weatherIcon(current.weather_code, current.is_day === 1)}
+              </span>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm">
+              <p>
+                💧 Humidity <b>{current.relative_humidity_2m}%</b>
+              </p>
+              <p>
+                💨 Wind <b>{Math.round(current.wind_speed_10m)} km/h</b>
+              </p>
+              <p>
+                🌧️ Precipitation <b>{current.precipitation} mm</b>
+              </p>
+              <p>
+                🕒 Local time{" "}
+                <b>
+                  {weather?.current
+                    ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : "—"}
+                </b>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => place && toggleSaved(place)}
+              className="mt-4 rounded-full border border-border px-3 py-2 text-sm font-bold"
+            >
+              {saved.some((item) => item.id === place?.id) ? "★ Saved location" : "☆ Save location"}
+            </button>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-4">
+            <h3 className="font-extrabold">Next 24 hours</h3>
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+              {(hourly?.time || [])
+                .slice(
+                  Math.max(
+                    0,
+                    (hourly?.time || []).findIndex(
+                      (time) => time >= (current?.time || new Date().toISOString().slice(0, 13)),
+                    ),
+                    0,
+                  ),
+                  Math.max(
+                    0,
+                    (hourly?.time || []).findIndex(
+                      (time) => time >= (current?.time || new Date().toISOString().slice(0, 13)),
+                    ),
+                    0,
+                  ) + 24,
+                )
+                .map((time, index) => (
+                  <div key={time} className="min-w-16 text-center">
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(time).toLocaleTimeString([], { hour: "2-digit" })}
+                    </p>
+                    <p className="my-2 text-xl">{weatherIcon(hourly?.weather_code[index] ?? 0)}</p>
+                    <p className="text-sm font-black">
+                      {weatherTemp(hourly?.temperature_2m[index])}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      💧 {hourly?.precipitation_probability[index] ?? 0}%
+                    </p>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {tab === "week" && daily && (
+        <div className="space-y-2">
+          {daily.time.map((date, index) => (
+            <article
+              key={date}
+              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
+            >
+              <div className="min-w-0">
+                <p className="font-bold">
+                  {new Date(date + "T12:00:00").toLocaleDateString([], {
+                    weekday: "long",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {weatherDescription(daily.weather_code[index])} · Rain chance{" "}
+                  {daily.precipitation_probability_max[index] ?? 0}%
+                </p>
+              </div>
+              <span className="text-2xl">{weatherIcon(daily.weather_code[index])}</span>
+              <div className="text-right text-sm font-black">
+                {weatherTemp(daily.temperature_2m_max[index])}{" "}
+                <span className="text-muted-foreground">
+                  {weatherTemp(daily.temperature_2m_min[index])}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {tab === "saved" && (
+        <div className="space-y-2">
+          <h3 className="font-extrabold">Saved locations</h3>
+          {saved.length ? (
+            saved.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => choosePlace(item)}
+                  className="min-w-0 text-left font-bold"
+                >
+                  {[item.name, item.admin1, item.country].filter(Boolean).join(", ")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleSaved(item)}
+                  className="text-sm font-bold text-destructive underline"
+                >
+                  Remove
+                </button>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground">No saved locations yet.</p>
+          )}
+        </div>
+      )}
+      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
+        Weather data provided by{" "}
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-bold underline"
+        >
+          Open-Meteo
+        </a>
+        . Forecasts are model-based estimates, can change, and should not replace official
+        severe-weather alerts. Internet access is required. Location searches use Open-Meteo
+        Geocoding.
+      </div>
     </section>
   );
 }
 
-
-
-type ServiceEntry = { id: string; name: string; category: string; area: string; phone: string; website: string; details: string; saved: boolean; createdAt: number };
-const serviceCategories = ["All services","Repairs & maintenance","Health & wellness","Transport","Education & training","Home & cleaning","Professional services","Technology","Other"];
+type ServiceEntry = {
+  id: string;
+  name: string;
+  category: string;
+  area: string;
+  phone: string;
+  website: string;
+  details: string;
+  saved: boolean;
+  createdAt: number;
+};
+const serviceCategories = [
+  "All services",
+  "Repairs & maintenance",
+  "Health & wellness",
+  "Transport",
+  "Education & training",
+  "Home & cleaning",
+  "Professional services",
+  "Technology",
+  "Other",
+];
 function ServiceCenter() {
   const { userId } = Route.useRouteContext();
   const storageKey = "atfun_service_center_v1_" + userId;
@@ -4218,47 +5338,334 @@ function ServiceCenter() {
   useEffect(() => {
     try {
       const raw = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
-      if (Array.isArray(raw)) setEntries(raw.filter((x): x is ServiceEntry => x && typeof x.id === "string" && typeof x.name === "string"));
-    } catch { toast.error("Your saved service contacts could not be loaded."); }
+      if (Array.isArray(raw))
+        setEntries(
+          raw.filter(
+            (x): x is ServiceEntry => x && typeof x.id === "string" && typeof x.name === "string",
+          ),
+        );
+    } catch {
+      toast.error("Your saved service contacts could not be loaded.");
+    }
   }, [storageKey]);
   const persist = (next: ServiceEntry[]) => {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(next)); setEntries(next); return true; }
-    catch { toast.error("Device storage is full. Remove old contacts and try again."); return false; }
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setEntries(next);
+      return true;
+    } catch {
+      toast.error("Device storage is full. Remove old contacts and try again.");
+      return false;
+    }
   };
-  const visible = entries.filter((item) => {
-    const haystack = [item.name,item.category,item.area,item.details].join(" ").toLowerCase();
-    return (category === "All services" || item.category === category) && (!savedOnly || item.saved) && haystack.includes(query.trim().toLowerCase());
-  }).sort((a,b) => Number(b.saved)-Number(a.saved) || b.createdAt-a.createdAt);
+  const visible = entries
+    .filter((item) => {
+      const haystack = [item.name, item.category, item.area, item.details].join(" ").toLowerCase();
+      return (
+        (category === "All services" || item.category === category) &&
+        (!savedOnly || item.saved) &&
+        haystack.includes(query.trim().toLowerCase())
+      );
+    })
+    .sort((a, b) => Number(b.saved) - Number(a.saved) || b.createdAt - a.createdAt);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const cleanName=name.trim(), cleanArea=area.trim(), cleanPhone=phone.trim(), cleanWebsite=website.trim(), cleanDetails=details.trim();
-    if (cleanName.length < 2 || cleanArea.length < 2) { toast.error("Enter a provider name and location."); return; }
-    if (cleanPhone.length > 40 || cleanWebsite.length > 240 || cleanDetails.length > 1000) { toast.error("One of the fields is too long."); return; }
-    let safeWebsite="";
-    if(cleanWebsite){try{const u=new URL(cleanWebsite);if(!["https:","http:"].includes(u.protocol))throw new Error();safeWebsite=u.href;}catch{toast.error("Enter a valid http or https website link.");return;}}
-    const next=[{id:crypto.randomUUID(),name:cleanName,category:entryCategory,area:cleanArea,phone:cleanPhone,website:safeWebsite,details:cleanDetails,saved:false,createdAt:Date.now()},...entries].slice(0,150);
-    if(persist(next)){setName("");setArea("");setPhone("");setWebsite("");setDetails("");setShowForm(false);toast.success("Service contact saved on this device.");}
+    const cleanName = name.trim(),
+      cleanArea = area.trim(),
+      cleanPhone = phone.trim(),
+      cleanWebsite = website.trim(),
+      cleanDetails = details.trim();
+    if (cleanName.length < 2 || cleanArea.length < 2) {
+      toast.error("Enter a provider name and location.");
+      return;
+    }
+    if (cleanPhone.length > 40 || cleanWebsite.length > 240 || cleanDetails.length > 1000) {
+      toast.error("One of the fields is too long.");
+      return;
+    }
+    let safeWebsite = "";
+    if (cleanWebsite) {
+      try {
+        const u = new URL(cleanWebsite);
+        if (!["https:", "http:"].includes(u.protocol)) throw new Error();
+        safeWebsite = u.href;
+      } catch {
+        toast.error("Enter a valid http or https website link.");
+        return;
+      }
+    }
+    const next = [
+      {
+        id: crypto.randomUUID(),
+        name: cleanName,
+        category: entryCategory,
+        area: cleanArea,
+        phone: cleanPhone,
+        website: safeWebsite,
+        details: cleanDetails,
+        saved: false,
+        createdAt: Date.now(),
+      },
+      ...entries,
+    ].slice(0, 150);
+    if (persist(next)) {
+      setName("");
+      setArea("");
+      setPhone("");
+      setWebsite("");
+      setDetails("");
+      setShowForm(false);
+      toast.success("Service contact saved on this device.");
+    }
   };
-  const toggleSaved=(id:string)=>persist(entries.map((x)=>x.id===id?{...x,saved:!x.saved}:x));
-  const remove=(id:string)=>{if(window.confirm("Delete this saved service contact?"))persist(entries.filter((x)=>x.id!==id));};
-  const exportList=()=>{const rows=[["Provider","Category","Area","Phone","Website","Details"],...entries.map(x=>[x.name,x.category,x.area,x.phone,x.website,x.details])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="atfun-service-contacts.csv";a.click();URL.revokeObjectURL(url);};
-  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-    <div className="rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-600 p-5 text-white shadow-lg">
-      <div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🧰</span><h1 className="text-xl font-black">ATFUN SERVICE CENTER</h1></div>
-      <p className="mt-2 text-sm text-indigo-100">Keep useful service-provider contacts, organise them by category and find them quickly.</p>
-      <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={()=>setShowForm((v)=>!v)} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-indigo-950">{showForm?"Close form":"+ Add service contact"}</button><button type="button" onClick={()=>setSavedOnly((v)=>!v)} className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold">{savedOnly?"Show all contacts":"★ Saved contacts"}</button><button type="button" onClick={exportList} disabled={!entries.length} className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold disabled:opacity-40">Export CSV</button></div>
-    </div>
-    {showForm&&<form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Save a service provider</h2><p className="text-xs text-muted-foreground">These details are private to your account on this device. Saving a provider does not verify or publish them.</p><label className="block text-sm font-semibold">Provider or company name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} required className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Name of provider"/></label><label className="block text-sm font-semibold">Service category<select value={entryCategory} onChange={e=>setEntryCategory(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3">{serviceCategories.slice(1).map(x=><option key={x}>{x}</option>)}</select></label><label className="block text-sm font-semibold">Town / area<input value={area} onChange={e=>setArea(e.target.value)} maxLength={100} required className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="e.g. Kisumu, Kenya"/></label><label className="block text-sm font-semibold">Phone or contact (optional)<input value={phone} onChange={e=>setPhone(e.target.value)} maxLength={40} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Phone number or public contact"/></label><label className="block text-sm font-semibold">Website (optional)<input value={website} onChange={e=>setWebsite(e.target.value)} maxLength={240} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="https://…"/></label><label className="block text-sm font-semibold">Notes (optional)<textarea value={details} onChange={e=>setDetails(e.target.value)} maxLength={1000} rows={3} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Services offered, opening times, your experience…"/></label><button className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground">Save contact</button></form>}
-    <div className="flex flex-wrap gap-2"><input aria-label="Search service contacts" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search provider, service or area…" className="min-w-0 flex-1 rounded-xl border border-border bg-background p-3 text-sm"/><select aria-label="Filter by category" value={category} onChange={e=>setCategory(e.target.value)} className="max-w-full rounded-xl border border-border bg-background p-3 text-sm">{serviceCategories.map(x=><option key={x}>{x}</option>)}</select></div>
-    <div className="flex items-center justify-between"><h2 className="font-extrabold">{savedOnly?"Saved contacts":"Your service contacts"}</h2><span className="text-xs text-muted-foreground">{visible.length} shown · {entries.length} total</span></div>
-    {visible.length?visible.map(item=><article key={item.id} className="space-y-2 rounded-2xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-extrabold">{item.name}</h3><p className="text-xs text-muted-foreground">{item.category} · {item.area}</p></div><button type="button" onClick={()=>toggleSaved(item.id)} aria-label={item.saved?"Remove from saved":"Save contact"} className="shrink-0 rounded-full border border-border px-3 py-1 font-bold">{item.saved?"★":"☆"}</button></div>{item.details&&<p className="whitespace-pre-wrap text-sm">{item.details}</p>}<div className="flex flex-wrap gap-2 text-sm">{item.phone&&<a className="rounded-full border border-border px-3 py-2 font-semibold" href={"tel:"+item.phone}>Call: {item.phone}</a>}{item.website&&<a className="rounded-full border border-border px-3 py-2 font-semibold underline" href={item.website} target="_blank" rel="noreferrer">Website ↗</a>}<button type="button" onClick={()=>remove(item.id)} className="rounded-full border border-destructive/40 px-3 py-2 font-semibold text-destructive">Delete</button></div><p className="text-[11px] text-muted-foreground">Personal contact · not verified by ATFUN</p></article>):<div className="rounded-2xl border border-dashed border-border p-7 text-center"><span className="text-4xl">📍</span><p className="mt-2 font-bold">No matching service contacts</p><p className="mt-1 text-sm text-muted-foreground">Add a provider you trust, then use search and categories to organise your list.</p></div>}
-    <div className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-5 text-muted-foreground"><b className="text-foreground">Provider verification and free-data partnerships</b><p className="mt-1">ATFUN does not currently verify providers, operate a public service directory, publish service announcements, or provide sponsored/free data. Check business identity, prices and service terms independently before paying or sharing personal information. Operator-sponsored data requires formal telecom agreements.</p></div>
-  </section>;
+  const toggleSaved = (id: string) =>
+    persist(entries.map((x) => (x.id === id ? { ...x, saved: !x.saved } : x)));
+  const remove = (id: string) => {
+    if (window.confirm("Delete this saved service contact?"))
+      persist(entries.filter((x) => x.id !== id));
+  };
+  const exportList = () => {
+    const rows = [
+      ["Provider", "Category", "Area", "Phone", "Website", "Details"],
+      ...entries.map((x) => [x.name, x.category, x.area, x.phone, x.website, x.details]),
+    ];
+    const csv = rows
+      .map((row) => row.map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "atfun-service-contacts.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-600 p-5 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            className="rounded-full border border-white/40 px-3 py-2"
+            aria-label="Back to ATFUN"
+          >
+            ←
+          </Link>
+          <span className="text-3xl">🧰</span>
+          <h1 className="text-xl font-black">ATFUN SERVICE CENTER</h1>
+        </div>
+        <p className="mt-2 text-sm text-indigo-100">
+          Keep useful service-provider contacts, organise them by category and find them quickly.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowForm((v) => !v)}
+            className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-indigo-950"
+          >
+            {showForm ? "Close form" : "+ Add service contact"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSavedOnly((v) => !v)}
+            className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold"
+          >
+            {savedOnly ? "Show all contacts" : "★ Saved contacts"}
+          </button>
+          <button
+            type="button"
+            onClick={exportList}
+            disabled={!entries.length}
+            className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold disabled:opacity-40"
+          >
+            Export CSV
+          </button>
+        </div>
+      </div>
+      {showForm && (
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <h2 className="font-extrabold">Save a service provider</h2>
+          <p className="text-xs text-muted-foreground">
+            These details are private to your account on this device. Saving a provider does not
+            verify or publish them.
+          </p>
+          <label className="block text-sm font-semibold">
+            Provider or company name
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={100}
+              required
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+              placeholder="Name of provider"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Service category
+            <select
+              value={entryCategory}
+              onChange={(e) => setEntryCategory(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+            >
+              {serviceCategories.slice(1).map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Town / area
+            <input
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+              maxLength={100}
+              required
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+              placeholder="e.g. Kisumu, Kenya"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Phone or contact (optional)
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              maxLength={40}
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+              placeholder="Phone number or public contact"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Website (optional)
+            <input
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              maxLength={240}
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+              placeholder="https://…"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Notes (optional)
+            <textarea
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              maxLength={1000}
+              rows={3}
+              className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+              placeholder="Services offered, opening times, your experience…"
+            />
+          </label>
+          <button className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground">
+            Save contact
+          </button>
+        </form>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <input
+          aria-label="Search service contacts"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search provider, service or area…"
+          className="min-w-0 flex-1 rounded-xl border border-border bg-background p-3 text-sm"
+        />
+        <select
+          aria-label="Filter by category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="max-w-full rounded-xl border border-border bg-background p-3 text-sm"
+        >
+          {serviceCategories.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </div>
+      <div className="flex items-center justify-between">
+        <h2 className="font-extrabold">{savedOnly ? "Saved contacts" : "Your service contacts"}</h2>
+        <span className="text-xs text-muted-foreground">
+          {visible.length} shown · {entries.length} total
+        </span>
+      </div>
+      {visible.length ? (
+        visible.map((item) => (
+          <article key={item.id} className="space-y-2 rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="break-words font-extrabold">{item.name}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {item.category} · {item.area}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleSaved(item.id)}
+                aria-label={item.saved ? "Remove from saved" : "Save contact"}
+                className="shrink-0 rounded-full border border-border px-3 py-1 font-bold"
+              >
+                {item.saved ? "★" : "☆"}
+              </button>
+            </div>
+            {item.details && <p className="whitespace-pre-wrap text-sm">{item.details}</p>}
+            <div className="flex flex-wrap gap-2 text-sm">
+              {item.phone && (
+                <a
+                  className="rounded-full border border-border px-3 py-2 font-semibold"
+                  href={"tel:" + item.phone}
+                >
+                  Call: {item.phone}
+                </a>
+              )}
+              {item.website && (
+                <a
+                  className="rounded-full border border-border px-3 py-2 font-semibold underline"
+                  href={item.website}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Website ↗
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => remove(item.id)}
+                className="rounded-full border border-destructive/40 px-3 py-2 font-semibold text-destructive"
+              >
+                Delete
+              </button>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Personal contact · not verified by ATFUN
+            </p>
+          </article>
+        ))
+      ) : (
+        <div className="rounded-2xl border border-dashed border-border p-7 text-center">
+          <span className="text-4xl">📍</span>
+          <p className="mt-2 font-bold">No matching service contacts</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Add a provider you trust, then use search and categories to organise your list.
+          </p>
+        </div>
+      )}
+      <div className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-5 text-muted-foreground">
+        <b className="text-foreground">Provider verification and free-data partnerships</b>
+        <p className="mt-1">
+          ATFUN does not currently verify providers, operate a public service directory, publish
+          service announcements, or provide sponsored/free data. Check business identity, prices and
+          service terms independently before paying or sharing personal information.
+          Operator-sponsored data requires formal telecom agreements.
+        </p>
+      </div>
+    </section>
+  );
 }
 
-
-
-type LiveSessionRecord = { id: string; title: string; description: string; createdAt: number; duration: number; size: number };
+type LiveSessionRecord = {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: number;
+  duration: number;
+  size: number;
+};
 function ATFUNLiveCenter() {
   const { userId } = Route.useRouteContext();
   const storageKey = "atfun_live_studio_v1_" + userId;
@@ -4283,35 +5690,70 @@ function ATFUNLiveCenter() {
   useEffect(() => {
     try {
       const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
-      if (Array.isArray(parsed)) setSessions(parsed.filter((x) => x && typeof x.id === "string" && typeof x.title === "string").slice(0,30));
-    } catch { toast.error("Saved live-session history could not be loaded."); }
+      if (Array.isArray(parsed))
+        setSessions(
+          parsed
+            .filter((x) => x && typeof x.id === "string" && typeof x.title === "string")
+            .slice(0, 30),
+        );
+    } catch {
+      toast.error("Saved live-session history could not be loaded.");
+    }
   }, [storageKey]);
   useEffect(() => {
     if (!recording) return;
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)), 1000);
+    const timer = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)),
+      1000,
+    );
     return () => window.clearInterval(timer);
   }, [recording]);
-  useEffect(() => () => {
-    const recorder = recorderRef.current;
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-  }, []);
-  const formatDuration = (seconds: number) => Math.floor(seconds/60).toString().padStart(2,"0") + ":" + (seconds%60).toString().padStart(2,"0");
+  useEffect(
+    () => () => {
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    },
+    [],
+  );
+  const formatDuration = (seconds: number) =>
+    Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0") +
+    ":" +
+    (seconds % 60).toString().padStart(2, "0");
   const openStudio = async () => {
-    if (!cameraEnabled && !microphoneEnabled) { setError("Enable at least the camera or microphone."); return; }
-    if (!navigator.mediaDevices?.getUserMedia) { setError("Camera and microphone access is unavailable in this browser or connection. Use a secure HTTPS page on a supported device."); return; }
-    setBusy(true); setError("");
+    if (!cameraEnabled && !microphoneEnabled) {
+      setError("Enable at least the camera or microphone.");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError(
+        "Camera and microphone access is unavailable in this browser or connection. Use a secure HTTPS page on a supported device.",
+      );
+      return;
+    }
+    setBusy(true);
+    setError("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: cameraEnabled ? { facingMode: "user" } : false, audio: microphoneEnabled });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: cameraEnabled ? { facingMode: "user" } : false,
+        audio: microphoneEnabled,
+      });
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = stream;
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => undefined); }
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => undefined);
+      }
       setStreamReady(true);
       toast.success("Studio preview is ready.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Camera or microphone permission was denied.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
   const closeStudio = () => {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
@@ -4322,27 +5764,58 @@ function ATFUNLiveCenter() {
   };
   const startRecording = () => {
     const stream = streamRef.current;
-    if (!stream) { setError("Open the studio preview before recording."); return; }
-    if (typeof MediaRecorder === "undefined") { setError("This browser does not support local recording."); return; }
+    if (!stream) {
+      setError("Open the studio preview before recording.");
+      return;
+    }
+    if (typeof MediaRecorder === "undefined") {
+      setError("This browser does not support local recording.");
+      return;
+    }
     try {
-      const mimeType = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
+      const mimeType = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+      ].find((type) => MediaRecorder.isTypeSupported(type));
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       chunksRef.current = [];
-      recorder.ondataavailable = (event) => { if (event.data.size > 0) chunksRef.current.push(event.data); };
-      recorder.onerror = () => { setError("The browser could not complete this recording."); setRecording(false); };
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        setError("The browser could not complete this recording.");
+        setRecording(false);
+      };
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
-        if (!blob.size) { setError("No recording data was captured. Check camera and microphone permissions."); return; }
+        if (!blob.size) {
+          setError("No recording data was captured. Check camera and microphone permissions.");
+          return;
+        }
         const url = URL.createObjectURL(blob);
         if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
         recordingUrlRef.current = url;
         setRecordingUrl(url);
-        const safeTitle = (title.trim() || "ATFUN-live-session").replace(/[^a-z0-9-_]+/gi,"-").slice(0,60);
+        const safeTitle = (title.trim() || "ATFUN-live-session")
+          .replace(/[^a-z0-9-_]+/gi, "-")
+          .slice(0, 60);
         setRecordingName(safeTitle + ".webm");
-        const record: LiveSessionRecord = { id: crypto.randomUUID(), title: title.trim() || "Untitled live session", description: description.trim(), createdAt: Date.now(), duration: Math.floor((Date.now()-startedAtRef.current)/1000), size: blob.size };
+        const record: LiveSessionRecord = {
+          id: crypto.randomUUID(),
+          title: title.trim() || "Untitled live session",
+          description: description.trim(),
+          createdAt: Date.now(),
+          duration: Math.floor((Date.now() - startedAtRef.current) / 1000),
+          size: blob.size,
+        };
         setSessions((old) => {
-          const next = [record,...old].slice(0,30);
-          try { window.localStorage.setItem(storageKey,JSON.stringify(next)); } catch { toast.error("Recording history could not be saved; download your video to keep it."); }
+          const next = [record, ...old].slice(0, 30);
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(next));
+          } catch {
+            toast.error("Recording history could not be saved; download your video to keep it.");
+          }
           return next;
         });
         setRecording(false);
@@ -4354,29 +5827,228 @@ function ATFUNLiveCenter() {
       recorder.start(1000);
       setRecording(true);
       setError("");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not start recording."); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start recording.");
+    }
   };
-  const stopRecording = () => { if (recorderRef.current?.state === "recording") recorderRef.current.stop(); };
+  const stopRecording = () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  };
   const deleteSession = (id: string) => {
     const next = sessions.filter((x) => x.id !== id);
     setSessions(next);
-    try { window.localStorage.setItem(storageKey,JSON.stringify(next)); } catch { toast.error("Could not update session history."); }
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      toast.error("Could not update session history.");
+    }
   };
-  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-    <div className="rounded-2xl bg-gradient-to-br from-red-950 via-rose-800 to-orange-500 p-5 text-white shadow-lg">
-      <div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🔴</span><h1 className="text-xl font-black">ATFUN LIVE STUDIO</h1></div>
-      <p className="mt-2 text-sm text-rose-100">Prepare a live session, preview your camera and microphone, and record a video locally on your device.</p>
-      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-xs font-extrabold"><span className={"h-2 w-2 rounded-full "+(recording?"bg-red-300 animate-pulse":streamReady?"bg-green-300":"bg-white/70")}></span>{recording?"RECORDING LOCALLY":streamReady?"STUDIO READY":"STUDIO OFFLINE"}</div>
-    </div>
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Session details</h2><label className="block text-sm font-semibold">Session title<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="What is this session about?" className="mt-1 w-full rounded-xl border border-border bg-background p-3"/></label><label className="block text-sm font-semibold">Description<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Add a short introduction or run sheet…" className="mt-1 w-full rounded-xl border border-border bg-background p-3"/></label><div className="flex flex-wrap gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={cameraEnabled} onChange={e=>setCameraEnabled(e.target.checked)} disabled={streamReady||recording}/> Camera</label><label className="flex items-center gap-2"><input type="checkbox" checked={microphoneEnabled} onChange={e=>setMicrophoneEnabled(e.target.checked)} disabled={streamReady||recording}/> Microphone</label></div></div>
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-3"><div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Camera preview</h2><span className="text-xs text-muted-foreground">{streamReady?"Connected":"Not connected"}</span></div><video ref={videoRef} autoPlay muted playsInline className="aspect-video w-full rounded-xl bg-slate-950 object-contain"/><div className="flex flex-wrap gap-2">{!streamReady?<button type="button" onClick={openStudio} disabled={busy||recording} className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy?"Opening…":"Enable camera & microphone"}</button>:<button type="button" onClick={closeStudio} disabled={recording} className="rounded-full border border-border px-4 py-2 font-bold disabled:opacity-50">Close studio</button>}{streamReady&&!recording?<button type="button" onClick={startRecording} className="rounded-full bg-red-600 px-4 py-2 font-bold text-white">● Start local recording</button>:null}{recording?<button type="button" onClick={stopRecording} className="rounded-full bg-red-700 px-4 py-2 font-bold text-white">■ Stop recording · {formatDuration(elapsed)}</button>:null}</div>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</p>}</div>
-    {recordingUrl&&<div className="space-y-2 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Your latest recording</h2><video src={recordingUrl} controls playsInline className="aspect-video w-full rounded-xl bg-black"/><a href={recordingUrl} download={recordingName} className="inline-flex rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground">Download {recordingName}</a><p className="text-xs text-muted-foreground">The recording is held temporarily in this browser. Download it before closing the page.</p></div>}
-    <div className="space-y-2 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h2 className="font-extrabold">Session history</h2><span className="text-xs text-muted-foreground">{sessions.length} saved</span></div>{sessions.length?sessions.map(x=><article key={x.id} className="flex items-start justify-between gap-3 border-b border-border py-3 last:border-0"><div className="min-w-0"><p className="break-words font-bold">{x.title}</p><p className="text-xs text-muted-foreground">{new Date(x.createdAt).toLocaleString()} · {formatDuration(x.duration)} · {(x.size/1048576).toFixed(1)} MB</p>{x.description&&<p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{x.description}</p>}</div><button type="button" onClick={()=>deleteSession(x.id)} className="shrink-0 text-sm font-semibold text-destructive underline">Remove</button></article>):<p className="text-sm text-muted-foreground">No recorded sessions yet.</p>}</div>
-    <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"><b>Broadcasting status</b><p className="mt-1">This studio currently provides camera preview and local video recording only. It does not broadcast to followers, create public live rooms, send invitations, store replays in ATFUN cloud storage or provide live comments/reactions. Those functions require a secure streaming service, server-side session controls and moderation. Ask permission before recording anyone, and use HTTPS.</p></div>
-  </section>;
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-red-950 via-rose-800 to-orange-500 p-5 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            className="rounded-full border border-white/40 px-3 py-2"
+            aria-label="Back to ATFUN"
+          >
+            ←
+          </Link>
+          <span className="text-3xl">🔴</span>
+          <h1 className="text-xl font-black">ATFUN LIVE STUDIO</h1>
+        </div>
+        <p className="mt-2 text-sm text-rose-100">
+          Prepare a live session, preview your camera and microphone, and record a video locally on
+          your device.
+        </p>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-xs font-extrabold">
+          <span
+            className={
+              "h-2 w-2 rounded-full " +
+              (recording
+                ? "bg-red-300 animate-pulse"
+                : streamReady
+                  ? "bg-green-300"
+                  : "bg-white/70")
+            }
+          ></span>
+          {recording ? "RECORDING LOCALLY" : streamReady ? "STUDIO READY" : "STUDIO OFFLINE"}
+        </div>
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Session details</h2>
+        <label className="block text-sm font-semibold">
+          Session title
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={100}
+            placeholder="What is this session about?"
+            className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+          />
+        </label>
+        <label className="block text-sm font-semibold">
+          Description
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={1000}
+            rows={3}
+            placeholder="Add a short introduction or run sheet…"
+            className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+          />
+        </label>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={cameraEnabled}
+              onChange={(e) => setCameraEnabled(e.target.checked)}
+              disabled={streamReady || recording}
+            />{" "}
+            Camera
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={microphoneEnabled}
+              onChange={(e) => setMicrophoneEnabled(e.target.checked)}
+              disabled={streamReady || recording}
+            />{" "}
+            Microphone
+          </label>
+        </div>
+      </div>
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-extrabold">Camera preview</h2>
+          <span className="text-xs text-muted-foreground">
+            {streamReady ? "Connected" : "Not connected"}
+          </span>
+        </div>
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          className="aspect-video w-full rounded-xl bg-slate-950 object-contain"
+        />
+        <div className="flex flex-wrap gap-2">
+          {!streamReady ? (
+            <button
+              type="button"
+              onClick={openStudio}
+              disabled={busy || recording}
+              className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50"
+            >
+              {busy ? "Opening…" : "Enable camera & microphone"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={closeStudio}
+              disabled={recording}
+              className="rounded-full border border-border px-4 py-2 font-bold disabled:opacity-50"
+            >
+              Close studio
+            </button>
+          )}
+          {streamReady && !recording ? (
+            <button
+              type="button"
+              onClick={startRecording}
+              className="rounded-full bg-red-600 px-4 py-2 font-bold text-white"
+            >
+              ● Start local recording
+            </button>
+          ) : null}
+          {recording ? (
+            <button
+              type="button"
+              onClick={stopRecording}
+              className="rounded-full bg-red-700 px-4 py-2 font-bold text-white"
+            >
+              ■ Stop recording · {formatDuration(elapsed)}
+            </button>
+          ) : null}
+        </div>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200"
+          >
+            {error}
+          </p>
+        )}
+      </div>
+      {recordingUrl && (
+        <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+          <h2 className="font-extrabold">Your latest recording</h2>
+          <video
+            src={recordingUrl}
+            controls
+            playsInline
+            className="aspect-video w-full rounded-xl bg-black"
+          />
+          <a
+            href={recordingUrl}
+            download={recordingName}
+            className="inline-flex rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground"
+          >
+            Download {recordingName}
+          </a>
+          <p className="text-xs text-muted-foreground">
+            The recording is held temporarily in this browser. Download it before closing the page.
+          </p>
+        </div>
+      )}
+      <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-extrabold">Session history</h2>
+          <span className="text-xs text-muted-foreground">{sessions.length} saved</span>
+        </div>
+        {sessions.length ? (
+          sessions.map((x) => (
+            <article
+              key={x.id}
+              className="flex items-start justify-between gap-3 border-b border-border py-3 last:border-0"
+            >
+              <div className="min-w-0">
+                <p className="break-words font-bold">{x.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(x.createdAt).toLocaleString()} · {formatDuration(x.duration)} ·{" "}
+                  {(x.size / 1048576).toFixed(1)} MB
+                </p>
+                {x.description && (
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{x.description}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => deleteSession(x.id)}
+                className="shrink-0 text-sm font-semibold text-destructive underline"
+              >
+                Remove
+              </button>
+            </article>
+          ))
+        ) : (
+          <p className="text-sm text-muted-foreground">No recorded sessions yet.</p>
+        )}
+      </div>
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+        <b>Broadcasting status</b>
+        <p className="mt-1">
+          This studio currently provides camera preview and local video recording only. It does not
+          broadcast to followers, create public live rooms, send invitations, store replays in ATFUN
+          cloud storage or provide live comments/reactions. Those functions require a secure
+          streaming service, server-side session controls and moderation. Ask permission before
+          recording anyone, and use HTTPS.
+        </p>
+      </div>
+    </section>
+  );
 }
-
-
 
 function ATDJCenter() {
   const { userId } = Route.useRouteContext();
@@ -4395,25 +6067,43 @@ function ATDJCenter() {
   useEffect(() => {
     try {
       const raw = JSON.parse(window.localStorage.getItem("atfun_dj_history_" + userId) || "[]");
-      if (Array.isArray(raw)) setHistory(raw.filter((x): x is string => typeof x === "string").slice(0, 12));
-    } catch { /* A damaged history must not prevent mixing. */ }
+      if (Array.isArray(raw))
+        setHistory(raw.filter((x): x is string => typeof x === "string").slice(0, 12));
+    } catch {
+      /* A damaged history must not prevent mixing. */
+    }
   }, [userId]);
   const effectiveVolume = (deck: number) => {
     const fade = crossfade / 100;
-    return Math.max(0, Math.min(1, volumes[deck] * masterVolume * (deck === 0 ? 1 - fade : fade) * 2));
+    return Math.max(
+      0,
+      Math.min(1, volumes[deck] * masterVolume * (deck === 0 ? 1 - fade : fade) * 2),
+    );
   };
   useEffect(() => {
     audioRefs.current.forEach((audio, i) => {
       if (audio) audio.volume = effectiveVolume(i);
     });
   }, [crossfade, volumes, masterVolume]);
-  useEffect(() => () => {
-    audioRefs.current.forEach((audio) => { if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); } });
-    objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
-  }, []);
+  useEffect(
+    () => () => {
+      audioRefs.current.forEach((audio) => {
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+        }
+      });
+      objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    },
+    [],
+  );
   const loadFile = (deck: number, file?: File) => {
     if (!file) return;
-    if (!file.type.startsWith("audio/")) { setError("Choose a supported audio file."); return; }
+    if (!file.type.startsWith("audio/")) {
+      setError("Choose a supported audio file.");
+      return;
+    }
     const url = URL.createObjectURL(file);
     const old = audioRefs.current[deck]?.src;
     if (old && objectUrls.current.includes(old)) {
@@ -4426,60 +6116,299 @@ function ATDJCenter() {
       audioRefs.current[deck]!.load();
       audioRefs.current[deck]!.volume = effectiveVolume(deck);
     }
-    setNames((oldNames) => oldNames.map((x, i) => i === deck ? file.name : x));
-    setLoaded((oldLoaded) => oldLoaded.map((x, i) => i === deck ? true : x));
-    setPlaying((oldPlaying) => oldPlaying.map((x, i) => i === deck ? false : x));
+    setNames((oldNames) => oldNames.map((x, i) => (i === deck ? file.name : x)));
+    setLoaded((oldLoaded) => oldLoaded.map((x, i) => (i === deck ? true : x)));
+    setPlaying((oldPlaying) => oldPlaying.map((x, i) => (i === deck ? false : x)));
     setError("");
   };
   const playDeck = async (deck: number) => {
     const audio = audioRefs.current[deck];
-    if (!audio || !loaded[deck]) { setError("Load an audio file onto this deck first."); return; }
-    try { await audio.play(); setPlaying((old) => old.map((x, i) => i === deck ? true : x)); setError(""); }
-    catch { setError("Playback was blocked. Tap Play again and check the file format."); }
+    if (!audio || !loaded[deck]) {
+      setError("Load an audio file onto this deck first.");
+      return;
+    }
+    try {
+      await audio.play();
+      setPlaying((old) => old.map((x, i) => (i === deck ? true : x)));
+      setError("");
+    } catch {
+      setError("Playback was blocked. Tap Play again and check the file format.");
+    }
   };
   const pauseDeck = (deck: number) => {
     audioRefs.current[deck]?.pause();
-    setPlaying((old) => old.map((x, i) => i === deck ? false : x));
+    setPlaying((old) => old.map((x, i) => (i === deck ? false : x)));
   };
   const playBoth = async () => {
-    const available = audioRefs.current.filter((audio, i) => audio && loaded[i]) as HTMLAudioElement[];
-    if (!available.length) { setError("Load at least one audio file first."); return; }
+    const available = audioRefs.current.filter(
+      (audio, i) => audio && loaded[i],
+    ) as HTMLAudioElement[];
+    if (!available.length) {
+      setError("Load at least one audio file first.");
+      return;
+    }
     try {
       await Promise.all(available.map((audio) => audio.play()));
       setPlaying(loaded.map(Boolean));
       setError("");
-    } catch { setError("One deck could not start. Try playing each deck separately."); }
+    } catch {
+      setError("One deck could not start. Try playing each deck separately.");
+    }
   };
   const stopBoth = () => {
-    audioRefs.current.forEach((audio) => { if (audio) { audio.pause(); audio.currentTime = 0; } });
+    audioRefs.current.forEach((audio) => {
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    });
     setPlaying([false, false]);
   };
   const saveMix = () => {
     const label = names.filter(Boolean).join(" + ") || "Untitled mix";
     const next = [new Date().toLocaleString() + " — " + label, ...history].slice(0, 12);
-    try { window.localStorage.setItem("atfun_dj_history_" + userId, JSON.stringify(next)); setHistory(next); toast.success("Mix setup saved to this device."); }
-    catch { toast.error("Could not save this mix setup."); }
+    try {
+      window.localStorage.setItem("atfun_dj_history_" + userId, JSON.stringify(next));
+      setHistory(next);
+      toast.success("Mix setup saved to this device.");
+    } catch {
+      toast.error("Could not save this mix setup.");
+    }
   };
-  const deckCard = (deck: number) => <article className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-3" key={deck}>
-    <div className="flex items-center justify-between gap-2"><h2 className="font-black">DECK {deck + 1}</h2><span className={"rounded-full px-2 py-1 text-[10px] font-extrabold " + (playing[deck] ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground")}>{playing[deck] ? "PLAYING" : loaded[deck] ? "LOADED" : "EMPTY"}</span></div>
-    <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 px-2 text-center text-sm font-bold">＋ Load audio<input className="sr-only" type="file" accept="audio/*" onChange={(e) => loadFile(deck, e.target.files?.[0])}/></label>
-    <p className="min-h-10 break-words text-xs text-muted-foreground">{names[deck] || "No track loaded"}</p>
-    <audio ref={(el) => { audioRefs.current[deck] = el; }} controls preload="metadata" className="w-full" onPlay={() => setPlaying((old) => old.map((x, i) => i === deck ? true : x))} onPause={() => setPlaying((old) => old.map((x, i) => i === deck ? false : x))} onEnded={() => setPlaying((old) => old.map((x, i) => i === deck ? false : x))}/>
-    <div className="flex flex-wrap gap-2"><button type="button" onClick={() => void playDeck(deck)} className="min-h-10 flex-1 rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground">▶ Play</button><button type="button" onClick={() => pauseDeck(deck)} className="min-h-10 flex-1 rounded-full border border-border px-3 text-sm font-bold">Ⅱ Pause</button><button type="button" onClick={() => { const audio = audioRefs.current[deck]; if (audio) audio.currentTime = 0; pauseDeck(deck); }} className="min-h-10 rounded-full border border-border px-3 text-sm font-bold">↺</button></div>
-    <label className="block text-xs font-semibold">Deck volume · {Math.round(volumes[deck] * 100)}%<input aria-label={"Deck " + (deck + 1) + " volume"} type="range" min="0" max="1" step="0.01" value={volumes[deck]} onChange={(e) => setVolumes((old) => old.map((x, i) => i === deck ? Number(e.target.value) : x))} className="mt-2 w-full"/></label>
-    <label className="block text-xs font-semibold">Cue point (optional)<input value={cue[deck]} onChange={(e) => setCue((old) => old.map((x, i) => i === deck ? e.target.value : x))} placeholder="e.g. 00:32" maxLength={12} className="mt-1 w-full rounded-lg border border-border bg-background p-2"/></label>
-    <button type="button" onClick={() => { const seconds = cue[deck].split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0); if (!cue[deck].trim() || !Number.isFinite(seconds) || seconds < 0 || !audioRefs.current[deck]) { setError("Enter a cue time such as 00:32 after loading a track."); return; } audioRefs.current[deck]!.currentTime = seconds; void playDeck(deck); }} disabled={!loaded[deck]} className="w-full rounded-full border border-border px-3 py-2 text-xs font-bold disabled:opacity-40">Jump to cue & play</button>
-  </article>;
-  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-    <header className="rounded-2xl bg-gradient-to-br from-slate-950 via-violet-950 to-fuchsia-700 p-5 text-white shadow-lg"><div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-3xl">🎧</span><h1 className="text-2xl font-black">AT DJ</h1></div><p className="mt-2 text-sm text-violet-100">Two-deck audio mixer for practising transitions with audio files on your device.</p></header>
-    <div className="grid grid-cols-2 gap-3">{deckCard(0)}{deckCard(1)}</div>
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h2 className="font-black">CROSSFADER</h2><span className="text-xs font-bold text-muted-foreground">{crossfade < 45 ? "DECK 1" : crossfade > 55 ? "DECK 2" : "CENTRE"}</span></div><input aria-label="Crossfader between deck one and deck two" type="range" min="0" max="100" value={crossfade} onChange={(e) => setCrossfade(Number(e.target.value))} className="w-full"/><div className="flex justify-between text-xs text-muted-foreground"><span>Deck 1 ◀</span><span>Equal mix</span><span>▶ Deck 2</span></div><label className="block text-sm font-semibold">Master volume · {Math.round(masterVolume * 100)}%<input aria-label="Master volume" type="range" min="0" max="1" step="0.01" value={masterVolume} onChange={(e) => setMasterVolume(Number(e.target.value))} className="mt-2 w-full"/></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={syncStart} onChange={(e) => setSyncStart(e.target.checked)}/> Start both decks together</label><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void (syncStart ? playBoth() : playDeck(0))} className="min-h-11 flex-1 rounded-full bg-primary px-4 font-bold text-primary-foreground">{syncStart ? "▶ Play both decks" : "▶ Play deck 1"}</button><button type="button" onClick={stopBoth} className="min-h-11 flex-1 rounded-full border border-border px-4 font-bold">■ Stop & rewind both</button><button type="button" onClick={saveMix} className="min-h-11 rounded-full border border-border px-4 font-bold">Save mix setup</button></div></section>
-    {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</p>}
-    <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Recent mix setups</h2>{history.length ? <ul className="mt-2 space-y-2">{history.map((item, i) => <li key={i} className="break-words border-b border-border py-2 text-xs text-muted-foreground">{item}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">Your saved mix setups will appear here.</p>}</section>
-    <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">Audio files stay on this device and are not uploaded. This is a practice mixer, not a public DJ broadcast or an online music catalogue. Respect copyright and use audio you have permission to play. Keep this page open during playback.</p>
-  </section>;
+  const deckCard = (deck: number) => (
+    <article className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-3" key={deck}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-black">DECK {deck + 1}</h2>
+        <span
+          className={
+            "rounded-full px-2 py-1 text-[10px] font-extrabold " +
+            (playing[deck] ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground")
+          }
+        >
+          {playing[deck] ? "PLAYING" : loaded[deck] ? "LOADED" : "EMPTY"}
+        </span>
+      </div>
+      <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 px-2 text-center text-sm font-bold">
+        ＋ Load audio
+        <input
+          className="sr-only"
+          type="file"
+          accept="audio/*"
+          onChange={(e) => loadFile(deck, e.target.files?.[0])}
+        />
+      </label>
+      <p className="min-h-10 break-words text-xs text-muted-foreground">
+        {names[deck] || "No track loaded"}
+      </p>
+      <audio
+        ref={(el) => {
+          audioRefs.current[deck] = el;
+        }}
+        controls
+        preload="metadata"
+        className="w-full"
+        onPlay={() => setPlaying((old) => old.map((x, i) => (i === deck ? true : x)))}
+        onPause={() => setPlaying((old) => old.map((x, i) => (i === deck ? false : x)))}
+        onEnded={() => setPlaying((old) => old.map((x, i) => (i === deck ? false : x)))}
+      />
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => void playDeck(deck)}
+          className="min-h-10 flex-1 rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground"
+        >
+          ▶ Play
+        </button>
+        <button
+          type="button"
+          onClick={() => pauseDeck(deck)}
+          className="min-h-10 flex-1 rounded-full border border-border px-3 text-sm font-bold"
+        >
+          Ⅱ Pause
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            const audio = audioRefs.current[deck];
+            if (audio) audio.currentTime = 0;
+            pauseDeck(deck);
+          }}
+          className="min-h-10 rounded-full border border-border px-3 text-sm font-bold"
+        >
+          ↺
+        </button>
+      </div>
+      <label className="block text-xs font-semibold">
+        Deck volume · {Math.round(volumes[deck] * 100)}%
+        <input
+          aria-label={"Deck " + (deck + 1) + " volume"}
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={volumes[deck]}
+          onChange={(e) =>
+            setVolumes((old) => old.map((x, i) => (i === deck ? Number(e.target.value) : x)))
+          }
+          className="mt-2 w-full"
+        />
+      </label>
+      <label className="block text-xs font-semibold">
+        Cue point (optional)
+        <input
+          value={cue[deck]}
+          onChange={(e) => setCue((old) => old.map((x, i) => (i === deck ? e.target.value : x)))}
+          placeholder="e.g. 00:32"
+          maxLength={12}
+          className="mt-1 w-full rounded-lg border border-border bg-background p-2"
+        />
+      </label>
+      <button
+        type="button"
+        onClick={() => {
+          const seconds = cue[deck].split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0);
+          if (
+            !cue[deck].trim() ||
+            !Number.isFinite(seconds) ||
+            seconds < 0 ||
+            !audioRefs.current[deck]
+          ) {
+            setError("Enter a cue time such as 00:32 after loading a track.");
+            return;
+          }
+          audioRefs.current[deck]!.currentTime = seconds;
+          void playDeck(deck);
+        }}
+        disabled={!loaded[deck]}
+        className="w-full rounded-full border border-border px-3 py-2 text-xs font-bold disabled:opacity-40"
+      >
+        Jump to cue & play
+      </button>
+    </article>
+  );
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <header className="rounded-2xl bg-gradient-to-br from-slate-950 via-violet-950 to-fuchsia-700 p-5 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
+          <span className="text-3xl">🎧</span>
+          <h1 className="text-2xl font-black">AT DJ</h1>
+        </div>
+        <p className="mt-2 text-sm text-violet-100">
+          Two-deck audio mixer for practising transitions with audio files on your device.
+        </p>
+      </header>
+      <div className="grid grid-cols-2 gap-3">
+        {deckCard(0)}
+        {deckCard(1)}
+      </div>
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-black">CROSSFADER</h2>
+          <span className="text-xs font-bold text-muted-foreground">
+            {crossfade < 45 ? "DECK 1" : crossfade > 55 ? "DECK 2" : "CENTRE"}
+          </span>
+        </div>
+        <input
+          aria-label="Crossfader between deck one and deck two"
+          type="range"
+          min="0"
+          max="100"
+          value={crossfade}
+          onChange={(e) => setCrossfade(Number(e.target.value))}
+          className="w-full"
+        />
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>Deck 1 ◀</span>
+          <span>Equal mix</span>
+          <span>▶ Deck 2</span>
+        </div>
+        <label className="block text-sm font-semibold">
+          Master volume · {Math.round(masterVolume * 100)}%
+          <input
+            aria-label="Master volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={masterVolume}
+            onChange={(e) => setMasterVolume(Number(e.target.value))}
+            className="mt-2 w-full"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={syncStart}
+            onChange={(e) => setSyncStart(e.target.checked)}
+          />{" "}
+          Start both decks together
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void (syncStart ? playBoth() : playDeck(0))}
+            className="min-h-11 flex-1 rounded-full bg-primary px-4 font-bold text-primary-foreground"
+          >
+            {syncStart ? "▶ Play both decks" : "▶ Play deck 1"}
+          </button>
+          <button
+            type="button"
+            onClick={stopBoth}
+            className="min-h-11 flex-1 rounded-full border border-border px-4 font-bold"
+          >
+            ■ Stop & rewind both
+          </button>
+          <button
+            type="button"
+            onClick={saveMix}
+            className="min-h-11 rounded-full border border-border px-4 font-bold"
+          >
+            Save mix setup
+          </button>
+        </div>
+      </section>
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200"
+        >
+          {error}
+        </p>
+      )}
+      <section className="rounded-2xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Recent mix setups</h2>
+        {history.length ? (
+          <ul className="mt-2 space-y-2">
+            {history.map((item, i) => (
+              <li
+                key={i}
+                className="break-words border-b border-border py-2 text-xs text-muted-foreground"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your saved mix setups will appear here.
+          </p>
+        )}
+      </section>
+      <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+        Audio files stay on this device and are not uploaded. This is a practice mixer, not a public
+        DJ broadcast or an online music catalogue. Respect copyright and use audio you have
+        permission to play. Keep this page open during playback.
+      </p>
+    </section>
+  );
 }
-
 
 function ATGamesCenter() {
   const { userId } = Route.useRouteContext();
@@ -4489,7 +6418,9 @@ function ATGamesCenter() {
   const [turn, setTurn] = useState<Mark>("X");
   const [winner, setWinner] = useState<Mark | "draw" | null>(null);
   const [difficulty, setDifficulty] = useState<"easy" | "smart">("easy");
-  const [cards, setCards] = useState<{id:number;face:string;open:boolean;matched:boolean}[]>([]);
+  const [cards, setCards] = useState<
+    { id: number; face: string; open: boolean; matched: boolean }[]
+  >([]);
   const [moves, setMoves] = useState(0);
   const [firstCard, setFirstCard] = useState<number | null>(null);
   const [locked, setLocked] = useState(false);
@@ -4502,88 +6433,384 @@ function ATGamesCenter() {
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem("atfun_games_v1_" + userId) || "{}");
-      if (saved && typeof saved === "object") setScores({tic:Number(saved.tic)||0,memory:Number(saved.memory)||0,number:Number(saved.number)||0});
-    } catch { /* Ignore damaged optional score data. */ }
+      if (saved && typeof saved === "object")
+        setScores({
+          tic: Number(saved.tic) || 0,
+          memory: Number(saved.memory) || 0,
+          number: Number(saved.number) || 0,
+        });
+    } catch {
+      /* Ignore damaged optional score data. */
+    }
   }, [userId]);
-  const saveScore = (key: "tic"|"memory"|"number", value: number) => {
-    setScores(old => {
-      const next = {...old, [key]: Math.max(old[key], value)};
-      try { window.localStorage.setItem("atfun_games_v1_" + userId, JSON.stringify(next)); } catch { toast.error("Could not save your game score."); }
+  const saveScore = (key: "tic" | "memory" | "number", value: number) => {
+    setScores((old) => {
+      const next = { ...old, [key]: Math.max(old[key], value) };
+      try {
+        window.localStorage.setItem("atfun_games_v1_" + userId, JSON.stringify(next));
+      } catch {
+        toast.error("Could not save your game score.");
+      }
       return next;
     });
   };
-  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  const result = (b: Mark[]) => wins.some(line => line.every(i => b[i] === "X")) ? "X" : wins.some(line => line.every(i => b[i] === "O")) ? "O" : b.every(Boolean) ? "draw" : null;
-  const resetTic = () => { setBoard(Array(9).fill("")); setTurn("X"); setWinner(null); };
-  const computerMove = (b: Mark[]) => {
-    const available = b.map((v,i)=>v ? -1 : i).filter(i=>i>=0);
-    if (!available.length) return b;
-    let choice = available[Math.floor(Math.random()*available.length)];
-    if (difficulty === "smart") {
-      for (const mark of ["O","X"] as Mark[]) {
-        const found = available.find(i => { const copy=[...b]; copy[i]=mark; return result(copy)===mark; });
-        if (found !== undefined) { choice=found; break; }
-      }
-      if (available.includes(4) && !b[4]) choice=4;
-      else if (choice === undefined) choice=available[0];
-    }
-    const next=[...b]; next[choice]="O"; return next;
+  const wins = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+  ];
+  const result = (b: Mark[]) =>
+    wins.some((line) => line.every((i) => b[i] === "X"))
+      ? "X"
+      : wins.some((line) => line.every((i) => b[i] === "O"))
+        ? "O"
+        : b.every(Boolean)
+          ? "draw"
+          : null;
+  const resetTic = () => {
+    setBoard(Array(9).fill(""));
+    setTurn("X");
+    setWinner(null);
   };
-  const playCell = (i:number) => {
+  const computerMove = (b: Mark[]) => {
+    const available = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+    if (!available.length) return b;
+    let choice = available[Math.floor(Math.random() * available.length)];
+    if (difficulty === "smart") {
+      for (const mark of ["O", "X"] as Mark[]) {
+        const found = available.find((i) => {
+          const copy = [...b];
+          copy[i] = mark;
+          return result(copy) === mark;
+        });
+        if (found !== undefined) {
+          choice = found;
+          break;
+        }
+      }
+      if (available.includes(4) && !b[4]) choice = 4;
+      else if (choice === undefined) choice = available[0];
+    }
+    const next = [...b];
+    next[choice] = "O";
+    return next;
+  };
+  const playCell = (i: number) => {
     if (board[i] || winner || turn !== "X") return;
-    const next=[...board]; next[i]="X";
-    const r=result(next);
-    if (r) { setBoard(next); setWinner(r); if(r==="X") saveScore("tic",scores.tic+1); return; }
-    const after=computerMove(next); const end=result(after);
-    setBoard(after); setTurn("X"); if(end){setWinner(end);if(end==="X")saveScore("tic",scores.tic+1);}
+    const next = [...board];
+    next[i] = "X";
+    const r = result(next);
+    if (r) {
+      setBoard(next);
+      setWinner(r);
+      if (r === "X") saveScore("tic", scores.tic + 1);
+      return;
+    }
+    const after = computerMove(next);
+    const end = result(after);
+    setBoard(after);
+    setTurn("X");
+    if (end) {
+      setWinner(end);
+      if (end === "X") saveScore("tic", scores.tic + 1);
+    }
   };
   const startMemory = () => {
-    const faces=["🍎","🚀","🌻","🐼","⚽","🎸","🌈","🦁"];
-    const shuffled=[...faces,...faces].sort(()=>Math.random()-.5).map((face,id)=>({id,face,open:false,matched:false}));
-    setCards(shuffled);setMoves(0);setFirstCard(null);setLocked(false);setGame("memory");
+    const faces = ["🍎", "🚀", "🌻", "🐼", "⚽", "🎸", "🌈", "🦁"];
+    const shuffled = [...faces, ...faces]
+      .sort(() => Math.random() - 0.5)
+      .map((face, id) => ({ id, face, open: false, matched: false }));
+    setCards(shuffled);
+    setMoves(0);
+    setFirstCard(null);
+    setLocked(false);
+    setGame("memory");
   };
-  const flipCard = (id:number) => {
-    if(locked) return;
-    const card=cards.find(x=>x.id===id);
-    if(!card||card.open||card.matched) return;
-    const next=cards.map(x=>x.id===id?{...x,open:true}:x);
+  const flipCard = (id: number) => {
+    if (locked) return;
+    const card = cards.find((x) => x.id === id);
+    if (!card || card.open || card.matched) return;
+    const next = cards.map((x) => (x.id === id ? { ...x, open: true } : x));
     setCards(next);
-    if(firstCard===null){setFirstCard(id);return;}
-    setMoves(x=>x+1);setFirstCard(null);
-    const first=next.find(x=>x.id===firstCard);
-    if(first?.face===card.face){
-      const matched=next.map(x=>x.face===card.face?{...x,matched:true}:x);
+    if (firstCard === null) {
+      setFirstCard(id);
+      return;
+    }
+    setMoves((x) => x + 1);
+    setFirstCard(null);
+    const first = next.find((x) => x.id === firstCard);
+    if (first?.face === card.face) {
+      const matched = next.map((x) => (x.face === card.face ? { ...x, matched: true } : x));
       setCards(matched);
-      if(matched.every(x=>x.matched)) saveScore("memory",Math.max(1, 100-moves-1));
+      if (matched.every((x) => x.matched)) saveScore("memory", Math.max(1, 100 - moves - 1));
     } else {
       setLocked(true);
-      window.setTimeout(()=>{setCards(old=>old.map(x=>x.id===id||x.id===firstCard?{...x,open:false}:x));setLocked(false);},750);
+      window.setTimeout(() => {
+        setCards((old) =>
+          old.map((x) => (x.id === id || x.id === firstCard ? { ...x, open: false } : x)),
+        );
+        setLocked(false);
+      }, 750);
     }
   };
-  const startNumber = () => {setSecret(Math.floor(Math.random()*100)+1);setGuess("");setGuessCount(0);setMessage("I'm thinking of a number from 1 to 100.");setGame("number");};
+  const startNumber = () => {
+    setSecret(Math.floor(Math.random() * 100) + 1);
+    setGuess("");
+    setGuessCount(0);
+    setMessage("I'm thinking of a number from 1 to 100.");
+    setGame("number");
+  };
   const submitGuess = () => {
-    const n=Number(guess);
-    if(!Number.isInteger(n)||n<1||n>100){setMessage("Enter a whole number between 1 and 100.");return;}
-    const count=guessCount+1;setGuessCount(count);
-    if(n===secret){setMessage("Correct! You found it in "+count+" guesses.");saveScore("number",Math.max(1,101-count));}
-    else setMessage(n<secret?"Too low — try a higher number.":"Too high — try a lower number.");
+    const n = Number(guess);
+    if (!Number.isInteger(n) || n < 1 || n > 100) {
+      setMessage("Enter a whole number between 1 and 100.");
+      return;
+    }
+    const count = guessCount + 1;
+    setGuessCount(count);
+    if (n === secret) {
+      setMessage("Correct! You found it in " + count + " guesses.");
+      saveScore("number", Math.max(1, 101 - count));
+    } else
+      setMessage(n < secret ? "Too low — try a higher number." : "Too high — try a lower number.");
     setGuess("");
   };
-  const back = () => {setGame("home");setMessage("");};
-  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-    <header className="rounded-2xl bg-gradient-to-br from-indigo-950 via-violet-800 to-fuchsia-600 p-5 text-white shadow-lg"><div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🎮</span><h1 className="text-2xl font-black">AT GAMES</h1></div><p className="mt-2 text-sm text-violet-100">Play quick games, challenge yourself and keep your personal best scores.</p></header>
-    {game==="home" ? <><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <button type="button" onClick={()=>{resetTic();setGame("tictactoe");}} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">⭕</span><h2 className="mt-2 font-black">Tic-tac-toe</h2><p className="mt-1 text-sm text-muted-foreground">Play X against the ATFUN computer.</p></button>
-      <button type="button" onClick={startMemory} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">🧠</span><h2 className="mt-2 font-black">Memory match</h2><p className="mt-1 text-sm text-muted-foreground">Find all eight matching pairs.</p></button>
-      <button type="button" onClick={startNumber} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">🔢</span><h2 className="mt-2 font-black">Number challenge</h2><p className="mt-1 text-sm text-muted-foreground">Guess the hidden number from 1 to 100.</p></button>
-    </div><button type="button" onClick={()=>setShowScores(x=>!x)} className="w-full rounded-xl border border-border bg-card p-4 text-left font-bold">🏆 {showScores?"Hide":"View"} my personal best scores</button>{showScores&&<div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-3 text-center"><div><b className="block text-xl">{scores.tic}</b><span className="text-xs text-muted-foreground">Tic-tac-toe wins</span></div><div><b className="block text-xl">{scores.memory}</b><span className="text-xs text-muted-foreground">Memory score</span></div><div><b className="block text-xl">{scores.number}</b><span className="text-xs text-muted-foreground">Number score</span></div></div>}</> :
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-black">{game==="tictactoe"?"Tic-tac-toe":game==="memory"?"Memory match":"Number challenge"}</h2><button type="button" onClick={back} className="rounded-full border border-border px-3 py-2 text-sm font-bold">← Games</button></div>
-    {game==="tictactoe"&&<><div className="flex items-center justify-between gap-3"><label className="text-sm font-semibold">Computer difficulty<select value={difficulty} onChange={e=>setDifficulty(e.target.value as "easy"|"smart")} className="mt-1 block rounded-lg border border-border bg-background p-2"><option value="easy">Easy</option><option value="smart">Smart</option></select></label><span className="text-sm font-bold">{winner==="draw"?"It's a draw!":winner?winner==="X"?"You win!":"Computer wins!":"Your turn (X)"}</span></div><div className="mx-auto grid max-w-[330px] grid-cols-3 gap-2">{board.map((v,i)=><button key={i} type="button" onClick={()=>playCell(i)} disabled={!!v||!!winner} className="aspect-square rounded-xl border border-border bg-muted text-4xl font-black disabled:opacity-80">{v}</button>)}</div><button type="button" onClick={resetTic} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">Play again</button></>}
-    {game==="memory"&&<><div className="flex justify-between text-sm"><b>Moves: {moves}</b><b>{cards.every(x=>x.matched)?"All pairs found! 🎉":cards.filter(x=>x.matched).length/2+" / 8 pairs"}</b></div><div className="grid grid-cols-4 gap-2">{cards.map(card=><button key={card.id} type="button" onClick={()=>flipCard(card.id)} disabled={card.open||card.matched||locked} aria-label={card.open||card.matched?card.face:"Hidden card"} className={"aspect-square rounded-xl border text-2xl sm:text-3xl "+(card.matched?"border-green-500 bg-green-100":card.open?"border-primary bg-muted":"border-border bg-gradient-to-br from-indigo-700 to-violet-500 text-white")}>{card.open||card.matched?card.face:"?"}</button>)}</div><button type="button" onClick={startMemory} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">New memory game</button></>}
-    {game==="number"&&<><p className="text-sm text-muted-foreground">{message}</p><label className="block text-sm font-semibold">Your guess<input type="number" min="1" max="100" value={guess} onChange={e=>setGuess(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")submitGuess();}} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="1–100"/></label><p className="text-xs text-muted-foreground">Guesses: {guessCount}</p><button type="button" onClick={submitGuess} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">Check guess</button><button type="button" onClick={startNumber} className="w-full rounded-full border border-border py-2 font-bold">New number</button></>}
-    </div>}
-    <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">These are offline-friendly casual games. Scores are private to this account on this device; there are no public leaderboards, multiplayer rooms, prizes or cash betting.</p>
-  </section>;
+  const back = () => {
+    setGame("home");
+    setMessage("");
+  };
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <header className="rounded-2xl bg-gradient-to-br from-indigo-950 via-violet-800 to-fuchsia-600 p-5 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            className="rounded-full border border-white/40 px-3 py-2"
+            aria-label="Back to ATFUN"
+          >
+            ←
+          </Link>
+          <span className="text-3xl">🎮</span>
+          <h1 className="text-2xl font-black">AT GAMES</h1>
+        </div>
+        <p className="mt-2 text-sm text-violet-100">
+          Play quick games, challenge yourself and keep your personal best scores.
+        </p>
+      </header>
+      {game === "home" ? (
+        <>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => {
+                resetTic();
+                setGame("tictactoe");
+              }}
+              className="rounded-2xl border border-border bg-card p-4 text-left"
+            >
+              <span className="text-3xl">⭕</span>
+              <h2 className="mt-2 font-black">Tic-tac-toe</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Play X against the ATFUN computer.
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={startMemory}
+              className="rounded-2xl border border-border bg-card p-4 text-left"
+            >
+              <span className="text-3xl">🧠</span>
+              <h2 className="mt-2 font-black">Memory match</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Find all eight matching pairs.</p>
+            </button>
+            <button
+              type="button"
+              onClick={startNumber}
+              className="rounded-2xl border border-border bg-card p-4 text-left"
+            >
+              <span className="text-3xl">🔢</span>
+              <h2 className="mt-2 font-black">Number challenge</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Guess the hidden number from 1 to 100.
+              </p>
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowScores((x) => !x)}
+            className="w-full rounded-xl border border-border bg-card p-4 text-left font-bold"
+          >
+            🏆 {showScores ? "Hide" : "View"} my personal best scores
+          </button>
+          {showScores && (
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-3 text-center">
+              <div>
+                <b className="block text-xl">{scores.tic}</b>
+                <span className="text-xs text-muted-foreground">Tic-tac-toe wins</span>
+              </div>
+              <div>
+                <b className="block text-xl">{scores.memory}</b>
+                <span className="text-xs text-muted-foreground">Memory score</span>
+              </div>
+              <div>
+                <b className="block text-xl">{scores.number}</b>
+                <span className="text-xs text-muted-foreground">Number score</span>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-black">
+              {game === "tictactoe"
+                ? "Tic-tac-toe"
+                : game === "memory"
+                  ? "Memory match"
+                  : "Number challenge"}
+            </h2>
+            <button
+              type="button"
+              onClick={back}
+              className="rounded-full border border-border px-3 py-2 text-sm font-bold"
+            >
+              ← Games
+            </button>
+          </div>
+          {game === "tictactoe" && (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-sm font-semibold">
+                  Computer difficulty
+                  <select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value as "easy" | "smart")}
+                    className="mt-1 block rounded-lg border border-border bg-background p-2"
+                  >
+                    <option value="easy">Easy</option>
+                    <option value="smart">Smart</option>
+                  </select>
+                </label>
+                <span className="text-sm font-bold">
+                  {winner === "draw"
+                    ? "It's a draw!"
+                    : winner
+                      ? winner === "X"
+                        ? "You win!"
+                        : "Computer wins!"
+                      : "Your turn (X)"}
+                </span>
+              </div>
+              <div className="mx-auto grid max-w-[330px] grid-cols-3 gap-2">
+                {board.map((v, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => playCell(i)}
+                    disabled={!!v || !!winner}
+                    className="aspect-square rounded-xl border border-border bg-muted text-4xl font-black disabled:opacity-80"
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={resetTic}
+                className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground"
+              >
+                Play again
+              </button>
+            </>
+          )}
+          {game === "memory" && (
+            <>
+              <div className="flex justify-between text-sm">
+                <b>Moves: {moves}</b>
+                <b>
+                  {cards.every((x) => x.matched)
+                    ? "All pairs found! 🎉"
+                    : cards.filter((x) => x.matched).length / 2 + " / 8 pairs"}
+                </b>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {cards.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => flipCard(card.id)}
+                    disabled={card.open || card.matched || locked}
+                    aria-label={card.open || card.matched ? card.face : "Hidden card"}
+                    className={
+                      "aspect-square rounded-xl border text-2xl sm:text-3xl " +
+                      (card.matched
+                        ? "border-green-500 bg-green-100"
+                        : card.open
+                          ? "border-primary bg-muted"
+                          : "border-border bg-gradient-to-br from-indigo-700 to-violet-500 text-white")
+                    }
+                  >
+                    {card.open || card.matched ? card.face : "?"}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={startMemory}
+                className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground"
+              >
+                New memory game
+              </button>
+            </>
+          )}
+          {game === "number" && (
+            <>
+              <p className="text-sm text-muted-foreground">{message}</p>
+              <label className="block text-sm font-semibold">
+                Your guess
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={guess}
+                  onChange={(e) => setGuess(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") submitGuess();
+                  }}
+                  className="mt-1 w-full rounded-xl border border-border bg-background p-3"
+                  placeholder="1–100"
+                />
+              </label>
+              <p className="text-xs text-muted-foreground">Guesses: {guessCount}</p>
+              <button
+                type="button"
+                onClick={submitGuess}
+                className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground"
+              >
+                Check guess
+              </button>
+              <button
+                type="button"
+                onClick={startNumber}
+                className="w-full rounded-full border border-border py-2 font-bold"
+              >
+                New number
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+        These are offline-friendly casual games. Scores are private to this account on this device;
+        there are no public leaderboards, multiplayer rooms, prizes or cash betting.
+      </p>
+    </section>
+  );
 }
 
 function MenuFeature() {
