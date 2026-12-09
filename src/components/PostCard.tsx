@@ -70,7 +70,9 @@ export function PostCard({
   const qc = useQueryClient();
   const [dataSaverEnabled, setDataSaverEnabled] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true;
+      return (
+        JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true
+      );
     } catch {
       return false;
     }
@@ -79,7 +81,9 @@ export function PostCard({
   useEffect(() => {
     const readPreference = () => {
       try {
-        setDataSaverEnabled(JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true);
+        setDataSaverEnabled(
+          JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true,
+        );
       } catch {
         setDataSaverEnabled(false);
       }
@@ -364,7 +368,8 @@ export function PostCard({
   }
 
   const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
-  const deferMedia = dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
+  const deferMedia =
+    dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
 
   if (immersive) {
     return (
@@ -775,7 +780,9 @@ export function PostCard({
               className="flex h-full min-h-48 w-full flex-col items-center justify-center gap-2 bg-[#10233f] px-5 py-8 text-center text-white"
               aria-label={videoPost ? "Load video" : "Load post photos"}
             >
-              <span className="text-3xl" aria-hidden="true">{videoPost ? "▶" : "▧"}</span>
+              <span className="text-3xl" aria-hidden="true">
+                {videoPost ? "▶" : "▧"}
+              </span>
               <span className="font-bold">Data Saver is on</span>
               <span className="text-sm text-white/75">
                 Tap to load {videoPost ? "this video" : mediaItems.length + " photos"}.
