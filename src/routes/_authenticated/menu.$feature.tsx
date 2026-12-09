@@ -2194,7 +2194,6 @@ type LanguagePreferences = {
   target: "en" | "sw";
 };
 
-
 type RadioStation = {
   name: string;
   country: string;
@@ -2203,14 +2202,54 @@ type RadioStation = {
 };
 
 const radioStations: RadioStation[] = [
-  { name: "BBC World Service", country: "United Kingdom", flag: "🇬🇧", streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" },
-  { name: "BBC Radio 1", country: "United Kingdom", flag: "🇬🇧", streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one" },
-  { name: "Capital FM Kenya", country: "Kenya", flag: "🇰🇪", streamUrl: "https://icecast.kbc.co.ke/capitalfm" },
-  { name: "KBC English Service", country: "Kenya", flag: "🇰🇪", streamUrl: "https://icecast.kbc.co.ke/english" },
-  { name: "NPR", country: "United States", flag: "🇺🇸", streamUrl: "https://npr-ice.streamguys1.com/live.mp3" },
-  { name: "WNYC", country: "United States", flag: "🇺🇸", streamUrl: "https://fm939.wnyc.org/wnycfm" },
-  { name: "RFI English", country: "France", flag: "🇫🇷", streamUrl: "https://live02.rfi.fr/rfienanglais-64.mp3" },
-  { name: "Deutschlandfunk", country: "Germany", flag: "🇩🇪", streamUrl: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3" },
+  {
+    name: "BBC World Service",
+    country: "United Kingdom",
+    flag: "🇬🇧",
+    streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+  },
+  {
+    name: "BBC Radio 1",
+    country: "United Kingdom",
+    flag: "🇬🇧",
+    streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one",
+  },
+  {
+    name: "Capital FM Kenya",
+    country: "Kenya",
+    flag: "🇰🇪",
+    streamUrl: "https://icecast.kbc.co.ke/capitalfm",
+  },
+  {
+    name: "KBC English Service",
+    country: "Kenya",
+    flag: "🇰🇪",
+    streamUrl: "https://icecast.kbc.co.ke/english",
+  },
+  {
+    name: "NPR",
+    country: "United States",
+    flag: "🇺🇸",
+    streamUrl: "https://npr-ice.streamguys1.com/live.mp3",
+  },
+  {
+    name: "WNYC",
+    country: "United States",
+    flag: "🇺🇸",
+    streamUrl: "https://fm939.wnyc.org/wnycfm",
+  },
+  {
+    name: "RFI English",
+    country: "France",
+    flag: "🇫🇷",
+    streamUrl: "https://live02.rfi.fr/rfienanglais-64.mp3",
+  },
+  {
+    name: "Deutschlandfunk",
+    country: "Germany",
+    flag: "🇩🇪",
+    streamUrl: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3",
+  },
 ];
 
 function RadioCenter() {
@@ -2292,17 +2331,32 @@ function RadioCenter() {
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Now selected</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Now selected
+            </p>
             <p className="font-bold">{stationName || "No station selected"}</p>
           </div>
-          {activeUrl ? <span className="rounded-full bg-muted px-3 py-1 text-xs">Ready to play</span> : null}
+          {activeUrl ? (
+            <span className="rounded-full bg-muted px-3 py-1 text-xs">Ready to play</span>
+          ) : null}
         </div>
-        <audio key={activeUrl || "empty-radio"} controls preload="none" src={activeUrl || undefined} className="w-full">
+        <audio
+          key={activeUrl || "empty-radio"}
+          controls
+          preload="none"
+          src={activeUrl || undefined}
+          className="w-full"
+        >
           Your browser does not support audio playback.
         </audio>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">
-          If a station does not start, its stream may have changed or may not permit playback in this browser.
+          If a station does not start, its stream may have changed or may not permit playback in
+          this browser.
         </p>
       </div>
 
@@ -2314,7 +2368,10 @@ function RadioCenter() {
             className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
+              <span
+                aria-hidden="true"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl"
+              >
                 {station.flag}
               </span>
               <div className="min-w-0">
@@ -2335,7 +2392,9 @@ function RadioCenter() {
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="font-bold">Custom station</h2>
-        <label htmlFor="atfun-radio-url" className="text-sm font-medium">Direct audio stream URL</label>
+        <label htmlFor="atfun-radio-url" className="text-sm font-medium">
+          Direct audio stream URL
+        </label>
         <input
           id="atfun-radio-url"
           type="url"
