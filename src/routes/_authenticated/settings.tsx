@@ -113,9 +113,12 @@ function Settings() {
   const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">(
     "everyone",
   );
-  const [securityPrefs, setSecurityPrefs] = useState({ readReceipts: true, messageRequests: true, profileDiscovery: true });
+  const [securityPrefs, setSecurityPrefs] = useState({
+    readReceipts: true,
+    messageRequests: true,
+    profileDiscovery: true,
+  });
   const [youthChecks, setYouthChecks] = useState<Record<string, boolean>>({});
-
 
   useSyncedTheme(me?.theme_preference);
 
@@ -337,12 +340,16 @@ function Settings() {
     new Notification("ATFUN", { body: "Your browser notifications are working." });
   }
 
-
   function isBackupEligibleKey(key: string) {
     if (!/^atfun[_-]/i.test(key)) return false;
-    if (/auth|password|passwd|token|secret|credential|session|private.?key/i.test(key)) return false;
+    if (/auth|password|passwd|token|secret|credential|session|private.?key/i.test(key))
+      return false;
     if (key === "atfun-theme") return true;
-    return key.endsWith("_" + userId) || key.includes("_" + userId + "_") || key.includes("_" + userId + ":");
+    return (
+      key.endsWith("_" + userId) ||
+      key.includes("_" + userId + "_") ||
+      key.includes("_" + userId + ":")
+    );
   }
 
   function getBackupEntries(): [string, string][] {
@@ -392,36 +399,53 @@ function Settings() {
     try {
       const parsed = JSON.parse(await file.text());
       // Continue supporting the earlier settings-only export format.
-      if (parsed.format === "atfun-settings-v1" && parsed.preferences && typeof parsed.preferences === "object") {
+      if (
+        parsed.format === "atfun-settings-v1" &&
+        parsed.preferences &&
+        typeof parsed.preferences === "object"
+      ) {
         const next = {
           ...defaultPreferences,
           ...parsed.preferences,
-          notifications: { ...defaultPreferences.notifications, ...(parsed.preferences.notifications || {}) },
+          notifications: {
+            ...defaultPreferences.notifications,
+            ...(parsed.preferences.notifications || {}),
+          },
         };
         setPrefs(next);
         localStorage.setItem("atfun_settings_v1_" + userId, JSON.stringify(next));
         toast.success("Settings preferences restored.");
         return;
       }
-      if (parsed.format !== "ATFUN_DEVICE_BACKUP" || parsed.version !== 1 || !Array.isArray(parsed.entries)) {
+      if (
+        parsed.format !== "ATFUN_DEVICE_BACKUP" ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.entries)
+      ) {
         throw new Error("This is not a supported ATFUN device backup.");
       }
       if (String(parsed.account) !== String(userId)) {
-        throw new Error("This backup belongs to a different account. Sign in to the matching account first.");
+        throw new Error(
+          "This backup belongs to a different account. Sign in to the matching account first.",
+        );
       }
-      const clean = parsed.entries.filter((entry: unknown): entry is [string, string] =>
-        Array.isArray(entry) &&
-        entry.length === 2 &&
-        typeof entry[0] === "string" &&
-        isBackupEligibleKey(entry[0]) &&
-        typeof entry[1] === "string"
+      const clean = parsed.entries.filter(
+        (entry: unknown): entry is [string, string] =>
+          Array.isArray(entry) &&
+          entry.length === 2 &&
+          typeof entry[0] === "string" &&
+          isBackupEligibleKey(entry[0]) &&
+          typeof entry[1] === "string",
       );
       if (!clean.length) throw new Error("No restorable ATFUN data was found.");
       if (clean.length > 2000) throw new Error("The backup contains too many records.");
       const bytes = clean.reduce((total, entry) => total + entry[0].length + entry[1].length, 0);
-      if (bytes > 20 * 1024 * 1024) throw new Error("Restored data exceeds the 20 MB safety limit.");
+      if (bytes > 20 * 1024 * 1024)
+        throw new Error("Restored data exceeds the 20 MB safety limit.");
       const approved = window.confirm(
-        "Restore " + clean.length + " saved ATFUN data items for this account? Matching local items will be replaced. Export a backup of this device first if you may need it.",
+        "Restore " +
+          clean.length +
+          " saved ATFUN data items for this account? Matching local items will be replaced. Export a backup of this device first if you may need it.",
       );
       if (!approved) return;
       for (const [key, value] of clean) localStorage.setItem(key, value);
@@ -442,7 +466,9 @@ function Settings() {
       return;
     }
     const approved = window.confirm(
-      "Delete " + entries.length + " eligible ATFUN data items from this device? This cannot be undone. Cloud records are not deleted. Export a backup first.",
+      "Delete " +
+        entries.length +
+        " eligible ATFUN data items from this device? This cannot be undone. Cloud records are not deleted. Export a backup first.",
     );
     if (!approved) return;
     entries.forEach(([key]) => localStorage.removeItem(key));
@@ -999,7 +1025,9 @@ function Settings() {
             Restore it later on a device signed in to the same ATFUN account.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={exportSettings}>⬇ Export device backup</Button>
+            <Button type="button" onClick={exportSettings}>
+              ⬇ Export device backup
+            </Button>
             <label className={`${settingButton} inline-flex cursor-pointer items-center`}>
               ⬆ Restore from backup
               <input
@@ -1018,13 +1046,16 @@ function Settings() {
             <h3 className="font-bold">Backup contents</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Includes eligible account-scoped ATFUN browser data and your device theme preference.
-              Authentication tokens, passwords, credentials and session keys are deliberately excluded.
+              Authentication tokens, passwords, credentials and session keys are deliberately
+              excluded.
             </p>
             <div className="mt-3 flex items-center justify-between gap-3 text-sm">
-              <span>Eligible saved data items</span><b className="tabular-nums">{getBackupEntries().length}</b>
+              <span>Eligible saved data items</span>
+              <b className="tabular-nums">{getBackupEntries().length}</b>
             </div>
             <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-              <span>Signed-in account</span><b className="max-w-[55%] truncate">{userId}</b>
+              <span>Signed-in account</span>
+              <b className="max-w-[55%] truncate">{userId}</b>
             </div>
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
@@ -1042,7 +1073,9 @@ function Settings() {
               This permanently removes eligible ATFUN data stored in this browser for this account.
               It does not delete cloud posts, messages or account records. Export a backup first.
             </p>
-            <Button type="button" variant="destructive" onClick={clearLocalData}>Clear eligible local data</Button>
+            <Button type="button" variant="destructive" onClick={clearLocalData}>
+              Clear eligible local data
+            </Button>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             This is a device backup, not automatic cloud backup. Media files in IndexedDB, browser
