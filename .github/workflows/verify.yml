@@ -33,6 +33,15 @@ jobs:
       - name: Build production preview
         run: bun run build
 
+      - name: Verify all app pages are registered
+        run: |
+          for route in reels channels communities groups public-groups calls saved hidden; do
+            if ! grep -Fq "_authenticated/$route" src/routeTree.gen.ts; then
+              echo "Missing generated route: /$route"
+              exit 1
+            fi
+          done
+
       - name: Run automated tests
         run: bun run test -- --passWithNoTests
 
