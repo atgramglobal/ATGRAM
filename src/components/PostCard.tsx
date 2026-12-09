@@ -1293,9 +1293,7 @@ function PostShareDialog({
                 <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>
               )}
               {!friendsLoading && visibleFriends.length === 0 && (
-                <p className="p-3 text-sm text-purple-100">
-                  No matching ATFUN accounts found.
-                </p>
+                <p className="p-3 text-sm text-purple-100">No matching ATFUN accounts found.</p>
               )}
               {visibleFriends.map((friend) => (
                 <button
