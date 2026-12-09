@@ -70,13 +70,17 @@ export type Database = {
           channel_id: string;
           author_id: string;
           body: string;
+          media_path: string | null;
+          media_type: string | null;
           created_at: string;
         };
         Insert: {
           id?: string;
           channel_id: string;
           author_id: string;
-          body: string;
+          body?: string;
+          media_path?: string | null;
+          media_type?: string | null;
           created_at?: string;
         };
         Update: {
@@ -84,6 +88,8 @@ export type Database = {
           channel_id?: string;
           author_id?: string;
           body?: string;
+          media_path?: string | null;
+          media_type?: string | null;
           created_at?: string;
         };
         Relationships: [
