@@ -79,6 +79,29 @@ export function AppShell({ children }: { children: ReactNode }) {
               ATFUN
             </span>
           </Link>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <Link
+              to="/explore"
+              aria-label="Explore"
+              title="Explore"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
+            >
+              <Search className="h-5 w-5" />
+            </Link>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              title="Settings"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
+            >
+              <Settings className="h-5 w-5" />
+            </Link>
+            <AccountSwitcher
+              meId={userId}
+              username={me?.username}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
+            />
+          </div>
         </div>
         {mobileMenuOpen && (
           <div
