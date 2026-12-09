@@ -639,6 +639,7 @@ export function PostCard({
           meId={meId}
           mediaUrls={mediaItems}
           isReel={immersive}
+          musicLabel={musicCredit ? `${musicCredit.track_title} · ${musicCredit.artist_name}` : undefined}
         />
         {post.user_id !== meId && (
           <ReportDialog
@@ -1036,6 +1037,7 @@ function PostShareDialog({
   meId,
   mediaUrls,
   isReel,
+  musicLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -1043,6 +1045,7 @@ function PostShareDialog({
   meId: string;
   mediaUrls: string[];
   isReel: boolean;
+  musicLabel?: string;
 }) {
   const [files, setFiles] = useState<File[]>([]);
   const [preparing, setPreparing] = useState(false);
@@ -1109,7 +1112,7 @@ function PostShareDialog({
   }, [open, post.id, mediaUrls]);
 
   const title = `${isReel ? "Reel" : "Post"} by @${post.profiles?.username ?? "member"} — ATFUN`;
-  const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : ""]
+  const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : "", musicLabel ? `🎵 ${musicLabel}` : ""]
     .filter(Boolean)
     .join("\n");
   function getShareUrl() {
@@ -1129,8 +1132,12 @@ function PostShareDialog({
       if (navigator.share) {
         await navigator.share(payload);
       } else {
-        await navigator.clipboard.writeText(text);
-        toast.success("Post link copied — paste it into any app.");
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          toast.success("Post link copied — paste it into any app.");
+        } else {
+          window.prompt("Copy this ATFUN post link:", text);
+        }
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -1203,7 +1210,7 @@ function PostShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
+      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-border bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
         <div className="flex items-center justify-between gap-3">
           <DialogTitle className="text-lg font-extrabold">
             {isReel ? "Share this reel" : "Share this post"}
@@ -1293,8 +1300,7 @@ function PostShareDialog({
         )}
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
           Share to apps opens your phone’s share menu. Available apps and media attachments depend
-          on your device and browser. Public links show the post title and description; private
-          media files are not included in the public preview.
+          on your device and browser. The copied link opens this post or Reel in ATFUN.
         </p>
       </DialogContent>
     </Dialog>
