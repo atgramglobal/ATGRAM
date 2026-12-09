@@ -22,7 +22,6 @@ function GroupChat() {
   const navigate = useNavigate();
   const [body, setBody] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [attachmentBusy, setAttachmentBusy] = useState(false);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [replyingTo, setReplyingTo] = useState<any>(null);
   const [sending, setSending] = useState(false);
@@ -159,7 +158,7 @@ function GroupChat() {
     e.preventDefault();
     const text = body.trim();
     const file = selectedFile;
-    if ((!text && !file) || sending || attachmentBusy) return;
+    if ((!text && !file) || sending) return;
     setSending(true);
     let uploadedPath: string | null = null;
     let createdMessageId: string | null = null;
