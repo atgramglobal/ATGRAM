@@ -330,7 +330,7 @@ function StoryHighlights({
   if (highlights.length === 0) return null;
   return (
     <>
-      <section aria-label="Story highlights" className="flex gap-3 overflow-x-auto py-1">
+      <section aria-label="Story highlights" className="atfun-story-highlights flex gap-3 overflow-x-auto py-1">
         {highlights.map((item) => (
           <div key={item.id} className="relative">
             <HighlightThumb item={item} onOpen={() => setSelected(item)} />
@@ -758,8 +758,8 @@ function ProfilePage() {
         meId={userId}
       />
       <section className="space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="flex min-w-0 flex-1 justify-around gap-2 text-center">
+        <div className="atfun-ig-profile-top flex items-center gap-4">
+          <div className="atfun-ig-stats flex min-w-0 flex-1 justify-around gap-2 text-center">
             <Stat n={locked ? null : posts.length} label="posts" />
             <button
               disabled={locked}
