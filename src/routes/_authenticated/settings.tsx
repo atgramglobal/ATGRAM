@@ -119,6 +119,42 @@ function Settings() {
     profileDiscovery: true,
   });
   const [youthChecks, setYouthChecks] = useState<Record<string, boolean>>({});
+  const [wellbeing, setWellbeing] = useState({ day: new Date().toISOString().slice(0, 10), ms: 0, goal: 120, quiet: false });
+  useEffect(() => {
+    const key = "atfun_wellbeing_" + userId;
+    const read = () => {
+      try {
+        const saved = localStorage.getItem(key);
+        const today = new Date().toISOString().slice(0, 10);
+        const parsed = saved ? JSON.parse(saved) : {};
+        setWellbeing({
+          day: today,
+          ms: parsed.day === today ? Math.max(0, Number(parsed.ms) || 0) : 0,
+          goal: Math.max(15, Math.min(480, Number(parsed.goal) || 120)),
+          quiet: parsed.quiet === true,
+        });
+      } catch {
+        setWellbeing({ day: new Date().toISOString().slice(0, 10), ms: 0, goal: 120, quiet: false });
+      }
+    };
+    read();
+    window.addEventListener("atfun-wellbeing-update", read);
+    return () => window.removeEventListener("atfun-wellbeing-update", read);
+  }, [userId]);
+
+  function updateWellbeing(patch: Partial<typeof wellbeing>) {
+    setWellbeing((current) => {
+      const next = { ...current, ...patch };
+      try {
+        localStorage.setItem("atfun_wellbeing_" + userId, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent("atfun-wellbeing-update", { detail: next }));
+      } catch {
+        toast.error("Could not save your well-being settings on this device.");
+      }
+      return next;
+    });
+  }
+
 
   useSyncedTheme(me?.theme_preference);
 
@@ -1116,24 +1152,62 @@ function Settings() {
         <section className={cardClass}>
           <h2 className="font-extrabold">Digital well-being</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            Simple tools to help you take breaks and manage your time on ATFUN.
+            Build healthy app habits with an on-device estimate of your active ATFUN time.
           </p>
           <div className="rounded-xl border border-ink/10 p-3">
-            <b>Take a mindful break</b>
-            <p className="text-sm text-muted-foreground">
-              Pause notifications and step away from the screen when you need to focus. You can use
-              your device's Focus or Do Not Disturb controls.
+            <div className="flex items-center justify-between gap-3">
+              <b>Today's ATFUN time</b>
+              <strong className="text-2xl tabular-nums">{Math.floor(wellbeing.ms / 60000)} min</strong>
+            </div>
+            <div className="my-3 h-2 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-[width]"
+                style={{ width: Math.min(100, (Math.floor(wellbeing.ms / 60000) / wellbeing.goal) * 100) + "%" }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {Math.floor(wellbeing.ms / 60000)} of {wellbeing.goal} minute daily goal. Time is estimated while ATFUN is open and this tab is visible and focused.
             </p>
+            <label className="mt-3 block text-sm font-bold" htmlFor="wellbeing-goal">Daily goal</label>
+            <select
+              id="wellbeing-goal"
+              className={inputCls + " mt-1"}
+              value={String(wellbeing.goal)}
+              onChange={(event) => updateWellbeing({ goal: Number(event.target.value) })}
+            >
+              {[30, 60, 90, 120, 180, 240, 300, 360, 420, 480].map((minutes) => (
+                <option key={minutes} value={minutes}>{minutes} minutes</option>
+              ))}
+            </select>
+          </div>
+          <div className="mt-3 rounded-xl border border-ink/10 p-3">
+            {toggle(
+              "Quiet mode",
+              "Hide unread notification badges while you focus. Your notifications remain available in the Notifications page.",
+              wellbeing.quiet,
+              (value) => updateWellbeing({ quiet: value }),
+            )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Quiet mode affects ATFUN's in-app unread badge only. It does not change Android system notifications or notifications from other apps.
+            </p>
+          </div>
+          <div className="mt-3 rounded-xl border border-ink/10 p-3">
+            <b>Healthy-use reminders</b>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Take a short break between long sessions.</li>
+              <li>Keep sleep, schoolwork and offline activities a priority.</li>
+              <li>Use Quiet mode when you need uninterrupted time.</li>
+              <li>If online activity is upsetting, step away and talk with someone you trust.</li>
+            </ul>
           </div>
           {toggle(
             "Data Saver",
             "Reduce automatic loading of data-heavy media where supported.",
             prefs.dataSaver,
-            (v) => updatePrefs({ dataSaver: v }),
+            (value) => updatePrefs({ dataSaver: value }),
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Data Saver preference is saved on this device. Full usage analytics and scheduled focus
-            sessions are not connected yet.
+            Daily usage estimates and well-being preferences are stored locally on this device. This is not a device-wide screen-time report.
           </p>
         </section>
       )}
