@@ -294,3 +294,9 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Fixed Home loading so an older Supabase project without the optional `hidden_posts` table (migration `0025_hidden_posts.sql`) can still open the feed. If the table exists, hidden-post filtering continues to apply; only a missing-table response is treated as an empty hide list.
 - [ ] Verify Home opens in the user's Lovable preview and confirm whether migration `0025_hidden_posts.sql` has been applied. If the feed still reports an error, capture the exact Supabase error to identify any additional missing schema or access-policy issue.
 - [ ] Compare Home on Android against the supplied prototype for remaining visual/content differences. GitHub CI does not validate the live Supabase schema or Android rendering.
+
+### Multi-photo schema resilience — December 9, 2026
+- [x] Removed the `post_media` relationship from the shared core post select so Home, Explore, Reels, Saved, Hidden and profile post queries do not depend on migration `0033` being present in the live database.
+- [x] PostCard now loads multi-photo metadata independently. If the table or its PostgREST relationship is not yet available, the card falls back to the primary post image/video and the feed remains usable.
+- [ ] Apply `0033_post_media.sql` to enable multi-photo carousel metadata in the live project; verify carousel behavior after the schema cache refreshes.
+- [ ] Verify build, tests, formatting and lint in GitHub Actions, then retest Home in Lovable preview.
