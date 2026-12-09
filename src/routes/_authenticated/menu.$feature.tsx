@@ -2044,7 +2044,6 @@ function MenuFeature() {
   );
 }
 
-
 function ConstitutionCenter() {
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2060,9 +2059,8 @@ function ConstitutionCenter() {
       </div>
 
       <p className="text-sm leading-6 text-muted-foreground">
-        The Constitution of Kenya is an important public legal document. Use the official Kenya
-        Law platform to read the current authoritative text, amendments and related legal
-        materials.
+        The Constitution of Kenya is an important public legal document. Use the official Kenya Law
+        platform to read the current authoritative text, amendments and related legal materials.
       </p>
 
       <div className="space-y-3 rounded-2xl border-2 border-ink bg-card p-5">
@@ -2075,7 +2073,9 @@ function ConstitutionCenter() {
           </span>
           <div>
             <h2 className="font-extrabold">Official Constitution of Kenya</h2>
-            <p className="text-xs text-muted-foreground">Kenya Law · National Council for Law Reporting</p>
+            <p className="text-xs text-muted-foreground">
+              Kenya Law · National Council for Law Reporting
+            </p>
           </div>
         </div>
         <p className="text-sm leading-6 text-muted-foreground">
