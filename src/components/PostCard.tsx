@@ -29,13 +29,27 @@ export type PostRow = {
   sub_profiles?: { username: string; display_name: string | null } | null;
   likes: { user_id: string }[];
   comments: { count: number }[];
+  post_media?: { media_path: string; position: number }[];
 };
 
-export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
+export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count), post_media(media_path, position)";
 
 export function PostCard({ post, meId, immersive = false }: { post: PostRow; meId: string; immersive?: boolean }) {
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
+  const [mediaIndex, setMediaIndex] = useState(0);
+  const { data: galleryUrls = [] } = useQuery({
+    queryKey: ["post-media-urls", post.id, post.post_media?.map((item) => item.media_path).join("|")],
+    enabled: !!post.post_media?.length,
+    queryFn: async () => {
+      const paths = [...(post.post_media ?? [])].sort((a, b) => a.position - b.position).map((item) => item.media_path);
+      const { data, error } = await supabase.storage.from("media").createSignedUrls(paths, 3600);
+      if (error) throw error;
+      return (data ?? []).map((item) => item.signedUrl).filter((url): url is string => !!url);
+    },
+  });
+  const mediaItems = galleryUrls.length ? galleryUrls : img ? [img] : [];
+  const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
   const [showComments, setShowComments] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -191,9 +205,10 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     return (
       <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
         <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video ref={reelVideo} src={img ?? undefined} muted={reelMuted} playsInline autoPlay={!reelPaused} loop preload="metadata" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : img ? <img src={img} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
+          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video ref={reelVideo} src={img ?? undefined} muted={reelMuted} playsInline autoPlay={!reelPaused} loop preload="metadata" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : activeMedia ? <img src={activeMedia} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
           {videoPost && <button type="button" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} aria-label={reelPaused ? "Play Reel" : "Pause Reel"} className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"><span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>{reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}</button>}
           <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">ATFUN</span>
+          {mediaItems.length > 1 && <div className="absolute bottom-16 right-3 z-10 flex items-center gap-2 rounded-full bg-black/60 px-2 py-1 text-xs font-bold">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)} className="px-1">‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)} className="px-1">›</button></div>}
           {post.post_type !== "text" && <button type="button" onClick={() => setReelFullScreen((value) => !value)} aria-pressed={reelFullScreen} className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/80 bg-black/70 px-4 py-2 text-[11px] font-black tracking-wider text-white shadow-lg backdrop-blur-sm">{reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}</button>}
           {post.profiles && <Link to="/u/$username" params={{ username: post.profiles.username }} className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
             <UserAvatar profile={post.profiles} size={58} ring />
@@ -230,7 +245,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
       {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-0 flex-1 items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
-        ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />}
+        ) : activeMedia && <div className="relative h-full w-full"><img src={activeMedia} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />{mediaItems.length > 1 && <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)}>‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}>›</button></div>}</div>}
       </div>}
       <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
         <div className="flex items-center justify-between gap-3">
