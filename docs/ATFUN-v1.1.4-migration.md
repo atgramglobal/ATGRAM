@@ -149,3 +149,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added horizontal touch-swipe navigation to multi-photo carousels in the standard feed and immersive Reels/profile viewer.
 - [x] Swipe detection ignores predominantly vertical gestures and requires a clear horizontal movement; existing previous/next controls remain available for accessibility and desktop use.
 - [ ] Verify touch gestures on Android/iOS and ensure vertical feed scrolling remains natural in the Lovable preview. Build and browser checks are pending.
+
+
+### Post editing and touch-navigation follow-up — December 9, 2026
+- [x] Complete mention autocomplete in the immersive post-edit dialog, including selecting a suggested account and inserting its username.
+- [x] Use the imported React touch-event type explicitly for carousel swipe handlers.
+- [ ] Validate mention notification behavior after caption edits; caption editing currently updates the post text and does not itself guarantee a notification is sent for newly added mentions.
+- [ ] Verify swipe behavior and compile in CI; workflow results are pending/not yet available.
