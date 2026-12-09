@@ -105,6 +105,7 @@ function MenuFeature() {
   }
 
   if (feature === "advertise") return <AdvertisingCenter />;
+  if (feature === "education") return <EducationCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -138,6 +139,123 @@ function MenuFeature() {
       </div>
     </section>
   );
+}
+
+
+type EducationLesson = {
+  id: string; track: string; title: string; minutes: number; body: string;
+  question: string; options: string[]; answer: number; explanation: string;
+};
+const educationLessons: EducationLesson[] = [
+  {id:"study",track:"Study skills",title:"Planning a study session",minutes:5,body:"Choose one clear learning goal. Break it into small tasks, gather the materials you need, and study in a quiet place. After a focused session, take a short break and review what you learned.",question:"What is a useful first step before studying?",options:["Choose one clear goal","Open many unrelated apps","Skip preparation"],answer:0,explanation:"A clear goal helps you focus and decide what to do first."},
+  {id:"digital",track:"Digital skills",title:"Staying safe online",minutes:6,body:"Use strong, unique passwords and never share verification codes. Check website addresses before signing in. Think carefully before posting personal information, and tell a trusted adult if someone online makes you uncomfortable.",question:"What should you do with a sign-in verification code?",options:["Share it with a stranger","Keep it private","Post it publicly"],answer:1,explanation:"Verification codes are private and should never be shared."},
+  {id:"business",track:"Business basics",title:"Understanding a simple budget",minutes:7,body:"A budget is a plan for money coming in and money going out. List expected income, group expenses into needs and wants, and compare the totals. A budget helps people make informed choices and plan ahead.",question:"What does a budget help you do?",options:["Plan income and spending","Guarantee profit","Avoid keeping records"],answer:0,explanation:"A budget is a plan that helps track and organise income and expenses."},
+  {id:"coding",track:"Technology",title:"What is an algorithm?",minutes:5,body:"An algorithm is a clear sequence of steps for solving a problem or completing a task. Everyday examples include a recipe or directions. In programming, algorithms help computers process instructions in an organised way.",question:"Which is an example of an algorithm?",options:["A random collection of words","A recipe with ordered steps","A picture with no instructions"],answer:1,explanation:"A recipe gives an ordered sequence of steps to reach a result."},
+  {id:"math-fractions",track:"Mathematics",title:"Fractions in everyday life",minutes:7,body:"A fraction represents part of a whole. The denominator tells how many equal parts make the whole, while the numerator tells how many parts are being considered. For example, 1/2 means one of two equal parts.",question:"In the fraction 3/4, what does 4 represent?",options:["The numerator","The denominator","The number of wholes"],answer:1,explanation:"The denominator is the bottom number and shows the total equal parts."},
+  {id:"science-water",track:"Science",title:"The water cycle",minutes:7,body:"The water cycle moves water around Earth. Heat causes evaporation, water vapour cools and condenses into clouds, and precipitation returns water to the surface as rain, snow or hail. Water then collects in rivers, lakes and oceans.",question:"What is the process where water vapour cools to form droplets?",options:["Condensation","Evaporation","Collection"],answer:0,explanation:"Condensation forms tiny liquid water droplets that make clouds."},
+  {id:"language-reading",track:"Language & Literacy",title:"Finding the main idea",minutes:6,body:"The main idea is the central point a passage communicates. Supporting details explain or give examples of that point. To find it, ask what the whole paragraph is mostly about rather than focusing on one interesting detail.",question:"What does the main idea describe?",options:["A minor detail","The central point","Only the final word"],answer:1,explanation:"The main idea expresses the central point of a passage."},
+  {id:"finance-saving",track:"Life skills",title:"Setting a savings goal",minutes:6,body:"A savings goal names what you are saving for, how much is needed and when you hope to reach it. Saving a manageable amount regularly and tracking progress can make a goal easier to achieve. Avoid sharing financial or account details online.",question:"Which is the clearest savings goal?",options:["Save some money someday","Save KSh 500 by the end of next month","Spend whatever is left"],answer:1,explanation:"A clear goal includes an amount and a time frame."},
+];
+type StudyPlan = {subject:string;goal:string;date:string;minutes:number;createdAt:number};
+type EduRow = Record<string, string>;
+type EduSuite = {classes:EduRow[];assignments:EduRow[];exams:EduRow[];records:EduRow[];projects:EduRow[];docs:EduRow[]};
+const emptyEduSuite: EduSuite = {classes:[],assignments:[],exams:[],records:[],projects:[],docs:[]};
+
+function EducationCenter() {
+  const { userId } = Route.useRouteContext();
+  const progressKey = `atfun_education_${userId}`;
+  const suiteKey = `atfun_edu_suite_v1_${userId}`;
+  const [done,setDone] = useState<string[]>([]);
+  const [plans,setPlans] = useState<StudyPlan[]>([]);
+  const [suite,setSuite] = useState<EduSuite>(emptyEduSuite);
+  const [loaded,setLoaded] = useState(false);
+  const [activeLesson,setActiveLesson] = useState<string|null>(null);
+  const [answers,setAnswers] = useState<Record<string,number>>({});
+  const [feedback,setFeedback] = useState<Record<string,string>>({});
+  const [plan,setPlan] = useState({subject:"",goal:"",date:"",minutes:"30"});
+  const [fields,setFields] = useState<Record<string,string>>({});
+  const [classFields,setClassFields] = useState({name:"",teacher:""});
+  const [assignmentFields,setAssignmentFields] = useState({title:"",course:"",due:"",body:""});
+  const [examFields,setExamFields] = useState({title:"",course:"",questions:""});
+  const [recordFields,setRecordFields] = useState({name:"",course:"",result:""});
+  const [projectFields,setProjectFields] = useState({name:"",description:""});
+  const [docFields,setDocFields] = useState({title:"",body:""});
+
+  useEffect(() => {
+    try {
+      const p = JSON.parse(window.localStorage.getItem(progressKey)||"{}");
+      const s = JSON.parse(window.localStorage.getItem(suiteKey)||"{}");
+      setDone(Array.isArray(p.done)?p.done:[]);
+      setPlans(Array.isArray(p.plans)?p.plans:[]);
+      setSuite({
+        classes:Array.isArray(s.classes)?s.classes:[],assignments:Array.isArray(s.assignments)?s.assignments:[],
+        exams:Array.isArray(s.exams)?s.exams:[],records:Array.isArray(s.records)?s.records:[],
+        projects:Array.isArray(s.projects)?s.projects:[],docs:Array.isArray(s.docs)?s.docs:[],
+      });
+    } catch { toast.error("Some saved learning records could not be read."); }
+    finally { setLoaded(true); }
+  },[progressKey,suiteKey]);
+
+  function persistProgress(nextDone:string[],nextPlans:StudyPlan[]) {
+    try { window.localStorage.setItem(progressKey,JSON.stringify({done:nextDone,plans:nextPlans}));setDone(nextDone);setPlans(nextPlans);return true; }
+    catch { toast.error("Could not save learning progress on this device.");return false; }
+  }
+  function persistSuite(next:EduSuite) {
+    try { window.localStorage.setItem(suiteKey,JSON.stringify(next));setSuite(next);return true; }
+    catch { toast.error("Could not save workspace data on this device.");return false; }
+  }
+  function addPlan() {
+    if(!plan.subject.trim()||!plan.goal.trim()||!plan.date){toast.error("Complete the subject, learning goal and study date.");return;}
+    const minutes=Math.min(240,Math.max(10,Number(plan.minutes)||30));
+    if(persistProgress(done,[{...plan,subject:plan.subject.trim().slice(0,60),goal:plan.goal.trim().slice(0,120),minutes,createdAt:Date.now()},...plans].slice(0,100))){
+      setPlan({subject:"",goal:"",date:"",minutes:"30"});toast.success("Study plan saved.");
+    }
+  }
+  function checkAnswer(lesson:EducationLesson) {
+    if(answers[lesson.id]===undefined){toast.error("Choose an answer first.");return;}
+    if(answers[lesson.id]===lesson.answer){
+      const next=[...new Set([...done,lesson.id])];
+      persistProgress(next,plans);
+      setFeedback({...feedback,[lesson.id]:"Correct. "+lesson.explanation});
+    } else setFeedback({...feedback,[lesson.id]:"Not quite. "+lesson.explanation});
+  }
+  function removeRow(section:keyof EduSuite,index:number) {
+    persistSuite({...suite,[section]:suite[section].filter((_,i)=>i!==index)});
+  }
+  function download(name:string,content:string) {
+    try { const blob=new Blob([content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url); }
+    catch { toast.error("Export is unavailable in this browser."); }
+  }
+  function field(label:string,value:string,onChange:(v:string)=>void,placeholder:string,multiline=false) {
+    const cls="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground";
+    return <label className="block space-y-1 text-sm font-semibold">{label}{multiline?<textarea className={cls} rows={3} maxLength={3000} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)}/>:<input className={cls} maxLength={120} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)}/>}</label>;
+  }
+  if(!loaded) return <section className="p-4">Loading learning centre…</section>;
+  const completed=educationLessons.filter(x=>done.includes(x.id)).length;
+  const button="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground";
+  const secondary="min-h-9 rounded-full border border-border px-3 py-1 text-xs font-semibold";
+  const section="space-y-3 rounded-2xl border border-border bg-card p-4";
+  const rowCard="space-y-2 rounded-xl border border-border p-3";
+  const list=(sectionName:keyof EduSuite,rows:EduRow[],keys:string[],label:string)=>rows.length?rows.map((item,index)=><article key={index} className={rowCard}><div className="font-bold">{item[keys[0]]||label}</div><p className="whitespace-pre-wrap text-sm text-muted-foreground">{keys.slice(1).map(k=>item[k]).filter(Boolean).join(" · ")}</p><div className="flex flex-wrap gap-2"><button className={secondary} onClick={()=>download(`ATFUN-${label.toLowerCase().replaceAll(" ","-")}-${index+1}.txt`,JSON.stringify(item,null,2))}>Export</button><button className={secondary} onClick={()=>removeRow(sectionName,index)}>Delete</button></div></article>):<p className="text-sm text-muted-foreground">No {label.toLowerCase()} saved yet.</p>;
+
+  return <section className="mx-auto w-full max-w-xl space-y-5 p-4">
+    <div className="flex items-center gap-2"><Link to="/feed" className={secondary}>← Back</Link><h1 className="text-xl font-extrabold">ATFUN Learning & University Centre</h1></div>
+    <p className="text-sm leading-6 text-muted-foreground">Short lessons, knowledge checks and a personal study workspace. Your progress is saved on this device for this account.</p>
+    <div className={section}><div className="flex justify-between gap-2 font-bold"><span>Learning progress</span><span>{completed}/{educationLessons.length} completed</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{width:`${completed/educationLessons.length*100}%`}}/></div><p className="text-xs text-muted-foreground">Complete a lesson and its quiz to record progress.</p></div>
+    <div className={section}><h2 className="font-extrabold">Learning paths</h2><p className="text-sm text-muted-foreground">Choose a level that matches your current learning. Materials are introductory and should be checked against your school curriculum.</p><div className="flex flex-wrap gap-2">{["Early learning","Primary","Junior secondary","Senior secondary","University & skills"].map(x=><span key={x} className="rounded-full border border-border px-3 py-1 text-xs">{x}</span>)}</div>{["Study skills","Digital skills","Business basics","Technology","Mathematics","Science","Language & Literacy","Life skills"].map(track=><div key={track} className="flex justify-between border-t border-border pt-2 text-sm"><b>{track}</b><span className="text-muted-foreground">{educationLessons.filter(x=>x.track===track).length} beginner lesson</span></div>)}</div>
+    <div className={section}><h2 className="font-extrabold">My study planner</h2>{field("Subject",plan.subject,v=>setPlan({...plan,subject:v}),"e.g. Mathematics")}{field("What will I learn?",plan.goal,v=>setPlan({...plan,goal:v}),"Practise fractions and percentages")}<label className="block space-y-1 text-sm font-semibold">Study date<input type="date" className="w-full rounded-xl border border-border bg-background px-3 py-3" value={plan.date} onChange={e=>setPlan({...plan,date:e.target.value})}/></label><label className="block space-y-1 text-sm font-semibold">Minutes<input type="number" min="10" max="240" className="w-full rounded-xl border border-border bg-background px-3 py-3" value={plan.minutes} onChange={e=>setPlan({...plan,minutes:e.target.value})}/></label><button className={button} onClick={addPlan}>Save study plan</button>{plans.map((p,i)=><article key={p.createdAt} className={rowCard}><div className="font-bold">{p.subject}</div><p className="text-sm text-muted-foreground">{p.date} · {p.minutes} min · {p.goal}</p><button className={secondary} onClick={()=>persistProgress(done,plans.filter((_,j)=>j!==i))}>Remove</button></article>)}</div>
+    <div className="space-y-3"><h2 className="text-lg font-extrabold">Available lessons</h2>{educationLessons.map((lesson,index)=><article key={lesson.id} className={section}><div className="flex items-center justify-between gap-2"><span className="rounded-full border border-border px-3 py-1 text-xs">{lesson.track}</span><span className="text-xs font-bold">{done.includes(lesson.id)?"Completed":lesson.minutes+" min"}</span></div><h3 className="font-extrabold">{lesson.title}</h3><p className="text-xs text-muted-foreground">Beginner · Lesson {index+1}</p><button className={secondary} onClick={()=>setActiveLesson(activeLesson===lesson.id?null:lesson.id)}>{activeLesson===lesson.id?"Close lesson":done.includes(lesson.id)?"Review lesson":"Start lesson"}</button>{activeLesson===lesson.id&&<div className="space-y-3 border-t border-border pt-3"><p className="text-sm leading-6">{lesson.body}</p><p className="font-bold">{lesson.question}</p>{lesson.options.map((option,i)=><label key={option} className="flex items-center gap-2 rounded-xl border border-border p-3 text-sm"><input type="radio" name={lesson.id} checked={answers[lesson.id]===i} onChange={()=>setAnswers({...answers,[lesson.id]:i})}/>{option}</label>)}<button className={button} onClick={()=>checkAnswer(lesson)}>Check answer</button>{feedback[lesson.id]&&<p role="status" className="text-sm font-semibold">{feedback[lesson.id]}</p>}</div>}</article>)}</div>
+    <div className={section}><h2 className="font-extrabold">🎓 ATFUN Education & Productivity Suite</h2><p className="text-sm text-muted-foreground">Organise classes, assignments, practice assessments, learning records, projects and documents. Records are saved on this device for this account.</p>
+      <div className={rowCard}><h3 className="font-bold">🏫 Online classrooms & courses</h3>{field("Class or course name",classFields.name,v=>setClassFields({...classFields,name:v}),"Class or course name")}{field("Teacher / facilitator",classFields.teacher,v=>setClassFields({...classFields,teacher:v}),"Teacher / facilitator")}<button className={button} onClick={()=>{if(!classFields.name.trim())return toast.error("Enter a class name.");persistSuite({...suite,classes:[{name:classFields.name.trim(),teacher:classFields.teacher,created:new Date().toISOString()},...suite.classes].slice(0,100)});setClassFields({name:"",teacher:""});}}>Create class</button>{list("classes",suite.classes,["name","teacher","created"],"Classes")}</div>
+      <div className={rowCard}><h3 className="font-bold">📝 Assignments</h3>{field("Assignment title",assignmentFields.title,v=>setAssignmentFields({...assignmentFields,title:v}),"Assignment title")}{field("Course / class",assignmentFields.course,v=>setAssignmentFields({...assignmentFields,course:v}),"Course / class")}<label className="block text-sm font-semibold">Due date<input type="date" className="mt-1 w-full rounded-xl border border-border bg-background p-3" value={assignmentFields.due} onChange={e=>setAssignmentFields({...assignmentFields,due:e.target.value})}/></label>{field("Instructions",assignmentFields.body,v=>setAssignmentFields({...assignmentFields,body:v}),"Assignment instructions",true)}<button className={button} onClick={()=>{if(!assignmentFields.title.trim())return toast.error("Enter an assignment title.");persistSuite({...suite,assignments:[{...assignmentFields,submission:"",created:new Date().toISOString()},...suite.assignments].slice(0,100)});setAssignmentFields({title:"",course:"",due:"",body:""});}}>Save assignment</button>{list("assignments",suite.assignments,["title","course","due"],"Assignments")}</div>
+      <div className={rowCard}><h3 className="font-bold">📋 Practice assessments & exams</h3>{field("Assessment title",examFields.title,v=>setExamFields({...examFields,title:v}),"Assessment title")}{field("Course / class",examFields.course,v=>setExamFields({...examFields,course:v}),"Course / class")}{field("Practice questions",examFields.questions,v=>setExamFields({...examFields,questions:v}),"Add practice questions, one per line",true)}<button className={button} onClick={()=>{if(!examFields.title.trim()||!examFields.questions.trim())return toast.error("Enter an assessment title and questions.");persistSuite({...suite,exams:[{...examFields,created:new Date().toISOString()},...suite.exams].slice(0,100)});setExamFields({title:"",course:"",questions:""});}}>Create practice assessment</button>{list("exams",suite.exams,["title","course","questions"],"Assessments")}</div>
+      <div className={rowCard}><h3 className="font-bold">🏅 Learning records & certificate drafts</h3>{field("Learner name",recordFields.name,v=>setRecordFields({...recordFields,name:v}),"Learner name")}{field("Course / achievement",recordFields.course,v=>setRecordFields({...recordFields,course:v}),"Course / achievement")}{field("Result / completion note",recordFields.result,v=>setRecordFields({...recordFields,result:v}),"Result / completion note")}<button className={button} onClick={()=>{if(!recordFields.name.trim()||!recordFields.course.trim()||!recordFields.result.trim())return toast.error("Complete all learning record fields.");persistSuite({...suite,records:[{...recordFields,created:new Date().toISOString()},...suite.records].slice(0,100)});setRecordFields({name:"",course:"",result:""});}}>Save learning record</button>{suite.records.map((record,i)=><article key={i} className={rowCard}><b>{record.course}</b><p className="text-sm">{record.name} · {record.result}</p><p className="text-xs text-muted-foreground">Personal record · not an accredited qualification</p><div className="flex gap-2"><button className={secondary} onClick={()=>download("ATFUN-certificate-draft.txt",`CERTIFICATE DRAFT — NOT AN ACCREDITED QUALIFICATION\nLearner: ${record.name}\nAchievement: ${record.course}\nResult: ${record.result}\nRecorded: ${record.created}\n`)}>Export certificate draft</button><button className={secondary} onClick={()=>removeRow("records",i)}>Delete</button></div></article>)}</div>
+      <div className={rowCard}><h3 className="font-bold">💼 Office projects & collaboration</h3>{field("Project name",projectFields.name,v=>setProjectFields({...projectFields,name:v}),"Project name")}{field("Project goals, owners and next steps",projectFields.description,v=>setProjectFields({...projectFields,description:v}),"Project goals and next steps",true)}<button className={button} onClick={()=>{if(!projectFields.name.trim())return toast.error("Enter a project name.");persistSuite({...suite,projects:[{...projectFields,created:new Date().toISOString()},...suite.projects].slice(0,100)});setProjectFields({name:"",description:""});}}>Save project</button>{list("projects",suite.projects,["name","description"],"Projects")}<p className="text-xs text-muted-foreground">Shared multi-user collaboration requires a connected backend.</p></div>
+      <div className={rowCard}><h3 className="font-bold">📄 Documents & workspace</h3>{field("Document title",docFields.title,v=>setDocFields({...docFields,title:v}),"Document title")}{field("Document text",docFields.body,v=>setDocFields({...docFields,body:v}),"Write notes, lesson plans or meeting minutes",true)}<button className={button} onClick={()=>{if(!docFields.title.trim()||!docFields.body.trim())return toast.error("Enter a document title and some text.");persistSuite({...suite,docs:[{...docFields,updated:new Date().toISOString()},...suite.docs].slice(0,100)});setDocFields({title:"",body:""});}}>Save document</button>{suite.docs.map((doc,i)=><article key={i} className={rowCard}><b>{doc.title}</b><p className="whitespace-pre-wrap text-sm">{doc.body}</p><div className="flex gap-2"><button className={secondary} onClick={()=>download("ATFUN-document.txt",doc.body)}>Download .txt</button><button className={secondary} onClick={()=>removeRow("docs",i)}>Delete</button></div></article>)}</div>
+      <p className="text-xs text-muted-foreground">This workspace stores drafts locally in this browser. It does not provide live virtual classrooms, remote teaching, proctored exams, accredited certificates, multi-user collaboration or cloud document storage. Do not store sensitive student information here.</p>
+    </div>
+    <p className="text-xs leading-5 text-muted-foreground">These are introductory learning materials, not accredited courses, school-approved curriculum or official qualifications. Confirm curriculum and university requirements with your institution. Teacher-reviewed content, assessments and recognised certificates require a formal education programme.</p>
+  </section>;
 }
 
 function AdvertisingCenter() {
