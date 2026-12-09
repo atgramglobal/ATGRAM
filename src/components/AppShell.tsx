@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header
         className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
       >
-        <div className="mx-auto grid h-16 w-full max-w-[480px] grid-cols-[34px_minmax(0,1fr)_repeat(6,34px)] items-center gap-[3px] px-2 max-[360px]:gap-px max-[360px]:px-[5px]">
+        <div className="mx-auto flex h-16 w-full max-w-[480px] items-center gap-2 px-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
@@ -79,51 +79,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               ATFUN
             </span>
           </Link>
-          <Link
-            to="/explore"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Explore"
-            title="Explore"
-          >
-            <Search className="h-[22px] w-[22px]" />
-          </Link>
-          <Link
-            to="/settings"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Safety Center — settings"
-            title="Safety Center"
-          >
-            <ShieldCheck className="h-[22px] w-[22px]" />
-          </Link>
-          <Link
-            to="/settings"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Security and privacy checkup — settings"
-            title="Security and privacy checkup"
-          >
-            <LockKeyhole className="h-[21px] w-[21px]" />
-          </Link>
-          <Link
-            to="/settings"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Settings"
-            title="Settings"
-          >
-            <Settings className="h-[22px] w-[22px]" />
-          </Link>
-          <Link
-            to="/explore"
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Friends"
-            title="Friends"
-          >
-            <Users className="h-[22px] w-[22px]" />
-          </Link>
-          <AccountSwitcher
-            meId={userId}
-            username={me?.username}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-          />
         </div>
         {mobileMenuOpen && (
           <div
