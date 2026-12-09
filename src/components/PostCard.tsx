@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff, Eye, MoreVertical, Volume2, VolumeX, Play, Pause } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
@@ -51,7 +51,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const mediaItems = galleryUrls.length ? galleryUrls : img ? [img] : [];
   const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
   const mediaTouchStart = useRef<{ x: number; y: number } | null>(null);
-  function handleMediaTouchStart(event: React.TouchEvent<HTMLElement>) {
+  function handleMediaTouchStart(event: TouchEvent<HTMLElement>) {
     const touch = event.touches[0];
     if (touch) mediaTouchStart.current = { x: touch.clientX, y: touch.clientY };
   }
