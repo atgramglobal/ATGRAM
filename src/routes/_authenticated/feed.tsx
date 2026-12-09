@@ -9,6 +9,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
+import { Search, SlidersHorizontal, PlusSquare } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
@@ -147,98 +148,82 @@ function Feed() {
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
-    <div className="space-y-0 md:space-y-6">
-      <StoryRail userId={userId} />
+    <div className="mx-auto w-full max-w-[680px] space-y-0 overflow-x-hidden bg-background">
+      <div className="border-b border-border/70 bg-background">
+        <StoryRail userId={userId} />
+      </div>
       <section
         aria-label="Feed search and filters"
-        className="atfun-feed-discovery mx-4 mb-[18px] mt-[14px] space-y-2.5 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-[14px] text-[#241b00]"
+        className="sticky top-0 z-20 border-b border-border/70 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-md sm:px-4"
       >
         <form
-          className="atfun-feed-search flex flex-wrap gap-[7px]"
+          className="flex min-w-0 items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             setSearch((value) => value.trim());
           }}
         >
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value.slice(0, 100))}
-            type="search"
-            maxLength={100}
-            placeholder="Search posts, people or hashtags"
-            aria-label="Search posts, people or hashtags"
-            className="min-w-0 flex-1 rounded-[11px] border border-[#8a6b00] bg-white px-3 py-[11px] text-sm text-[#171717] outline-none focus:ring-2 focus:ring-[#1877f2] max-[380px]:basis-full"
-          />
-          <Button
-            type="submit"
-            size="sm"
-            className="bg-[#0b315c] text-white hover:bg-[#164879] max-[380px]:flex-1"
-          >
-            Search
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-muted/65 px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+            <Search className="h-[17px] w-[17px] shrink-0 text-muted-foreground" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value.slice(0, 100))}
+              type="search"
+              maxLength={100}
+              placeholder="Search"
+              aria-label="Search posts, people or hashtags"
+              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch("")} className="shrink-0 text-xs font-semibold text-muted-foreground">
+                Clear
+              </button>
+            )}
+          </label>
+          <Button type="submit" size="icon" aria-label="Search feed" className="h-10 w-10 shrink-0 rounded-full">
+            <Search className="h-4 w-4" />
           </Button>
-          {search && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="border-[#8a6b00] bg-white text-[#241b00] max-[380px]:flex-1"
-              onClick={() => setSearch("")}
-            >
-              Clear
-            </Button>
-          )}
         </form>
-        <div
-          className="atfun-feed-filters flex flex-wrap gap-[7px]"
-          role="group"
-          aria-label="Filter feed"
-        >
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter feed">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
+            <SlidersHorizontal className="h-3.5 w-3.5" /> Feed
+          </span>
           {(["all", "following", "videos", "photos", "text"] as const).map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={
-                filter === value
-                  ? "min-h-9 rounded-[13px] border border-[#8a6b00] bg-white px-2.5 py-2 text-[11px] font-bold capitalize text-[#171717]"
-                  : "min-h-9 rounded-[13px] border border-[#8a6b00] bg-transparent px-2.5 py-2 text-[11px] font-bold capitalize text-[#2b2100]"
-              }
+              className={filter === value
+                ? "min-h-8 shrink-0 rounded-full bg-foreground px-3.5 text-xs font-bold capitalize text-background"
+                : "min-h-8 shrink-0 rounded-full border border-border bg-background px-3.5 text-xs font-semibold capitalize text-foreground"}
             >
-              {value === "all" ? "All" : value === "text" ? "Text" : value}
+              {value === "all" ? "For you" : value === "text" ? "Text" : value}
             </button>
           ))}
-        </div>
-        <div
-          className="atfun-feed-sort flex flex-wrap items-center gap-[6px] text-xs font-semibold"
-          role="group"
-          aria-label="Feed ranking"
-        >
-          <span>Sort:</span>
+          <span className="mx-1 h-5 w-px shrink-0 bg-border" />
           {(["latest", "popular"] as const).map((value) => (
             <button
               key={value}
               type="button"
               onClick={() => setSort(value)}
               aria-pressed={sort === value}
-              className={
-                sort === value
-                  ? "min-h-9 rounded-[13px] border border-[#8a6b00] bg-white px-2.5 py-2 text-[11px] text-[#171717]"
-                  : "min-h-9 rounded-[13px] border border-[#8a6b00] bg-transparent px-2.5 py-2 text-[11px] text-[#2b2100]"
-              }
+              className={sort === value
+                ? "min-h-8 shrink-0 rounded-full bg-primary/10 px-3 text-xs font-bold text-primary"
+                : "min-h-8 shrink-0 rounded-full px-3 text-xs font-medium text-muted-foreground"}
             >
-              {value === "latest" ? "Latest" : "Popular"}
+              {value === "latest" ? "Recent" : "Popular"}
             </button>
           ))}
         </div>
       </section>
       {discover && visiblePosts.length > 0 && (
-        <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
+        <p className="mx-3 mt-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm font-medium">
           Follow people to fill your feed — here's what's new on ATFUN.
         </p>
       )}
       {data && posts.length === 0 && !hasNextPage && (
-        <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center shadow-pop">
+        <div className="mx-3 my-5 rounded-2xl border border-border bg-card p-8 text-center">
           <h2 className="text-2xl font-extrabold">Nothing here yet</h2>
           <p className="mt-2 text-muted-foreground">Be the first to share a photo!</p>
           <Button asChild variant="pop" className="mt-5">
@@ -254,7 +239,7 @@ function Feed() {
       )}
       {visiblePosts.map((p, index) => (
         <Fragment key={p.id}>
-          <PostCard post={p} meId={userId} />
+          <div className="border-b border-border/70 bg-card"><PostCard post={p} meId={userId} /></div>
           {(index + 1) % 5 === 0 && filter === "all" && !normalizedSearch && (
             <SuggestedPeople userId={userId} />
           )}
