@@ -279,3 +279,11 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - Added a mutual-followers preview row for profiles with shared connections.
 - Added working Posts and Reels profile tabs; Reels filters the profile's own video posts and opens the selected tab's items in the immersive viewer.
 - Reposts and tagged-post tabs remain unimplemented because the current app schema does not yet provide corresponding profile-post relationships.
+
+
+## Reels immersive layout update
+- Rebuilt the mobile Reels screen around the supplied reference: navy header with back/search/Sounds/autoscroll controls, edge-to-edge vertical media, creator identity overlay, mute control, playback progress, and a seven-action bottom bar (Like, Views, Comments, Repost, Share, Save, More).
+- Removed the standard app header, desktop sidebar, and global bottom navigation while Reels is open so the Reel occupies the full viewport.
+- Added vertical snap navigation and optional timed autoscroll; search is available from the header search control.
+- Like, comments, share, save, hide/report, and own-post edit/delete use existing app actions. Repost publishing, persistent view counting, and selectable licensed audio tracks still require dedicated data/provider work and remain pending.
+- GitHub Actions production build and automated tests passed on commit 0b870754aae842d9e92b5dcc4bfe27db658aef61. Repository-wide lint still reports existing Prettier formatting violations across the codebase; it is not a Reels build error.
