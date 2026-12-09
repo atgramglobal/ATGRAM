@@ -153,7 +153,7 @@ function RootComponent() {
       {showStartupSplash && (
         <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
           <div className="atfun-startup-emojis" aria-hidden="true">
-            {[
+            {([
               ["🚀", 3, 2.5, 0], ["😂", 8, 3.1, 0.4], ["❤️", 14, 2.7, 0.8], ["🎉", 20, 3.4, 0.2],
               ["🔥", 26, 2.6, 1.1], ["🌟", 32, 3.2, 0.6], ["😍", 38, 2.8, 1.4], ["🎵", 44, 3.5, 0.3],
               ["⚽", 50, 2.5, 1.0], ["💬", 56, 3.0, 0.5], ["📸", 62, 2.7, 1.3], ["🌈", 68, 3.3, 0.1],
