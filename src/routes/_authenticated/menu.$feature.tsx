@@ -2009,6 +2009,7 @@ function MenuFeature() {
   if (feature === "bible") return <BibleCenter />;
   if (feature === "events") return <EventsCenter />;
   if (feature === "constitution") return <ConstitutionCenter />;
+  if (feature === "support") return <SupportCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2099,6 +2100,254 @@ function ConstitutionCenter() {
           professional legal advice. Always check the official source for the latest authoritative
           version.
         </p>
+      </div>
+    </section>
+  );
+}
+
+
+type SupportRequest = {
+  id: string;
+  topic: string;
+  priority: string;
+  subject: string;
+  message: string;
+  createdAt: number;
+};
+
+const supportFaqs = [
+  {
+    question: "How do I secure my account?",
+    answer:
+      "Use a unique password, keep your recovery details current, review active sessions and never share verification codes.",
+  },
+  {
+    question: "Why are some features marked as drafts?",
+    answer:
+      "Some ATFUN tools currently save data on this device. Public publishing, payments and cross-device sync need connected production services.",
+  },
+  {
+    question: "How do I report harmful content?",
+    answer:
+      "Use the report option on the relevant profile, post or message where available. Include clear details and avoid sharing private information publicly.",
+  },
+  {
+    question: "How can I recover access?",
+    answer:
+      "Use the account recovery options shown on the sign-in screen. A local draft or device setting cannot replace the secure hosted account recovery service.",
+  },
+  {
+    question: "Where can I get payment help?",
+    answer:
+      "Never send PINs, passwords or one-time codes to anyone. Payment support and transaction verification must be handled through an official connected payment provider.",
+  },
+];
+
+function SupportCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_support_tickets_${userId}`;
+  const [requests, setRequests] = useState<SupportRequest[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [topic, setTopic] = useState("Account access");
+  const [priority, setPriority] = useState("Normal");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      setRequests(
+        Array.isArray(saved)
+          ? saved.filter(
+              (entry): entry is SupportRequest =>
+                Boolean(
+                  entry &&
+                    typeof entry === "object" &&
+                    typeof entry.id === "string" &&
+                    typeof entry.subject === "string" &&
+                    typeof entry.message === "string",
+                ),
+            )
+          : [],
+      );
+    } catch {
+      toast.error("Saved support requests could not be read on this device.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+
+  function saveRequests(next: SupportRequest[]) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next.slice(0, 50)));
+      setRequests(next.slice(0, 50));
+      return true;
+    } catch {
+      toast.error("Could not save your request on this device. Check available storage.");
+      return false;
+    }
+  }
+
+  function createRequest() {
+    const cleanSubject = subject.trim().slice(0, 90);
+    const cleanMessage = message.trim().slice(0, 1600);
+    if (!cleanSubject || !cleanMessage) {
+      toast.error("Add a short subject and describe what happened.");
+      return;
+    }
+    const request: SupportRequest = {
+      id: `LOCAL-${Date.now().toString(36).toUpperCase()}`,
+      topic,
+      priority,
+      subject: cleanSubject,
+      message: cleanMessage,
+      createdAt: Date.now(),
+    };
+    if (saveRequests([request, ...requests])) {
+      setSubject("");
+      setMessage("");
+      setTopic("Account access");
+      setPriority("Normal");
+      toast.success("Support request saved on this device.");
+    }
+  }
+
+  function deleteRequest(id: string) {
+    if (saveRequests(requests.filter((request) => request.id !== id))) {
+      toast.success("Saved request deleted.");
+    }
+  }
+
+  const field =
+    "mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const label = "block text-sm font-semibold text-foreground";
+
+  if (!loaded) {
+    return <section className="mx-auto w-full max-w-xl p-4">Loading Help Center…</section>;
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-5 p-4">
+      <div className="flex items-center gap-2">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <h1 className="text-xl font-extrabold">Customer Support &amp; Help Center</h1>
+      </div>
+
+      <p className="text-sm leading-6 text-muted-foreground">
+        Find guidance, prepare a support request and keep a record of issues.
+      </p>
+
+      <div className="rounded-xl border border-border border-l-4 border-l-primary bg-card p-4">
+        <h2 className="font-extrabold">ATFUN Help Desk</h2>
+        <p className="mt-1 text-sm leading-5 text-muted-foreground">
+          Protect your account: ATFUN support will never need your password, PIN or one-time
+          verification code.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="text-lg font-extrabold">Frequently asked questions</h2>
+        {supportFaqs.map((faq) => (
+          <details key={faq.question} className="rounded-xl border border-border bg-card p-4">
+            <summary className="cursor-pointer font-bold">{faq.question}</summary>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="text-lg font-extrabold">Create a support request</h2>
+        <label className={label} htmlFor="support-topic">What do you need help with?</label>
+        <select id="support-topic" className={field} value={topic} onChange={(event) => setTopic(event.target.value)}>
+          {[
+            "Account access",
+            "Safety or harassment",
+            "Privacy and security",
+            "Payments and billing",
+            "Marketplace or orders",
+            "Business or creator tools",
+            "Bug or technical problem",
+            "Other",
+          ].map((option) => <option key={option}>{option}</option>)}
+        </select>
+
+        <label className={label} htmlFor="support-priority">Priority</label>
+        <select id="support-priority" className={field} value={priority} onChange={(event) => setPriority(event.target.value)}>
+          <option>Normal</option>
+          <option>High</option>
+          <option>Urgent — account safety</option>
+        </select>
+
+        <label className={label} htmlFor="support-subject">Short subject</label>
+        <input
+          id="support-subject"
+          className={field}
+          maxLength={90}
+          placeholder="Summarise the issue"
+          value={subject}
+          onChange={(event) => setSubject(event.target.value)}
+        />
+
+        <label className={label} htmlFor="support-message">Describe what happened</label>
+        <textarea
+          id="support-message"
+          className={field}
+          rows={5}
+          maxLength={1600}
+          placeholder="Include steps to reproduce the issue. Do not include passwords, PINs or verification codes."
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+        />
+
+        <button
+          type="button"
+          onClick={createRequest}
+          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
+        >
+          Save support request
+        </button>
+        <p className="text-xs leading-5 text-muted-foreground">
+          Requests are saved locally as drafts on this device. They are not sent to a live support
+          team and do not receive a real ticket response yet.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="text-lg font-extrabold">Your saved requests ({requests.length})</h2>
+        {requests.length ? (
+          requests.map((request) => (
+            <article key={request.id} className="space-y-2 rounded-xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-bold">{request.subject}</h3>
+                <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-bold">
+                  {request.priority}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {request.topic} · {new Date(request.createdAt).toLocaleString()}
+              </p>
+              <p className="whitespace-pre-wrap break-words text-sm leading-6">{request.message}</p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">Local draft · {request.id}</span>
+                <button
+                  type="button"
+                  onClick={() => deleteRequest(request.id)}
+                  className="min-h-9 rounded-full border border-border px-3 text-xs font-bold"
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="text-sm text-muted-foreground">No saved support requests yet.</p>
+        )}
       </div>
     </section>
   );
