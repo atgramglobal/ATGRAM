@@ -2008,6 +2008,7 @@ function MenuFeature() {
   if (feature === "shopping") return <ShoppingCenter />;
   if (feature === "bible") return <BibleCenter />;
   if (feature === "events") return <EventsCenter />;
+  if (feature === "constitution") return <ConstitutionCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2038,6 +2039,66 @@ function MenuFeature() {
             {item.action}
           </Link>
         )}
+      </div>
+    </section>
+  );
+}
+
+
+function ConstitutionCenter() {
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <div className="flex items-center gap-2">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <h1 className="text-xl font-extrabold">Constitution</h1>
+      </div>
+
+      <p className="text-sm leading-6 text-muted-foreground">
+        The Constitution of Kenya is an important public legal document. Use the official Kenya
+        Law platform to read the current authoritative text, amendments and related legal
+        materials.
+      </p>
+
+      <div className="space-y-3 rounded-2xl border-2 border-ink bg-card p-5">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-muted text-3xl"
+          >
+            ⚖️
+          </span>
+          <div>
+            <h2 className="font-extrabold">Official Constitution of Kenya</h2>
+            <p className="text-xs text-muted-foreground">Kenya Law · National Council for Law Reporting</p>
+          </div>
+        </div>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Open the official legal resource to consult the Constitution and check for current
+          versions and amendments. An internet connection is required.
+        </p>
+        <a
+          href="https://new.kenyalaw.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-center font-bold text-primary-foreground"
+        >
+          Open Kenya Law ↗
+        </a>
+      </div>
+
+      <div className="rounded-xl border border-border bg-muted/40 p-4">
+        <h2 className="font-bold">Important information</h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          This ATFUN page is a reading shortcut, not a substitute for the official legal text or
+          professional legal advice. Always check the official source for the latest authoritative
+          version.
+        </p>
       </div>
     </section>
   );
