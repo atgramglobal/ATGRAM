@@ -170,3 +170,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added microphone recording controls to group chats using the browser's MediaRecorder API, with recording timer and stop control.
 - [x] Recorded audio is attached to a message using the same private storage and membership-checked attachment flow; supported WebM and MP4 recording formats.
 - [ ] Apply `0036_group_voice_notes.sql` after `0035_group_message_attachments.sql`; test microphone permission, recording and playback on Android and desktop. Build/lint and device verification remain pending.
+
+
+### Direct-message attachments — December 9, 2026
+- [x] Added one-to-one message attachments for photos, videos, audio and PDFs, with a 20 MB per-file limit.
+- [x] Attachment metadata is tied to the existing message and its sender/recipient; RLS restricts reads to conversation participants and inserts/deletes to the sender.
+- [x] Signed media URLs, realtime metadata refresh and cleanup on failed sends are included.
+- [ ] Apply `0037_direct_message_attachments.sql` after the group messaging migrations; verify two-account privacy and upload/download/delete behavior on Android and desktop. Build, lint and device verification remain pending.
