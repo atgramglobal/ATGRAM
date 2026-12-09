@@ -253,3 +253,7 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added owner-controlled insert/delete and authenticated post-visible read policies for attachment metadata; post deletion cascades attachment rows.
 - [x] Feed/Reels PostCard reads attachment metadata, creates signed media URLs, and provides next/previous carousel controls.
 - [ ] Apply migration `0033_post_media.sql` in the project's database migration process; verify RLS, cleanup, carousel and multi-account visibility. Build/lint/preview checks are pending.
+
+- [x] Multi-photo posts: native composer accepts up to 10 photos or one video; media paths are stored in the `post_media` table with owner-only insert/delete policies and post-visibility-based reads. Migration `0033_post_media.sql`.
+- [x] Persistent repost/undo: new `post_reposts` table, unique per-user/post key, RLS for own repost management, and repost controls on feed cards and immersive Reels. Migration `0034_post_reposts.sql`.
+- [ ] Apply migrations `0033`–`0034`, verify RLS and storage access, and complete build/lint/browser testing before treating these features as live.
