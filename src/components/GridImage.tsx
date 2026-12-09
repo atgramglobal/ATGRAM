@@ -5,7 +5,7 @@ export function GridImage({ path, text, background }: { path: string; text?: str
   const { data } = useMediaUrl(path);
   if (!path) return <TextPost text={text ?? ""} background={background} compact />;
   return (
-    <div className="aspect-square overflow-hidden rounded-lg bg-muted">
+    <div className="aspect-square w-full overflow-hidden bg-muted">
       {data && <img src={data} alt="" loading="lazy" className="h-full w-full object-cover transition-transform hover:scale-105" />}
     </div>
   );
