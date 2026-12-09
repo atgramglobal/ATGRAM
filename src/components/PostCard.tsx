@@ -1084,7 +1084,53 @@ function Comments({
   const [sort, setSort] = useState<"newest" | "oldest" | "top">("newest");
   const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
   const [collapsedReplies, setCollapsedReplies] = useState<string[]>([]);
+  const [mentionTerm, setMentionTerm] = useState<string | null>(null);
+  const [mentionMatches, setMentionMatches] = useState<
+    { id: string; username: string; display_name: string | null }[]
+  >([]);
   const isOwner = meId === postOwnerId;
+
+  useEffect(() => {
+    if (mentionTerm === null || mentionTerm.length > 20) {
+      setMentionMatches([]);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, username, display_name")
+        .ilike("username", `${mentionTerm}%`)
+        .neq("id", meId)
+        .order("username")
+        .limit(6);
+      if (!active) return;
+      setMentionMatches(error ? [] : (data ?? []));
+    }, 180);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [mentionTerm, meId]);
+
+  function updateCommentBody(value: string) {
+    const next = value.slice(0, 5000);
+    setBody(next);
+    const match = next.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
+    setMentionTerm(match ? match[1] : null);
+  }
+
+  function insertCommentMention(username: string) {
+    setBody((current) =>
+      current.replace(
+        /(?:^|\\s)@[a-zA-Z0-9_]{0,20}$/,
+        (token) =>
+          `${token.startsWith(" ") ? " " : token.startsWith("\\n") ? "\\n" : ""}@${username} `,
+      ),
+    );
+    setMentionTerm(null);
+    setMentionMatches([]);
+  }
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["comments", postId],
@@ -1471,6 +1517,29 @@ function Comments({
             ))}
           </div>
         )}
+        {mentionMatches.length > 0 && mentionTerm !== null && !editingComment && (
+          <div
+            role="listbox"
+            aria-label="Mention suggestions"
+            className="mb-2 max-h-36 overflow-y-auto rounded-xl border border-emerald-300/40 bg-[#0b5a43] p-1 shadow-lg"
+          >
+            {mentionMatches.map((person) => (
+              <button
+                key={person.id}
+                type="button"
+                role="option"
+                aria-selected="false"
+                onClick={() => insertCommentMention(person.username)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-emerald-50 hover:bg-emerald-800"
+              >
+                <span className="font-bold">@{person.username}</span>
+                {person.display_name && (
+                  <span className="truncate text-xs text-emerald-200">{person.display_name}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -1483,7 +1552,7 @@ function Comments({
         >
           <textarea
             value={body}
-            onChange={(event) => setBody(event.target.value.slice(0, 5000))}
+            onChange={(event) => updateCommentBody(event.target.value)}
             placeholder={
               editingComment
                 ? "Edit your comment…"
