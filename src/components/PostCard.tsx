@@ -918,6 +918,7 @@ export function PostCard({
           post={post}
           meId={meId}
           mediaUrls={mediaItems}
+          isReel={immersive}
         />
       </div>
       <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
@@ -1121,7 +1122,7 @@ function PostShareDialog({
     };
   }, [open, post.id, mediaUrls]);
 
-  const title = `Post by @${post.profiles?.username ?? "member"} — ATFUN`;
+  const title = `${isReel ? "Reel" : "Post"} by @${post.profiles?.username ?? "member"} — ATFUN`;
   const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : ""]
     .filter(Boolean)
     .join("\n");
