@@ -174,7 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI"><Bot className="h-6 w-6" /><span>ATFUN AI</span></Link>
         <Link to="/notifications" className={bottomCls} activeProps={bottomActive} aria-label="Notifications"><NotificationBell userId={userId} /><span>Notifications</span></Link>
         {me && <Link to="/u/$username" params={{ username: me.username }} className={bottomCls} activeProps={bottomActive} aria-label="Profile"><UserAvatar profile={me} size={23} /><span>Profile</span></Link>}
-      </nav>
+      </nav>}
     </div>
   );
 }
