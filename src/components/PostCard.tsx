@@ -95,6 +95,34 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     setEditMentionMatches([]);
   }
 
+  const { data: repostRow } = useQuery({
+    queryKey: ["post-repost", meId, post.id],
+    enabled: !!meId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("post_reposts").select("post_id").eq("user_id", meId).eq("post_id", post.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const [repostOverride, setRepostOverride] = useState<boolean | null>(null);
+  const isReposted = repostOverride ?? !!repostRow;
+  async function toggleRepost() {
+    const next = !isReposted;
+    setRepostOverride(next);
+    const result = next
+      ? await supabase.from("post_reposts").insert({ user_id: meId, post_id: post.id })
+      : await supabase.from("post_reposts").delete().eq("user_id", meId).eq("post_id", post.id);
+    if (result.error) {
+      setRepostOverride(null);
+      toast.error(result.error.message);
+      return;
+    }
+    setRepostOverride(null);
+    await qc.invalidateQueries({ queryKey: ["post-repost", meId, post.id] });
+    await qc.invalidateQueries({ queryKey: ["post-reposts", post.id] });
+    toast.success(next ? "Post reposted" : "Repost removed");
+  }
+
   const { data: savedRow } = useQuery({
     queryKey: ["saved-post", meId, post.id],
     enabled: !!meId,
@@ -224,7 +252,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           <button type="button" onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike Reel" : "Like Reel"} className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Heart className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")} /><span className="text-[8px] font-bold leading-none">{likeCount}</span></button>
           <div className="flex min-w-0 flex-col items-center justify-center gap-0.5" aria-label="Views"><Eye className="h-5 w-5" /><span className="text-[8px] font-bold leading-none">0</span></div>
           <button type="button" onClick={() => setShowComments((value) => !value)} aria-label="Comments" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><MessageCircle className="h-5 w-5" /><span className="text-[8px] font-bold leading-none">{commentCount}</span></button>
-          <button type="button" onClick={() => toast.info("Repost publishing is being added to ATFUN.")} aria-label="Repost" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Repeat2 className="h-5 w-5" /><span className="text-[8px] font-black leading-none">Repost</span></button>
+          <button type="button" onClick={() => void toggleRepost()} aria-label="Repost" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} /><span className="text-[8px] font-black leading-none">{isReposted ? "Reposted" : "Repost"}</span></button>
           <button type="button" onClick={onShare} aria-label="Share Reel" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Share2 className="h-5 w-5" /><span className="text-[8px] font-black leading-none">Share</span></button>
           <button type="button" onClick={toggleSaved} aria-label={isSaved ? "Remove saved Reel" : "Save Reel"} aria-pressed={isSaved} className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} /><span className="text-[8px] font-black leading-none">Save</span></button>
           <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
@@ -261,6 +289,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
           <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
             <Share2 className="h-6 w-6 text-white" />
           </button>
+          <button onClick={() => void toggleRepost()} aria-label={isReposted ? "Remove repost" : "Repost"} aria-pressed={isReposted} className="transition-transform active:scale-110 text-white"><Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} /></button>
           {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
             <Download className="h-6 w-6 text-white" />
           </button>}
