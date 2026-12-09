@@ -42,7 +42,14 @@ function ReelsPage() {
   const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
   const reelsPosts = (data ?? []).filter((post) => !blocked?.has(post.user_id) && !muted?.has(post.user_id));
   const searched = reelsPosts.filter((post) => !search.trim() || `${post.profiles?.username ?? ""} ${post.caption ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const ordered = [...searched].filter((post) => feedMode !== "following" || followingIds.includes(post.user_id)).sort((a, b) => feedMode === "popular" ? b.likes.length - a.likes.length || b.created_at.localeCompare(a.created_at) : b.created_at.localeCompare(a.created_at));
+  const ordered = [...searched].filter((post) => feedMode !== "following" || post.user_id === userId || followingIds.includes(post.user_id)).sort((a, b) => {
+    if (feedMode === "popular") return b.likes.length - a.likes.length || b.created_at.localeCompare(a.created_at);
+    if (feedMode === "for-you") {
+      const score = (post: PostRow) => post.likes.length * 3 + post.comments.reduce((sum, item) => sum + item.count, 0) * 2 + Math.max(0, 48 - (Date.now() - new Date(post.created_at).getTime()) / 3_600_000);
+      return score(b) - score(a) || b.created_at.localeCompare(a.created_at);
+    }
+    return b.created_at.localeCompare(a.created_at);
+  });
   useEffect(() => {
     if (!autoScroll) return;
     const timer = window.setInterval(() => {
@@ -64,7 +71,7 @@ function ReelsPage() {
     </header>
     {searchOpen && <div className="shrink-0 border-b-2 border-[#1d4776] bg-[#0b2d59] px-3 py-2"><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search creators or captions" className="h-10 w-full rounded-xl border border-white/30 bg-white px-3 text-sm text-[#10213b] outline-none" /></div>}
     <nav aria-label="Reels feed" className="z-10 flex shrink-0 items-center justify-around gap-1 border-b border-white/15 bg-[#071b33] px-1 py-1.5">{([{ id: "for-you", label: "For You" }, { id: "following", label: "Following" }, { id: "popular", label: "Popular" }, { id: "latest", label: "Latest" }] as const).map((tab) => <button key={tab.id} type="button" onClick={() => { setFeedMode(tab.id); if (scroller.current) scroller.current.scrollTop = 0; }} aria-pressed={feedMode === tab.id} className={`min-w-0 flex-1 rounded-full px-2 py-2 text-[11px] font-extrabold transition-colors ${feedMode === tab.id ? "bg-white text-[#071b33]" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>{tab.label}</button>)}</nav>
-    {isError || blocksError || mutesError ? <div role="alert" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-center"><p>Reels couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div> : isLoading || followingLoading || blocksLoading || mutesLoading ? <div className="flex min-h-0 flex-1 items-center justify-center"><LoadingFeedback retry={retry} /></div> : ordered.length === 0 ? <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-center"><div><h2 className="text-xl font-extrabold">No Reels yet</h2><p className="mt-2 text-sm text-white/70">Share a photo, video or text post to start the Reels feed.</p><Button asChild variant="pop" className="mt-4"><Link to="/new">Create a post</Link></Button></div></div> : (
+    {isError || followingError || blocksError || mutesError ? <div role="alert" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-center"><p>Reels couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div> : isLoading || followingLoading || blocksLoading || mutesLoading ? <div className="flex min-h-0 flex-1 items-center justify-center"><LoadingFeedback retry={retry} /></div> : ordered.length === 0 ? <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-center"><div><h2 className="text-xl font-extrabold">No Reels yet</h2><p className="mt-2 text-sm text-white/70">Share a photo, video or text post to start the Reels feed.</p><Button asChild variant="pop" className="mt-4"><Link to="/new">Create a post</Link></Button></div></div> : (
       <div ref={scroller} className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none]">
         {ordered.map((post) => <section key={post.id} className="h-full min-h-full snap-start snap-always overflow-hidden"><PostCard post={post} meId={userId} immersive /></section>)}
       </div>
