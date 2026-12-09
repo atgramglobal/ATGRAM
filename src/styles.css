@@ -333,3 +333,13 @@
   88% { opacity: .9; }
   100% { transform: translate3d(-12px, 112vh, 0) rotate(-340deg) scale(1.1); opacity: 0; }
 }
+
+
+/* Profile typography stays at normal width and uses the standard app sans font. */
+.atfun-profile,
+.atfun-profile :where(h1, h2, h3, .font-display) {
+  font-family: var(--font-sans) !important;
+  font-stretch: normal;
+  letter-spacing: normal;
+  font-kerning: normal;
+}
