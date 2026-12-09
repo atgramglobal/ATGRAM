@@ -17,6 +17,18 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("registers every public destination", () => {
+    const router = createTestRouter();
+    const destinations = ["/", "/auth", "/guidelines", "/privacy", "/reset-password", "/share/test-share-id"];
+
+    for (const destination of destinations) {
+      const matches = router.matchRoutes(destination);
+      expect(matches.at(-1)?.routeId, `Expected ${destination} to be registered`).not.toBe(
+        rootRouteId,
+      );
+    }
+  });
+
   it("registers every authenticated navigation destination", () => {
     const router = createTestRouter();
     const destinations = [
@@ -40,6 +52,7 @@ describe("App routing", () => {
       "/hidden",
       "/chat/test-user-id",
       "/u/test-user",
+      "/ai/test-thread-id",
     ];
 
     for (const destination of destinations) {
