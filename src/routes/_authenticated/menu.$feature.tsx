@@ -87,6 +87,7 @@ const features: Record<
     description: "World information, population and economic statistics.",
   },
   weather: { title: "WEATHER FORECAST", description: "Current conditions and worldwide weather forecasts." },
+  "service-center": { title: "SERVICE CENTER", description: "Organise service-provider contacts and local service information." },
   offline: {
     title: "ATFUN Offline Center",
     description:
@@ -4196,6 +4197,65 @@ function WeatherForecastCenter() {
 }
 
 
+
+type ServiceEntry = { id: string; name: string; category: string; area: string; phone: string; website: string; details: string; saved: boolean; createdAt: number };
+const serviceCategories = ["All services","Repairs & maintenance","Health & wellness","Transport","Education & training","Home & cleaning","Professional services","Technology","Other"];
+function ServiceCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_service_center_v1_" + userId;
+  const [entries, setEntries] = useState<ServiceEntry[]>([]);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All services");
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState("");
+  const [entryCategory, setEntryCategory] = useState("Repairs & maintenance");
+  const [area, setArea] = useState("");
+  const [phone, setPhone] = useState("");
+  const [website, setWebsite] = useState("");
+  const [details, setDetails] = useState("");
+  const [savedOnly, setSavedOnly] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(raw)) setEntries(raw.filter((x): x is ServiceEntry => x && typeof x.id === "string" && typeof x.name === "string"));
+    } catch { toast.error("Your saved service contacts could not be loaded."); }
+  }, [storageKey]);
+  const persist = (next: ServiceEntry[]) => {
+    try { window.localStorage.setItem(storageKey, JSON.stringify(next)); setEntries(next); return true; }
+    catch { toast.error("Device storage is full. Remove old contacts and try again."); return false; }
+  };
+  const visible = entries.filter((item) => {
+    const haystack = [item.name,item.category,item.area,item.details].join(" ").toLowerCase();
+    return (category === "All services" || item.category === category) && (!savedOnly || item.saved) && haystack.includes(query.trim().toLowerCase());
+  }).sort((a,b) => Number(b.saved)-Number(a.saved) || b.createdAt-a.createdAt);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleanName=name.trim(), cleanArea=area.trim(), cleanPhone=phone.trim(), cleanWebsite=website.trim(), cleanDetails=details.trim();
+    if (cleanName.length < 2 || cleanArea.length < 2) { toast.error("Enter a provider name and location."); return; }
+    if (cleanPhone.length > 40 || cleanWebsite.length > 240 || cleanDetails.length > 1000) { toast.error("One of the fields is too long."); return; }
+    let safeWebsite="";
+    if(cleanWebsite){try{const u=new URL(cleanWebsite);if(!["https:","http:"].includes(u.protocol))throw new Error();safeWebsite=u.href;}catch{toast.error("Enter a valid http or https website link.");return;}}
+    const next=[{id:crypto.randomUUID(),name:cleanName,category:entryCategory,area:cleanArea,phone:cleanPhone,website:safeWebsite,details:cleanDetails,saved:false,createdAt:Date.now()},...entries].slice(0,150);
+    if(persist(next)){setName("");setArea("");setPhone("");setWebsite("");setDetails("");setShowForm(false);toast.success("Service contact saved on this device.");}
+  };
+  const toggleSaved=(id:string)=>persist(entries.map((x)=>x.id===id?{...x,saved:!x.saved}:x));
+  const remove=(id:string)=>{if(window.confirm("Delete this saved service contact?"))persist(entries.filter((x)=>x.id!==id));};
+  const exportList=()=>{const rows=[["Provider","Category","Area","Phone","Website","Details"],...entries.map(x=>[x.name,x.category,x.area,x.phone,x.website,x.details])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="atfun-service-contacts.csv";a.click();URL.revokeObjectURL(url);};
+  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <div className="rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-600 p-5 text-white shadow-lg">
+      <div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🧰</span><h1 className="text-xl font-black">ATFUN SERVICE CENTER</h1></div>
+      <p className="mt-2 text-sm text-indigo-100">Keep useful service-provider contacts, organise them by category and find them quickly.</p>
+      <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={()=>setShowForm((v)=>!v)} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-indigo-950">{showForm?"Close form":"+ Add service contact"}</button><button type="button" onClick={()=>setSavedOnly((v)=>!v)} className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold">{savedOnly?"Show all contacts":"★ Saved contacts"}</button><button type="button" onClick={exportList} disabled={!entries.length} className="rounded-full border border-white/60 px-4 py-2 text-sm font-bold disabled:opacity-40">Export CSV</button></div>
+    </div>
+    {showForm&&<form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Save a service provider</h2><p className="text-xs text-muted-foreground">These details are private to your account on this device. Saving a provider does not verify or publish them.</p><label className="block text-sm font-semibold">Provider or company name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} required className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Name of provider"/></label><label className="block text-sm font-semibold">Service category<select value={entryCategory} onChange={e=>setEntryCategory(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3">{serviceCategories.slice(1).map(x=><option key={x}>{x}</option>)}</select></label><label className="block text-sm font-semibold">Town / area<input value={area} onChange={e=>setArea(e.target.value)} maxLength={100} required className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="e.g. Kisumu, Kenya"/></label><label className="block text-sm font-semibold">Phone or contact (optional)<input value={phone} onChange={e=>setPhone(e.target.value)} maxLength={40} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Phone number or public contact"/></label><label className="block text-sm font-semibold">Website (optional)<input value={website} onChange={e=>setWebsite(e.target.value)} maxLength={240} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="https://…"/></label><label className="block text-sm font-semibold">Notes (optional)<textarea value={details} onChange={e=>setDetails(e.target.value)} maxLength={1000} rows={3} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="Services offered, opening times, your experience…"/></label><button className="w-full rounded-xl bg-primary p-3 font-bold text-primary-foreground">Save contact</button></form>}
+    <div className="flex flex-wrap gap-2"><input aria-label="Search service contacts" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search provider, service or area…" className="min-w-0 flex-1 rounded-xl border border-border bg-background p-3 text-sm"/><select aria-label="Filter by category" value={category} onChange={e=>setCategory(e.target.value)} className="max-w-full rounded-xl border border-border bg-background p-3 text-sm">{serviceCategories.map(x=><option key={x}>{x}</option>)}</select></div>
+    <div className="flex items-center justify-between"><h2 className="font-extrabold">{savedOnly?"Saved contacts":"Your service contacts"}</h2><span className="text-xs text-muted-foreground">{visible.length} shown · {entries.length} total</span></div>
+    {visible.length?visible.map(item=><article key={item.id} className="space-y-2 rounded-2xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-extrabold">{item.name}</h3><p className="text-xs text-muted-foreground">{item.category} · {item.area}</p></div><button type="button" onClick={()=>toggleSaved(item.id)} aria-label={item.saved?"Remove from saved":"Save contact"} className="shrink-0 rounded-full border border-border px-3 py-1 font-bold">{item.saved?"★":"☆"}</button></div>{item.details&&<p className="whitespace-pre-wrap text-sm">{item.details}</p>}<div className="flex flex-wrap gap-2 text-sm">{item.phone&&<a className="rounded-full border border-border px-3 py-2 font-semibold" href={"tel:"+item.phone}>Call: {item.phone}</a>}{item.website&&<a className="rounded-full border border-border px-3 py-2 font-semibold underline" href={item.website} target="_blank" rel="noreferrer">Website ↗</a>}<button type="button" onClick={()=>remove(item.id)} className="rounded-full border border-destructive/40 px-3 py-2 font-semibold text-destructive">Delete</button></div><p className="text-[11px] text-muted-foreground">Personal contact · not verified by ATFUN</p></article>):<div className="rounded-2xl border border-dashed border-border p-7 text-center"><span className="text-4xl">📍</span><p className="mt-2 font-bold">No matching service contacts</p><p className="mt-1 text-sm text-muted-foreground">Add a provider you trust, then use search and categories to organise your list.</p></div>}
+    <div className="rounded-xl border border-border bg-muted/40 p-4 text-xs leading-5 text-muted-foreground"><b className="text-foreground">Provider verification and free-data partnerships</b><p className="mt-1">ATFUN does not currently verify providers, operate a public service directory, publish service announcements, or provide sponsored/free data. Check business identity, prices and service terms independently before paying or sharing personal information. Operator-sponsored data requires formal telecom agreements.</p></div>
+  </section>;
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -4229,6 +4289,7 @@ function MenuFeature() {
   if (feature === "verified") return <VerifiedBadgeCenter />;
   if (feature === "world-data") return <WorldDataCenter />;
   if (feature === "weather") return <WeatherForecastCenter />;
+  if (feature === "service-center") return <ServiceCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
