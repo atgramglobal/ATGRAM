@@ -1,6 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ImagePlus, MessageCircle, Mic, Plus, Radio, Send, Square, Trash2, Users, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ImagePlus,
+  MessageCircle,
+  Mic,
+  Plus,
+  Radio,
+  Send,
+  Square,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
@@ -232,12 +244,19 @@ function PublicChannels() {
           throw new Error("Choose a JPG, PNG, WebP, GIF photo or audio recording.");
         }
         if (media.size > 20 * 1024 * 1024) throw new Error("Media must be 20 MB or smaller.");
-        const extension = media.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) || (media.type.startsWith("audio/") ? "webm" : "jpg");
+        const extension =
+          media.name
+            .split(".")
+            .pop()
+            ?.replace(/[^a-zA-Z0-9]/g, "")
+            .slice(0, 8) || (media.type.startsWith("audio/") ? "webm" : "jpg");
         uploadedPath = `${userId}/channels/${activeChannel.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, media, {
-          contentType: media.type,
-          upsert: false,
-        });
+        const { error: uploadError } = await supabase.storage
+          .from("media")
+          .upload(uploadedPath, media, {
+            contentType: media.type,
+            upsert: false,
+          });
         if (uploadError) throw uploadError;
       }
       const { error } = await supabase.from("channel_posts").insert({
@@ -275,7 +294,9 @@ function PublicChannels() {
       const instance = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
       recorder.current = instance;
       const chunks: BlobPart[] = [];
-      instance.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      instance.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
       instance.onstop = () => {
         const type = instance.mimeType || "audio/webm";
         const blob = new Blob(chunks, { type });
@@ -305,11 +326,14 @@ function PublicChannels() {
     if (recorder.current?.state === "recording") recorder.current.stop();
   }
 
-  useEffect(() => () => {
-    if (recordingTimer.current) clearInterval(recordingTimer.current);
-    recorder.current?.stream.getTracks().forEach((track) => track.stop());
-    recordingStream.current?.getTracks().forEach((track) => track.stop());
-  }, []);
+  useEffect(
+    () => () => {
+      if (recordingTimer.current) clearInterval(recordingTimer.current);
+      recorder.current?.stream.getTracks().forEach((track) => track.stop());
+      recordingStream.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
 
   async function deleteBroadcast(post: ChannelPost) {
     if (!activeChannel || activeChannel.owner_id !== userId) return;
@@ -434,24 +458,56 @@ function PublicChannels() {
                   className="hidden"
                   onChange={(event) => setBroadcastMedia(event.target.files?.[0] ?? null)}
                 />
-                <Button type="button" variant="outline" size="sm" disabled={busy || recording} onClick={() => broadcastInput.current?.click()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || recording}
+                  onClick={() => broadcastInput.current?.click()}
+                >
                   <ImagePlus className="mr-1 h-4 w-4" /> Photo
                 </Button>
-                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => recording ? stopBroadcastRecording() : void startBroadcastRecording()}>
-                  {recording ? <Square className="mr-1 h-4 w-4" /> : <Mic className="mr-1 h-4 w-4" />}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() =>
+                    recording ? stopBroadcastRecording() : void startBroadcastRecording()
+                  }
+                >
+                  {recording ? (
+                    <Square className="mr-1 h-4 w-4" />
+                  ) : (
+                    <Mic className="mr-1 h-4 w-4" />
+                  )}
                   {recording ? `Stop ${recordingSeconds}s` : "Voice"}
                 </Button>
                 {broadcastMedia && (
-                  <Button type="button" variant="ghost" size="icon" aria-label="Remove selected media" onClick={() => { setBroadcastMedia(null); if (broadcastInput.current) broadcastInput.current.value = ""; }}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Remove selected media"
+                    onClick={() => {
+                      setBroadcastMedia(null);
+                      if (broadcastInput.current) broadcastInput.current.value = "";
+                    }}
+                  >
                     <X className="h-4 w-4" />
                   </Button>
                 )}
               </div>
-              <Button type="submit" disabled={busy || recording || (!broadcast.trim() && !broadcastMedia)}>
+              <Button
+                type="submit"
+                disabled={busy || recording || (!broadcast.trim() && !broadcastMedia)}
+              >
                 <Send className="mr-2 h-4 w-4" /> {busy ? "Publishing…" : "Publish"}
               </Button>
             </div>
-            {broadcastMedia && <p className="text-xs text-muted-foreground">Attached: {broadcastMedia.name}</p>}
+            {broadcastMedia && (
+              <p className="text-xs text-muted-foreground">Attached: {broadcastMedia.name}</p>
+            )}
           </form>
         )}
 
@@ -494,9 +550,19 @@ function PublicChannels() {
                     )}
                   </div>
                 </div>
-                {post.body && <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>}
-                {post.media_url && post.media_type === "image" && <img src={post.media_url} alt="Channel broadcast" className="max-h-[560px] w-full rounded-xl object-contain" />}
-                {post.media_url && post.media_type === "audio" && <audio controls preload="metadata" src={post.media_url} className="w-full" />}
+                {post.body && (
+                  <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+                )}
+                {post.media_url && post.media_type === "image" && (
+                  <img
+                    src={post.media_url}
+                    alt="Channel broadcast"
+                    className="max-h-[560px] w-full rounded-xl object-contain"
+                  />
+                )}
+                {post.media_url && post.media_type === "audio" && (
+                  <audio controls preload="metadata" src={post.media_url} className="w-full" />
+                )}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <MessageCircle className="h-4 w-4" /> {postComments.length} comments
                 </div>
