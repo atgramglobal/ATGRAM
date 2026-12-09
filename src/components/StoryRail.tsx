@@ -42,32 +42,48 @@ type Story = {
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
 function StoryItem({ story, count, onOpen }: { story: Story; count: number; onOpen: () => void }) {
+  const { data: media } = useMediaUrl(story.media_path);
+  const label = story.profiles?.display_name || story.profiles?.username || "member";
+
   return (
     <button
+      type="button"
       onClick={onOpen}
-      className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center"
-      aria-label={`View ${count} stories by @${story.profiles?.username ?? "member"}`}
+      className="flex w-[72px] shrink-0 flex-col items-center gap-1 text-center"
+      aria-label={`View ${count} stories by ${label}`}
     >
-      <span className="rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-yellow-300 p-[3px]">
-        <span className="block rounded-full bg-background p-[2px]">
-          <UserAvatar
-            profile={
-              story.profiles ?? {
-                id: story.user_id,
-                username: "member",
-                display_name: null,
-                bio: null,
-                avatar_url: null,
-              }
-            }
-            size={52}
-          />
+      <span className="block h-[68px] w-[68px] rounded-full bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600 p-[3px]">
+        <span className="relative block h-full w-full overflow-hidden rounded-full bg-background p-[2px]">
+          {media ? (
+            story.media_type === "video" ? (
+              <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-900">
+                <video
+                  src={media}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className="h-full w-full rounded-full object-cover"
+                  aria-hidden="true"
+                />
+                <Play className="absolute inset-0 m-auto h-5 w-5 fill-white text-white drop-shadow" />
+              </span>
+            ) : (
+              <img
+                src={media}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full rounded-full object-cover"
+              />
+            )
+          ) : (
+            <span className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-sky-500 text-white">
+              <Camera className="h-6 w-6" />
+            </span>
+          )}
         </span>
       </span>
-      <span className="w-full truncate text-[11px] font-semibold">
-        {story.profiles?.username ?? "member"}
-        {count > 1 ? ` · ${count}` : ""}
-      </span>
+      <span className="w-full truncate text-[11px] font-medium leading-[15px]">{label}</span>
     </button>
   );
 }
@@ -791,7 +807,14 @@ export function StoryRail({ userId }: { userId: string }) {
     },
     refetchInterval: 60_000,
   });
-  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values());
+  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values()).sort(
+    (a, b) =>
+      a.user_id === userId
+        ? -1
+        : b.user_id === userId
+          ? 1
+          : new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
   async function addStory(file: File) {
     if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
       toast.error("Choose an image or video.");
@@ -839,30 +862,23 @@ export function StoryRail({ userId }: { userId: string }) {
     }
   }
   return (
-    <section aria-label="Stories" className="mb-5">
-      <div className="mb-2 flex items-center gap-2">
-        <input
-          value={caption}
-          onChange={(e) => setCaption(e.target.value.slice(0, 500))}
-          placeholder="Add a story caption (optional)"
-          aria-label="Story caption"
-          maxLength={500}
-          className="min-w-0 flex-1 rounded-full border bg-card px-3 py-2 text-xs"
-        />
-      </div>
-      <div className="flex items-center gap-3 overflow-x-auto pb-2">
+    <section aria-label="Stories" className="mb-3">
+      <div className="flex items-start gap-[14px] overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
+          type="button"
           onClick={() => input.current?.click()}
           disabled={uploading}
-          className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
-          aria-label="Add a story"
+          className="flex w-[72px] shrink-0 flex-col items-center gap-1 text-center"
+          aria-label="Create story"
         >
-          <span className="relative flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-primary bg-accent">
-            <Camera className="h-6 w-6" />
-            <Plus className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+          <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-border bg-card">
+            <Plus className="h-7 w-7 text-[#1877f2]" />
+            <span className="absolute bottom-0 right-0 flex h-[25px] w-[25px] items-center justify-center rounded-full border-2 border-background bg-[#1877f2] text-lg font-bold leading-none text-white">
+              +
+            </span>
           </span>
-          <span className="text-[11px] font-semibold">
-            {uploading ? "Uploading…" : "Your story"}
+          <span className="w-full truncate text-[11px] font-medium leading-[15px]">
+            {uploading ? "Uploading…" : "Create story"}
           </span>
         </button>
         <input
@@ -877,29 +893,19 @@ export function StoryRail({ userId }: { userId: string }) {
             if (file) void addStory(file);
           }}
         />
-        {owners
-          .filter((s) => s.user_id !== userId)
-          .map((s) => (
-            <StoryItem
-              key={s.user_id}
-              story={s}
-              count={stories.filter((x) => x.user_id === s.user_id).length}
-              onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))}
-            />
-          ))}
-        {owners
-          .filter((s) => s.user_id === userId)
-          .map((s) => (
-            <StoryItem
-              key={s.user_id}
-              story={s}
-              count={stories.filter((x) => x.user_id === s.user_id).length}
-              onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))}
-            />
-          ))}
+        {owners.map((story) => (
+          <StoryItem
+            key={story.user_id}
+            story={story}
+            count={stories.filter((item) => item.user_id === story.user_id).length}
+            onOpen={() =>
+              setSelectedIndex(stories.findIndex((item) => item.user_id === story.user_id))
+            }
+          />
+        ))}
         {!isLoading && !isError && stories.length === 0 && (
-          <p className="self-center text-xs text-muted-foreground">
-            Share a photo or video that disappears after 24 hours.
+          <p role="status" className="self-center text-xs text-muted-foreground">
+            No stories yet.
           </p>
         )}
         {isLoading && (
