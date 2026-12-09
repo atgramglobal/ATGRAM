@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img
               src={logo}
               alt="ATFUN"
-              className="h-[34px] w-[34px] shrink-0 rounded-full object-contain"
+              className="atfun-logo-badge h-[34px] w-[34px] shrink-0 rounded-full object-contain"
               width={34}
               height={34}
             />
