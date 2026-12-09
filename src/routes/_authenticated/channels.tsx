@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, MessageCircle, Plus, Radio, Send, Users } from "lucide-react";
+import { ArrowLeft, MessageCircle, Plus, Radio, Send, Trash2, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
@@ -216,6 +216,22 @@ function PublicChannels() {
     toast.success("Broadcast published.");
   }
 
+  async function deleteBroadcast(post: ChannelPost) {
+    if (!activeChannel || activeChannel.owner_id !== userId) return;
+    if (!window.confirm("Delete this channel broadcast?")) return;
+    const { error } = await supabase
+      .from("channel_posts")
+      .delete()
+      .eq("id", post.id)
+      .eq("channel_id", activeChannel.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannel.id] });
+    toast.success("Broadcast deleted.");
+  }
+
   async function publishComment(event: React.FormEvent<HTMLFormElement>, postId: string) {
     event.preventDefault();
     const body = (commentDrafts[postId] ?? "").trim();
@@ -341,9 +357,22 @@ function PublicChannels() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-bold">@{activeChannel.handle}</span>
-                  <time className="text-xs text-muted-foreground">
-                    {new Date(post.created_at).toLocaleString()}
-                  </time>
+                  <div className="flex items-center gap-2">
+                    <time className="text-xs text-muted-foreground">
+                      {new Date(post.created_at).toLocaleString()}
+                    </time>
+                    {activeChannel.owner_id === userId && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Delete broadcast"
+                        onClick={() => void deleteBroadcast(post)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
