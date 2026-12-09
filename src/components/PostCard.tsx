@@ -1140,8 +1140,13 @@ function PostShareDialog({
   async function copyLink() {
     try {
       const url = getShareUrl();
-      await navigator.clipboard.writeText([caption, url].filter(Boolean).join("\n\n"));
-      toast.success("Post link and caption copied.");
+      const text = [caption, url].filter(Boolean).join("\n\n");
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast.success("Post link and caption copied.");
+      } else {
+        window.prompt("Copy this ATFUN post link:", text);
+      }
     } catch (error) {
       toast.error((error as Error).message || "Could not copy this post link.");
     }
