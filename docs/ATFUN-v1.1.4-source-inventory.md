@@ -245,3 +245,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added a simple engagement/recency score for For You, like-count ranking for Popular, and newest-first Latest ordering.
 - [x] Added video tap-to-pause/resume with a visible playback affordance; double-tap like and FULL SCREEN/FIT SCREEN remain available.
 - [ ] Validate private-profile visibility, blocked/muted filtering, ranking, playback and vertical snap behaviour with multiple accounts in Lovable preview. No workflow run has yet verified these commits.
+
+
+## Multi-photo publishing batch — December 9, 2026
+- [x] New-post composer accepts up to 10 photos in one post or one supported video; video selections cannot be mixed with other media.
+- [x] Multi-photo uploads are stored in the authenticated user's existing private media bucket and linked to the post through `post_media`.
+- [x] Added owner-controlled insert/delete and authenticated post-visible read policies for attachment metadata; post deletion cascades attachment rows.
+- [x] Feed/Reels PostCard reads attachment metadata, creates signed media URLs, and provides next/previous carousel controls.
+- [ ] Apply migration `0033_post_media.sql` in the project's database migration process; verify RLS, cleanup, carousel and multi-account visibility. Build/lint/preview checks are pending.
