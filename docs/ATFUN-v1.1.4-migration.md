@@ -256,3 +256,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Removed the desktop-only sidebar and generic destination header so the same shared navigation remains consistent across screen sizes.
 - [ ] Compare each individual page body against the supplied prototype and correct remaining differences in its layout, spacing, colors, typography and controls without replacing the original design.
 - [ ] Verify the updated shell and every destination in the Lovable preview on Android and desktop; CI verifies compilation and route matching, not visual rendering on the user's device.
+
+### Home and Stories visual-parity pass — December 9, 2026
+- [x] Reworked the Home Stories rail to use the prototype's compact circular story previews, media thumbnails, centered blue create-story control, and account labels; the signed-in user's existing story is shown first.
+- [x] Moved suggested-account cards from directly under Stories into the feed after every five posts, matching the prototype's recommendation placement.
+- [x] Added Home feed search, All/Following/Videos/Photos/Text filters, and Latest/Popular sorting using the currently loaded feed posts.
+- [ ] Verify story thumbnail signed URLs, video previews, create-story upload, filter accuracy across paginated posts, and the exact mobile spacing in the Lovable Android preview. The feed search currently filters posts already loaded by pagination; it does not search the entire database.
+- [ ] Confirm the latest production build, automated tests, formatting and lint in GitHub Actions.
