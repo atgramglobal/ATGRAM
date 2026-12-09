@@ -44,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return labels[pathname] ?? (pathname.split("/").filter(Boolean).pop()?.replace(/[-_]/g, " ").replace(/\b\w/g, (s) => s.toUpperCase()) || "ATFUN");
   })();
   const isHome = pathname === "/feed" || pathname === "/";
+  const isReels = pathname === "/reels";
   const isChatsDestination =
     pathname === "/inbox" || pathname.startsWith("/chat/") ||
     pathname === "/groups" || pathname.startsWith("/group-chat/") ||
@@ -97,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut} className={`${navCls} h-auto justify-start`}><LogOut className="h-5 w-5" /> Sign out</Button>
       </aside>
 
-      <header className={`sticky top-0 z-30 flex min-h-[58px] items-center justify-between gap-2 border-b-2 border-[#22C55E] ${destinationHeaderClass} px-3 py-2 text-white md:hidden`}>
+      <header className={`${isReels ? "hidden" : "sticky top-0"} z-30 flex min-h-[58px] items-center justify-between gap-2 border-b-2 border-[#22C55E] ${destinationHeaderClass} px-3 py-2 text-white md:hidden`}>
         {!isHome ? (
           <>
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -147,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className={`min-h-[calc(100dvh-122px)] w-full max-w-none flex-1 px-0 pb-24 pt-0 md:min-h-screen md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
+      <main className={`${isReels ? "h-[calc(100dvh-58px-env(safe-area-inset-bottom))] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-122px)] pb-24"} w-full max-w-none flex-1 px-0 pt-0 md:min-h-screen md:overflow-visible md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
         {!isHome && <div className={`sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] ${destinationHeaderClass} px-6 text-white md:flex`}>
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
