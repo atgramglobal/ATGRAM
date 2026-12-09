@@ -8,6 +8,13 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
+    // Keep file-based route discovery explicit. The generated route tree had fallen behind
+    // src/routes, leaving existing pages unreachable from the app navigation.
+    srcDirectory: "src",
+    router: {
+      routesDirectory: "routes",
+      generatedRouteTree: "routeTree.gen.ts",
+    },
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
