@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,9 @@ function GroupChat() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [body, setBody] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
+  const attachmentInput = useRef<HTMLInputElement>(null);
   const [replyingTo, setReplyingTo] = useState<any>(null);
   const [sending, setSending] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
@@ -44,6 +47,15 @@ function GroupChat() {
   const messages = useQuery({ queryKey: key, queryFn: async () => {
     const { data, error } = await db.from("group_messages").select("*").eq("conversation_id", groupId).order("created_at");
     if (error) throw error; return data ?? [];
+  }});
+  const attachments = useQuery({ queryKey: ["group-message-attachments", groupId], queryFn: async () => {
+    const { data, error } = await db.from("group_message_attachments").select("id,message_id,storage_path,file_name,mime_type,file_size").eq("conversation_id", groupId);
+    if (error) throw error;
+    const rows = data ?? [];
+    if (!rows.length) return [];
+    const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row: any) => row.storage_path), 60 * 60);
+    if (signedError) throw signedError;
+    return rows.map((row: any, index: number) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
   }});
   const reactions = useQuery({ queryKey: ["group-message-reactions", groupId], queryFn: async () => {
     const { data, error } = await db.from("group_message_reactions").select("id,message_id,user_id,emoji").eq("conversation_id", groupId);
@@ -77,6 +89,7 @@ function GroupChat() {
         const message = payload.new as any;
         if (message?.id) qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === message.id) ? old : [...old, message]);
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_message_attachments", filter: "conversation_id=eq." + groupId }, () => { void qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] }); })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_message_reads", filter: "conversation_id=eq." + groupId }, (payload) => {
         const receipt = payload.new as any;
         qc.setQueryData<any[]>(["group-message-reads", groupId], (old = []) => old.some((r) => r.message_id === receipt.message_id && r.user_id === receipt.user_id) ? old : [...old, receipt]);
@@ -143,15 +156,44 @@ function GroupChat() {
   }
 
   async function send(e: React.FormEvent) {
-    e.preventDefault(); const text = body.trim();
-    if (!text || sending) return;
+    e.preventDefault();
+    const text = body.trim();
+    const file = selectedFile;
+    if ((!text && !file) || sending || attachmentBusy) return;
     setSending(true);
+    let uploadedPath: string | null = null;
+    let createdMessageId: string | null = null;
     try {
-      const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: text, reply_to_message_id: replyingTo?.id ?? null }).select().single();
+      if (file) {
+        const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "application/pdf"]);
+        if (!allowed.has(file.type)) throw new Error("Choose an image, video, audio file or PDF.");
+        if (file.size > 20 * 1024 * 1024) throw new Error("Group attachments must be 20 MB or smaller.");
+      }
+      const messageBody = text || (file ? "Shared an attachment" : "");
+      const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: messageBody, reply_to_message_id: replyingTo?.id ?? null }).select().single();
       if (error) throw error;
-      setBody(""); setReplyingTo(null); if (typingStopTimer.current) clearTimeout(typingStopTimer.current); publishTyping(false); qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Message could not be sent."); }
-    finally { setSending(false); }
+      createdMessageId = data.id;
+      if (file) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
+        uploadedPath = `${userId}/${groupId}/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        const { error: attachmentError } = await db.from("group_message_attachments").insert({ conversation_id: groupId, message_id: data.id, sender_id: userId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type, file_size: file.size });
+        if (attachmentError) throw attachmentError;
+      }
+      setBody("");
+      setSelectedFile(null);
+      if (attachmentInput.current) attachmentInput.current.value = "";
+      setReplyingTo(null);
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      publishTyping(false);
+      qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
+      void qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] });
+    } catch (error) {
+      if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      if (createdMessageId) await db.from("group_messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
+      toast.error(error instanceof Error ? error.message : "Message could not be sent.");
+    } finally { setSending(false); }
   }
 
   async function toggleReaction(messageId: string, emoji: string) {
@@ -169,9 +211,12 @@ function GroupChat() {
   async function deleteMessage(message: any) {
     if (message.sender_id !== userId && !isOwner) return;
     if (!window.confirm("Delete this group message for everyone?")) return;
+    const ownAttachments = (attachments.data ?? []).filter((item: any) => item.message_id === message.id && item.sender_id === userId);
     const { error } = await db.from("group_messages").delete().eq("id", message.id).eq("conversation_id", groupId);
     if (error) { toast.error(error.message || "Could not delete message."); return; }
     qc.setQueryData<any[]>(key, (old = []) => old.filter((item) => item.id !== message.id));
+    if (ownAttachments.length) await supabase.storage.from("media").remove(ownAttachments.map((item: any) => item.storage_path));
+    await qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] });
     await qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] });
     await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
     toast.success("Message deleted.");
@@ -255,7 +300,12 @@ function GroupChat() {
       {filteredMessages.map((m: any) => {
         const grouped = (reactions.data ?? []).filter((r: any) => r.message_id === m.id).reduce((acc: Record<string, any[]>, r: any) => { (acc[r.emoji] ??= []).push(r); return acc; }, {});
         return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
-          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p><p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
+          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
+            {(attachments.data ?? []).filter((item: any) => item.message_id === m.id).map((item: any) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
+              {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="h-20 max-w-28 rounded object-cover"/> : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded"/> : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-48"/> : <FileText className="h-5 w-5 shrink-0"/>}
+              <span className="min-w-0 break-all">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
+            </a>)}
+            <p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
           <div className="mt-1 flex flex-wrap items-center gap-1"><button type="button" onClick={() => setReplyingTo(m)} className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted" aria-label="Reply to message">Reply</button>
             {(m.sender_id === userId || isOwner) && <button type="button" onClick={() => void deleteMessage(m)} className="rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10" aria-label="Delete message"><Trash2 className="mr-1 inline h-3 w-3"/>Delete</button>}
             {Object.entries(grouped).map(([emoji, list]) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={emoji + " reaction, " + (list as any[]).length + " people"} className={cn("rounded-full border px-2 py-0.5 text-xs", (list as any[]).some((r) => r.user_id === userId) ? "border-primary bg-primary/15" : "border-ink/30 bg-card")}>{emoji} {(list as any[]).length}</button>)}
@@ -267,6 +317,12 @@ function GroupChat() {
       <div ref={bottom}/>
     </div>
     {replyingTo && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs"><div className="min-w-0 flex-1"><span className="font-semibold">Replying to message</span><p className="truncate text-muted-foreground">{replyingTo.body}</p></div><button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply"><X className="h-4 w-4"/></button></div>}
-    <form onSubmit={send} className="flex gap-2"><input value={body} onChange={(e) => handleBodyChange(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/><button disabled={!body.trim() || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button></form>
+    {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
+    <form onSubmit={send} className="flex items-center gap-2">
+      <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
+      <button type="button" aria-label="Attach a file" onClick={() => attachmentInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card"><Paperclip className="h-4 w-4"/></button>
+      <input value={body} onChange={(e) => handleBodyChange(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/>
+      <button disabled={(!body.trim() && !selectedFile) || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button>
+    </form>
   </div>;
 }
