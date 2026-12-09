@@ -264,3 +264,12 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [ ] Verify story thumbnail signed URLs, video previews, create-story upload, filter accuracy across paginated posts, and the exact mobile spacing in the Lovable Android preview. The feed search currently filters posts already loaded by pagination; it does not search the entire database.
 - [ ] Confirm the latest production build, automated tests, formatting and lint in GitHub Actions.
 - [x] Applied Prettier and ESLint auto-fixes to the Home/Stories changes; the formatting workflow completed successfully. A fresh verification run is being triggered against the formatted main-branch state.
+
+### Fixed navigation and Home layout parity — December 9, 2026
+- [x] Rebuilt the authenticated top header around a centered 480px content rail and restored the prototype's menu, ATFUN wordmark, Explore, Safety, Security/Privacy, Settings, Friends and account-switching controls.
+- [x] Moved sign-out into the drawer so the top header retains the prototype's account-switch control.
+- [x] Centered the seven-item bottom navigation in the same 480px rail and increased its reserved height to 76px, including Android safe-area spacing.
+- [x] Removed the extra Home title/refresh row so the story circles are the first Home content, followed by the yellow search/filter/sort panel as in the prototype.
+- [x] Matched the story rail's 78px item width, 9px horizontal gap, circular 68px media previews and grey viewed ring. Viewed status is read from the signed-in viewer's story-view records.
+- [ ] The Safety and Security header shortcuts currently lead to the existing Settings page; dedicated safety/security checkup screens are not yet implemented.
+- [ ] Confirm the latest formatted commit's production build, route registration, automated tests, formatting and lint. Visual verification in the Lovable Android preview is still required.
