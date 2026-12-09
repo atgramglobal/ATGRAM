@@ -1,4 +1,7 @@
 -- Group-chat attachments are visible only to members of their conversation.
+ALTER TABLE public.group_messages
+  ADD CONSTRAINT group_messages_id_conversation_unique UNIQUE (id, conversation_id);
+
 CREATE TABLE public.group_message_attachments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   conversation_id uuid NOT NULL REFERENCES public.group_conversations(id) ON DELETE CASCADE,
