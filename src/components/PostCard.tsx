@@ -1380,9 +1380,7 @@ function Comments({
             Sort
             <select
               value={sort}
-              onChange={(event) =>
-                setSort(event.target.value as "newest" | "oldest" | "top")
-              }
+              onChange={(event) => setSort(event.target.value as "newest" | "oldest" | "top")}
               className="rounded-full border border-emerald-300/70 bg-[#145c43] px-3 py-2 text-xs text-white outline-none"
               aria-label="Sort comments"
             >
