@@ -210,13 +210,21 @@ function Feed() {
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={filter === value ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-xs font-bold capitalize text-[#171717]" : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-xs font-bold capitalize text-[#2b2100]"}
+              className={
+                filter === value
+                  ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-xs font-bold capitalize text-[#171717]"
+                  : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-xs font-bold capitalize text-[#2b2100]"
+              }
             >
               {value === "all" ? "All" : value === "text" ? "Text" : value}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold" role="group" aria-label="Feed ranking">
+        <div
+          className="flex items-center gap-2 text-xs font-semibold"
+          role="group"
+          aria-label="Feed ranking"
+        >
           <span>Sort:</span>
           {(["latest", "popular"] as const).map((value) => (
             <button
@@ -224,7 +232,11 @@ function Feed() {
               type="button"
               onClick={() => setSort(value)}
               aria-pressed={sort === value}
-              className={sort === value ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-[#171717]" : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-[#2b2100]"}
+              className={
+                sort === value
+                  ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-[#171717]"
+                  : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-[#2b2100]"
+              }
             >
               {value === "latest" ? "Latest" : "Popular"}
             </button>
