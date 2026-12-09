@@ -4,7 +4,6 @@ import {
   Camera,
   Pause,
   Play,
-  Plus,
   Send,
   Trash2,
   X,
