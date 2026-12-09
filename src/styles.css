@@ -358,3 +358,37 @@
   letter-spacing: normal;
   font-kerning: normal;
 }
+
+
+/* Account-level accessibility preferences apply across every authenticated screen. */
+html[data-atfun-text-size="small"] {
+  font-size: 14px;
+}
+html[data-atfun-text-size="normal"] {
+  font-size: 16px;
+}
+html[data-atfun-text-size="large"] {
+  font-size: 18px;
+}
+html.atfun-high-contrast {
+  --muted-foreground: var(--foreground);
+  --border: var(--foreground);
+  --input: var(--foreground);
+}
+html.atfun-high-contrast :is(button, input, select, textarea, [role="button"], [role="switch"]) {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+html.atfun-underline-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 1px;
+}
+html.atfun-reduce-motion *,
+html.atfun-reduce-motion *::before,
+html.atfun-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
