@@ -37,6 +37,7 @@ type Story = {
   created_at: string;
   expires_at: string;
   profiles: Profile | null;
+  seen?: boolean;
 };
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
@@ -44,11 +45,13 @@ function StoryItem({
   story,
   count,
   isMine,
+  isSeen,
   onOpen,
 }: {
   story: Story;
   count: number;
   isMine: boolean;
+  isSeen: boolean;
   onOpen: () => void;
 }) {
   const { data: media } = useMediaUrl(story.media_path);
@@ -60,10 +63,10 @@ function StoryItem({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-[72px] shrink-0 flex-col items-center gap-1 text-center"
+      className="flex w-[78px] shrink-0 flex-col items-center gap-1 text-center"
       aria-label={`View ${count} stories by ${label}`}
     >
-      <span className="block h-[68px] w-[68px] rounded-full bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600 p-[3px]">
+      <span className={`block h-[68px] w-[68px] rounded-full p-[3px] ${isSeen ? "bg-[#8a8aa8]" : "bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600"}`}>
         <span className="relative block h-full w-full overflow-hidden rounded-full bg-background p-[2px]">
           {media ? (
             story.media_type === "video" ? (
@@ -801,6 +804,17 @@ export function StoryRail({ userId }: { userId: string }) {
         .order("created_at", { ascending: true });
       if (storyError) throw storyError;
       const storyRows = rows ?? [];
+      const storyIds = storyRows.map((story) => story.id);
+      const { data: viewedRows, error: viewsError } =
+        storyIds.length > 0
+          ? await supabase
+              .from("story_views")
+              .select("story_id")
+              .eq("viewer_id", userId)
+              .in("story_id", storyIds)
+          : { data: [], error: null };
+      if (viewsError) throw viewsError;
+      const viewedIds = new Set((viewedRows ?? []).map((view) => view.story_id));
       const ownerIds = [...new Set(storyRows.map((story) => story.user_id))];
       let profilesById = new Map<string, Profile>();
       if (ownerIds.length > 0) {
@@ -814,6 +828,7 @@ export function StoryRail({ userId }: { userId: string }) {
       return storyRows.map((story) => ({
         ...story,
         profiles: profilesById.get(story.user_id) ?? null,
+        seen: viewedIds.has(story.id),
       })) as Story[];
     },
     refetchInterval: 60_000,
@@ -873,7 +888,7 @@ export function StoryRail({ userId }: { userId: string }) {
   }
   return (
     <section aria-label="Stories" className="mb-3">
-      <div className="flex items-start gap-[14px] overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-start gap-[9px] overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => input.current?.click()}
@@ -908,6 +923,10 @@ export function StoryRail({ userId }: { userId: string }) {
             story={story}
             count={stories.filter((item) => item.user_id === story.user_id).length}
             isMine={story.user_id === userId}
+            isSeen={
+              story.user_id !== userId &&
+              stories.filter((item) => item.user_id === story.user_id).every((item) => item.seen)
+            }
             onOpen={() =>
               setSelectedIndex(stories.findIndex((item) => item.user_id === story.user_id))
             }
