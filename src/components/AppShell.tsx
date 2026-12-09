@@ -45,21 +45,96 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
   const menuItems = [
-    { to: "/feed", label: "Home", icon: <Home className="h-8 w-8" />, theme: "from-blue-800 to-sky-500" },
-    { to: "/reels", label: "Reels", icon: <Clapperboard className="h-8 w-8" />, theme: "from-fuchsia-800 to-pink-500" },
-    { to: "/new", label: "Create", icon: <PlusSquare className="h-8 w-8" />, theme: "from-emerald-800 to-green-500" },
-    { to: "/inbox", label: "Messages", icon: <MessageCircle className="h-8 w-8" />, theme: "from-indigo-800 to-violet-500" },
-    { to: "/ai", label: "ATFUN AI", icon: <Bot className="h-8 w-8" />, theme: "from-violet-900 to-purple-500" },
-    { to: "/notifications", label: "Notifications", icon: <NotificationBell userId={userId} />, theme: "from-orange-800 to-amber-500" },
-    { to: "/explore", label: "Explore", icon: <Search className="h-8 w-8" />, theme: "from-cyan-800 to-teal-500" },
-    { to: "/saved", label: "Saved posts", icon: <Bookmark className="h-8 w-8" />, theme: "from-rose-900 to-red-500" },
-    { to: "/hidden", label: "Hidden posts", icon: <EyeOff className="h-8 w-8" />, theme: "from-slate-700 to-slate-500" },
-    { to: "/communities", label: "Communities", icon: <Users className="h-8 w-8" />, theme: "from-teal-900 to-cyan-500" },
-    { to: "/groups", label: "Private Groups", icon: <Users className="h-8 w-8" />, theme: "from-blue-900 to-indigo-500" },
-    { to: "/public-groups", label: "Public Groups", icon: <Users className="h-8 w-8" />, theme: "from-sky-900 to-blue-500" },
-    { to: "/channels", label: "Public Channels", icon: <MessageCircle className="h-8 w-8" />, theme: "from-purple-900 to-fuchsia-500" },
-    { to: "/calls", label: "Call", icon: <MessageCircle className="h-8 w-8" />, theme: "from-green-900 to-lime-500" },
-    { to: "/settings", label: "Settings", icon: <Settings className="h-8 w-8" />, theme: "from-slate-800 to-zinc-500" },
+    {
+      to: "/feed",
+      label: "Home",
+      icon: <Home className="h-8 w-8" />,
+      theme: "from-blue-800 to-sky-500",
+    },
+    {
+      to: "/reels",
+      label: "Reels",
+      icon: <Clapperboard className="h-8 w-8" />,
+      theme: "from-fuchsia-800 to-pink-500",
+    },
+    {
+      to: "/new",
+      label: "Create",
+      icon: <PlusSquare className="h-8 w-8" />,
+      theme: "from-emerald-800 to-green-500",
+    },
+    {
+      to: "/inbox",
+      label: "Messages",
+      icon: <MessageCircle className="h-8 w-8" />,
+      theme: "from-indigo-800 to-violet-500",
+    },
+    {
+      to: "/ai",
+      label: "ATFUN AI",
+      icon: <Bot className="h-8 w-8" />,
+      theme: "from-violet-900 to-purple-500",
+    },
+    {
+      to: "/notifications",
+      label: "Notifications",
+      icon: <NotificationBell userId={userId} />,
+      theme: "from-orange-800 to-amber-500",
+    },
+    {
+      to: "/explore",
+      label: "Explore",
+      icon: <Search className="h-8 w-8" />,
+      theme: "from-cyan-800 to-teal-500",
+    },
+    {
+      to: "/saved",
+      label: "Saved posts",
+      icon: <Bookmark className="h-8 w-8" />,
+      theme: "from-rose-900 to-red-500",
+    },
+    {
+      to: "/hidden",
+      label: "Hidden posts",
+      icon: <EyeOff className="h-8 w-8" />,
+      theme: "from-slate-700 to-slate-500",
+    },
+    {
+      to: "/communities",
+      label: "Communities",
+      icon: <Users className="h-8 w-8" />,
+      theme: "from-teal-900 to-cyan-500",
+    },
+    {
+      to: "/groups",
+      label: "Private Groups",
+      icon: <Users className="h-8 w-8" />,
+      theme: "from-blue-900 to-indigo-500",
+    },
+    {
+      to: "/public-groups",
+      label: "Public Groups",
+      icon: <Users className="h-8 w-8" />,
+      theme: "from-sky-900 to-blue-500",
+    },
+    {
+      to: "/channels",
+      label: "Public Channels",
+      icon: <MessageCircle className="h-8 w-8" />,
+      theme: "from-purple-900 to-fuchsia-500",
+    },
+    {
+      to: "/calls",
+      label: "Call",
+      icon: <MessageCircle className="h-8 w-8" />,
+      theme: "from-green-900 to-lime-500",
+    },
+    {
+      to: "/settings",
+      label: "Settings",
+      icon: <Settings className="h-8 w-8" />,
+      theme: "from-slate-800 to-zinc-500",
+    },
   ] as const;
   const filteredMenuItems = menuItems
     .filter((item) => item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
@@ -160,16 +235,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                     autoComplete="off"
                     className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   />
-                  <p className="mt-1.5 text-xs text-muted-foreground" role="status" aria-live="polite">
+                  <p
+                    className="mt-1.5 text-xs text-muted-foreground"
+                    role="status"
+                    aria-live="polite"
+                  >
                     {filteredMenuItems.length} menu sections available
                   </p>
                 </div>
-                <nav aria-label="Menu destinations" className="grid grid-cols-3 items-stretch gap-2 p-2.5">
+                <nav
+                  aria-label="Menu destinations"
+                  className="grid grid-cols-3 items-stretch gap-2 p-2.5"
+                >
                   {filteredMenuItems.map((item) => (
                     <Link
                       key={item.to}
                       to={item.to}
-                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMenuSearch("");
+                      }}
                       className={`flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br ${item.theme} px-1.5 py-2.5 text-center text-white shadow-md transition-transform active:scale-[0.97]`}
                     >
                       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] border border-white/25 bg-white/15 text-white shadow-sm">
@@ -184,31 +269,45 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Link
                       to="/u/$username"
                       params={{ username: me.username }}
-                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMenuSearch("");
+                      }}
                       className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-red-900 to-rose-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
                     >
                       <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
                         <UserAvatar profile={me} size={34} />
                       </span>
-                      <span className="w-full break-words text-[11px] font-bold leading-tight">Profile</span>
+                      <span className="w-full break-words text-[11px] font-bold leading-tight">
+                        Profile
+                      </span>
                     </Link>
                   )}
                   {isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase()) && (
                     <Link
                       to="/admin"
-                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMenuSearch("");
+                      }}
                       className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-slate-900 to-violet-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
                     >
                       <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
                         <ShieldCheck className="h-8 w-8" />
                       </span>
-                      <span className="w-full break-words text-[11px] font-bold leading-tight">Admin</span>
+                      <span className="w-full break-words text-[11px] font-bold leading-tight">
+                        Admin
+                      </span>
                     </Link>
                   )}
                 </nav>
-                {filteredMenuItems.length === 0 && !(me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase())) && !(isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase())) && (
-                  <p className="px-4 py-8 text-center text-sm text-muted-foreground">No matching features. Try another search.</p>
-                )}
+                {filteredMenuItems.length === 0 &&
+                  !(me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase())) &&
+                  !(isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase())) && (
+                    <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      No matching features. Try another search.
+                    </p>
+                  )}
                 <div className="mx-3 my-2 border-t border-border" />
                 <div className="space-y-1 px-3 pb-4">
                   <AccountSwitcher meId={userId} username={me?.username} withLabel />
@@ -222,8 +321,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                     Sign out
                   </button>
                   <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
-                    <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>Guidelines</Link>
-                    <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>Privacy</Link>
+                    <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>
+                      Guidelines
+                    </Link>
+                    <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>
+                      Privacy
+                    </Link>
                   </div>
                 </div>
               </div>
