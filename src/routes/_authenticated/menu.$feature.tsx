@@ -975,7 +975,7 @@ const emptyOfficeState: OfficeState = {
 };
 function OfficeCenter() {
   const { userId } = Route.useRouteContext();
-  const storageKey = \`atfun_office_v1_\${userId}\`;
+  const storageKey = `atfun_office_v1_${userId}`;
   const [state, setState] = useState<OfficeState>(emptyOfficeState);
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState("word");
@@ -1100,7 +1100,7 @@ function OfficeCenter() {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {tabs.map(([id, title]) => <button key={id} type="button" onClick={() => setActive(id)}
           aria-pressed={active === id}
-          className={\`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold \${active === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}\`}>{title}</button>)}
+          className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${active === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>{title}</button>)}
       </div>
       {active === "word" && <div className="space-y-3">
         <h2 className="text-lg font-extrabold">Word — documents</h2>
@@ -1110,7 +1110,7 @@ function OfficeCenter() {
         <textarea id="office-doc-body" className={field} rows={12} placeholder="Start writing…" value={docBody} onChange={(e) => setDocBody(e.target.value)} />
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={saveDocument} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save document</button>
-          <button type="button" onClick={() => downloadFile(\`\${(docTitle || "ATFUN-document").replace(/[^a-z0-9_-]+/gi, "_")}.txt\`, docBody, "text/plain;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export .txt</button>
+          <button type="button" onClick={() => downloadFile(`${(docTitle || "ATFUN-document").replace(/[^a-z0-9_-]+/gi, "_")}.txt`, docBody, "text/plain;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export .txt</button>
           <button type="button" onClick={() => { setDocTitle("My document"); setDocBody(""); }} className="min-h-11 rounded-xl border border-border px-4 font-bold">New document</button>
         </div>
         <h3 className="font-extrabold">Saved documents ({state.documents.length})</h3>
@@ -1141,7 +1141,7 @@ function OfficeCenter() {
         <h3 className="font-extrabold">My project plan ({state.projects.length})</h3>
         {state.projects.map((project) => <article key={project.id} className="space-y-2 rounded-xl border border-border bg-card p-3">
           <div className="flex items-center justify-between gap-2"><b>{project.title}</b><span className="rounded-full border border-border px-2 py-1 text-xs">{project.status}</span></div>
-          <p className="text-xs text-muted-foreground">{project.priority} priority{project.due ? \` · Due \${project.due}\` : ""}</p>
+          <p className="text-xs text-muted-foreground">{project.priority} priority{project.due ? ` · Due ${project.due}` : ""}</p>
           <div className="flex gap-2"><button type="button" onClick={() => changeProject(project.id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Update status</button><button type="button" onClick={() => persist({ ...state, projects: state.projects.filter((p) => p.id !== project.id) })} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button></div>
         </article>)}
         {!state.projects.length && <p className="text-sm text-muted-foreground">No project actions yet.</p>}
@@ -1161,7 +1161,7 @@ function OfficeCenter() {
         <label className={label} htmlFor="office-pub-body">Publication text</label><textarea id="office-pub-body" className={field} rows={8} value={publication.body} onChange={(e) => setPublication({ ...publication, body: e.target.value })} />
         <label className={label} htmlFor="office-pub-footer">Footer / contact details</label><input id="office-pub-footer" className={field} maxLength={180} value={publication.footer} onChange={(e) => setPublication({ ...publication, footer: e.target.value })} />
         <div className="flex flex-wrap gap-2"><button type="button" onClick={savePublication} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save</button>
-          <button type="button" onClick={() => downloadFile("ATFUN-publication.html", \`<!doctype html><meta charset="utf-8"><title>\${publication.title.replace(/[&<>"]/g, "")}</title><main style="max-width:800px;margin:40px auto;font:18px Arial"><h1>\${publication.title.replace(/[&<>"]/g, "")}</h1><p>\${publication.body.replace(/[&<>"]/g, "") .replace(/\n/g, "<br>")}</p><footer>\${publication.footer.replace(/[&<>"]/g, "")}</footer></main>\`, "text/html;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export HTML</button></div>
+          <button type="button" onClick={() => downloadFile("ATFUN-publication.html", `<!doctype html><meta charset="utf-8"><title>${publication.title.replace(/[&<>"]/g, "")}</title><main style="max-width:800px;margin:40px auto;font:18px Arial"><h1>${publication.title.replace(/[&<>"]/g, "")}</h1><p>${publication.body.replace(/[&<>"]/g, "") .replace(/\n/g, "<br>")}</p><footer>${publication.footer.replace(/[&<>"]/g, "")}</footer></main>`, "text/html;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export HTML</button></div>
       </div>}
       {active === "powerpoint" && <div className="space-y-3">
         <h2 className="text-lg font-extrabold">PowerPoint — presentations</h2>
@@ -1169,7 +1169,7 @@ function OfficeCenter() {
         <label className={label} htmlFor="office-ppt-title">Presentation title</label><input id="office-ppt-title" className={field} maxLength={120} value={presentation.title} onChange={(e) => setPresentation({ ...presentation, title: e.target.value })} />
         <label className={label} htmlFor="office-ppt-slides">Slides</label><textarea id="office-ppt-slides" className={field} rows={10} value={presentation.slides} onChange={(e) => setPresentation({ ...presentation, slides: e.target.value })} />
         <div className="flex flex-wrap gap-2"><button type="button" onClick={savePresentation} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save slides</button>
-          <button type="button" onClick={() => { const slides = presentation.slides.split(/\n---\n/); const safe = (v: string) => v.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] || ch); const html = \`<!doctype html><meta charset="utf-8"><title>\${safe(presentation.title)}</title><style>body{margin:0;background:#111;color:#fff;font:22px Arial}.slide{min-height:100vh;padding:10vh;box-sizing:border-box;border-bottom:1px solid #555;page-break-after:always}</style>\${slides.map((slide, i) => \`<section class="slide"><h1>\${safe(presentation.title)}</h1><h2>Slide \${i + 1}</h2><p>\${safe(slide).replace(/\n/g, "<br>")}</p></section>\`).join("")}\`; downloadFile("ATFUN-presentation.html", html, "text/html;charset=utf-8"); }} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export presentation</button></div>
+          <button type="button" onClick={() => { const slides = presentation.slides.split(/\n---\n/); const safe = (v: string) => v.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] || ch); const html = `<!doctype html><meta charset="utf-8"><title>${safe(presentation.title)}</title><style>body{margin:0;background:#111;color:#fff;font:22px Arial}.slide{min-height:100vh;padding:10vh;box-sizing:border-box;border-bottom:1px solid #555;page-break-after:always}</style>${slides.map((slide, i) => `<section class="slide"><h1>${safe(presentation.title)}</h1><h2>Slide ${i + 1}</h2><p>${safe(slide).replace(/\n/g, "<br>")}</p></section>`).join("")}`; downloadFile("ATFUN-presentation.html", html, "text/html;charset=utf-8"); }} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export presentation</button></div>
       </div>}
     </section>
   );
