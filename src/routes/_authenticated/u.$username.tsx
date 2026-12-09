@@ -500,6 +500,186 @@ function StoryHighlights({
   );
 }
 
+
+type ProfilePhotoKind = "avatar" | "cover";
+const PROFILE_PHOTO_FILTERS = {
+  none: "none",
+  bright: "brightness(1.16) contrast(1.06) saturate(1.08)",
+  warm: "sepia(.22) saturate(1.22) hue-rotate(-8deg)",
+  cool: "saturate(1.08) hue-rotate(12deg)",
+  mono: "grayscale(1) contrast(1.08)",
+  vintage: "sepia(.35) contrast(.92) saturate(.82)",
+  vivid: "saturate(1.45) contrast(1.08)",
+} as const;
+const PROFILE_PHOTO_FRAMES = {
+  none: null,
+  white: "#ffffff",
+  gold: "#f5c542",
+  blue: "#168cff",
+  pink: "#ff5ca8",
+} as const;
+const PROFILE_PHOTO_STICKERS = ["none", "❤️", "✨", "🌸", "👑"] as const;
+
+function ProfilePhotoEditor({
+  open,
+  kind,
+  file,
+  onOpenChange,
+  onApply,
+}: {
+  open: boolean;
+  kind: ProfilePhotoKind;
+  file: File | null;
+  onOpenChange: (open: boolean) => void;
+  onApply: (file: File) => void;
+}) {
+  const [source, setSource] = useState("");
+  const [zoom, setZoom] = useState(1);
+  const [panX, setPanX] = useState(0);
+  const [panY, setPanY] = useState(0);
+  const [filter, setFilter] = useState<keyof typeof PROFILE_PHOTO_FILTERS>("none");
+  const [frame, setFrame] = useState<keyof typeof PROFILE_PHOTO_FRAMES>("none");
+  const [sticker, setSticker] = useState<(typeof PROFILE_PHOTO_STICKERS)[number]>("none");
+  const [processing, setProcessing] = useState(false);
+  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const isAvatar = kind === "avatar";
+  const outputWidth = isAvatar ? 640 : 1200;
+  const outputHeight = isAvatar ? 640 : 450;
+
+  useEffect(() => {
+    if (!file || !open) return;
+    const url = URL.createObjectURL(file);
+    setSource(url);
+    setZoom(1);
+    setPanX(0);
+    setPanY(0);
+    setFilter("none");
+    setFrame("none");
+    setSticker("none");
+    return () => URL.revokeObjectURL(url);
+  }, [file, open]);
+
+  async function applyPhoto() {
+    const image = imageRef.current;
+    if (!image || !image.naturalWidth || processing) return;
+    setProcessing(true);
+    try {
+      const baseScale = Math.max(outputWidth / image.naturalWidth, outputHeight / image.naturalHeight);
+      const cropWidth = outputWidth / (baseScale * zoom);
+      const cropHeight = outputHeight / (baseScale * zoom);
+      const maxX = Math.max(0, (image.naturalWidth - cropWidth) / 2);
+      const maxY = Math.max(0, (image.naturalHeight - cropHeight) / 2);
+      const sx = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 - panX * maxX));
+      const sy = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 - panY * maxY));
+      const canvas = document.createElement("canvas");
+      canvas.width = outputWidth;
+      canvas.height = outputHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo editor is unavailable in this browser.");
+      context.filter = PROFILE_PHOTO_FILTERS[filter];
+      context.drawImage(image, sx, sy, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
+      context.filter = "none";
+      const frameColor = PROFILE_PHOTO_FRAMES[frame];
+      if (frameColor) {
+        const inset = Math.max(5, Math.round(Math.min(outputWidth, outputHeight) * 0.035));
+        context.strokeStyle = frameColor;
+        context.lineWidth = Math.max(5, Math.round(Math.min(outputWidth, outputHeight) * 0.055));
+        context.strokeRect(inset, inset, outputWidth - inset * 2, outputHeight - inset * 2);
+      }
+      if (sticker !== "none") {
+        context.save();
+        context.font = `${Math.round(Math.min(outputWidth, outputHeight) * 0.22)}px system-ui, Apple Color Emoji, Segoe UI Emoji, sans-serif`;
+        context.textAlign = "right";
+        context.textBaseline = "bottom";
+        context.shadowColor = "rgba(0,0,0,.55)";
+        context.shadowBlur = Math.max(4, Math.round(Math.min(outputWidth, outputHeight) * 0.025));
+        context.fillText(sticker, outputWidth - Math.round(outputWidth * 0.07), outputHeight - Math.round(outputHeight * 0.06));
+        context.restore();
+      }
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create the edited photo.")), "image/jpeg", 0.88);
+      });
+      const output = new File([blob], `atfun-${kind}-${Date.now()}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      onApply(output);
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not edit this photo.");
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[94dvh] w-[calc(100%-20px)] max-w-lg overflow-y-auto rounded-2xl p-4">
+        <DialogTitle>Adjust {isAvatar ? "profile photo" : "cover photo"}</DialogTitle>
+        <p className="text-xs text-muted-foreground">Drag the photo to reposition it, then adjust zoom, effects and decorations. The saved image uses this exact crop.</p>
+        <div className="grid grid-cols-1 gap-3">
+          <div
+            className={`mx-auto w-full max-w-[360px] touch-none overflow-hidden rounded-xl bg-black ${isAvatar ? "aspect-square" : "aspect-[8/3]"}`}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = { x: event.clientX, y: event.clientY, panX, panY };
+            }}
+            onPointerMove={(event) => {
+              if (!drag.current) return;
+              const bounds = event.currentTarget.getBoundingClientRect();
+              const scale = Math.max(1, zoom);
+              setPanX(Math.max(-1, Math.min(1, drag.current.panX - ((event.clientX - drag.current.x) / Math.max(1, bounds.width)) * 2 / (scale - 1 || 1))));
+              setPanY(Math.max(-1, Math.min(1, drag.current.panY - ((event.clientY - drag.current.y) / Math.max(1, bounds.height)) * 2 / (scale - 1 || 1))));
+            }}
+            onPointerUp={() => { drag.current = null; }}
+            onPointerCancel={() => { drag.current = null; }}
+            aria-label="Drag to reposition photo"
+          >
+            {source && (
+              <img
+                ref={imageRef}
+                src={source}
+                alt="Photo crop preview"
+                draggable={false}
+                className="h-full w-full select-none object-cover"
+                style={{
+                  filter: PROFILE_PHOTO_FILTERS[filter],
+                  transform: `scale(${zoom}) translate(${-panX * 12}%, ${-panY * 12}%)`,
+                }}
+              />
+            )}
+          </div>
+          <p className="text-center text-[11px] text-muted-foreground">Touch and drag to move the photo. Use the zoom slider for precise sizing.</p>
+          <div className="grid grid-cols-1 gap-2">
+            <label className="text-xs font-bold" htmlFor="profile-photo-zoom">Photo size / zoom</label>
+            <input id="profile-photo-zoom" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-red-600" />
+            <div className="flex justify-between text-[11px] text-muted-foreground"><span>Fit</span><span>{zoom.toFixed(2)}×</span><span>Zoom</span></div>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className="grid gap-1 text-xs font-bold">Photo effect
+              <select value={filter} onChange={(event) => setFilter(event.target.value as keyof typeof PROFILE_PHOTO_FILTERS)} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
+                <option value="none">Original</option><option value="bright">Bright</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black & white</option><option value="vintage">Vintage</option><option value="vivid">Vivid</option>
+              </select>
+            </label>
+            <label className="grid gap-1 text-xs font-bold">Photo frame
+              <select value={frame} onChange={(event) => setFrame(event.target.value as keyof typeof PROFILE_PHOTO_FRAMES)} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
+                <option value="none">No frame</option><option value="white">Classic white</option><option value="gold">Gold</option><option value="blue">Electric blue</option><option value="pink">Pink</option>
+              </select>
+            </label>
+            <label className="grid gap-1 text-xs font-bold">Sticker
+              <select value={sticker} onChange={(event) => setSticker(event.target.value as (typeof PROFILE_PHOTO_STICKERS)[number])} className="h-10 min-w-0 rounded-lg border border-input bg-background px-2 text-sm font-normal">
+                <option value="none">No sticker</option><option value="❤️">❤️ Heart</option><option value="✨">✨ Sparkles</option><option value="🌸">🌸 Flower</option><option value="👑">👑 Crown</option>
+              </select>
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <Button type="button" variant="outline" disabled={processing} onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="button" disabled={!source || processing} onClick={() => void applyPhoto()}>{processing ? "Applying…" : "Use this photo"}</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({
     meta: [
@@ -526,6 +706,7 @@ function ProfilePage() {
   const [profileLayout, setProfileLayout] = useState("classic");
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [interestsSaving, setInterestsSaving] = useState(false);
+  const [photoEditor, setPhotoEditor] = useState<{ kind: ProfilePhotoKind; file: File } | null>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
@@ -922,7 +1103,10 @@ function ProfilePage() {
             aria-label="Choose profile cover photo"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) coverUpload.mutate(file);
+              if (file) {
+                if (file.size > 10 * 1024 * 1024) toast.error("Cover photos must be 10 MB or smaller.");
+                else setPhotoEditor({ kind: "cover", file });
+              }
               event.currentTarget.value = "";
             }}
           />
@@ -1049,6 +1233,17 @@ function ProfilePage() {
           </div>
         </header>
 
+        <ProfilePhotoEditor
+          open={photoEditor !== null}
+          kind={photoEditor?.kind ?? "avatar"}
+          file={photoEditor?.file ?? null}
+          onOpenChange={(open) => { if (!open) setPhotoEditor(null); }}
+          onApply={(editedFile) => {
+            if (photoEditor?.kind === "cover") coverUpload.mutate(editedFile);
+            else if (photoEditor?.kind === "avatar") avatarUpload.mutate(editedFile);
+            setPhotoEditor(null);
+          }}
+        />
         <ProfileShareDialog
           open={profileShareOpen}
           onOpenChange={setProfileShareOpen}
@@ -1117,7 +1312,10 @@ function ProfilePage() {
                     aria-label="Choose profile photo"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
-                      if (file) avatarUpload.mutate(file);
+                      if (file) {
+                        if (file.size > 10 * 1024 * 1024) toast.error("Profile photos must be 10 MB or smaller.");
+                        else setPhotoEditor({ kind: "avatar", file });
+                      }
                       event.currentTarget.value = "";
                     }}
                   />
