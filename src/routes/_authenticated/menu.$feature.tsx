@@ -2012,6 +2012,7 @@ function MenuFeature() {
   if (feature === "support") return <SupportCenter />;
   if (feature === "dictionary") return <DictionaryCenter />;
   if (feature === "language") return <LanguageTranslationCenter />;
+  if (feature === "radio") return <RadioCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2192,6 +2193,182 @@ type LanguagePreferences = {
   source: "en" | "sw";
   target: "en" | "sw";
 };
+
+
+type RadioStation = {
+  name: string;
+  country: string;
+  flag: string;
+  streamUrl: string;
+};
+
+const radioStations: RadioStation[] = [
+  { name: "BBC World Service", country: "United Kingdom", flag: "🇬🇧", streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" },
+  { name: "BBC Radio 1", country: "United Kingdom", flag: "🇬🇧", streamUrl: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one" },
+  { name: "Capital FM Kenya", country: "Kenya", flag: "🇰🇪", streamUrl: "https://icecast.kbc.co.ke/capitalfm" },
+  { name: "KBC English Service", country: "Kenya", flag: "🇰🇪", streamUrl: "https://icecast.kbc.co.ke/english" },
+  { name: "NPR", country: "United States", flag: "🇺🇸", streamUrl: "https://npr-ice.streamguys1.com/live.mp3" },
+  { name: "WNYC", country: "United States", flag: "🇺🇸", streamUrl: "https://fm939.wnyc.org/wnycfm" },
+  { name: "RFI English", country: "France", flag: "🇫🇷", streamUrl: "https://live02.rfi.fr/rfienanglais-64.mp3" },
+  { name: "Deutschlandfunk", country: "Germany", flag: "🇩🇪", streamUrl: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3" },
+];
+
+function RadioCenter() {
+  const [customUrl, setCustomUrl] = useState("");
+  const [streamUrl, setStreamUrl] = useState("");
+  const [stationName, setStationName] = useState("");
+  const [localAudioUrl, setLocalAudioUrl] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (localAudioUrl.startsWith("blob:")) URL.revokeObjectURL(localAudioUrl);
+    };
+  }, [localAudioUrl]);
+
+  function playStation(station: RadioStation) {
+    if (localAudioUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(localAudioUrl);
+      setLocalAudioUrl("");
+    }
+    setError("");
+    setStationName(station.name);
+    setStreamUrl(station.streamUrl);
+  }
+
+  function playCustomStream() {
+    let parsed: URL;
+    try {
+      parsed = new URL(customUrl.trim());
+    } catch {
+      setError("Enter a valid direct audio stream URL.");
+      return;
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      setError("Only HTTP and HTTPS stream URLs are supported.");
+      return;
+    }
+    if (localAudioUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(localAudioUrl);
+      setLocalAudioUrl("");
+    }
+    setError("");
+    setStationName("Custom station");
+    setStreamUrl(parsed.toString());
+  }
+
+  function loadAudioFile(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("audio/")) {
+      setError("Choose an audio file.");
+      return;
+    }
+    if (localAudioUrl.startsWith("blob:")) URL.revokeObjectURL(localAudioUrl);
+    setStreamUrl("");
+    setStationName(file.name);
+    setError("");
+    setLocalAudioUrl(URL.createObjectURL(file));
+  }
+
+  const activeUrl = localAudioUrl || streamUrl;
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <div className="flex items-center gap-2">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <h1 className="text-xl font-extrabold">Live Radio</h1>
+      </div>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Explore radio stations and listen to a direct stream. Availability depends on the
+        broadcaster, region, network and supported audio format.
+      </p>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Now selected</p>
+            <p className="font-bold">{stationName || "No station selected"}</p>
+          </div>
+          {activeUrl ? <span className="rounded-full bg-muted px-3 py-1 text-xs">Ready to play</span> : null}
+        </div>
+        <audio key={activeUrl || "empty-radio"} controls preload="none" src={activeUrl || undefined} className="w-full">
+          Your browser does not support audio playback.
+        </audio>
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        <p className="text-xs text-muted-foreground">
+          If a station does not start, its stream may have changed or may not permit playback in this browser.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="font-bold">World Radio</h2>
+        {radioStations.map((station) => (
+          <div
+            key={station.name}
+            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">
+                {station.flag}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{station.name}</p>
+                <p className="text-sm text-muted-foreground">{station.country}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => playStation(station)}
+              className="min-h-10 shrink-0 rounded-full border border-border px-4 text-sm font-bold"
+            >
+              Play
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Custom station</h2>
+        <label htmlFor="atfun-radio-url" className="text-sm font-medium">Direct audio stream URL</label>
+        <input
+          id="atfun-radio-url"
+          type="url"
+          inputMode="url"
+          value={customUrl}
+          onChange={(event) => setCustomUrl(event.target.value)}
+          placeholder="https://example.com/live-stream"
+          className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm"
+        />
+        <button
+          type="button"
+          onClick={playCustomStream}
+          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
+        >
+          Play custom stream
+        </button>
+        <label className="block text-sm font-semibold">
+          Play an audio file from this device
+          <input
+            type="file"
+            accept="audio/*"
+            onChange={(event) => loadAudioFile(event.target.files?.[0])}
+            className="mt-2 block w-full text-sm"
+          />
+        </label>
+        <p className="text-xs leading-5 text-muted-foreground">
+          Audio files stay on this device and are not uploaded. Radio streams are supplied by
+          third-party broadcasters; ATFUN does not own or guarantee their availability.
+        </p>
+      </div>
+    </section>
+  );
+}
 
 function LanguageTranslationCenter() {
   const { userId } = Route.useRouteContext();
