@@ -19,7 +19,14 @@ describe("App routing", () => {
 
   it("registers every public destination", () => {
     const router = createTestRouter();
-    const destinations = ["/", "/auth", "/guidelines", "/privacy", "/reset-password", "/share/test-share-id"];
+    const destinations = [
+      "/",
+      "/auth",
+      "/guidelines",
+      "/privacy",
+      "/reset-password",
+      "/share/test-share-id",
+    ];
 
     for (const destination of destinations) {
       const matches = router.matchRoutes(destination);

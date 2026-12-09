@@ -74,9 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             width={36}
             height={36}
           />
-          <span className="truncate text-[19px] font-black tracking-[0.7px] text-white">
-            ATFUN
-          </span>
+          <span className="truncate text-[19px] font-black tracking-[0.7px] text-white">ATFUN</span>
         </Link>
         <Link
           to="/explore"
@@ -123,31 +121,58 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <X className="h-6 w-6" />
                 </button>
               </div>
-              <nav aria-label="Menu destinations" className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
-                {([
-                  { to: "/feed", label: "Home", icon: <Home className="h-6 w-6" /> },
-                  { to: "/reels", label: "Reels", icon: <Clapperboard className="h-6 w-6" /> },
-                  { to: "/new", label: "Create", icon: <PlusSquare className="h-6 w-6" /> },
-                  { to: "/inbox", label: "Messages", icon: <MessageCircle className="h-6 w-6" /> },
-                  { to: "/ai", label: "ATFUN AI", icon: <Bot className="h-6 w-6" /> },
-                  { to: "/notifications", label: "Notifications", icon: <NotificationBell userId={userId} /> },
-                  { to: "/explore", label: "Explore", icon: <Search className="h-6 w-6" /> },
-                  { to: "/saved", label: "Saved posts", icon: <Bookmark className="h-6 w-6" /> },
-                  { to: "/hidden", label: "Hidden posts", icon: <EyeOff className="h-6 w-6" /> },
-                  { to: "/communities", label: "Communities", icon: <Users className="h-6 w-6" /> },
-                  { to: "/groups", label: "Private Groups", icon: <Users className="h-6 w-6" /> },
-                  { to: "/public-groups", label: "Public Groups", icon: <Users className="h-6 w-6" /> },
-                  { to: "/channels", label: "Public Channels", icon: <MessageCircle className="h-6 w-6" /> },
-                  { to: "/calls", label: "Call", icon: <MessageCircle className="h-6 w-6" /> },
-                  { to: "/settings", label: "Settings", icon: <Settings className="h-6 w-6" /> },
-                ] as const).map((item) => (
+              <nav
+                aria-label="Menu destinations"
+                className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
+              >
+                {(
+                  [
+                    { to: "/feed", label: "Home", icon: <Home className="h-6 w-6" /> },
+                    { to: "/reels", label: "Reels", icon: <Clapperboard className="h-6 w-6" /> },
+                    { to: "/new", label: "Create", icon: <PlusSquare className="h-6 w-6" /> },
+                    {
+                      to: "/inbox",
+                      label: "Messages",
+                      icon: <MessageCircle className="h-6 w-6" />,
+                    },
+                    { to: "/ai", label: "ATFUN AI", icon: <Bot className="h-6 w-6" /> },
+                    {
+                      to: "/notifications",
+                      label: "Notifications",
+                      icon: <NotificationBell userId={userId} />,
+                    },
+                    { to: "/explore", label: "Explore", icon: <Search className="h-6 w-6" /> },
+                    { to: "/saved", label: "Saved posts", icon: <Bookmark className="h-6 w-6" /> },
+                    { to: "/hidden", label: "Hidden posts", icon: <EyeOff className="h-6 w-6" /> },
+                    {
+                      to: "/communities",
+                      label: "Communities",
+                      icon: <Users className="h-6 w-6" />,
+                    },
+                    { to: "/groups", label: "Private Groups", icon: <Users className="h-6 w-6" /> },
+                    {
+                      to: "/public-groups",
+                      label: "Public Groups",
+                      icon: <Users className="h-6 w-6" />,
+                    },
+                    {
+                      to: "/channels",
+                      label: "Public Channels",
+                      icon: <MessageCircle className="h-6 w-6" />,
+                    },
+                    { to: "/calls", label: "Call", icon: <MessageCircle className="h-6 w-6" /> },
+                    { to: "/settings", label: "Settings", icon: <Settings className="h-6 w-6" /> },
+                  ] as const
+                ).map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium hover:bg-accent"
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center">{item.icon}</span>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                      {item.icon}
+                    </span>
                     {item.label}
                   </Link>
                 ))}
@@ -176,8 +201,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <AccountSwitcher meId={userId} username={me?.username} withLabel />
                 <ThemeToggle withLabel />
                 <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
-                  <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>Guidelines</Link>
-                  <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>Privacy</Link>
+                  <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>
+                    Guidelines
+                  </Link>
+                  <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>
+                    Privacy
+                  </Link>
                 </div>
               </nav>
             </aside>
