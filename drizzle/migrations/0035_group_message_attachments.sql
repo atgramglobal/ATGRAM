@@ -73,3 +73,18 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.group_message_attachments;
   END IF;
 END $$;
+
+-- Let a group owner clean up media objects attached by members when moderating messages.
+CREATE POLICY "Group owners delete group attachment media"
+ON storage.objects
+FOR DELETE TO authenticated
+USING (
+  bucket_id = 'media'
+  AND (storage.foldername(name))[2] IS NOT NULL
+  AND EXISTS (
+    SELECT 1
+    FROM public.group_conversations gc
+    WHERE gc.id = ((storage.foldername(name))[2])::uuid
+      AND gc.created_by = auth.uid()
+  )
+);
