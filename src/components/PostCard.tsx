@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
-import { createPublicShareLink, downloadMedia } from "@/lib/sharing";
+import { downloadMedia } from "@/lib/sharing";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
@@ -696,6 +696,7 @@ export function PostCard({
 
   return (
     <article
+      id={`post-${encodeURIComponent(post.id)}`}
       className={cn(
         "-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2",
         immersive &&
@@ -1113,18 +1114,13 @@ function PostShareDialog({
   const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : ""]
     .filter(Boolean)
     .join("\n");
-  async function getShareUrl() {
-    return createPublicShareLink({
-      ownerId: post.user_id,
-      kind: "post",
-      targetId: post.id,
-      title,
-      description: caption || post.alt_text || "A post shared on ATFUN.",
-    });
+  function getShareUrl() {
+    const route = isReel ? "/reels" : "/feed";
+    return `${window.location.origin}${route}#post-${encodeURIComponent(post.id)}`;
   }
   async function shareToApps() {
     try {
-      const url = await getShareUrl();
+      const url = getShareUrl();
       const text = [caption, url].filter(Boolean).join("\n\n");
       const payload: ShareData = { title, text, url };
       try {
@@ -1145,7 +1141,7 @@ function PostShareDialog({
   }
   async function copyLink() {
     try {
-      const url = await getShareUrl();
+      const url = getShareUrl();
       await navigator.clipboard.writeText([caption, url].filter(Boolean).join("\n\n"));
       toast.success("Post link and caption copied.");
     } catch (error) {
@@ -1171,7 +1167,7 @@ function PostShareDialog({
     if (sendingTo) return;
     setSendingTo(friend.id);
     try {
-      const url = await getShareUrl();
+      const url = getShareUrl();
       const message = `${caption ? `${caption}\n\n` : ""}View this post on ATFUN: ${url}`.slice(
         0,
         1000,
