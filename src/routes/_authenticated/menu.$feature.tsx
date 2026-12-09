@@ -4267,6 +4267,7 @@ function ATFUNLiveCenter() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startedAtRef = useRef(0);
+  const recordingUrlRef = useRef("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [cameraEnabled, setCameraEnabled] = useState(true);
@@ -4294,10 +4295,11 @@ function ATFUNLiveCenter() {
     const recorder = recorderRef.current;
     if (recorder && recorder.state !== "inactive") recorder.stop();
     streamRef.current?.getTracks().forEach((track) => track.stop());
-    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-  }, [recordingUrl]);
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+  }, []);
   const formatDuration = (seconds: number) => Math.floor(seconds/60).toString().padStart(2,"0") + ":" + (seconds%60).toString().padStart(2,"0");
   const openStudio = async () => {
+    if (!cameraEnabled && !microphoneEnabled) { setError("Enable at least the camera or microphone."); return; }
     if (!navigator.mediaDevices?.getUserMedia) { setError("Camera and microphone access is unavailable in this browser or connection. Use a secure HTTPS page on a supported device."); return; }
     setBusy(true); setError("");
     try {
@@ -4332,7 +4334,9 @@ function ATFUNLiveCenter() {
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
         if (!blob.size) { setError("No recording data was captured. Check camera and microphone permissions."); return; }
         const url = URL.createObjectURL(blob);
-        setRecordingUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+        if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+        recordingUrlRef.current = url;
+        setRecordingUrl(url);
         const safeTitle = (title.trim() || "ATFUN-live-session").replace(/[^a-z0-9-_]+/gi,"-").slice(0,60);
         setRecordingName(safeTitle + ".webm");
         const record: LiveSessionRecord = { id: crypto.randomUUID(), title: title.trim() || "Untitled live session", description: description.trim(), createdAt: Date.now(), duration: Math.floor((Date.now()-startedAtRef.current)/1000), size: blob.size };
