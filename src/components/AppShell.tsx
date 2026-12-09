@@ -27,7 +27,6 @@ import { ThemeToggle, useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { forgetAccount } from "@/lib/account-vault";
-import { Button } from "./ui/button";
 
 const bottomCls =
   "flex min-w-0 min-h-[64px] flex-col items-center justify-center gap-[3px] px-px py-2 text-center text-[11px] font-medium leading-[1.15] text-white transition-colors hover:text-white";
@@ -56,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <header
-        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-0 z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
+        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-[calc(64px+env(safe-area-inset-top))] border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
       >
         <div className="mx-auto grid h-16 w-full max-w-[480px] grid-cols-[34px_minmax(0,1fr)_repeat(6,34px)] items-center gap-[3px] px-2 max-[360px]:gap-px max-[360px]:px-[5px]">
           <button
@@ -250,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main
-        className={`${isReels ? "h-[100dvh] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-140px)] pb-[calc(76px+env(safe-area-inset-bottom)+18px)] pt-[64px]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 md:pb-[calc(76px+env(safe-area-inset-bottom)+18px)] md:pt-[64px]`}
+        className={`${isReels ? "h-[100dvh] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-140px)] pb-[calc(76px+env(safe-area-inset-bottom)+18px)] pt-[calc(64px+env(safe-area-inset-top))]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 md:pb-[calc(76px+env(safe-area-inset-bottom)+18px)] md:pt-[calc(64px+env(safe-area-inset-top))]`}
       >
         {restriction && (
           <div
