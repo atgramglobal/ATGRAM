@@ -126,6 +126,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Post caption editing: owner-only edit dialog and database update policy; migration `0019_post_edit.sql` must be applied before edits are accepted by Supabase.
 - [ ] Verify migrations `0018`–`0019` in the connected Supabase project and run build/lint/Android checks.
 
+
+## Comment section improvements
+- [x] Comment sheet shared across post surfaces with emerald styling, sorting, pinned comments, threaded replies, likes, editing, copy, emoji shortcuts, and owner moderation controls.
+- [x] Comment sorting includes Newest, Top liked (highest like count first, newest breaks ties), and Oldest; pinned comments remain at the top.
+
 ## More native feature batches
 
 - [x] Saved posts: bookmark/unbookmark actions, private Saved Posts page, and row-level security that limits access to the owner and currently viewable posts. Migration `0018_saved_posts.sql`.
