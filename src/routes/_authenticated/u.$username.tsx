@@ -208,7 +208,7 @@ function ProfilePage() {
   }, [openPost, visiblePosts]);
 
   return (
-    <div className="space-y-4">
+    <div className="atfun-profile w-full space-y-4 font-sans tracking-normal">
       <header className="flex items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
           <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1"><ArrowLeft className="h-7 w-7" /></Link>
