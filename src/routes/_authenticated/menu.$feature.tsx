@@ -4480,6 +4480,112 @@ function ATDJCenter() {
   </section>;
 }
 
+
+function ATGamesCenter() {
+  const { userId } = Route.useRouteContext();
+  type Mark = "X" | "O" | "";
+  const [game, setGame] = useState<"home" | "tictactoe" | "memory" | "number">("home");
+  const [board, setBoard] = useState<Mark[]>(Array(9).fill(""));
+  const [turn, setTurn] = useState<Mark>("X");
+  const [winner, setWinner] = useState<Mark | "draw" | null>(null);
+  const [difficulty, setDifficulty] = useState<"easy" | "smart">("easy");
+  const [cards, setCards] = useState<{id:number;face:string;open:boolean;matched:boolean}[]>([]);
+  const [moves, setMoves] = useState(0);
+  const [firstCard, setFirstCard] = useState<number | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [secret, setSecret] = useState(0);
+  const [guess, setGuess] = useState("");
+  const [guessCount, setGuessCount] = useState(0);
+  const [message, setMessage] = useState("");
+  const [scores, setScores] = useState({ tic: 0, memory: 0, number: 0 });
+  const [showScores, setShowScores] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("atfun_games_v1_" + userId) || "{}");
+      if (saved && typeof saved === "object") setScores({tic:Number(saved.tic)||0,memory:Number(saved.memory)||0,number:Number(saved.number)||0});
+    } catch { /* Ignore damaged optional score data. */ }
+  }, [userId]);
+  const saveScore = (key: "tic"|"memory"|"number", value: number) => {
+    setScores(old => {
+      const next = {...old, [key]: Math.max(old[key], value)};
+      try { window.localStorage.setItem("atfun_games_v1_" + userId, JSON.stringify(next)); } catch { toast.error("Could not save your game score."); }
+      return next;
+    });
+  };
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const result = (b: Mark[]) => wins.some(line => line.every(i => b[i] === "X")) ? "X" : wins.some(line => line.every(i => b[i] === "O")) ? "O" : b.every(Boolean) ? "draw" : null;
+  const resetTic = () => { setBoard(Array(9).fill("")); setTurn("X"); setWinner(null); };
+  const computerMove = (b: Mark[]) => {
+    const available = b.map((v,i)=>v ? -1 : i).filter(i=>i>=0);
+    if (!available.length) return b;
+    let choice = available[Math.floor(Math.random()*available.length)];
+    if (difficulty === "smart") {
+      for (const mark of ["O","X"] as Mark[]) {
+        const found = available.find(i => { const copy=[...b]; copy[i]=mark; return result(copy)===mark; });
+        if (found !== undefined) { choice=found; break; }
+      }
+      if (available.includes(4) && !b[4]) choice=4;
+      else if (choice === undefined) choice=available[0];
+    }
+    const next=[...b]; next[choice]="O"; return next;
+  };
+  const playCell = (i:number) => {
+    if (board[i] || winner || turn !== "X") return;
+    const next=[...board]; next[i]="X";
+    const r=result(next);
+    if (r) { setBoard(next); setWinner(r); if(r==="X") saveScore("tic",scores.tic+1); return; }
+    const after=computerMove(next); const end=result(after);
+    setBoard(after); setTurn("X"); if(end){setWinner(end);if(end==="X")saveScore("tic",scores.tic+1);}
+  };
+  const startMemory = () => {
+    const faces=["🍎","🚀","🌻","🐼","⚽","🎸","🌈","🦁"];
+    const shuffled=[...faces,...faces].sort(()=>Math.random()-.5).map((face,id)=>({id,face,open:false,matched:false}));
+    setCards(shuffled);setMoves(0);setFirstCard(null);setLocked(false);setGame("memory");
+  };
+  const flipCard = (id:number) => {
+    if(locked) return;
+    const card=cards.find(x=>x.id===id);
+    if(!card||card.open||card.matched) return;
+    const next=cards.map(x=>x.id===id?{...x,open:true}:x);
+    setCards(next);
+    if(firstCard===null){setFirstCard(id);return;}
+    setMoves(x=>x+1);setFirstCard(null);
+    const first=next.find(x=>x.id===firstCard);
+    if(first?.face===card.face){
+      const matched=next.map(x=>x.face===card.face?{...x,matched:true}:x);
+      setCards(matched);
+      if(matched.every(x=>x.matched)) saveScore("memory",Math.max(1, 100-moves-1));
+    } else {
+      setLocked(true);
+      window.setTimeout(()=>{setCards(old=>old.map(x=>x.id===id||x.id===firstCard?{...x,open:false}:x));setLocked(false);},750);
+    }
+  };
+  const startNumber = () => {setSecret(Math.floor(Math.random()*100)+1);setGuess("");setGuessCount(0);setMessage("I'm thinking of a number from 1 to 100.");setGame("number");};
+  const submitGuess = () => {
+    const n=Number(guess);
+    if(!Number.isInteger(n)||n<1||n>100){setMessage("Enter a whole number between 1 and 100.");return;}
+    const count=guessCount+1;setGuessCount(count);
+    if(n===secret){setMessage("Correct! You found it in "+count+" guesses.");saveScore("number",Math.max(1,101-count));}
+    else setMessage(n<secret?"Too low — try a higher number.":"Too high — try a lower number.");
+    setGuess("");
+  };
+  const back = () => {setGame("home");setMessage("");};
+  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <header className="rounded-2xl bg-gradient-to-br from-indigo-950 via-violet-800 to-fuchsia-600 p-5 text-white shadow-lg"><div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🎮</span><h1 className="text-2xl font-black">AT GAMES</h1></div><p className="mt-2 text-sm text-violet-100">Play quick games, challenge yourself and keep your personal best scores.</p></header>
+    {game==="home" ? <><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <button type="button" onClick={()=>{resetTic();setGame("tictactoe");}} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">⭕</span><h2 className="mt-2 font-black">Tic-tac-toe</h2><p className="mt-1 text-sm text-muted-foreground">Play X against the ATFUN computer.</p></button>
+      <button type="button" onClick={startMemory} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">🧠</span><h2 className="mt-2 font-black">Memory match</h2><p className="mt-1 text-sm text-muted-foreground">Find all eight matching pairs.</p></button>
+      <button type="button" onClick={startNumber} className="rounded-2xl border border-border bg-card p-4 text-left"><span className="text-3xl">🔢</span><h2 className="mt-2 font-black">Number challenge</h2><p className="mt-1 text-sm text-muted-foreground">Guess the hidden number from 1 to 100.</p></button>
+    </div><button type="button" onClick={()=>setShowScores(x=>!x)} className="w-full rounded-xl border border-border bg-card p-4 text-left font-bold">🏆 {showScores?"Hide":"View"} my personal best scores</button>{showScores&&<div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-3 text-center"><div><b className="block text-xl">{scores.tic}</b><span className="text-xs text-muted-foreground">Tic-tac-toe wins</span></div><div><b className="block text-xl">{scores.memory}</b><span className="text-xs text-muted-foreground">Memory score</span></div><div><b className="block text-xl">{scores.number}</b><span className="text-xs text-muted-foreground">Number score</span></div></div>}</> :
+    <div className="space-y-4 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-black">{game==="tictactoe"?"Tic-tac-toe":game==="memory"?"Memory match":"Number challenge"}</h2><button type="button" onClick={back} className="rounded-full border border-border px-3 py-2 text-sm font-bold">← Games</button></div>
+    {game==="tictactoe"&&<><div className="flex items-center justify-between gap-3"><label className="text-sm font-semibold">Computer difficulty<select value={difficulty} onChange={e=>setDifficulty(e.target.value as "easy"|"smart")} className="mt-1 block rounded-lg border border-border bg-background p-2"><option value="easy">Easy</option><option value="smart">Smart</option></select></label><span className="text-sm font-bold">{winner==="draw"?"It's a draw!":winner?winner==="X"?"You win!":"Computer wins!":"Your turn (X)"}</span></div><div className="mx-auto grid max-w-[330px] grid-cols-3 gap-2">{board.map((v,i)=><button key={i} type="button" onClick={()=>playCell(i)} disabled={!!v||!!winner} className="aspect-square rounded-xl border border-border bg-muted text-4xl font-black disabled:opacity-80">{v}</button>)}</div><button type="button" onClick={resetTic} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">Play again</button></>}
+    {game==="memory"&&<><div className="flex justify-between text-sm"><b>Moves: {moves}</b><b>{cards.every(x=>x.matched)?"All pairs found! 🎉":cards.filter(x=>x.matched).length/2+" / 8 pairs"}</b></div><div className="grid grid-cols-4 gap-2">{cards.map(card=><button key={card.id} type="button" onClick={()=>flipCard(card.id)} disabled={card.open||card.matched||locked} aria-label={card.open||card.matched?card.face:"Hidden card"} className={"aspect-square rounded-xl border text-2xl sm:text-3xl "+(card.matched?"border-green-500 bg-green-100":card.open?"border-primary bg-muted":"border-border bg-gradient-to-br from-indigo-700 to-violet-500 text-white")}>{card.open||card.matched?card.face:"?"}</button>)}</div><button type="button" onClick={startMemory} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">New memory game</button></>}
+    {game==="number"&&<><p className="text-sm text-muted-foreground">{message}</p><label className="block text-sm font-semibold">Your guess<input type="number" min="1" max="100" value={guess} onChange={e=>setGuess(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")submitGuess();}} className="mt-1 w-full rounded-xl border border-border bg-background p-3" placeholder="1–100"/></label><p className="text-xs text-muted-foreground">Guesses: {guessCount}</p><button type="button" onClick={submitGuess} className="w-full rounded-full bg-primary py-3 font-bold text-primary-foreground">Check guess</button><button type="button" onClick={startNumber} className="w-full rounded-full border border-border py-2 font-bold">New number</button></>}
+    </div>}
+    <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">These are offline-friendly casual games. Scores are private to this account on this device; there are no public leaderboards, multiplayer rooms, prizes or cash betting.</p>
+  </section>;
+}
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -4516,6 +4622,7 @@ function MenuFeature() {
   if (feature === "service-center") return <ServiceCenter />;
   if (feature === "atfun-live") return <ATFUNLiveCenter />;
   if (feature === "at-dj") return <ATDJCenter />;
+  if (feature === "at-games") return <ATGamesCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
