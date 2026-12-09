@@ -305,3 +305,8 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - Replaced the Public Channels placeholder with searchable channel discovery, unique handles, channel creation, follow/unfollow, owner-only text broadcasts, and follower-only comments.
 - Added database row-level security for channel ownership, follows, broadcasts and comments. Apply migration `0039_public_channels.sql` before testing these features.
 - Channel image/voice broadcasts, photo editing and realtime updates remain follow-up parity work.
+
+## Public channel moderation — December 9, 2026
+- [x] Comment authors can delete their own comments; channel owners can remove any comment on their channel.
+- [x] The UI exposes delete controls only to the comment author or channel owner; the existing database DELETE policy independently enforces the same permissions.
+- [ ] Verify author/owner/non-owner deletion with multiple accounts and realtime refresh after applying channel migrations `0039`–`0041`.
