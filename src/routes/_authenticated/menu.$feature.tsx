@@ -2800,26 +2800,126 @@ function MusicCenter() {
   );
 }
 
-
-
-type NewsSource = { name: string; region: string; category: string; url: string; description: string };
+type NewsSource = {
+  name: string;
+  region: string;
+  category: string;
+  url: string;
+  description: string;
+};
 const newsSources: NewsSource[] = [
-  { name: "BBC News", region: "Global", category: "World", url: "https://www.bbc.com/news", description: "International reporting and analysis." },
-  { name: "Reuters", region: "Global", category: "World", url: "https://www.reuters.com/world/", description: "Global news and independent reporting." },
-  { name: "Associated Press", region: "Global", category: "World", url: "https://apnews.com/", description: "Breaking news from around the world." },
-  { name: "Al Jazeera", region: "Global", category: "World", url: "https://www.aljazeera.com/news/", description: "International news and current affairs." },
-  { name: "France 24", region: "Global", category: "World", url: "https://www.france24.com/en/", description: "International news in English." },
-  { name: "DW News", region: "Global", category: "World", url: "https://www.dw.com/en/top-stories/s-9097", description: "German and international perspectives." },
-  { name: "Citizen Digital", region: "Kenya", category: "Kenya", url: "https://www.citizen.digital/", description: "Kenyan news, politics and current affairs." },
-  { name: "Nation Africa", region: "Kenya", category: "Kenya", url: "https://nation.africa/kenya", description: "Kenya and regional reporting." },
-  { name: "The Standard", region: "Kenya", category: "Kenya", url: "https://www.standardmedia.co.ke/", description: "Kenyan news and analysis." },
-  { name: "KBC Digital", region: "Kenya", category: "Kenya", url: "https://www.kbc.co.ke/", description: "Kenyan public broadcaster news." },
-  { name: "The EastAfrican", region: "East Africa", category: "Africa", url: "https://www.theeastafrican.co.ke/", description: "East African regional affairs." },
-  { name: "Africanews", region: "Africa", category: "Africa", url: "https://www.africanews.com/", description: "News from across the African continent." },
-  { name: "The Guardian", region: "Global", category: "Business", url: "https://www.theguardian.com/business", description: "Business, economy and markets." },
-  { name: "TechCrunch", region: "Global", category: "Technology", url: "https://techcrunch.com/", description: "Technology, startups and innovation." },
-  { name: "BBC Sport", region: "Global", category: "Sports", url: "https://www.bbc.com/sport", description: "International sports coverage." },
-  { name: "WHO News", region: "Global", category: "Health", url: "https://www.who.int/news", description: "Official global public-health updates." },
+  {
+    name: "BBC News",
+    region: "Global",
+    category: "World",
+    url: "https://www.bbc.com/news",
+    description: "International reporting and analysis.",
+  },
+  {
+    name: "Reuters",
+    region: "Global",
+    category: "World",
+    url: "https://www.reuters.com/world/",
+    description: "Global news and independent reporting.",
+  },
+  {
+    name: "Associated Press",
+    region: "Global",
+    category: "World",
+    url: "https://apnews.com/",
+    description: "Breaking news from around the world.",
+  },
+  {
+    name: "Al Jazeera",
+    region: "Global",
+    category: "World",
+    url: "https://www.aljazeera.com/news/",
+    description: "International news and current affairs.",
+  },
+  {
+    name: "France 24",
+    region: "Global",
+    category: "World",
+    url: "https://www.france24.com/en/",
+    description: "International news in English.",
+  },
+  {
+    name: "DW News",
+    region: "Global",
+    category: "World",
+    url: "https://www.dw.com/en/top-stories/s-9097",
+    description: "German and international perspectives.",
+  },
+  {
+    name: "Citizen Digital",
+    region: "Kenya",
+    category: "Kenya",
+    url: "https://www.citizen.digital/",
+    description: "Kenyan news, politics and current affairs.",
+  },
+  {
+    name: "Nation Africa",
+    region: "Kenya",
+    category: "Kenya",
+    url: "https://nation.africa/kenya",
+    description: "Kenya and regional reporting.",
+  },
+  {
+    name: "The Standard",
+    region: "Kenya",
+    category: "Kenya",
+    url: "https://www.standardmedia.co.ke/",
+    description: "Kenyan news and analysis.",
+  },
+  {
+    name: "KBC Digital",
+    region: "Kenya",
+    category: "Kenya",
+    url: "https://www.kbc.co.ke/",
+    description: "Kenyan public broadcaster news.",
+  },
+  {
+    name: "The EastAfrican",
+    region: "East Africa",
+    category: "Africa",
+    url: "https://www.theeastafrican.co.ke/",
+    description: "East African regional affairs.",
+  },
+  {
+    name: "Africanews",
+    region: "Africa",
+    category: "Africa",
+    url: "https://www.africanews.com/",
+    description: "News from across the African continent.",
+  },
+  {
+    name: "The Guardian",
+    region: "Global",
+    category: "Business",
+    url: "https://www.theguardian.com/business",
+    description: "Business, economy and markets.",
+  },
+  {
+    name: "TechCrunch",
+    region: "Global",
+    category: "Technology",
+    url: "https://techcrunch.com/",
+    description: "Technology, startups and innovation.",
+  },
+  {
+    name: "BBC Sport",
+    region: "Global",
+    category: "Sports",
+    url: "https://www.bbc.com/sport",
+    description: "International sports coverage.",
+  },
+  {
+    name: "WHO News",
+    region: "Global",
+    category: "Health",
+    url: "https://www.who.int/news",
+    description: "Official global public-health updates.",
+  },
 ];
 
 type SavedNewsSearch = { id: string; query: string; category: string; createdAt: number };
@@ -2847,7 +2947,10 @@ function NewsUpdatesCenter() {
 
   function persist(nextSources: string[], nextSearches: SavedNewsSearch[]) {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ sources: nextSources, searches: nextSearches }));
+      window.localStorage.setItem(
+        storageKey,
+        JSON.stringify({ sources: nextSources, searches: nextSearches }),
+      );
       setSavedSources(nextSources);
       setSavedSearches(nextSearches);
       return true;
@@ -2857,15 +2960,24 @@ function NewsUpdatesCenter() {
     }
   }
 
-  const visibleSources = useMemo(() => newsSources.filter((source) =>
-    (category === "All" || source.category === category) &&
-    (region === "All" || source.region === region) &&
-    (source.name + " " + source.description + " " + source.category + " " + source.region).toLowerCase().includes(query.trim().toLowerCase())
-  ), [category, region, query]);
+  const visibleSources = useMemo(
+    () =>
+      newsSources.filter(
+        (source) =>
+          (category === "All" || source.category === category) &&
+          (region === "All" || source.region === region) &&
+          (source.name + " " + source.description + " " + source.category + " " + source.region)
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+      ),
+    [category, region, query],
+  );
 
   function openNewsSearch(term = query, selectedCategory = category) {
     const clean = term.trim();
-    const searchTerm = [clean, selectedCategory === "All" ? "" : selectedCategory, "news"].filter(Boolean).join(" ");
+    const searchTerm = [clean, selectedCategory === "All" ? "" : selectedCategory, "news"]
+      .filter(Boolean)
+      .join(" ");
     const url = "https://news.google.com/search?q=" + encodeURIComponent(searchTerm);
     window.open(url, "_blank", "noopener,noreferrer");
   }
@@ -2873,12 +2985,17 @@ function NewsUpdatesCenter() {
   function saveSearch() {
     const clean = query.trim();
     if (!clean) return toast.error("Enter a topic, event or keyword first.");
-    const next = [{ id: "news_" + Date.now(), query: clean, category, createdAt: Date.now() }, ...savedSearches.filter((item) => item.query.toLowerCase() !== clean.toLowerCase())].slice(0, 30);
+    const next = [
+      { id: "news_" + Date.now(), query: clean, category, createdAt: Date.now() },
+      ...savedSearches.filter((item) => item.query.toLowerCase() !== clean.toLowerCase()),
+    ].slice(0, 30);
     if (persist(savedSources, next)) toast.success("News topic saved on this device.");
   }
 
   function toggleSource(name: string) {
-    const next = savedSources.includes(name) ? savedSources.filter((item) => item !== name) : [...savedSources, name];
+    const next = savedSources.includes(name)
+      ? savedSources.filter((item) => item !== name)
+      : [...savedSources, name];
     persist(next, savedSearches);
   }
 
@@ -2887,43 +3004,216 @@ function NewsUpdatesCenter() {
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 p-4">
       <div className="flex items-center gap-2">
-        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
-        <div><h1 className="text-xl font-extrabold">📰 NEWS UPDATES</h1><p className="text-xs text-muted-foreground">Kenya · Africa · World</p></div>
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <div>
+          <h1 className="text-xl font-extrabold">📰 NEWS UPDATES</h1>
+          <p className="text-xs text-muted-foreground">Kenya · Africa · World</p>
+        </div>
       </div>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
         <h2 className="font-extrabold">Search the latest news</h2>
-        <p className="text-sm text-muted-foreground">Search current headlines from news publishers worldwide. Results open in Google News so you can read the original reporting.</p>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") openNewsSearch(); }} placeholder="Search breaking news, politics, business…" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+        <p className="text-sm text-muted-foreground">
+          Search current headlines from news publishers worldwide. Results open in Google News so
+          you can read the original reporting.
+        </p>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") openNewsSearch();
+          }}
+          placeholder="Search breaking news, politics, business…"
+          className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
+        />
         <div className="flex flex-wrap gap-2">
-          <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="News category" className="min-h-10 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm">{["All", "Kenya", "Africa", "World", "Business", "Technology", "Sports", "Health"].map((item) => <option key={item}>{item}</option>)}</select>
-          <button type="button" onClick={() => openNewsSearch()} className="min-h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Search news ↗</button>
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            aria-label="News category"
+            className="min-h-10 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm"
+          >
+            {["All", "Kenya", "Africa", "World", "Business", "Technology", "Sports", "Health"].map(
+              (item) => (
+                <option key={item}>{item}</option>
+              ),
+            )}
+          </select>
+          <button
+            type="button"
+            onClick={() => openNewsSearch()}
+            className="min-h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"
+          >
+            Search news ↗
+          </button>
         </div>
-        <div className="flex flex-wrap gap-2">{["Kenya politics", "Kisumu", "East Africa", "World economy", "Technology", "Sports"].map((term) => <button type="button" key={term} onClick={() => { setQuery(term); openNewsSearch(term, "All"); }} className="rounded-full border border-border px-3 py-2 text-xs font-semibold">{term}</button>)}</div>
-        <button type="button" onClick={saveSearch} disabled={!query.trim()} className="min-h-10 rounded-xl border border-border px-4 text-sm font-bold disabled:opacity-40">☆ Save this topic</button>
+        <div className="flex flex-wrap gap-2">
+          {["Kenya politics", "Kisumu", "East Africa", "World economy", "Technology", "Sports"].map(
+            (term) => (
+              <button
+                type="button"
+                key={term}
+                onClick={() => {
+                  setQuery(term);
+                  openNewsSearch(term, "All");
+                }}
+                className="rounded-full border border-border px-3 py-2 text-xs font-semibold"
+              >
+                {term}
+              </button>
+            ),
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={saveSearch}
+          disabled={!query.trim()}
+          className="min-h-10 rounded-xl border border-border px-4 text-sm font-bold disabled:opacity-40"
+        >
+          ☆ Save this topic
+        </button>
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-extrabold">Trusted news sources</h2><span className="text-xs text-muted-foreground">{visibleSources.length} sources</span></div>
-        <div className="flex flex-wrap gap-2">
-          {["All", "Kenya", "East Africa", "Africa", "Global"].map((item) => <button type="button" key={item} onClick={() => setRegion(item)} aria-pressed={region === item} className={"rounded-full border px-3 py-2 text-xs font-bold " + (region === item ? "border-primary bg-primary/10" : "border-border")}>{item}</button>)}
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold">Trusted news sources</h2>
+          <span className="text-xs text-muted-foreground">{visibleSources.length} sources</span>
         </div>
-        {visibleSources.length ? visibleSources.map((source) => (
-          <article key={source.name} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-xl">📰</div>
-            <div className="min-w-0 flex-1"><h3 className="font-bold">{source.name}</h3><p className="text-xs text-muted-foreground">{source.region} · {source.category}</p><p className="mt-1 text-sm text-muted-foreground">{source.description}</p><div className="mt-2 flex flex-wrap gap-3"><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-primary underline">Visit source ↗</a><button type="button" onClick={() => toggleSource(source.name)} className="text-sm font-semibold">{savedSources.includes(source.name) ? "★ Saved" : "☆ Save source"}</button></div></div>
-          </article>
-        )) : <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">No sources match those filters.</p>}
+        <div className="flex flex-wrap gap-2">
+          {["All", "Kenya", "East Africa", "Africa", "Global"].map((item) => (
+            <button
+              type="button"
+              key={item}
+              onClick={() => setRegion(item)}
+              aria-pressed={region === item}
+              className={
+                "rounded-full border px-3 py-2 text-xs font-bold " +
+                (region === item ? "border-primary bg-primary/10" : "border-border")
+              }
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        {visibleSources.length ? (
+          visibleSources.map((source) => (
+            <article
+              key={source.name}
+              className="flex items-start gap-3 rounded-xl border border-border bg-card p-3"
+            >
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-xl">
+                📰
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold">{source.name}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {source.region} · {source.category}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{source.description}</p>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-bold text-primary underline"
+                  >
+                    Visit source ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => toggleSource(source.name)}
+                    className="text-sm font-semibold"
+                  >
+                    {savedSources.includes(source.name) ? "★ Saved" : "☆ Save source"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
+            No sources match those filters.
+          </p>
+        )}
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">My saved news sources ({savedSources.length})</h2>
-        {savedSources.length ? savedSources.map((name) => { const source = newsSources.find((item) => item.name === name); return source ? <div key={name} className="flex items-center justify-between gap-2 border-t border-border py-2"><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary underline">{name} ↗</a><button type="button" onClick={() => toggleSource(name)} className="rounded-full border border-border px-3 py-1 text-xs">Remove</button></div> : null; }) : <p className="text-sm text-muted-foreground">Save publishers you trust to find them here.</p>}
+        {savedSources.length ? (
+          savedSources.map((name) => {
+            const source = newsSources.find((item) => item.name === name);
+            return source ? (
+              <div
+                key={name}
+                className="flex items-center justify-between gap-2 border-t border-border py-2"
+              >
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-primary underline"
+                >
+                  {name} ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => toggleSource(name)}
+                  className="rounded-full border border-border px-3 py-1 text-xs"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : null;
+          })
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Save publishers you trust to find them here.
+          </p>
+        )}
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">Saved topics ({savedSearches.length})</h2>
-        {savedSearches.length ? savedSearches.map((item) => <div key={item.id} className="flex items-center justify-between gap-2 border-t border-border py-2"><button type="button" onClick={() => openNewsSearch(item.query, item.category)} className="min-w-0 flex-1 text-left text-sm font-semibold text-primary underline">{item.query} · {item.category} ↗</button><button type="button" onClick={() => persist(savedSources, savedSearches.filter((saved) => saved.id !== item.id))} aria-label={"Delete saved topic " + item.query} className="rounded-full border border-border px-3 py-1 text-xs">Delete</button></div>) : <p className="text-sm text-muted-foreground">Save a search topic to revisit it quickly. Saved topics do not send background notifications.</p>}
+        {savedSearches.length ? (
+          savedSearches.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-2 border-t border-border py-2"
+            >
+              <button
+                type="button"
+                onClick={() => openNewsSearch(item.query, item.category)}
+                className="min-w-0 flex-1 text-left text-sm font-semibold text-primary underline"
+              >
+                {item.query} · {item.category} ↗
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  persist(
+                    savedSources,
+                    savedSearches.filter((saved) => saved.id !== item.id),
+                  )
+                }
+                aria-label={"Delete saved topic " + item.query}
+                className="rounded-full border border-border px-3 py-1 text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          ))
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Save a search topic to revisit it quickly. Saved topics do not send background
+            notifications.
+          </p>
+        )}
       </div>
 
       <div className="rounded-xl border border-border bg-muted/40 p-4">
@@ -2934,12 +3224,15 @@ function NewsUpdatesCenter() {
           <li>Look for the original report before sharing screenshots or forwarded messages.</li>
           <li>Be cautious of sensational claims, manipulated media and requests for money.</li>
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">ATFUN links to independent publishers and does not endorse every article. Live headline feeds, push alerts and editorial verification require a connected news service; saved sources and topics are stored locally on this device.</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          ATFUN links to independent publishers and does not endorse every article. Live headline
+          feeds, push alerts and editorial verification require a connected news service; saved
+          sources and topics are stored locally on this device.
+        </p>
       </div>
     </section>
   );
 }
-
 
 function MenuFeature() {
   const { feature } = Route.useParams();
