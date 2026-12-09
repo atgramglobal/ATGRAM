@@ -323,6 +323,10 @@ function PublicChannels() {
       toast.error(error.message);
       return;
     }
+    if (post.media_path) {
+      const { error: mediaError } = await supabase.storage.from("media").remove([post.media_path]);
+      if (mediaError) toast.error("Broadcast deleted, but its media cleanup needs attention.");
+    }
     await queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannel.id] });
     toast.success("Broadcast deleted.");
   }
