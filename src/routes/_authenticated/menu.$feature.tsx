@@ -3691,6 +3691,191 @@ function QuranCenter() {
   );
 }
 
+
+
+type VerificationDraft = {
+  accountType: string;
+  profileUrl: string;
+  publicName: string;
+  reason: string;
+  evidence: string[];
+  declaration: boolean;
+  updatedAt: number;
+};
+
+const verificationEvidence = [
+  ["official_site", "Official website or organisation page links to this ATFUN profile"],
+  ["public_presence", "Independent public coverage or established professional presence"],
+  ["business_records", "Business or organisation registration details are available for review"],
+  ["identity_match", "Public-facing name and profile information are consistent"],
+  ["authenticity", "Profile is actively used by the person, creator or organisation it represents"],
+] as const;
+
+function VerifiedBadgeCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_verified_badge_draft_v1_" + userId;
+  const emptyDraft: VerificationDraft = {
+    accountType: "Individual / public figure",
+    profileUrl: "",
+    publicName: "",
+    reason: "",
+    evidence: [],
+    declaration: false,
+    updatedAt: Date.now(),
+  };
+  const [draft, setDraft] = useState<VerificationDraft>(emptyDraft);
+  const [loaded, setLoaded] = useState(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "null");
+      if (parsed && typeof parsed === "object") {
+        setDraft({
+          ...emptyDraft,
+          ...parsed,
+          evidence: Array.isArray(parsed.evidence) ? parsed.evidence.filter((x: string) => verificationEvidence.some(([id]) => id === x)) : [],
+          declaration: parsed.declaration === true,
+        });
+        setSavedAt(typeof parsed.updatedAt === "number" ? parsed.updatedAt : null);
+      }
+    } catch {
+      toast.error("Your saved verification draft could not be loaded.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+
+  function update<K extends keyof VerificationDraft>(key: K, value: VerificationDraft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function saveDraft() {
+    if (!draft.publicName.trim()) {
+      toast.error("Enter the public name shown on the account.");
+      return;
+    }
+    if (draft.profileUrl.trim() && !/^https:\\/\\//i.test(draft.profileUrl.trim())) {
+      toast.error("Use a public HTTPS profile or website link.");
+      return;
+    }
+    const next = { ...draft, publicName: draft.publicName.trim(), profileUrl: draft.profileUrl.trim(), reason: draft.reason.trim(), updatedAt: Date.now() };
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setDraft(next);
+      setSavedAt(next.updatedAt);
+      toast.success("Verification application draft saved on this device.");
+    } catch {
+      toast.error("Could not save the draft. Check available device storage.");
+    }
+  }
+
+  async function copySummary() {
+    const summary = [
+      "ATFUN VERIFIED BADGE — APPLICATION PREPARATION DRAFT",
+      "Status: Not submitted; saved locally only",
+      "Account type: " + draft.accountType,
+      "Public name: " + draft.publicName,
+      "Profile / official website: " + (draft.profileUrl || "Not supplied"),
+      "Reason for verification: " + (draft.reason || "Not supplied"),
+      "Evidence checklist: " + (draft.evidence.map((id) => verificationEvidence.find(([key]) => key === id)?.[1]).join("; ") || "None selected"),
+      "Declaration: " + (draft.declaration ? "Confirmed" : "Not confirmed"),
+      "Saved: " + (savedAt ? new Date(savedAt).toLocaleString() : "Not saved"),
+      "This is a preparation copy, not a submitted request or verification decision.",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(summary);
+      toast.success("Application summary copied.");
+    } catch {
+      toast.error("Clipboard access is unavailable. Save the draft and copy its details manually.");
+    }
+  }
+
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(storageKey);
+      setDraft(emptyDraft);
+      setSavedAt(null);
+      toast.success("Local application draft cleared.");
+    } catch {
+      toast.error("Could not clear the saved draft.");
+    }
+  }
+
+  if (!loaded) return <section className="mx-auto max-w-2xl p-4">Loading verification center…</section>;
+
+  return (
+    <section className="mx-auto w-full max-w-2xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-amber-950 via-yellow-700 to-amber-400 p-4 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link>
+          <span className="text-2xl">☑️</span>
+          <h1 className="text-xl font-black">ATFUN VERIFIED BADGE</h1>
+        </div>
+        <p className="mt-2 text-sm text-amber-50">Learn about verification and prepare an application for your authentic public profile or organisation.</p>
+        <div className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
+          A badge must be granted only after a genuine review by authorised ATFUN staff. This page does not verify an account, issue a badge, collect payment or submit an application to ATFUN.
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">What verification means</h2>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">A verified badge should indicate that ATFUN has checked that an account represents the person, creator, business or organisation it claims to represent. It is not an endorsement, guarantee of safety, proof of expertise or a popularity award.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {["Authentic identity or organisation", "Complete and active public profile", "Consistent public information", "Independent evidence of public presence"].map((item) => <div key={item} className="rounded-lg bg-muted/60 p-3 text-sm font-semibold">✓ {item}</div>)}
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="text-lg font-extrabold">Prepare your verification application</h2>
+        <label className="block text-sm font-bold">Account category
+          <select value={draft.accountType} onChange={(e) => update("accountType", e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal">
+            <option>Individual / public figure</option>
+            <option>Creator / artist / professional</option>
+            <option>Business / brand</option>
+            <option>Registered organisation / community</option>
+          </select>
+        </label>
+        <label className="block text-sm font-bold">Public name displayed on ATFUN
+          <input maxLength={100} value={draft.publicName} onChange={(e) => update("publicName", e.target.value)} placeholder="Person, business or organisation name" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <label className="block text-sm font-bold">ATFUN profile or official website (optional)
+          <input type="url" maxLength={300} value={draft.profileUrl} onChange={(e) => update("profileUrl", e.target.value)} placeholder="https://…" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <label className="block text-sm font-bold">Why should this account be verified?
+          <textarea rows={4} maxLength={1200} value={draft.reason} onChange={(e) => update("reason", e.target.value)} placeholder="Describe the public identity, work or organisation this account represents." className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <div>
+          <h3 className="font-bold">Evidence readiness checklist</h3>
+          <p className="mb-2 text-xs text-muted-foreground">Select the evidence you can provide through an official secure review process. Do not upload or paste identity documents here.</p>
+          <div className="space-y-2">
+            {verificationEvidence.map(([id, label]) => <label key={id} className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={draft.evidence.includes(id)} onChange={(e) => update("evidence", e.target.checked ? [...draft.evidence, id] : draft.evidence.filter((x) => x !== id))} className="mt-0.5 h-4 w-4 accent-amber-600" /><span>{label}</span></label>)}
+          </div>
+        </div>
+        <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={draft.declaration} onChange={(e) => update("declaration", e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" /><span>I confirm that the information I have entered is accurate and that I am authorised to represent this person, business or organisation.</span></label>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button type="button" onClick={saveDraft} className="min-h-11 rounded-xl bg-amber-700 px-4 py-2 font-bold text-white">Save application draft</button>
+          <button type="button" onClick={copySummary} className="min-h-11 rounded-xl border border-border px-4 py-2 font-bold">Copy summary</button>
+        </div>
+        {savedAt && <p className="text-xs text-muted-foreground">Saved on this device: {new Date(savedAt).toLocaleString()}</p>}
+        <button type="button" onClick={clearDraft} className="text-sm font-semibold text-destructive underline">Clear saved draft</button>
+      </div>
+
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+        <h2 className="font-extrabold">Protect your identity</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Never send passwords, PINs, one-time codes or payment details as verification evidence.</li>
+          <li>Do not upload identity cards, passports, certificates or private documents into this draft form.</li>
+          <li>ATFUN should provide a secure, privacy-reviewed submission channel and publish its review criteria before collecting sensitive evidence or fees.</li>
+          <li>Beware of people promising a badge in exchange for money or login credentials.</li>
+        </ul>
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">Your draft is stored in this browser on this device only. It is not visible to ATFUN reviewers and does not change your account badge. Real applications, secure evidence review, application status, appeals and staff decisions still require a protected server-side verification workflow.</p>
+    </section>
+  );
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -3721,6 +3906,7 @@ function MenuFeature() {
   if (feature === "music") return <MusicCenter />;
   if (feature === "news") return <NewsUpdatesCenter />;
   if (feature === "quran") return <QuranCenter />;
+  if (feature === "verified") return <VerifiedBadgeCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
