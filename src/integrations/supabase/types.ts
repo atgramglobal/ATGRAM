@@ -15,6 +15,7 @@ export type Database = {
           handle: string;
           name: string;
           about: string;
+          avatar_path: string | null;
           created_at: string;
         };
         Insert: {
@@ -23,6 +24,7 @@ export type Database = {
           handle: string;
           name: string;
           about?: string;
+          avatar_path?: string | null;
           created_at?: string;
         };
         Update: {
@@ -31,17 +33,10 @@ export type Database = {
           handle?: string;
           name?: string;
           about?: string;
+          avatar_path?: string | null;
           created_at?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "channels_owner_id_fkey";
-            columns: ["owner_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
       };
       channel_follows: {
         Row: { channel_id: string; follower_id: string; created_at: string };
