@@ -500,7 +500,7 @@ function ProfilePage() {
       const path = data?.profile.cover_url;
       const { error } = await supabase.from("profiles").update({ cover_url: null }).eq("id", userId);
       if (error) throw error;
-      if (path && !/^https?:\\/\\//i.test(path)) await supabase.storage.from("media").remove([path]);
+      if (path && !path.startsWith("http://") && !path.startsWith("https://")) await supabase.storage.from("media").remove([path]);
     },
     onSuccess: () => {
       toast.success("Cover photo removed.");
