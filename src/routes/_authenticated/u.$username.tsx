@@ -212,6 +212,7 @@ function ProfileShareDialog({
                 <button
                   key={friend.id}
                   type="button"
+                  aria-label={`Send profile to @${friend.username}`}
                   disabled={!!sendingTo}
                   onClick={() => void sendToFriend(friend)}
                   className="flex w-full items-center gap-3 rounded-xl border border-[#e9d5ff] bg-white px-2 py-2 text-left text-[#241044] hover:bg-[#f5f3ff] disabled:opacity-50"
