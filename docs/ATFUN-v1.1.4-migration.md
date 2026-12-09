@@ -242,3 +242,8 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added automated route coverage for every authenticated navigation destination, including parameterized community, group-chat, direct-message and profile pages.
 - [ ] Confirm the build regenerates the route tree from all files in `src/routes/`, verify all route-coverage tests pass, and test direct navigation plus in-app links in Lovable preview on Android and desktop.
 - [ ] Compare each opened page against the supplied `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` prototype and correct any remaining layout differences without redesigning the prototype.
+
+### Route coverage hardening — December 9, 2026
+- [x] Expanded automated route matching tests to cover all public entry points and authenticated destinations, including dynamic community, group-chat, direct-chat, profile, AI thread, and share routes.
+- [x] Fixed a malformed JSX expression in the mobile navigation drawer that prevented formatting and production builds from completing.
+- [ ] Verify the formatted main-branch commit with a fresh production build, full route-registration check, automated tests, and lint.
