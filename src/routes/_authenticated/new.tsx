@@ -89,19 +89,21 @@ function NewPost() {
       setPreparing(false);
       if (!["video/mp4", "video/webm", "video/quicktime"].includes(chosen.type)) { toast.error("Choose an MP4, WebM or MOV video."); return; }
       if (chosen.size > 50 * 1024 * 1024) { toast.error("Videos must be 50 MB or smaller."); return; }
+      const url = URL.createObjectURL(chosen);
       setFile(chosen);
       setFiles([chosen]);
-      setPreview(URL.createObjectURL(chosen));
-      setPreviews([URL.createObjectURL(chosen)]);
+      setPreview(url);
+      setPreviews([url]);
       return;
     }
     try {
       const prepared = await preparePhoto(chosen);
       if (version !== selection.current) return;
+      const url = URL.createObjectURL(prepared);
       setFile(prepared);
       setFiles([prepared]);
-      setPreview(URL.createObjectURL(prepared));
-      setPreviews([URL.createObjectURL(prepared)]);
+      setPreview(url);
+      setPreviews([url]);
     } catch (error) { toast.error((error as Error).message); }
     finally { if (version === selection.current) setPreparing(false); }
   }
@@ -123,9 +125,9 @@ function NewPost() {
   async function submit() {
     if (busy || (mode === "media" ? files.length === 0 : !caption.trim())) return;
     setBusy(true);
+    const uploaded: string[] = [];
     try {
       const text = mode === "text" ? validateTextPost(caption, effectiveBackground) : null;
-      const uploaded: string[] = [];
       if (mode === "media") {
         for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
       }
@@ -148,6 +150,7 @@ function NewPost() {
       toast.success("Posted!");
       navigate({ to: "/feed" });
     } catch (e) {
+      if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
       toast.error((e as Error).message);
     } finally {
       setBusy(false);
