@@ -1,4 +1,4 @@
-import { Link, useNavigate, getRouteApi, useRouterState } from "@tanstack/react-router";
+import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-logo.webp";
 import {
   Home,
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
+import { useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
@@ -55,101 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
-  const menuItems = [
-    {
-      to: "/feed",
-      label: "Home",
-      icon: <Home className="h-8 w-8" />,
-      theme: "from-blue-800 to-sky-500",
-    },
-    {
-      to: "/reels",
-      label: "Reels",
-      icon: <Clapperboard className="h-8 w-8" />,
-      theme: "from-fuchsia-800 to-pink-500",
-    },
-    {
-      to: "/new",
-      label: "Create",
-      icon: <PlusSquare className="h-8 w-8" />,
-      theme: "from-emerald-800 to-green-500",
-    },
-    {
-      to: "/inbox",
-      label: "Messages",
-      icon: <MessageCircle className="h-8 w-8" />,
-      theme: "from-indigo-800 to-violet-500",
-    },
-    {
-      to: "/ai",
-      label: "ATFUN AI",
-      icon: <Bot className="h-8 w-8" />,
-      theme: "from-violet-900 to-purple-500",
-    },
-    {
-      to: "/notifications",
-      label: "Notifications",
-      icon: <NotificationBell userId={userId} />,
-      theme: "from-orange-800 to-amber-500",
-    },
-    {
-      to: "/explore",
-      label: "Explore",
-      icon: <Search className="h-8 w-8" />,
-      theme: "from-cyan-800 to-teal-500",
-    },
-    {
-      to: "/saved",
-      label: "Saved posts",
-      icon: <Bookmark className="h-8 w-8" />,
-      theme: "from-rose-900 to-red-500",
-    },
-    {
-      to: "/hidden",
-      label: "Hidden posts",
-      icon: <EyeOff className="h-8 w-8" />,
-      theme: "from-slate-700 to-slate-500",
-    },
-    {
-      to: "/communities",
-      label: "Communities",
-      icon: <Users className="h-8 w-8" />,
-      theme: "from-teal-900 to-cyan-500",
-    },
-    {
-      to: "/groups",
-      label: "Private Groups",
-      icon: <Users className="h-8 w-8" />,
-      theme: "from-blue-900 to-indigo-500",
-    },
-    {
-      to: "/public-groups",
-      label: "Public Groups",
-      icon: <Users className="h-8 w-8" />,
-      theme: "from-sky-900 to-blue-500",
-    },
-    {
-      to: "/channels",
-      label: "Public Channels",
-      icon: <MessageCircle className="h-8 w-8" />,
-      theme: "from-purple-900 to-fuchsia-500",
-    },
-    {
-      to: "/calls",
-      label: "Call",
-      icon: <MessageCircle className="h-8 w-8" />,
-      theme: "from-green-900 to-lime-500",
-    },
-    {
-      to: "/settings",
-      label: "Settings",
-      icon: <Settings className="h-8 w-8" />,
-      theme: "from-slate-800 to-zinc-500",
-    },
-  ] as const;
-  const filteredMenuItems = menuItems
-    .filter((item) => item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
-    .sort((a, b) => a.label.localeCompare(b.label));
+
 
   return (
     <div className="min-h-screen md:flex">
