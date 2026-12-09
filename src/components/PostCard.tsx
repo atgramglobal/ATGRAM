@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
-import { createPublicShareLink, downloadMedia, publishShare } from "@/lib/sharing";
+import { createPublicShareLink, downloadMedia } from "@/lib/sharing";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
@@ -629,6 +629,7 @@ export function PostCard({
           post={post}
           meId={meId}
           mediaUrls={mediaItems}
+          isReel={immersive}
         />
         {post.user_id !== meId && (
           <ReportDialog
@@ -843,25 +844,6 @@ export function PostCard({
               <EyeOff className="h-5 w-5" />
             </button>
           )}
-          {post.user_id === meId && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Share on ATFUN"
-              title="Share on ATFUN"
-              onClick={() =>
-                publishShare({
-                  ownerId: meId,
-                  kind: "post",
-                  targetId: post.id,
-                  title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`,
-                  description: post.caption || post.alt_text || "A photo shared on ATFUN.",
-                }).catch((e: Error) => toast.error(e.message))
-              }
-            >
-              <Repeat2 className="h-5 w-5 text-white" />
-            </Button>
-          )}
         </div>
         <p className="text-sm font-bold">
           {likeCount} {likeCount === 1 ? "like" : "likes"}
@@ -1051,12 +1033,14 @@ function PostShareDialog({
   post,
   meId,
   mediaUrls,
+  isReel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   post: PostRow;
   meId: string;
   mediaUrls: string[];
+  isReel: boolean;
 }) {
   const [files, setFiles] = useState<File[]>([]);
   const [preparing, setPreparing] = useState(false);
@@ -1217,7 +1201,7 @@ function PostShareDialog({
       <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
         <div className="flex items-center justify-between gap-3">
           <DialogTitle className="text-lg font-extrabold">
-            {post.post_type === "text" ? "Share this post" : "Share this post"}
+            {isReel ? "Share this reel" : "Share this post"}
           </DialogTitle>
         </div>
         <p className="my-3 text-sm text-muted-foreground" role="status" aria-live="polite">
