@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff, Eye, MoreVertical, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff, Eye, MoreVertical, Volume2, VolumeX, Play, Pause } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
@@ -44,6 +44,8 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);
   const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
   const [reelMuted, setReelMuted] = useState(true);
+  const [reelPaused, setReelPaused] = useState(false);
+  const reelVideo = useRef<HTMLVideoElement>(null);
   const [reelFullScreen, setReelFullScreen] = useState(false);
   const [reelProgress, setReelProgress] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -189,7 +191,8 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     return (
       <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
         <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video src={img ?? undefined} muted={reelMuted} playsInline autoPlay loop preload="metadata" onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : img ? <img src={img} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
+          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video ref={reelVideo} src={img ?? undefined} muted={reelMuted} playsInline autoPlay={!reelPaused} loop preload="metadata" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : img ? <img src={img} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
+          {videoPost && <button type="button" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} aria-label={reelPaused ? "Play Reel" : "Pause Reel"} className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"><span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>{reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}</button>}
           <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">ATFUN</span>
           {post.post_type !== "text" && <button type="button" onClick={() => setReelFullScreen((value) => !value)} aria-pressed={reelFullScreen} className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/80 bg-black/70 px-4 py-2 text-[11px] font-black tracking-wider text-white shadow-lg backdrop-blur-sm">{reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}</button>}
           {post.profiles && <Link to="/u/$username" params={{ username: post.profiles.username }} className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
