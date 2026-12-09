@@ -1,6 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff, Eye, MoreVertical, Volume2, VolumeX, Play, Pause } from "lucide-react";
+import {
+  Download,
+  Flag,
+  Heart,
+  MessageCircle,
+  Pin,
+  Trash2,
+  Share2,
+  Repeat2,
+  Undo2,
+  MapPin,
+  Bookmark,
+  Pencil,
+  EyeOff,
+  Eye,
+  MoreVertical,
+  Volume2,
+  VolumeX,
+  Play,
+  Pause,
+} from "lucide-react";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,17 +52,32 @@ export type PostRow = {
   post_media?: { media_path: string; position: number }[];
 };
 
-export const POST_SELECT = "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count), post_media(media_path, position)";
+export const POST_SELECT =
+  "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count), post_media(media_path, position)";
 
-export function PostCard({ post, meId, immersive = false }: { post: PostRow; meId: string; immersive?: boolean }) {
+export function PostCard({
+  post,
+  meId,
+  immersive = false,
+}: {
+  post: PostRow;
+  meId: string;
+  immersive?: boolean;
+}) {
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
   const [mediaIndex, setMediaIndex] = useState(0);
   const { data: galleryUrls = [] } = useQuery({
-    queryKey: ["post-media-urls", post.id, post.post_media?.map((item) => item.media_path).join("|")],
+    queryKey: [
+      "post-media-urls",
+      post.id,
+      post.post_media?.map((item) => item.media_path).join("|"),
+    ],
     enabled: !!post.post_media?.length,
     queryFn: async () => {
-      const paths = [...(post.post_media ?? [])].sort((a, b) => a.position - b.position).map((item) => item.media_path);
+      const paths = [...(post.post_media ?? [])]
+        .sort((a, b) => a.position - b.position)
+        .map((item) => item.media_path);
       const { data, error } = await supabase.storage.from("media").createSignedUrls(paths, 3600);
       if (error) throw error;
       return (data ?? []).map((item) => item.signedUrl).filter((url): url is string => !!url);
@@ -71,7 +106,9 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const [editCaption, setEditCaption] = useState(post.caption ?? "");
   const [savingEdit, setSavingEdit] = useState(false);
   const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);
-  const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  const [editMentionMatches, setEditMentionMatches] = useState<
+    { id: string; username: string; display_name: string | null }[]
+  >([]);
   const [reelMuted, setReelMuted] = useState(true);
   const [reelPaused, setReelPaused] = useState(false);
   const reelVideo = useRef<HTMLVideoElement>(null);
@@ -86,16 +123,20 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     }
     let active = true;
     const timer = window.setTimeout(async () => {
-      const { data, error } = await supabase.from("profiles")
+      const { data, error } = await supabase
+        .from("profiles")
         .select("id, username, display_name")
         .ilike("username", `${editMentionTerm}%`)
         .neq("id", meId)
         .order("username")
         .limit(6);
       if (!active) return;
-      setEditMentionMatches(error ? [] : data ?? []);
+      setEditMentionMatches(error ? [] : (data ?? []));
     }, 180);
-    return () => { active = false; window.clearTimeout(timer); };
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [editOpen, editMentionTerm, meId]);
 
   function updateEditCaption(value: string) {
@@ -105,7 +146,13 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   function insertEditMention(username: string) {
-    setEditCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `));
+    setEditCaption((current) =>
+      current.replace(
+        /(?:^|\s)@[a-zA-Z0-9_]{0,20}$/,
+        (token) =>
+          `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `,
+      ),
+    );
     setEditMentionTerm(null);
     setEditMentionMatches([]);
   }
@@ -114,7 +161,12 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     queryKey: ["post-repost", meId, post.id],
     enabled: !!meId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("post_reposts").select("post_id").eq("user_id", meId).eq("post_id", post.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("post_reposts")
+        .select("post_id")
+        .eq("user_id", meId)
+        .eq("post_id", post.id)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -142,7 +194,12 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     queryKey: ["saved-post", meId, post.id],
     enabled: !!meId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("saved_posts").select("post_id").eq("user_id", meId).eq("post_id", post.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("saved_posts")
+        .select("post_id")
+        .eq("user_id", meId)
+        .eq("post_id", post.id)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -168,7 +225,8 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const liked = post.likes.some((l) => l.user_id === meId);
   const [optimistic, setOptimistic] = useState<boolean | null>(null);
   const isLiked = optimistic ?? liked;
-  const likeCount = post.likes.length + (optimistic === null ? 0 : optimistic === liked ? 0 : optimistic ? 1 : -1);
+  const likeCount =
+    post.likes.length + (optimistic === null ? 0 : optimistic === liked ? 0 : optimistic ? 1 : -1);
   const commentCount = post.comments[0]?.count ?? 0;
 
   const toggleLike = useMutation({
@@ -190,9 +248,16 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   async function saveEdit() {
     if (savingEdit) return;
     setSavingEdit(true);
-    const { error } = await supabase.from("posts").update({ caption: editCaption.trim() || null }).eq("id", post.id).eq("user_id", meId);
+    const { error } = await supabase
+      .from("posts")
+      .update({ caption: editCaption.trim() || null })
+      .eq("id", post.id)
+      .eq("user_id", meId);
     setSavingEdit(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setEditOpen(false);
     await qc.invalidateQueries({ queryKey: ["posts"] });
     await qc.invalidateQueries({ queryKey: ["profile"] });
@@ -202,7 +267,10 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   async function remove() {
     if (!confirm("Delete this post?")) return;
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
@@ -212,11 +280,20 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     if (post.post_type === "text") {
       try {
         if (navigator.share) await navigator.share({ title: "ATFUN", text: post.caption ?? "" });
-        else { await navigator.clipboard.writeText(post.caption ?? ""); toast.success("Post text copied"); }
-      } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Could not share this post."); }
+        else {
+          await navigator.clipboard.writeText(post.caption ?? "");
+          toast.success("Post text copied");
+        }
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError"))
+          toast.error("Could not share this post.");
+      }
       return;
     }
-    if (!img) { toast.error("Media is still loading — try again in a moment."); return; }
+    if (!img) {
+      toast.error("Media is still loading — try again in a moment.");
+      return;
+    }
     await shareMedia({
       mediaUrl: img,
       filename: `atfun-${post.id.slice(0, 8)}`,
@@ -228,9 +305,14 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
 
   async function hidePost() {
     if (post.user_id === meId) return;
-    const { error } = await supabase.from("hidden_posts").insert({ user_id: meId, post_id: post.id });
+    const { error } = await supabase
+      .from("hidden_posts")
+      .insert({ user_id: meId, post_id: post.id });
     if (error) {
-      if (error.code === "23505") { toast.success("This post is already hidden"); return; }
+      if (error.code === "23505") {
+        toast.success("This post is already hidden");
+        return;
+      }
       toast.error(error.message);
       return;
     }
@@ -239,7 +321,10 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   async function onDownload() {
-    if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
+    if (!img) {
+      toast.error("Photo is still loading — try again in a moment.");
+      return;
+    }
     await downloadMedia(img, `atfun-${post.id.slice(0, 8)}`);
   }
 
@@ -247,106 +332,627 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
     return (
       <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
-        <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onTouchStart={handleMediaTouchStart} onTouchEnd={handleMediaTouchEnd} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video ref={reelVideo} src={img ?? undefined} muted={reelMuted} playsInline autoPlay={!reelPaused} loop preload="metadata" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : activeMedia ? <img src={activeMedia} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
-          {videoPost && <button type="button" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} aria-label={reelPaused ? "Play Reel" : "Pause Reel"} className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"><span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>{reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}</button>}
-          <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">ATFUN</span>
-          {mediaItems.length > 1 && <div className="absolute bottom-16 right-3 z-10 flex items-center gap-2 rounded-full bg-black/60 px-2 py-1 text-xs font-bold">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)} className="px-1">‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)} className="px-1">›</button></div>}
-          {post.post_type !== "text" && <button type="button" onClick={() => setReelFullScreen((value) => !value)} aria-pressed={reelFullScreen} className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/80 bg-black/70 px-4 py-2 text-[11px] font-black tracking-wider text-white shadow-lg backdrop-blur-sm">{reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}</button>}
-          {post.profiles && <Link to="/u/$username" params={{ username: post.profiles.username }} className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-            <UserAvatar profile={post.profiles} size={58} ring />
-            <span className="min-w-0 leading-tight">
-              <span className="flex items-center gap-1 truncate text-lg font-black uppercase">{post.profiles.display_name || post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} size={21} /></span>
-              <span className="mt-1 block truncate text-base font-extrabold text-[#8fc5ff]">@{post.profiles.username}</span>
-            </span>
-          </Link>}
-          <button type="button" onClick={() => setReelMuted((value) => !value)} aria-label={reelMuted ? "Unmute Reel" : "Mute Reel"} className="absolute bottom-8 right-4 flex h-[76px] w-[76px] items-center justify-center rounded-[22px] border border-white/70 bg-black/45 text-white shadow-lg">{reelMuted ? <VolumeX className="h-8 w-8" /> : <Volume2 className="h-8 w-8" />}</button>
-          <div className="absolute inset-x-3 bottom-1 h-[5px] overflow-hidden rounded-full bg-white/45"><div className="h-full rounded-full bg-[#20cf79] transition-[width] duration-200" style={{ width: `${reelProgress}%` }} /></div>
-        </div>
-        <div className="grid h-[54px] min-h-[54px] shrink-0 grid-cols-7 items-center border-t border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
-          <button type="button" onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike Reel" : "Like Reel"} className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Heart className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")} /><span className="text-[8px] font-bold leading-none">{likeCount}</span></button>
-          <div className="flex min-w-0 flex-col items-center justify-center gap-0.5" aria-label="Views"><Eye className="h-5 w-5" /><span className="text-[8px] font-bold leading-none">0</span></div>
-          <button type="button" onClick={() => setShowComments((value) => !value)} aria-label="Comments" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><MessageCircle className="h-5 w-5" /><span className="text-[8px] font-bold leading-none">{commentCount}</span></button>
-          <button type="button" onClick={() => void toggleRepost()} aria-label="Repost" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} /><span className="text-[8px] font-black leading-none">{isReposted ? "Reposted" : "Repost"}</span></button>
-          <button type="button" onClick={onShare} aria-label="Share Reel" className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Share2 className="h-5 w-5" /><span className="text-[8px] font-black leading-none">Share</span></button>
-          <button type="button" onClick={toggleSaved} aria-label={isSaved ? "Remove saved Reel" : "Save Reel"} aria-pressed={isSaved} className="flex min-w-0 flex-col items-center justify-center gap-0.5"><Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} /><span className="text-[8px] font-black leading-none">Save</span></button>
-          <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
-            <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-label="More Reel options" aria-expanded={moreOpen}><MoreVertical className="h-5 w-5" /></button><span className="text-[8px] font-black leading-none">More</span>
-            {moreOpen && <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">{post.user_id === meId ? <><button type="button" onClick={() => { setEditCaption(post.caption ?? ""); setEditOpen(true); setMoreOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Edit post</button><button type="button" onClick={() => { setMoreOpen(false); void remove(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Delete post</button></> : <><button type="button" onClick={() => { setMoreOpen(false); void hidePost(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Hide post</button><button type="button" onClick={() => { setMoreOpen(false); setReporting(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Report post</button></>}</div>}
+        <div
+          className="relative min-h-0 flex-1 overflow-hidden bg-black"
+          onTouchStart={handleMediaTouchStart}
+          onTouchEnd={handleMediaTouchEnd}
+          onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
+        >
+          {post.post_type === "text" ? (
+            <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10">
+              <TextPost text={post.caption ?? ""} background={post.bg_gradient} />
+            </div>
+          ) : videoPost ? (
+            <video
+              ref={reelVideo}
+              src={img ?? undefined}
+              muted={reelMuted}
+              playsInline
+              autoPlay={!reelPaused}
+              loop
+              preload="metadata"
+              onClick={() => {
+                const video = reelVideo.current;
+                if (!video) return;
+                if (video.paused) {
+                  void video.play();
+                  setReelPaused(false);
+                } else {
+                  video.pause();
+                  setReelPaused(true);
+                }
+              }}
+              onTimeUpdate={(event) => {
+                const duration = event.currentTarget.duration;
+                if (duration > 0)
+                  setReelProgress((event.currentTarget.currentTime / duration) * 100);
+              }}
+              onEnded={() => setReelProgress(100)}
+              aria-label={post.alt_text || post.caption || "Reel video"}
+              className={cn(
+                "absolute inset-0 h-full w-full bg-black",
+                reelFullScreen ? "object-cover" : "object-contain",
+              )}
+            />
+          ) : activeMedia ? (
+            <img
+              src={activeMedia}
+              alt={post.alt_text || post.caption || "Reel"}
+              onLoad={() => setReelProgress(100)}
+              className={cn(
+                "absolute inset-0 h-full w-full bg-black",
+                reelFullScreen ? "object-cover" : "object-contain",
+              )}
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-white/60">
+              Loading media…
+            </div>
+          )}
+          {videoPost && (
+            <button
+              type="button"
+              onClick={() => {
+                const video = reelVideo.current;
+                if (!video) return;
+                if (video.paused) {
+                  void video.play();
+                  setReelPaused(false);
+                } else {
+                  video.pause();
+                  setReelPaused(true);
+                }
+              }}
+              aria-label={reelPaused ? "Play Reel" : "Pause Reel"}
+              className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"
+            >
+              <span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>
+              {reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}
+            </button>
+          )}
+          <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">
+            ATFUN
+          </span>
+          {mediaItems.length > 1 && (
+            <div className="absolute bottom-16 right-3 z-10 flex items-center gap-2 rounded-full bg-black/60 px-2 py-1 text-xs font-bold">
+              {mediaIndex + 1}/{mediaItems.length}
+              <button
+                type="button"
+                aria-label="Previous photo"
+                onClick={() =>
+                  setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)
+                }
+                className="px-1"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Next photo"
+                onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}
+                className="px-1"
+              >
+                ›
+              </button>
+            </div>
+          )}
+          {post.post_type !== "text" && (
+            <button
+              type="button"
+              onClick={() => setReelFullScreen((value) => !value)}
+              aria-pressed={reelFullScreen}
+              className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/80 bg-black/70 px-4 py-2 text-[11px] font-black tracking-wider text-white shadow-lg backdrop-blur-sm"
+            >
+              {reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}
+            </button>
+          )}
+          {post.profiles && (
+            <Link
+              to="/u/$username"
+              params={{ username: post.profiles.username }}
+              className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+            >
+              <UserAvatar profile={post.profiles} size={58} ring />
+              <span className="min-w-0 leading-tight">
+                <span className="flex items-center gap-1 truncate text-lg font-black uppercase">
+                  {post.profiles.display_name || post.profiles.username}
+                  <VerifiedBadge verified={post.profiles.is_verified} size={21} />
+                </span>
+                <span className="mt-1 block truncate text-base font-extrabold text-[#8fc5ff]">
+                  @{post.profiles.username}
+                </span>
+              </span>
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setReelMuted((value) => !value)}
+            aria-label={reelMuted ? "Unmute Reel" : "Mute Reel"}
+            className="absolute bottom-8 right-4 flex h-[76px] w-[76px] items-center justify-center rounded-[22px] border border-white/70 bg-black/45 text-white shadow-lg"
+          >
+            {reelMuted ? <VolumeX className="h-8 w-8" /> : <Volume2 className="h-8 w-8" />}
+          </button>
+          <div className="absolute inset-x-3 bottom-1 h-[5px] overflow-hidden rounded-full bg-white/45">
+            <div
+              className="h-full rounded-full bg-[#20cf79] transition-[width] duration-200"
+              style={{ width: `${reelProgress}%` }}
+            />
           </div>
         </div>
-        {showComments && <div className="absolute inset-x-0 bottom-[calc(54px+env(safe-area-inset-bottom))] z-20 max-h-[55%] overflow-y-auto rounded-t-2xl border-t-2 border-[#1c4777] bg-[#0b1f3a] p-3 shadow-2xl"><div className="mb-2 flex items-center justify-between font-bold"><span>Comments</span><button type="button" onClick={() => setShowComments(false)} aria-label="Close comments">✕</button></div><Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} /></div>}
-        {post.user_id !== meId && <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />}
-        {post.user_id === meId && <Dialog open={editOpen} onOpenChange={setEditOpen}><DialogContent className="max-w-md"><DialogTitle>Edit post</DialogTitle><textarea value={editCaption} onChange={(event) => updateEditCaption(event.target.value)} maxLength={2200} rows={5} aria-label="Edit post caption" className="mt-3 w-full rounded-xl border-2 border-ink bg-background p-3" />{editMentionTerm !== null && editMentionMatches.length > 0 && <div role="listbox" aria-label="Mention suggestions" className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-ink bg-card">{editMentionMatches.map((person) => <button key={person.id} type="button" role="option" aria-selected="false" onClick={() => insertEditMention(person.username)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"><span className="font-bold">@{person.username}</span>{person.display_name && <span className="truncate text-muted-foreground">{person.display_name}</span>}</button>)}</div>}<div className="mt-3 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button><Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>{savingEdit ? "Saving…" : "Save changes"}</Button></div></DialogContent></Dialog>}
+        <div className="grid h-[54px] min-h-[54px] shrink-0 grid-cols-7 items-center border-t border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
+          <button
+            type="button"
+            onClick={() => toggleLike.mutate(!isLiked)}
+            aria-label={isLiked ? "Unlike Reel" : "Like Reel"}
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+          >
+            <Heart
+              className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")}
+            />
+            <span className="text-[8px] font-bold leading-none">{likeCount}</span>
+          </button>
+          <div
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+            aria-label="Views"
+          >
+            <Eye className="h-5 w-5" />
+            <span className="text-[8px] font-bold leading-none">0</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowComments((value) => !value)}
+            aria-label="Comments"
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+          >
+            <MessageCircle className="h-5 w-5" />
+            <span className="text-[8px] font-bold leading-none">{commentCount}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void toggleRepost()}
+            aria-label="Repost"
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+          >
+            <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
+            <span className="text-[8px] font-black leading-none">
+              {isReposted ? "Reposted" : "Repost"}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onShare}
+            aria-label="Share Reel"
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+          >
+            <Share2 className="h-5 w-5" />
+            <span className="text-[8px] font-black leading-none">Share</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleSaved}
+            aria-label={isSaved ? "Remove saved Reel" : "Save Reel"}
+            aria-pressed={isSaved}
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+          >
+            <Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} />
+            <span className="text-[8px] font-black leading-none">Save</span>
+          </button>
+          <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((value) => !value)}
+              aria-label="More Reel options"
+              aria-expanded={moreOpen}
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+            <span className="text-[8px] font-black leading-none">More</span>
+            {moreOpen && (
+              <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">
+                {post.user_id === meId ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditCaption(post.caption ?? "");
+                        setEditOpen(true);
+                        setMoreOpen(false);
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      Edit post
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        void remove();
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      Delete post
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        void hidePost();
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      Hide post
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        setReporting(true);
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                    >
+                      Report post
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        {showComments && (
+          <div className="absolute inset-x-0 bottom-[calc(54px+env(safe-area-inset-bottom))] z-20 max-h-[55%] overflow-y-auto rounded-t-2xl border-t-2 border-[#1c4777] bg-[#0b1f3a] p-3 shadow-2xl">
+            <div className="mb-2 flex items-center justify-between font-bold">
+              <span>Comments</span>
+              <button
+                type="button"
+                onClick={() => setShowComments(false)}
+                aria-label="Close comments"
+              >
+                ✕
+              </button>
+            </div>
+            <Comments
+              postId={post.id}
+              postOwnerId={post.user_id}
+              pinnedId={post.pinned_comment_id ?? null}
+              meId={meId}
+            />
+          </div>
+        )}
+        {post.user_id !== meId && (
+          <ReportDialog
+            open={reporting}
+            onOpenChange={setReporting}
+            meId={meId}
+            target={{ kind: "post", postId: post.id }}
+          />
+        )}
+        {post.user_id === meId && (
+          <Dialog open={editOpen} onOpenChange={setEditOpen}>
+            <DialogContent className="max-w-md">
+              <DialogTitle>Edit post</DialogTitle>
+              <textarea
+                value={editCaption}
+                onChange={(event) => updateEditCaption(event.target.value)}
+                maxLength={2200}
+                rows={5}
+                aria-label="Edit post caption"
+                className="mt-3 w-full rounded-xl border-2 border-ink bg-background p-3"
+              />
+              {editMentionTerm !== null && editMentionMatches.length > 0 && (
+                <div
+                  role="listbox"
+                  aria-label="Mention suggestions"
+                  className="mt-1 max-h-40 overflow-y-auto rounded-xl border border-ink bg-card"
+                >
+                  {editMentionMatches.map((person) => (
+                    <button
+                      key={person.id}
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => insertEditMention(person.username)}
+                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
+                    >
+                      <span className="font-bold">@{person.username}</span>
+                      {person.display_name && (
+                        <span className="truncate text-muted-foreground">
+                          {person.display_name}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="mt-3 flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>
+                  {savingEdit ? "Saving…" : "Save changes"}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </article>
     );
   }
 
   return (
-    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2", immersive && "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none")}>
-      {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
-      {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-0 flex-1 items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
-        {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
-          <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
-        ) : activeMedia && <div className="relative h-full w-full" onTouchStart={handleMediaTouchStart} onTouchEnd={handleMediaTouchEnd}><img src={activeMedia} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />{mediaItems.length > 1 && <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)}>‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}>›</button></div>}</div>}
-      </div>}
+    <article
+      className={cn(
+        "-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2",
+        immersive &&
+          "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
+      )}
+    >
+      {post.location && (
+        <Link
+          to="/explore"
+          search={{ location: post.location }}
+          className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"
+        >
+          <MapPin className="h-3.5 w-3.5 shrink-0" />
+          <span className="[overflow-wrap:anywhere]">{post.location}</span>
+        </Link>
+      )}
+      {post.post_type === "text" ? (
+        <div
+          className={cn(
+            immersive &&
+              "flex min-h-0 flex-1 items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8",
+          )}
+        >
+          <TextPost text={post.caption ?? ""} background={post.bg_gradient} />
+        </div>
+      ) : (
+        <div
+          className={cn(
+            "w-full border-y-2 border-ink bg-black",
+            immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square",
+          )}
+          onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
+        >
+          {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
+            <video
+              src={img}
+              controls
+              muted
+              playsInline
+              autoPlay={immersive}
+              preload="metadata"
+              aria-label={post.alt_text || post.caption || "Video post"}
+              className="h-full w-full bg-muted object-contain"
+            />
+          ) : (
+            activeMedia && (
+              <div
+                className="relative h-full w-full"
+                onTouchStart={handleMediaTouchStart}
+                onTouchEnd={handleMediaTouchEnd}
+              >
+                <img
+                  src={activeMedia}
+                  alt={post.alt_text || post.caption || "Post"}
+                  className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {mediaItems.length > 1 && (
+                  <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">
+                    {mediaIndex + 1}/{mediaItems.length}
+                    <button
+                      type="button"
+                      aria-label="Previous photo"
+                      onClick={() =>
+                        setMediaIndex(
+                          (index) => (index - 1 + mediaItems.length) % mediaItems.length,
+                        )
+                      }
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next photo"
+                      onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          )}
+        </div>
+      )}
       <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
         <div className="flex items-center justify-between gap-3">
-          <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125 text-white">
-            <Heart className={cn("h-5 w-5", isLiked ? "fill-rose-500 text-rose-500" : "text-white")} />
+          <button
+            onClick={() => toggleLike.mutate(!isLiked)}
+            aria-label={isLiked ? "Unlike" : "Like"}
+            className="transition-transform active:scale-125 text-white"
+          >
+            <Heart
+              className={cn("h-5 w-5", isLiked ? "fill-rose-500 text-rose-500" : "text-white")}
+            />
           </button>
           <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
             <MessageCircle className="h-7 w-7 text-white" />
           </button>
-          <button onClick={toggleSaved} aria-label={isSaved ? "Remove saved post" : "Save post"} aria-pressed={isSaved} className="transition-transform active:scale-110">
-            <Bookmark className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-white")} />
+          <button
+            onClick={toggleSaved}
+            aria-label={isSaved ? "Remove saved post" : "Save post"}
+            aria-pressed={isSaved}
+            className="transition-transform active:scale-110"
+          >
+            <Bookmark
+              className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-white")}
+            />
           </button>
-          <button onClick={onShare} aria-label="Share post" className="transition-transform active:scale-110">
+          <button
+            onClick={onShare}
+            aria-label="Share post"
+            className="transition-transform active:scale-110"
+          >
             <Share2 className="h-6 w-6 text-white" />
           </button>
-          <button onClick={() => void toggleRepost()} aria-label={isReposted ? "Remove repost" : "Repost"} aria-pressed={isReposted} className="transition-transform active:scale-110 text-white"><Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} /></button>
-          {post.post_type !== "text" && <button onClick={onDownload} aria-label="Download media" className="transition-transform active:scale-110">
-            <Download className="h-6 w-6 text-white" />
-          </button>}
-          {post.user_id !== meId && <button onClick={() => void hidePost()} aria-label="Hide post" title="Hide post" className="rounded-md p-1 text-white/80 hover:text-white"><EyeOff className="h-5 w-5" /></button>}
+          <button
+            onClick={() => void toggleRepost()}
+            aria-label={isReposted ? "Remove repost" : "Repost"}
+            aria-pressed={isReposted}
+            className="transition-transform active:scale-110 text-white"
+          >
+            <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
+          </button>
+          {post.post_type !== "text" && (
+            <button
+              onClick={onDownload}
+              aria-label="Download media"
+              className="transition-transform active:scale-110"
+            >
+              <Download className="h-6 w-6 text-white" />
+            </button>
+          )}
+          {post.user_id !== meId && (
+            <button
+              onClick={() => void hidePost()}
+              aria-label="Hide post"
+              title="Hide post"
+              className="rounded-md p-1 text-white/80 hover:text-white"
+            >
+              <EyeOff className="h-5 w-5" />
+            </button>
+          )}
           {post.user_id === meId && (
-          <Button variant="ghost" size="icon" aria-label="Share on ATFUN" title="Share on ATFUN" onClick={() => publishShare({ ownerId: meId, kind: "post", targetId: post.id, title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`, description: post.caption || post.alt_text || "A photo shared on ATFUN." }).catch((e: Error) => toast.error(e.message))}><Repeat2 className="h-5 w-5 text-white" /></Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Share on ATFUN"
+              title="Share on ATFUN"
+              onClick={() =>
+                publishShare({
+                  ownerId: meId,
+                  kind: "post",
+                  targetId: post.id,
+                  title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`,
+                  description: post.caption || post.alt_text || "A photo shared on ATFUN.",
+                }).catch((e: Error) => toast.error(e.message))
+              }
+            >
+              <Repeat2 className="h-5 w-5 text-white" />
+            </Button>
           )}
         </div>
-        <p className="text-sm font-bold">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
+        <p className="text-sm font-bold">
+          {likeCount} {likeCount === 1 ? "like" : "likes"}
+        </p>
         {post.caption && post.post_type !== "text" && (
-          <p className="text-sm"><span className="font-bold">{post.profiles?.username}</span>{" "}{post.caption.split(/(#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) => part.startsWith("#") ? <Link key={index} to="/explore" search={{ hashtag: part.slice(1) }} className="font-semibold text-sky-300 hover:underline">{part}</Link> : part.startsWith("@") ? <Link key={index} to="/u/$username" params={{ username: part.slice(1) }} className="font-semibold text-sky-300 hover:underline">{part}</Link> : part)}</p>
+          <p className="text-sm">
+            <span className="font-bold">{post.profiles?.username}</span>{" "}
+            {post.caption.split(/(#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) =>
+              part.startsWith("#") ? (
+                <Link
+                  key={index}
+                  to="/explore"
+                  search={{ hashtag: part.slice(1) }}
+                  className="font-semibold text-sky-300 hover:underline"
+                >
+                  {part}
+                </Link>
+              ) : part.startsWith("@") ? (
+                <Link
+                  key={index}
+                  to="/u/$username"
+                  params={{ username: part.slice(1) }}
+                  className="font-semibold text-sky-300 hover:underline"
+                >
+                  {part}
+                </Link>
+              ) : (
+                part
+              ),
+            )}
+          </p>
         )}
-        <button onClick={() => setShowComments((s) => !s)} className="text-sm text-muted-foreground">
-          {showComments ? "Hide comments" : commentCount ? `View all ${commentCount} comments` : "Add a comment"}
+        <button
+          onClick={() => setShowComments((s) => !s)}
+          className="text-sm text-muted-foreground"
+        >
+          {showComments
+            ? "Hide comments"
+            : commentCount
+              ? `View all ${commentCount} comments`
+              : "Add a comment"}
         </button>
-        {showComments && <Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} />}
+        {showComments && (
+          <Comments
+            postId={post.id}
+            postOwnerId={post.user_id}
+            pinnedId={post.pinned_comment_id ?? null}
+            meId={meId}
+          />
+        )}
       </div>
       <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
         {post.profiles && (
-          <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
+          <Link
+            to="/u/$username"
+            params={{ username: post.profiles.username }}
+            className="flex items-center gap-3"
+          >
             <UserAvatar profile={post.profiles} size={38} ring showOnline />
             {post.sub_profiles ? (
               <span className="flex flex-col leading-tight">
-                <span className="font-bold">{post.sub_profiles.display_name || post.sub_profiles.username}</span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">@{post.sub_profiles.username} · by @{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} size={12} /></span>
+                <span className="font-bold">
+                  {post.sub_profiles.display_name || post.sub_profiles.username}
+                </span>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  @{post.sub_profiles.username} · by @{post.profiles.username}
+                  <VerifiedBadge verified={post.profiles.is_verified} size={12} />
+                </span>
               </span>
             ) : (
-              <span className="flex items-center gap-1 font-bold">{post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} /></span>
+              <span className="flex items-center gap-1 font-bold">
+                {post.profiles.username}
+                <VerifiedBadge verified={post.profiles.is_verified} />
+              </span>
             )}
           </Link>
         )}
         <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
         {post.user_id === meId && (
           <div className="ml-auto flex items-center gap-2">
-          <button onClick={() => { setEditCaption(post.caption ?? ""); setEditOpen(true); }} className="p-1 text-muted-foreground hover:text-primary" aria-label="Edit post"><Pencil className="h-4 w-4" /></button>
-          <button onClick={remove} className="p-1 text-muted-foreground hover:text-destructive" aria-label="Delete post">
-            <Trash2 className="h-4 w-4" />
-          </button>
+            <button
+              onClick={() => {
+                setEditCaption(post.caption ?? "");
+                setEditOpen(true);
+              }}
+              className="p-1 text-muted-foreground hover:text-primary"
+              aria-label="Edit post"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              onClick={remove}
+              className="p-1 text-muted-foreground hover:text-destructive"
+              aria-label="Delete post"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </div>
         )}
         {post.user_id !== meId && (
-          <button onClick={() => setReporting(true)} className="ml-auto p-1 text-muted-foreground hover:text-destructive" aria-label="Report post">
+          <button
+            onClick={() => setReporting(true)}
+            className="ml-auto p-1 text-muted-foreground hover:text-destructive"
+            aria-label="Report post"
+          >
             <Flag className="h-4 w-4" />
           </button>
         )}
@@ -356,27 +962,60 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
           <DialogContent className="max-w-md">
             <DialogTitle>Edit post</DialogTitle>
-            <label className="mt-3 block text-sm font-semibold" htmlFor={`edit-post-${post.id}`}>Caption or text</label>
+            <label className="mt-3 block text-sm font-semibold" htmlFor={`edit-post-${post.id}`}>
+              Caption or text
+            </label>
             {editMentionMatches.length > 0 && editMentionTerm !== null && (
-              <div role="listbox" aria-label="Mention suggestions" className="mt-2 overflow-hidden rounded-xl border border-ink bg-card">
+              <div
+                role="listbox"
+                aria-label="Mention suggestions"
+                className="mt-2 overflow-hidden rounded-xl border border-ink bg-card"
+              >
                 {editMentionMatches.map((person) => (
-                  <button key={person.id} type="button" role="option" aria-selected="false" onClick={() => insertEditMention(person.username)} className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent">
+                  <button
+                    key={person.id}
+                    type="button"
+                    role="option"
+                    aria-selected="false"
+                    onClick={() => insertEditMention(person.username)}
+                    className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-accent"
+                  >
                     <span className="font-semibold">@{person.username}</span>
-                    {person.display_name && <span className="truncate text-xs text-muted-foreground">{person.display_name}</span>}
+                    {person.display_name && (
+                      <span className="truncate text-xs text-muted-foreground">
+                        {person.display_name}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
             )}
-            <textarea id={`edit-post-${post.id}`} value={editCaption} onChange={(event) => updateEditCaption(event.target.value)} maxLength={2200} rows={5} className="mt-2 w-full rounded-xl border-2 border-ink bg-background p-3" />
+            <textarea
+              id={`edit-post-${post.id}`}
+              value={editCaption}
+              onChange={(event) => updateEditCaption(event.target.value)}
+              maxLength={2200}
+              rows={5}
+              className="mt-2 w-full rounded-xl border-2 border-ink bg-background p-3"
+            />
             <div className="mt-3 flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
-              <Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>{savingEdit ? "Saving…" : "Save changes"}</Button>
+              <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>
+                {savingEdit ? "Saving…" : "Save changes"}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
       )}
       {post.user_id !== meId && (
-        <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />
+        <ReportDialog
+          open={reporting}
+          onOpenChange={setReporting}
+          meId={meId}
+          target={{ kind: "post", postId: post.id }}
+        />
       )}
     </article>
   );
@@ -394,7 +1033,17 @@ type CommentRow = {
   comment_likes: { user_id: string }[];
 };
 
-function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; postOwnerId: string; pinnedId: string | null; meId: string }) {
+function Comments({
+  postId,
+  postOwnerId,
+  pinnedId,
+  meId,
+}: {
+  postId: string;
+  postOwnerId: string;
+  pinnedId: string | null;
+  meId: string;
+}) {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
@@ -428,7 +1077,11 @@ function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; pos
       });
       if (error) throw error;
     },
-    onSuccess: () => { setBody(""); setReplyTo(null); refresh(); },
+    onSuccess: () => {
+      setBody("");
+      setReplyTo(null);
+      refresh();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -446,28 +1099,46 @@ function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; pos
 
   const softDelete = useMutation({
     mutationFn: async (commentId: string) => {
-      const { error } = await supabase.from("comments").update({ deleted_at: new Date().toISOString() }).eq("id", commentId);
+      const { error } = await supabase
+        .from("comments")
+        .update({ deleted_at: new Date().toISOString() })
+        .eq("id", commentId);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Moved to Recently Deleted — restorable for 30 days"); refresh(); },
+    onSuccess: () => {
+      toast.success("Moved to Recently Deleted — restorable for 30 days");
+      refresh();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const restore = useMutation({
     mutationFn: async (commentId: string) => {
-      const { error } = await supabase.from("comments").update({ deleted_at: null }).eq("id", commentId);
+      const { error } = await supabase
+        .from("comments")
+        .update({ deleted_at: null })
+        .eq("id", commentId);
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Comment restored"); refresh(); },
+    onSuccess: () => {
+      toast.success("Comment restored");
+      refresh();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const pin = useMutation({
     mutationFn: async (commentId: string | null) => {
-      const { error } = await supabase.from("posts").update({ pinned_comment_id: commentId }).eq("id", postId);
+      const { error } = await supabase
+        .from("posts")
+        .update({ pinned_comment_id: commentId })
+        .eq("id", postId);
       if (error) throw error;
     },
-    onSuccess: (_d, id) => { toast.success(id ? "Comment pinned" : "Comment unpinned"); refresh(); },
+    onSuccess: (_d, id) => {
+      toast.success(id ? "Comment pinned" : "Comment unpinned");
+      refresh();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -484,7 +1155,12 @@ function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; pos
     return (
       <div className={cn("space-y-1", depth > 0 && "ml-6 border-l-2 border-ink/40 pl-3")}>
         <div className="text-sm">
-          {isPinned && <span className="mr-1 inline-flex items-center gap-0.5 text-xs font-bold text-primary"><Pin className="h-3 w-3" />Pinned</span>}
+          {isPinned && (
+            <span className="mr-1 inline-flex items-center gap-0.5 text-xs font-bold text-primary">
+              <Pin className="h-3 w-3" />
+              Pinned
+            </span>
+          )}
           <span className="font-bold">{c.profiles?.username ?? "member"}</span>{" "}
           {c.deleted_at ? (
             <span className="italic text-muted-foreground">Comment deleted</span>
@@ -498,41 +1174,68 @@ function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; pos
             <>
               <button
                 onClick={() => likeComment.mutate({ commentId: c.id, next: !liked })}
-                className={cn("inline-flex items-center gap-1 font-semibold", liked ? "text-primary" : "text-muted-foreground")}
+                className={cn(
+                  "inline-flex items-center gap-1 font-semibold",
+                  liked ? "text-primary" : "text-muted-foreground",
+                )}
                 aria-label={liked ? "Unlike comment" : "Like comment"}
               >
                 <Heart className={cn("h-3.5 w-3.5", liked && "fill-primary")} />
                 {c.comment_likes.length > 0 && c.comment_likes.length}
               </button>
-              <button onClick={() => setReplyTo(c)} className="font-semibold text-muted-foreground hover:text-foreground">Reply</button>
+              <button
+                onClick={() => setReplyTo(c)}
+                className="font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Reply
+              </button>
               {isOwner && (
-                <button onClick={() => pin.mutate(isPinned ? null : c.id)} className="font-semibold text-muted-foreground hover:text-foreground">
+                <button
+                  onClick={() => pin.mutate(isPinned ? null : c.id)}
+                  className="font-semibold text-muted-foreground hover:text-foreground"
+                >
                   {isPinned ? "Unpin" : "Pin"}
                 </button>
               )}
             </>
           )}
           {c.deleted_at && canDelete && (
-            <button onClick={() => restore.mutate(c.id)} className="inline-flex items-center gap-1 font-semibold text-primary">
+            <button
+              onClick={() => restore.mutate(c.id)}
+              className="inline-flex items-center gap-1 font-semibold text-primary"
+            >
               <Undo2 className="h-3.5 w-3.5" /> Restore
             </button>
           )}
           {!c.deleted_at && canDelete && (
-            <button onClick={() => softDelete.mutate(c.id)} className="font-semibold text-muted-foreground hover:text-destructive">Delete</button>
+            <button
+              onClick={() => softDelete.mutate(c.id)}
+              className="font-semibold text-muted-foreground hover:text-destructive"
+            >
+              Delete
+            </button>
           )}
         </div>
-        {repliesOf(c.id).map((r) => <CommentItem key={r.id} c={r} depth={depth + 1} />)}
+        {repliesOf(c.id).map((r) => (
+          <CommentItem key={r.id} c={r} depth={depth + 1} />
+        ))}
       </div>
     );
   }
 
   return (
     <div className="space-y-3 rounded-2xl border-2 border-ink bg-card p-3">
-      {ordered.map((c) => <CommentItem key={c.id} c={c} depth={0} />)}
+      {ordered.map((c) => (
+        <CommentItem key={c.id} c={c} depth={0} />
+      ))}
       {replyTo && (
         <div className="flex items-center justify-between rounded-xl bg-accent px-3 py-1.5 text-xs">
-          <span>Replying to <span className="font-bold">{replyTo.profiles?.username}</span></span>
-          <button onClick={() => setReplyTo(null)} className="font-bold text-primary">Cancel</button>
+          <span>
+            Replying to <span className="font-bold">{replyTo.profiles?.username}</span>
+          </span>
+          <button onClick={() => setReplyTo(null)} className="font-bold text-primary">
+            Cancel
+          </button>
         </div>
       )}
       <form
@@ -549,7 +1252,12 @@ function Comments({ postId, postOwnerId, pinnedId, meId }: { postId: string; pos
           maxLength={1000}
           className="flex-1 rounded-full border-2 border-ink bg-background px-4 py-2 text-sm outline-none focus:border-primary"
         />
-        <button disabled={!body.trim() || add.isPending} className="font-bold text-primary disabled:opacity-40">Post</button>
+        <button
+          disabled={!body.trim() || add.isPending}
+          className="font-bold text-primary disabled:opacity-40"
+        >
+          Post
+        </button>
       </form>
     </div>
   );

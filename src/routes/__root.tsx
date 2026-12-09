@@ -82,9 +82,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ATFUN — Share your moments" },
-      { name: "description", content: "ATFUN is a social network to connect, create and discover." },
+      {
+        name: "description",
+        content: "ATFUN is a social network to connect, create and discover.",
+      },
       { property: "og:title", content: "ATFUN — Share your moments" },
-      { property: "og:description", content: "ATFUN is a social network to connect, create and discover." },
+      {
+        property: "og:description",
+        content: "ATFUN is a social network to connect, create and discover.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -139,7 +145,10 @@ function RootComponent() {
       queueMicrotask(() => {
         queryClient.setQueryData(["auth-user"], session?.user ?? null);
         if (event === "SIGNED_OUT") queryClient.clear();
-        else queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "auth-user" });
+        else
+          queryClient.invalidateQueries({
+            predicate: (query) => query.queryKey[0] !== "auth-user",
+          });
         router.invalidate();
       });
     });
@@ -153,20 +162,50 @@ function RootComponent() {
       {showStartupSplash && (
         <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
           <div className="atfun-startup-emojis" aria-hidden="true">
-            {([
-              ["🚀", 3, 2.5, 0], ["😂", 8, 3.1, 0.4], ["❤️", 14, 2.7, 0.8], ["🎉", 20, 3.4, 0.2],
-              ["🔥", 26, 2.6, 1.1], ["🌟", 32, 3.2, 0.6], ["😍", 38, 2.8, 1.4], ["🎵", 44, 3.5, 0.3],
-              ["⚽", 50, 2.5, 1.0], ["💬", 56, 3.0, 0.5], ["📸", 62, 2.7, 1.3], ["🌈", 68, 3.3, 0.1],
-              ["💯", 74, 2.6, 0.9], ["🥳", 80, 3.4, 0.7], ["✨", 86, 2.8, 1.5], ["🎮", 92, 3.1, 0.2],
-              ["💙", 97, 2.5, 1.2], ["👑", 5, 3.3, 1.6], ["🌍", 17, 2.7, 1.8], ["🕺", 29, 3.0, 1.1],
-              ["💃", 41, 2.6, 1.9], ["🎯", 53, 3.4, 1.4], ["🤩", 65, 2.5, 1.7], ["🎤", 77, 3.2, 1.0],
-              ["🏆", 89, 2.8, 1.9], ["😎", 11, 3.5, 2.0], ["💫", 35, 2.6, 2.1], ["🎊", 59, 3.1, 1.8],
-              ["🌺", 83, 2.7, 2.2], ["🤗", 23, 3.3, 2.0], ["📱", 71, 2.5, 2.1], ["🌠", 95, 3.4, 2.2],
-            ] as const).map(([emoji, left, duration, delay], index) => (
+            {(
+              [
+                ["🚀", 3, 2.5, 0],
+                ["😂", 8, 3.1, 0.4],
+                ["❤️", 14, 2.7, 0.8],
+                ["🎉", 20, 3.4, 0.2],
+                ["🔥", 26, 2.6, 1.1],
+                ["🌟", 32, 3.2, 0.6],
+                ["😍", 38, 2.8, 1.4],
+                ["🎵", 44, 3.5, 0.3],
+                ["⚽", 50, 2.5, 1.0],
+                ["💬", 56, 3.0, 0.5],
+                ["📸", 62, 2.7, 1.3],
+                ["🌈", 68, 3.3, 0.1],
+                ["💯", 74, 2.6, 0.9],
+                ["🥳", 80, 3.4, 0.7],
+                ["✨", 86, 2.8, 1.5],
+                ["🎮", 92, 3.1, 0.2],
+                ["💙", 97, 2.5, 1.2],
+                ["👑", 5, 3.3, 1.6],
+                ["🌍", 17, 2.7, 1.8],
+                ["🕺", 29, 3.0, 1.1],
+                ["💃", 41, 2.6, 1.9],
+                ["🎯", 53, 3.4, 1.4],
+                ["🤩", 65, 2.5, 1.7],
+                ["🎤", 77, 3.2, 1.0],
+                ["🏆", 89, 2.8, 1.9],
+                ["😎", 11, 3.5, 2.0],
+                ["💫", 35, 2.6, 2.1],
+                ["🎊", 59, 3.1, 1.8],
+                ["🌺", 83, 2.7, 2.2],
+                ["🤗", 23, 3.3, 2.0],
+                ["📱", 71, 2.5, 2.1],
+                ["🌠", 95, 3.4, 2.2],
+              ] as const
+            ).map(([emoji, left, duration, delay], index) => (
               <span
                 key={`${emoji}-${index}`}
                 className={`atfun-startup-emoji ${index % 2 === 0 ? "atfun-startup-emoji-up" : "atfun-startup-emoji-down"}`}
-                style={{ left: `${left}%`, animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
+                style={{
+                  left: `${left}%`,
+                  animationDuration: `${duration}s`,
+                  animationDelay: `${delay}s`,
+                }}
               >
                 {emoji}
               </span>

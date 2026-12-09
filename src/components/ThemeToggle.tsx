@@ -8,15 +8,44 @@ import { authUserQuery } from "@/lib/auth-query";
 
 export type Theme = "system" | "light" | "dark";
 const ORDER: Theme[] = ["dark", "light", "system"];
-const LABEL: Record<Theme, string> = { dark: "Dark mode", light: "Light mode", system: "System theme" };
+const LABEL: Record<Theme, string> = {
+  dark: "Dark mode",
+  light: "Light mode",
+  system: "System theme",
+};
 const EVENT = "atfun-theme-change";
-const LEGACY_THEME_KEY = String.fromCharCode(97,116,103,114,97,109,45,116,104,101,109,101);
-function readLocalTheme(): Theme { const current = localStorage.getItem("atfun-theme"); if (current) return current as Theme; const legacy = localStorage.getItem(LEGACY_THEME_KEY); if (legacy === "dark" || legacy === "light" || legacy === "system") { localStorage.setItem("atfun-theme", legacy); localStorage.removeItem(LEGACY_THEME_KEY); return legacy; } return "dark"; }
+const LEGACY_THEME_KEY = String.fromCharCode(
+  97,
+  116,
+  103,
+  114,
+  97,
+  109,
+  45,
+  116,
+  104,
+  101,
+  109,
+  101,
+);
+function readLocalTheme(): Theme {
+  const current = localStorage.getItem("atfun-theme");
+  if (current) return current as Theme;
+  const legacy = localStorage.getItem(LEGACY_THEME_KEY);
+  if (legacy === "dark" || legacy === "light" || legacy === "system") {
+    localStorage.setItem("atfun-theme", legacy);
+    localStorage.removeItem(LEGACY_THEME_KEY);
+    return legacy;
+  }
+  return "dark";
+}
 
 export function applyTheme(t: Theme) {
-  const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark =
+    t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem("atfun-theme", t); localStorage.removeItem(LEGACY_THEME_KEY);
+  localStorage.setItem("atfun-theme", t);
+  localStorage.removeItem(LEGACY_THEME_KEY);
   window.dispatchEvent(new CustomEvent(EVENT, { detail: t }));
 }
 
@@ -37,7 +66,9 @@ export function useSyncedTheme(pref: string | undefined) {
   }, [pref]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => { if (localStorage.getItem("atfun-theme") === "system") applyTheme("system"); };
+    const update = () => {
+      if (localStorage.getItem("atfun-theme") === "system") applyTheme("system");
+    };
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
@@ -60,14 +91,25 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
     try {
       const user = await qc.fetchQuery(authUserQuery);
       await saveTheme(t, user?.id);
-      qc.setQueryData(["me"], (previous: Record<string, unknown> | null | undefined) => previous ? { ...previous, theme_preference: t } : previous);
+      qc.setQueryData(["me"], (previous: Record<string, unknown> | null | undefined) =>
+        previous ? { ...previous, theme_preference: t } : previous,
+      );
     } catch {
       toast.error("Theme changed on this device, but couldn’t save to your account. Try again.");
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
   }
   const Icon = theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
   return (
-    <Button variant="ghost" disabled={saving} onClick={next} className={className} aria-label={`Theme: ${LABEL[theme]}. Click to change`} title={LABEL[theme]}>
+    <Button
+      variant="ghost"
+      disabled={saving}
+      onClick={next}
+      className={className}
+      aria-label={`Theme: ${LABEL[theme]}. Click to change`}
+      title={LABEL[theme]}
+    >
       <Icon className="h-6 w-6" />
       {withLabel && LABEL[theme]}
     </Button>

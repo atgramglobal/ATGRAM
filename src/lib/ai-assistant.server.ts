@@ -10,17 +10,29 @@ export async function askAssistant(request: Request, history: ModelMessage[]) {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) return { text: null, error: "ATFUN AI is not configured yet." };
   try {
-    const { result } = createResponsesCall(request, { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key, model: "openai/gpt-6-astra" }, history, INSTRUCTIONS);
+    const { result } = createResponsesCall(
+      request,
+      { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key, model: "openai/gpt-6-astra" },
+      history,
+      INSTRUCTIONS,
+    );
     const text = (await result.text).trim();
     if (!text) return { text: null, error: "ATFUN AI couldn't answer that one." };
     return { text: text.slice(0, 20000), error: null };
   } catch (error) {
     let message = "ATFUN AI is unavailable right now. Please try again shortly.";
     if (APICallError.isInstance(error)) {
-      try { const body = JSON.parse(error.responseBody || "{}"); message = body.message || body.error?.message || message; } catch { /* keep default */ }
+      try {
+        const body = JSON.parse(error.responseBody || "{}");
+        message = body.message || body.error?.message || message;
+      } catch {
+        /* keep default */
+      }
       if ([402, 403].includes(error.statusCode ?? 0)) {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await supabaseAdmin.from("ai_gateway_state").upsert({ id: true, blocked: true, reason: message, status: error.statusCode ?? null });
+        await supabaseAdmin
+          .from("ai_gateway_state")
+          .upsert({ id: true, blocked: true, reason: message, status: error.statusCode ?? null });
       }
     }
     return { text: null, error: message };

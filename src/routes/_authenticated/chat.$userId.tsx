@@ -11,11 +11,26 @@ import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 
 export const Route = createFileRoute("/_authenticated/chat/$userId")({
-  head: () => ({ meta: [{ title: "Chat — ATFUN" }, { name: "description", content: "Direct message on ATFUN." }, { property: "og:title", content: "Chat — ATFUN" }, { property: "og:description", content: "Direct message on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "Chat — ATFUN" },
+      { name: "description", content: "Direct message on ATFUN." },
+      { property: "og:title", content: "Chat — ATFUN" },
+      { property: "og:description", content: "Direct message on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Chat,
 });
 
-type Msg = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string };
+type Msg = {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  body: string;
+  created_at: string;
+};
 
 function Chat() {
   const { userId: otherId } = Route.useParams();
@@ -41,7 +56,11 @@ function Chat() {
   const other = useQuery({
     queryKey: ["profile-id", otherId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", otherId).maybeSingle();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", otherId)
+        .maybeSingle();
       if (error) throw error;
       return data as Profile | null;
     },
@@ -50,12 +69,21 @@ function Chat() {
     queryKey: ["direct-message-attachments", userId, otherId],
     enabled: otherId !== userId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("direct_message_attachments").select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
-        .or(`and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`);
+      const { data, error } = await supabase
+        .from("direct_message_attachments")
+        .select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
+        .or(
+          `and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`,
+        );
       if (error) throw error;
       const rows = data ?? [];
       if (!rows.length) return [];
-      const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row) => row.storage_path), 60 * 60);
+      const { data: signed, error: signedError } = await supabase.storage
+        .from("media")
+        .createSignedUrls(
+          rows.map((row) => row.storage_path),
+          60 * 60,
+        );
       if (signedError) throw signedError;
       return rows.map((row, index) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
     },
@@ -66,23 +94,34 @@ function Chat() {
       const { data, error } = await supabase
         .from("messages")
         .select("*")
-        .or(`and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`)
+        .or(
+          `and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`,
+        )
         .order("created_at");
       if (error) throw error;
       return (data ?? []) as Msg[];
     },
   });
 
-  useEffect(() => () => {
-    if (recordingTimer.current) clearInterval(recordingTimer.current);
-    recorder.current?.stream.getTracks().forEach((track) => track.stop());
-    recordingStream.current?.getTracks().forEach((track) => track.stop());
-  }, []);
+  useEffect(
+    () => () => {
+      if (recordingTimer.current) clearInterval(recordingTimer.current);
+      recorder.current?.stream.getTracks().forEach((track) => track.stop());
+      recordingStream.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
 
   useEffect(() => {
     const channel = supabase
       .channel(`chat-${[userId, otherId].sort().join("-")}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_attachments" }, () => { void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] }); })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "direct_message_attachments" },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] });
+        },
+      )
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (!payload?.userId || payload.userId === userId || payload.userId !== otherId) return;
         if (typingExpiryTimer.current) clearTimeout(typingExpiryTimer.current);
@@ -94,14 +133,20 @@ function Chat() {
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
         if (payload.eventType === "DELETE") {
           const deletedId = (payload.old as any)?.id;
-          if (deletedId) qc.setQueryData<Msg[]>(key, (old = []) => old.filter((message) => message.id !== deletedId));
+          if (deletedId)
+            qc.setQueryData<Msg[]>(key, (old = []) =>
+              old.filter((message) => message.id !== deletedId),
+            );
           return;
         }
         const m = payload.new as Msg;
         const relevant =
-          (m.sender_id === otherId && m.recipient_id === userId) || (m.sender_id === userId && m.recipient_id === otherId);
+          (m.sender_id === otherId && m.recipient_id === userId) ||
+          (m.sender_id === userId && m.recipient_id === otherId);
         if (!relevant) return;
-        qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === m.id) ? old : [...old, m]));
+        qc.setQueryData<Msg[]>(key, (old = []) =>
+          old.some((x) => x.id === m.id) ? old : [...old, m],
+        );
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") typingChannel.current = channel;
@@ -128,18 +173,54 @@ function Chat() {
     let uploadedPath: string | null = null;
     let createdMessageId: string | null = null;
     try {
-      const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4", "application/pdf"]);
-      if (file && !allowed.has(file.type.split(";")[0])) throw new Error("Choose an image, video, audio file or PDF.");
-      if (file && file.size > 20 * 1024 * 1024) throw new Error("Attachments must be 20 MB or smaller.");
-      const { data, error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: otherId, body: text || (file ? "Shared an attachment" : "") }).select().single();
+      const allowed = new Set([
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime",
+        "audio/mpeg",
+        "audio/wav",
+        "audio/ogg",
+        "audio/webm",
+        "audio/mp4",
+        "application/pdf",
+      ]);
+      if (file && !allowed.has(file.type.split(";")[0]))
+        throw new Error("Choose an image, video, audio file or PDF.");
+      if (file && file.size > 20 * 1024 * 1024)
+        throw new Error("Attachments must be 20 MB or smaller.");
+      const { data, error } = await supabase
+        .from("messages")
+        .insert({
+          sender_id: userId,
+          recipient_id: otherId,
+          body: text || (file ? "Shared an attachment" : ""),
+        })
+        .select()
+        .single();
       if (error) throw error;
       createdMessageId = data.id;
       if (file) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
         uploadedPath = `${userId}/dm/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+        const { error: uploadError } = await supabase.storage
+          .from("media")
+          .upload(uploadedPath, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
-        const { error: attachmentError } = await db.from("direct_message_attachments").insert({ message_id: data.id, sender_id: userId, recipient_id: otherId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type.split(";")[0], file_size: file.size });
+        const { error: attachmentError } = await db
+          .from("direct_message_attachments")
+          .insert({
+            message_id: data.id,
+            sender_id: userId,
+            recipient_id: otherId,
+            storage_path: uploadedPath,
+            file_name: file.name.slice(0, 180),
+            mime_type: file.type.split(";")[0],
+            file_size: file.size,
+          });
         if (attachmentError) throw attachmentError;
       }
       setBody("");
@@ -147,15 +228,24 @@ function Chat() {
       publishTyping(false);
       setSelectedFile(null);
       if (attachmentInput.current) attachmentInput.current.value = "";
-      qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === data.id) ? old : [...old, data as Msg]));
+      qc.setQueryData<Msg[]>(key, (old = []) =>
+        old.some((x) => x.id === data.id) ? old : [...old, data as Msg],
+      );
       void qc.invalidateQueries({ queryKey: ["inbox"] });
       void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] });
     } catch (error) {
       if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
-      if (createdMessageId) await supabase.from("messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
+      if (createdMessageId)
+        await supabase.from("messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
       const e = error as { code?: string; message?: string };
-      toast.error(e.code === "42501" ? "You can't message this person." : e.message || "Message could not be sent.");
-    } finally { setSending(false); }
+      toast.error(
+        e.code === "42501"
+          ? "You can't message this person."
+          : e.message || "Message could not be sent.",
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   function publishTyping(isTyping: boolean) {
@@ -188,10 +278,17 @@ function Chat() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recordingStream.current = stream;
-      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
-      const activeRecorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      const activeRecorder = new MediaRecorder(
+        stream,
+        preferred ? { mimeType: preferred } : undefined,
+      );
       const chunks: BlobPart[] = [];
-      activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      activeRecorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
       activeRecorder.onerror = () => {
         if (recordingTimer.current) clearInterval(recordingTimer.current);
         recordingTimer.current = null;
@@ -208,7 +305,9 @@ function Chat() {
           toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");
         } else if (blob.size) {
           const extension = mime === "audio/mp4" ? "m4a" : "webm";
-          setSelectedFile(new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }));
+          setSelectedFile(
+            new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }),
+          );
           toast.success("Voice note ready to send.");
         }
         stream.getTracks().forEach((track) => track.stop());
@@ -221,7 +320,11 @@ function Chat() {
       setRecording(true);
       recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
     } catch (error) {
-      toast.error(error instanceof Error && error.name === "NotAllowedError" ? "Allow microphone access to record a voice note." : "Could not start voice recording.");
+      toast.error(
+        error instanceof Error && error.name === "NotAllowedError"
+          ? "Allow microphone access to record a voice note."
+          : "Could not start voice recording.",
+      );
     }
   }
 
@@ -232,24 +335,49 @@ function Chat() {
     if (recorder.current?.state === "recording") recorder.current.stop();
   }
 
-  if (other.isError || msgs.isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>This conversation couldn’t load.</p><Button variant="outline" onClick={() => { void other.refetch(); void msgs.refetch(); }}>Try again</Button></div>;
+  if (other.isError || msgs.isError)
+    return (
+      <div role="alert" className="space-y-3 py-10 text-center">
+        <p>This conversation couldn’t load.</p>
+        <Button
+          variant="outline"
+          onClick={() => {
+            void other.refetch();
+            void msgs.refetch();
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
 
   return (
     <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
-      <ChatsHubNav/>
+      <ChatsHubNav />
       <div className="flex items-center gap-3 border-b-2 border-ink pb-3">
-        <Link to="/inbox" className="font-bold text-primary">←</Link>
+        <Link to="/inbox" className="font-bold text-primary">
+          ←
+        </Link>
         {other.data && (
-          <Link to="/u/$username" params={{ username: other.data.username }} className="flex items-center gap-3">
+          <Link
+            to="/u/$username"
+            params={{ username: other.data.username }}
+            className="flex items-center gap-3"
+          >
             <UserAvatar profile={other.data} size={40} ring />
             <span className="font-bold">{other.data.username}</span>
           </Link>
         )}
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto py-4">
-        {msgs.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>}
+        {msgs.data?.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
+        )}
         {msgs.data?.map((m) => (
-          <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}>
+          <div
+            key={m.id}
+            className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}
+          >
             <p
               className={cn(
                 "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
@@ -257,24 +385,111 @@ function Chat() {
               )}
             >
               {m.body}
-              {(attachments.data ?? []).filter((item) => item.message_id === m.id).map((item) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
-                {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="h-20 max-w-28 rounded object-cover"/> : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded"/> : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-48"/> : <FileText className="h-5 w-5 shrink-0"/>}
-                <span className="min-w-0 break-all">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
-              </a>)}
+              {(attachments.data ?? [])
+                .filter((item) => item.message_id === m.id)
+                .map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.signedUrl ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline"
+                  >
+                    {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                      <img
+                        src={item.signedUrl}
+                        alt={item.file_name}
+                        className="h-20 max-w-28 rounded object-cover"
+                      />
+                    ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                      <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded" />
+                    ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
+                      <audio src={item.signedUrl} controls className="max-w-48" />
+                    ) : (
+                      <FileText className="h-5 w-5 shrink-0" />
+                    )}
+                    <span className="min-w-0 break-all">
+                      {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
+                    </span>
+                  </a>
+                ))}
             </p>
           </div>
         ))}
-        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">Typing…</p>}
+        {otherTyping && (
+          <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
+            Typing…
+          </p>
+        )}
         <div ref={bottom} />
       </div>
-      {recording && <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished</p>}
-      {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
+      {recording && (
+        <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">
+          Recording voice note · {Math.floor(recordingSeconds / 60)}:
+          {String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished
+        </p>
+      )}
+      {selectedFile && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+          <span className="min-w-0 flex-1 truncate">
+            {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedFile(null);
+              if (attachmentInput.current) attachmentInput.current.value = "";
+            }}
+            aria-label="Remove attachment"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       <form onSubmit={send} className="flex gap-2">
-        <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
-        <button type="button" aria-label="Attach a file" disabled={sending || recording || otherId === userId} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"><Paperclip className="h-4 w-4"/></button>
-        <button type="button" aria-label={recording ? "Stop voice recording" : "Record a voice note"} disabled={sending || otherId === userId || (!!selectedFile && !recording)} onClick={() => recording ? stopVoiceRecording() : void startVoiceRecording()} className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:opacity-50", recording ? "bg-red-600 text-white" : "bg-card")}>{recording ? <Square className="h-4 w-4"/> : <Mic className="h-4 w-4"/>}</button>
-        <input value={body} onChange={(e) => handleBodyChange(e.target.value)} disabled={recording} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
-        <button disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send"><Send className="h-5 w-5"/></button>
+        <input
+          ref={attachmentInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf"
+          className="hidden"
+          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+        />
+        <button
+          type="button"
+          aria-label="Attach a file"
+          disabled={sending || recording || otherId === userId}
+          onClick={() => attachmentInput.current?.click()}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"
+        >
+          <Paperclip className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={recording ? "Stop voice recording" : "Record a voice note"}
+          disabled={sending || otherId === userId || (!!selectedFile && !recording)}
+          onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
+          className={cn(
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:opacity-50",
+            recording ? "bg-red-600 text-white" : "bg-card",
+          )}
+        >
+          {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+        </button>
+        <input
+          value={body}
+          onChange={(e) => handleBodyChange(e.target.value)}
+          disabled={recording}
+          placeholder="Message…"
+          maxLength={2000}
+          className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
+        />
+        <button
+          disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"
+          aria-label="Send"
+        >
+          <Send className="h-5 w-5" />
+        </button>
       </form>
     </div>
   );

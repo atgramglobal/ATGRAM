@@ -9,7 +9,10 @@ beforeEach(() => {
   localStorage.clear();
   update.mockReturnValue({ eq });
   eq.mockResolvedValue({ error: null });
-  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: false })),
+  );
 });
 
 describe("Account theme preference", () => {

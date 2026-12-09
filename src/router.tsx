@@ -5,7 +5,9 @@ import { QUERY_FRESH_MS } from "./lib/performance";
 
 export const getRouter = () => {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: QUERY_FRESH_MS, retry: 1, refetchOnWindowFocus: false } },
+    defaultOptions: {
+      queries: { staleTime: QUERY_FRESH_MS, retry: 1, refetchOnWindowFocus: false },
+    },
   });
 
   const router = createRouter({

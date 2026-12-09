@@ -45,7 +45,8 @@ function AuthPage() {
     try {
       if (mode === "signup") {
         const clean = username.trim().toLowerCase();
-        if (!/^[a-z0-9_]{3,20}$/.test(clean)) throw new Error("Username: 3–20 letters, numbers or _");
+        if (!/^[a-z0-9_]{3,20}$/.test(clean))
+          throw new Error("Username: 3–20 letters, numbers or _");
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -71,25 +72,58 @@ function AuthPage() {
   }
 
   async function oauth(provider: "google" | "lovable") {
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/auth" });
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin + "/auth",
+    });
     if (result.error) toast.error(result.error.message ?? "Sign-in failed");
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-3xl border-2 border-ink bg-card p-7 shadow-pop-lg">
-        <img src={logo} alt="ATFUN logo" width={220} height={123} className="mx-auto h-auto w-full max-w-[220px] object-contain" />
+        <img
+          src={logo}
+          alt="ATFUN logo"
+          width={220}
+          height={123}
+          className="mx-auto h-auto w-full max-w-[220px] object-contain"
+        />
         <h1 className="text-center font-display text-4xl font-extrabold text-brand">ATFUN</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          {mode === "signup" ? "Sign up to share your moments." : mode === "login" ? "Welcome back!" : "Reset your password"}
+          {mode === "signup"
+            ? "Sign up to share your moments."
+            : mode === "login"
+              ? "Welcome back!"
+              : "Reset your password"}
         </p>
         <form onSubmit={submit} className="mt-6 space-y-3">
           {mode === "signup" && (
-            <input className={inputCls} placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+            <input
+              className={inputCls}
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
           )}
-          <input className={inputCls} type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            className={inputCls}
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
           {mode !== "forgot" && (
-            <input className={inputCls} type="password" placeholder="Password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              className={inputCls}
+              type="password"
+              placeholder="Password"
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           )}
           <Button type="submit" variant="pop" className="h-12 w-full text-base" disabled={busy}>
             {mode === "signup" ? "Sign up" : mode === "login" ? "Log in" : "Send reset link"}
@@ -101,18 +135,34 @@ function AuthPage() {
               <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
             </div>
             <div className="space-y-2">
-              <Button variant="popOutline" className="h-11 w-full" onClick={() => oauth("google")}>Continue with Google</Button>
-              <button type="button" className="lovable-auth-button w-full" onClick={() => oauth("lovable")}>Continue with Lovable</button>
+              <Button variant="popOutline" className="h-11 w-full" onClick={() => oauth("google")}>
+                Continue with Google
+              </Button>
+              <button
+                type="button"
+                className="lovable-auth-button w-full"
+                onClick={() => oauth("lovable")}
+              >
+                Continue with Lovable
+              </button>
             </div>
           </>
         )}
         <div className="mt-6 space-y-1 text-center text-sm">
           {mode === "login" && (
-            <button className="text-muted-foreground hover:text-foreground" onClick={() => setMode("forgot")}>Forgot password?</button>
+            <button
+              className="text-muted-foreground hover:text-foreground"
+              onClick={() => setMode("forgot")}
+            >
+              Forgot password?
+            </button>
           )}
           <p>
             {mode === "signup" ? "Have an account? " : "New here? "}
-            <button className="font-bold text-primary" onClick={() => setMode(mode === "signup" ? "login" : "signup")}>
+            <button
+              className="font-bold text-primary"
+              onClick={() => setMode(mode === "signup" ? "login" : "signup")}
+            >
               {mode === "signup" ? "Log in" : "Sign up"}
             </button>
           </p>

@@ -19,7 +19,13 @@ export async function preparePhoto(file: File): Promise<File> {
     const context = canvas.getContext("2d");
     if (!context) throw new Error("This browser could not prepare the photo.");
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("The photo could not be prepared.")), "image/webp", 0.82));
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (value) => (value ? resolve(value) : reject(new Error("The photo could not be prepared."))),
+        "image/webp",
+        0.82,
+      ),
+    );
     return new File([blob], "photo.webp", { type: "image/webp" });
   } finally {
     bitmap.close();
@@ -29,7 +35,10 @@ export async function preparePhoto(file: File): Promise<File> {
 export function photoDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("The photo could not be read."));
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("The photo could not be read."));
     reader.onerror = () => reject(new Error("The photo could not be read."));
     reader.readAsDataURL(file);
   });

@@ -10,12 +10,16 @@ describe("Private-account authorization migration", () => {
   });
 
   it("requires a private target when sending follow requests", () => {
-    const policy = migration.split('CREATE POLICY "requests send own"')[1]?.split("CREATE OR REPLACE FUNCTION")[0];
+    const policy = migration
+      .split('CREATE POLICY "requests send own"')[1]
+      ?.split("CREATE OR REPLACE FUNCTION")[0];
     expect(policy).toContain("p.id = target_id AND p.is_private");
   });
 
   it("removes both directions of following when a block is created", () => {
-    const trigger = migration.split("CREATE OR REPLACE FUNCTION public.remove_blocked_social_connections")[1];
+    const trigger = migration.split(
+      "CREATE OR REPLACE FUNCTION public.remove_blocked_social_connections",
+    )[1];
     expect(trigger).toContain("follower_id = NEW.blocker_id AND following_id = NEW.blocked_id");
     expect(trigger).toContain("follower_id = NEW.blocked_id AND following_id = NEW.blocker_id");
     expect(trigger).toContain("AFTER INSERT ON public.blocks");

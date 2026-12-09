@@ -26,7 +26,11 @@ export function useMe() {
     queryFn: async () => {
       const user = await qc.fetchQuery(authUserQuery);
       if (!user) return null;
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
       if (error) throw error;
       return (data as Profile | null) ?? null;
     },
@@ -61,7 +65,9 @@ export async function uploadMedia(userId: string, file: File) {
   if (!ext) throw new Error("Choose a JPG, PNG, WebP photo or MP4, WebM, MOV video.");
   if (file.size > 50 * 1024 * 1024) throw new Error("Media files must be 50 MB or smaller.");
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+  const { error } = await supabase.storage
+    .from("media")
+    .upload(path, file, { contentType: file.type });
   if (error) throw error;
   return path;
 }
@@ -80,7 +86,10 @@ export function useBlockedIds(userId: string) {
     queryKey: ["blocks", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("blocks").select("blocked_id").eq("blocker_id", userId);
+      const { data, error } = await supabase
+        .from("blocks")
+        .select("blocked_id")
+        .eq("blocker_id", userId);
       if (error) throw error;
       return new Set((data ?? []).map((b) => b.blocked_id));
     },
@@ -93,7 +102,10 @@ export function useMutedIds(userId: string) {
     queryKey: ["mutes", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("mutes").select("muted_id").eq("muter_id", userId);
+      const { data, error } = await supabase
+        .from("mutes")
+        .select("muted_id")
+        .eq("muter_id", userId);
       if (error) throw error;
       return new Set((data ?? []).map((m) => m.muted_id));
     },
@@ -118,7 +130,11 @@ export function useMyRestriction(userId: string) {
     queryKey: ["restriction", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase.from("account_restrictions").select("*").eq("user_id", userId).maybeSingle();
+      const { data } = await supabase
+        .from("account_restrictions")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
       if (!data || (data.until && new Date(data.until) < new Date())) return null;
       return data;
     },

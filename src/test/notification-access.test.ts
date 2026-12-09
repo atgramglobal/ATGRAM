@@ -19,6 +19,8 @@ describe("Notification authorization", () => {
   });
   it("uses the member's RLS visibility, not privileged table access", () => {
     expect(sql).toContain("SECURITY INVOKER");
-    expect(sql).toContain("REVOKE ALL ON FUNCTION public.notification_activity() FROM PUBLIC, anon");
+    expect(sql).toContain(
+      "REVOKE ALL ON FUNCTION public.notification_activity() FROM PUBLIC, anon",
+    );
   });
 });

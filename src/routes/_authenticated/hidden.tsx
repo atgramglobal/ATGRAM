@@ -9,7 +9,12 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/hidden")({
-  head: () => ({ meta: [{ title: "Hidden posts — ATFUN" }, { name: "description", content: "Manage posts hidden from your ATFUN feed." }] }),
+  head: () => ({
+    meta: [
+      { title: "Hidden posts — ATFUN" },
+      { name: "description", content: "Manage posts hidden from your ATFUN feed." },
+    ],
+  }),
   component: HiddenPosts,
 });
 
@@ -18,10 +23,19 @@ function HiddenPosts() {
   const qc = useQueryClient();
   const { data: blocked, isLoading: blocksLoading } = useBlockedIds(userId);
   const { data: muted, isLoading: mutesLoading } = useMutedIds(userId);
-  const { data: posts = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: posts = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["hidden-posts", userId],
     queryFn: async () => {
-      const { data: hidden, error: hiddenError } = await supabase.from("hidden_posts").select("post_id, created_at").eq("user_id", userId).order("created_at", { ascending: false });
+      const { data: hidden, error: hiddenError } = await supabase
+        .from("hidden_posts")
+        .select("post_id, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
       if (hiddenError) throw hiddenError;
       const ids = (hidden ?? []).map((row) => row.post_id);
       if (!ids.length) return [] as PostRow[];
@@ -33,8 +47,15 @@ function HiddenPosts() {
   });
 
   async function unhide(postId: string) {
-    const { error } = await supabase.from("hidden_posts").delete().eq("user_id", userId).eq("post_id", postId);
-    if (error) { toast.error(error.message); return; }
+    const { error } = await supabase
+      .from("hidden_posts")
+      .delete()
+      .eq("user_id", userId)
+      .eq("post_id", postId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["hidden-posts", userId] }),
       qc.invalidateQueries({ queryKey: ["posts"] }),
@@ -43,25 +64,54 @@ function HiddenPosts() {
   }
 
   const visible = posts.filter((post) => !blocked?.has(post.user_id) && !muted?.has(post.user_id));
-  if (isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your hidden posts couldn’t load.</p><Button variant="outline" onClick={() => void refetch()}>Try again</Button></div>;
-  if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={() => { void refetch(); }} />;
+  if (isError)
+    return (
+      <div role="alert" className="space-y-3 py-10 text-center">
+        <p>Your hidden posts couldn’t load.</p>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  if (isLoading || blocksLoading || mutesLoading)
+    return (
+      <LoadingFeedback
+        retry={() => {
+          void refetch();
+        }}
+      />
+    );
 
   return (
     <div className="space-y-4">
       <header className="flex items-center gap-3 px-4 py-4 md:px-0">
         <EyeOff className="h-7 w-7 text-primary" />
-        <div><h1 className="text-2xl font-extrabold">Hidden posts</h1><p className="text-sm text-muted-foreground">Only you can see this list. Restore any post to show it in your feed again.</p></div>
-      </header>
-      {visible.length ? visible.map((post) => (
-        <div key={post.id} className="space-y-2">
-          <PostCard post={post} meId={userId} />
-          <div className="flex justify-end px-3"><Button variant="outline" size="sm" onClick={() => void unhide(post.id)}><Eye className="mr-2 h-4 w-4" />Show in feed</Button></div>
+        <div>
+          <h1 className="text-2xl font-extrabold">Hidden posts</h1>
+          <p className="text-sm text-muted-foreground">
+            Only you can see this list. Restore any post to show it in your feed again.
+          </p>
         </div>
-      )) : (
+      </header>
+      {visible.length ? (
+        visible.map((post) => (
+          <div key={post.id} className="space-y-2">
+            <PostCard post={post} meId={userId} />
+            <div className="flex justify-end px-3">
+              <Button variant="outline" size="sm" onClick={() => void unhide(post.id)}>
+                <Eye className="mr-2 h-4 w-4" />
+                Show in feed
+              </Button>
+            </div>
+          </div>
+        ))
+      ) : (
         <div className="mx-4 rounded-2xl border-2 border-ink bg-card p-8 text-center md:mx-0">
           <EyeOff className="mx-auto h-10 w-10 text-muted-foreground" />
           <h2 className="mt-3 text-xl font-bold">No hidden posts</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Use the hide control on a post to remove it from your feed without deleting it.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Use the hide control on a post to remove it from your feed without deleting it.
+          </p>
         </div>
       )}
     </div>

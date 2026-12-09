@@ -10,8 +10,26 @@ import { Button } from "@/components/ui/button";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
 import { ReportDialog } from "@/components/ReportDialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ArrowLeft, Bell, Clapperboard, Globe, Grid3X3, Lock, MapPin, MoreHorizontal, Share2, BookmarkPlus, Trash2, X } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ArrowLeft,
+  Bell,
+  Clapperboard,
+  Globe,
+  Grid3X3,
+  Lock,
+  MapPin,
+  MoreHorizontal,
+  Share2,
+  BookmarkPlus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -21,26 +39,61 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
-  return <div className="h-32 bg-muted">{url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}</div>;
+  return (
+    <div className="h-32 bg-muted">
+      {url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}
+    </div>
+  );
 }
 
-type HighlightRow = { id: string; user_id: string; title: string; media_path: string; media_type: "image" | "video"; created_at: string };
+type HighlightRow = {
+  id: string;
+  user_id: string;
+  title: string;
+  media_path: string;
+  media_type: "image" | "video";
+  created_at: string;
+};
 
 function HighlightThumb({ item, onOpen }: { item: HighlightRow; onOpen: () => void }) {
   const { data: url } = useMediaUrl(item.media_path);
-  return <button onClick={onOpen} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5" aria-label={`View highlight ${item.title}`}>
-    <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-accent">{url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <BookmarkPlus className="h-6 w-6" />}</span>
-    <span className="w-full truncate text-center text-[11px] font-semibold">{item.title}</span>
-  </button>;
+  return (
+    <button
+      onClick={onOpen}
+      className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+      aria-label={`View highlight ${item.title}`}
+    >
+      <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-accent">
+        {url ? (
+          <img src={url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <BookmarkPlus className="h-6 w-6" />
+        )}
+      </span>
+      <span className="w-full truncate text-center text-[11px] font-semibold">{item.title}</span>
+    </button>
+  );
 }
 
-function StoryHighlights({ profileId, viewerId, isOwner }: { profileId: string; viewerId: string; isOwner: boolean }) {
+function StoryHighlights({
+  profileId,
+  viewerId,
+  isOwner,
+}: {
+  profileId: string;
+  viewerId: string;
+  isOwner: boolean;
+}) {
   const qc = useQueryClient();
   const [selected, setSelected] = useState<HighlightRow | null>(null);
   const { data: highlights = [] } = useQuery({
     queryKey: ["story-highlights", profileId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("story_highlights").select("*").eq("user_id", profileId).order("created_at", { ascending: true });
+      const { data, error } = await supabase
+        .from("story_highlights")
+        .select("*")
+        .eq("user_id", profileId)
+        .order("created_at", { ascending: true });
       if (error) throw error;
       return (data ?? []) as HighlightRow[];
     },
@@ -48,8 +101,15 @@ function StoryHighlights({ profileId, viewerId, isOwner }: { profileId: string; 
   const { data: selectedUrl } = useMediaUrl(selected?.media_path);
   async function remove(item: HighlightRow) {
     if (!isOwner || !confirm(`Remove "${item.title}" from highlights?`)) return;
-    const { error } = await supabase.from("story_highlights").delete().eq("id", item.id).eq("user_id", viewerId);
-    if (error) { toast.error(error.message); return; }
+    const { error } = await supabase
+      .from("story_highlights")
+      .delete()
+      .eq("id", item.id)
+      .eq("user_id", viewerId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     const { error: storageError } = await supabase.storage.from("media").remove([item.media_path]);
     await qc.invalidateQueries({ queryKey: ["story-highlights", profileId] });
     setSelected(null);
@@ -57,22 +117,66 @@ function StoryHighlights({ profileId, viewerId, isOwner }: { profileId: string; 
     else toast.success("Highlight removed");
   }
   if (highlights.length === 0) return null;
-  return <>
-    <section aria-label="Story highlights" className="flex gap-3 overflow-x-auto py-1">
-      {highlights.map((item) => <div key={item.id} className="relative"><HighlightThumb item={item} onOpen={() => setSelected(item)} />{isOwner && <button onClick={() => void remove(item)} aria-label={`Delete ${item.title}`} className="absolute right-0 top-0 rounded-full bg-destructive p-1 text-white"><X className="h-3 w-3" /></button>}</div>)}
-    </section>
-    <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-      <DialogContent className="max-w-lg">
-        <DialogTitle>{selected?.title}</DialogTitle>
-        {selectedUrl && selected?.media_type === "video" ? <video src={selectedUrl} controls playsInline className="max-h-[70dvh] w-full rounded-xl" /> : selectedUrl ? <img src={selectedUrl} alt={selected?.title ?? "Story highlight"} className="max-h-[70dvh] w-full rounded-xl object-contain" /> : <p>Loading highlight…</p>}
-        {isOwner && selected && <Button variant="destructive" onClick={() => void remove(selected)}><Trash2 className="mr-2 h-4 w-4" />Remove highlight</Button>}
-      </DialogContent>
-    </Dialog>
-  </>;
+  return (
+    <>
+      <section aria-label="Story highlights" className="flex gap-3 overflow-x-auto py-1">
+        {highlights.map((item) => (
+          <div key={item.id} className="relative">
+            <HighlightThumb item={item} onOpen={() => setSelected(item)} />
+            {isOwner && (
+              <button
+                onClick={() => void remove(item)}
+                aria-label={`Delete ${item.title}`}
+                className="absolute right-0 top-0 rounded-full bg-destructive p-1 text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        ))}
+      </section>
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogTitle>{selected?.title}</DialogTitle>
+          {selectedUrl && selected?.media_type === "video" ? (
+            <video
+              src={selectedUrl}
+              controls
+              playsInline
+              className="max-h-[70dvh] w-full rounded-xl"
+            />
+          ) : selectedUrl ? (
+            <img
+              src={selectedUrl}
+              alt={selected?.title ?? "Story highlight"}
+              className="max-h-[70dvh] w-full rounded-xl object-contain"
+            />
+          ) : (
+            <p>Loading highlight…</p>
+          )}
+          {isOwner && selected && (
+            <Button variant="destructive" onClick={() => void remove(selected)}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              Remove highlight
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
-  head: ({ params }) => ({ meta: [{ title: `@${params.username} — ATFUN` }, { name: "description", content: `@${params.username} on ATFUN` }, { property: "og:title", content: `@${params.username} — ATFUN` }, { property: "og:description", content: `@${params.username} on ATFUN` }, { property: "og:type", content: "profile" }, { name: "twitter:card", content: "summary" }] }),
+  head: ({ params }) => ({
+    meta: [
+      { title: `@${params.username} — ATFUN` },
+      { name: "description", content: `@${params.username} on ATFUN` },
+      { property: "og:title", content: `@${params.username} — ATFUN` },
+      { property: "og:description", content: `@${params.username} on ATFUN` },
+      { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ProfilePage,
 });
 
@@ -87,17 +191,42 @@ function ProfilePage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["profile", username],
     queryFn: async () => {
-      const { data: p, error } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
+      const { data: p, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("username", username)
+        .maybeSingle();
       if (error) throw error;
       if (!p) return null;
       const [posts, followers, following, amFollowing, requested] = await Promise.all([
-        supabase.from("posts").select(POST_SELECT).eq("user_id", p.id).order("created_at", { ascending: false }),
-        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", p.id),
-        supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", p.id),
-        supabase.from("follows").select("follower_id").eq("follower_id", userId).eq("following_id", p.id).maybeSingle(),
-        supabase.from("follow_requests").select("requester_id").eq("requester_id", userId).eq("target_id", p.id).maybeSingle(),
+        supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .eq("user_id", p.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("follows")
+          .select("*", { count: "exact", head: true })
+          .eq("following_id", p.id),
+        supabase
+          .from("follows")
+          .select("*", { count: "exact", head: true })
+          .eq("follower_id", p.id),
+        supabase
+          .from("follows")
+          .select("follower_id")
+          .eq("follower_id", userId)
+          .eq("following_id", p.id)
+          .maybeSingle(),
+        supabase
+          .from("follow_requests")
+          .select("requester_id")
+          .eq("requester_id", userId)
+          .eq("target_id", p.id)
+          .maybeSingle(),
       ]);
-      for (const result of [posts, followers, following, amFollowing, requested]) if (result.error) throw result.error;
+      for (const result of [posts, followers, following, amFollowing, requested])
+        if (result.error) throw result.error;
       return {
         profile: p as Profile,
         posts: (posts.data ?? []) as unknown as PostRow[],
@@ -114,10 +243,23 @@ function ProfilePage() {
       const pid = data?.profile.id;
       if (!pid) throw new Error("This profile is unavailable.");
       const { error } =
-        action === "follow" ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
-        : action === "unfollow" ? await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid)
-        : action === "request" ? await supabase.from("follow_requests").insert({ requester_id: userId, target_id: pid })
-        : await supabase.from("follow_requests").delete().eq("requester_id", userId).eq("target_id", pid);
+        action === "follow"
+          ? await supabase.from("follows").insert({ follower_id: userId, following_id: pid })
+          : action === "unfollow"
+            ? await supabase
+                .from("follows")
+                .delete()
+                .eq("follower_id", userId)
+                .eq("following_id", pid)
+            : action === "request"
+              ? await supabase
+                  .from("follow_requests")
+                  .insert({ requester_id: userId, target_id: pid })
+              : await supabase
+                  .from("follow_requests")
+                  .delete()
+                  .eq("requester_id", userId)
+                  .eq("target_id", pid);
       if (error) throw error;
     },
     onSuccess: (_, action) => {
@@ -141,9 +283,15 @@ function ProfilePage() {
       if (mine.error) throw mine.error;
       if (theirs.error) throw theirs.error;
       const mineIds = new Set((mine.data ?? []).map((row) => row.following_id));
-      const ids = (theirs.data ?? []).map((row) => row.follower_id).filter((id) => id !== userId && mineIds.has(id)).slice(0, 3);
+      const ids = (theirs.data ?? [])
+        .map((row) => row.follower_id)
+        .filter((id) => id !== userId && mineIds.has(id))
+        .slice(0, 3);
       if (!ids.length) return [];
-      const { data: people, error } = await supabase.from("profiles").select("id, username, display_name, avatar_url").in("id", ids);
+      const { data: people, error } = await supabase
+        .from("profiles")
+        .select("id, username, display_name, avatar_url")
+        .in("id", ids);
       if (error) throw error;
       return ids.map((id) => people?.find((person) => person.id === id)).filter(Boolean);
     },
@@ -172,11 +320,17 @@ function ProfilePage() {
       const pid = data?.profile.id;
       if (!pid) throw new Error("This profile is unavailable.");
       if (next) {
-        const { error } = await supabase.from("blocks").insert({ blocker_id: userId, blocked_id: pid });
+        const { error } = await supabase
+          .from("blocks")
+          .insert({ blocker_id: userId, blocked_id: pid });
         if (error) throw error;
         await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", pid);
       } else {
-        const { error } = await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", pid);
+        const { error } = await supabase
+          .from("blocks")
+          .delete()
+          .eq("blocker_id", userId)
+          .eq("blocked_id", pid);
         if (error) throw error;
       }
     },
@@ -189,16 +343,40 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (isError) return <div role="alert"><p>Couldn’t load this profile.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
+  if (isError)
+    return (
+      <div role="alert">
+        <p>Couldn’t load this profile.</p>
+        <Button variant="outline" onClick={() => refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
   if (isLoading) return <LoadingFeedback retry={() => refetch()} />;
   if (!data) return <p className="text-center text-muted-foreground">User not found.</p>;
   const { profile, posts } = data;
   const isMe = profile.id === userId;
   const isBlocked = !!blocked?.has(profile.id);
   const locked = !isMe && !!profile.is_private && !data.amFollowing;
-  const followAction = data.amFollowing ? "unfollow" : data.requested ? "cancel" : profile.is_private ? "request" : "follow";
-  const site = profile.website ? (/^https?:\/\//i.test(profile.website) ? profile.website : `https://${profile.website}`) : null;
-  const visiblePosts = useMemo(() => profileTab === "reels" ? posts.filter((post) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "")) : posts, [posts, profileTab]);
+  const followAction = data.amFollowing
+    ? "unfollow"
+    : data.requested
+      ? "cancel"
+      : profile.is_private
+        ? "request"
+        : "follow";
+  const site = profile.website
+    ? /^https?:\/\//i.test(profile.website)
+      ? profile.website
+      : `https://${profile.website}`
+    : null;
+  const visiblePosts = useMemo(
+    () =>
+      profileTab === "reels"
+        ? posts.filter((post) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""))
+        : posts,
+    [posts, profileTab],
+  );
   useEffect(() => {
     if (!openPost) return;
     const index = visiblePosts.findIndex((post) => post.id === openPost);
@@ -211,21 +389,61 @@ function ProfilePage() {
     <div className="atfun-profile w-full space-y-4 font-sans tracking-normal">
       <header className="flex items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1"><ArrowLeft className="h-7 w-7" /></Link>
+          <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1">
+            <ArrowLeft className="h-7 w-7" />
+          </Link>
           <h1 className="truncate text-xl font-extrabold">{profile.username}</h1>
           <VerifiedBadge verified={profile.is_verified} size={19} />
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <Link to="/notifications" aria-label="Notifications" className="p-1"><Bell className="h-6 w-6" /></Link>
-          {!isMe && !isBlocked && <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="More options"><MoreHorizontal className="h-6 w-6" /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>{muted?.has(profile.id) ? "Unmute" : "Mute"}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setReporting(true)}>Report account</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive" onClick={() => confirm(`Block @${profile.username}? They won't be able to message, follow or comment on your posts.`) && block.mutate(true)}>Block</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>}
-          {isMe && <Button variant="ghost" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><MoreHorizontal className="h-6 w-6" /></Button>}
+          <Link to="/notifications" aria-label="Notifications" className="p-1">
+            <Bell className="h-6 w-6" />
+          </Link>
+          {!isMe && !isBlocked && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="More options">
+                  <MoreHorizontal className="h-6 w-6" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>
+                  {muted?.has(profile.id) ? "Unmute" : "Mute"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setReporting(true)}>
+                  Report account
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={() =>
+                    confirm(
+                      `Block @${profile.username}? They won't be able to message, follow or comment on your posts.`,
+                    ) && block.mutate(true)
+                  }
+                >
+                  Block
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {isMe && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Share profile"
+              onClick={() =>
+                publishShare({
+                  ownerId: userId,
+                  kind: "profile",
+                  targetId: profile.id,
+                  title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
+                  description: profile.bio || `Follow @${profile.username} on ATFUN.`,
+                }).catch((error: Error) => toast.error(error.message))
+              }
+            >
+              <MoreHorizontal className="h-6 w-6" />
+            </Button>
+          )}
         </div>
       </header>
 
@@ -233,68 +451,226 @@ function ProfilePage() {
         <div className="flex items-center gap-4">
           <div className="flex min-w-0 flex-1 justify-around gap-2 text-center">
             <Stat n={locked ? null : posts.length} label="posts" />
-            <button disabled={locked} onClick={() => setList("followers")} className="disabled:opacity-60"><Stat n={data.followers} label="followers" /></button>
-            <button disabled={locked} onClick={() => setList("following")} className="disabled:opacity-60"><Stat n={data.following} label="following" /></button>
+            <button
+              disabled={locked}
+              onClick={() => setList("followers")}
+              className="disabled:opacity-60"
+            >
+              <Stat n={data.followers} label="followers" />
+            </button>
+            <button
+              disabled={locked}
+              onClick={() => setList("following")}
+              className="disabled:opacity-60"
+            >
+              <Stat n={data.following} label="following" />
+            </button>
           </div>
-          <div className="shrink-0"><UserAvatar profile={profile} size={112} ring /></div>
+          <div className="shrink-0">
+            <UserAvatar profile={profile} size={112} ring />
+          </div>
         </div>
 
         <div className="space-y-1">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold">{profile.display_name || profile.username}{profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            {profile.display_name || profile.username}
+            {profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}
+          </h2>
           <p className="text-sm text-muted-foreground">@{profile.username}</p>
           {profile.bio && <p className="whitespace-pre-line text-sm leading-snug">{profile.bio}</p>}
-          {profile.location && <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4" />{profile.location}</span>}
-          {site && <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 text-sm font-semibold text-primary"><Globe className="h-4 w-4" />{profile.website}</a>}
-          {!!profile.interests?.length && <div className="flex flex-wrap gap-2 pt-1">{profile.interests.map((i) => <span key={i} className="text-sm font-semibold text-primary">#{i}</span>)}</div>}
+          {profile.location && (
+            <span className="flex items-center gap-1 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4" />
+              {profile.location}
+            </span>
+          )}
+          {site && (
+            <a
+              href={site}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="flex items-center gap-1 text-sm font-semibold text-primary"
+            >
+              <Globe className="h-4 w-4" />
+              {profile.website}
+            </a>
+          )}
+          {!!profile.interests?.length && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {profile.interests.map((i) => (
+                <span key={i} className="text-sm font-semibold text-primary">
+                  #{i}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
-        {!isMe && mutualFollowers.length > 0 && <div className="flex items-center gap-3 py-1">
-          <div className="flex -space-x-3">{mutualFollowers.map((person) => person && <span key={person.id} className="rounded-full border-2 border-background"><UserAvatar profile={person} size={34} /></span>)}</div>
-          <p className="min-w-0 text-sm leading-tight text-muted-foreground">Followed by <span className="font-semibold text-foreground">{mutualFollowers[0]?.username}</span>{mutualFollowers.length > 1 ? `, ${mutualFollowers[1]?.username}` : ""}{mutualFollowers.length > 2 ? " and others" : ""}</p>
-        </div>}
+        {!isMe && mutualFollowers.length > 0 && (
+          <div className="flex items-center gap-3 py-1">
+            <div className="flex -space-x-3">
+              {mutualFollowers.map(
+                (person) =>
+                  person && (
+                    <span key={person.id} className="rounded-full border-2 border-background">
+                      <UserAvatar profile={person} size={34} />
+                    </span>
+                  ),
+              )}
+            </div>
+            <p className="min-w-0 text-sm leading-tight text-muted-foreground">
+              Followed by{" "}
+              <span className="font-semibold text-foreground">{mutualFollowers[0]?.username}</span>
+              {mutualFollowers.length > 1 ? `, ${mutualFollowers[1]?.username}` : ""}
+              {mutualFollowers.length > 2 ? " and others" : ""}
+            </p>
+          </div>
+        )}
         <div className="flex gap-2">
           {isMe ? (
             <>
-              <Button asChild variant="secondary" className="flex-1"><Link to="/settings">Edit profile</Link></Button>
-              <Button variant="outline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
+              <Button asChild variant="secondary" className="flex-1">
+                <Link to="/settings">Edit profile</Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Share profile"
+                onClick={() =>
+                  publishShare({
+                    ownerId: userId,
+                    kind: "profile",
+                    targetId: profile.id,
+                    title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
+                    description: profile.bio || `Follow @${profile.username} on ATFUN.`,
+                  }).catch((error: Error) => toast.error(error.message))
+                }
+              >
+                <Share2 className="h-5 w-5" />
+              </Button>
             </>
           ) : isBlocked ? (
-            <Button variant="outline" className="flex-1" disabled={block.isPending} onClick={() => block.mutate(false)}>Unblock</Button>
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={block.isPending}
+              onClick={() => block.mutate(false)}
+            >
+              Unblock
+            </Button>
           ) : (
             <>
-              <Button variant={data.amFollowing || data.requested ? "secondary" : "default"} className="flex-1" disabled={follow.isPending} onClick={() => follow.mutate(followAction)}>{data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}</Button>
-              <Button asChild variant="secondary" className="flex-1"><Link to="/chat/$userId" params={{ userId: profile.id }}>Message</Link></Button>
-              <Button variant="outline" size="icon" aria-label="Share profile" onClick={() => publishShare({ ownerId: userId, kind: "profile", targetId: profile.id, title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`, description: profile.bio || `Follow @${profile.username} on ATFUN.` }).catch((error: Error) => toast.error(error.message))}><Share2 className="h-5 w-5" /></Button>
+              <Button
+                variant={data.amFollowing || data.requested ? "secondary" : "default"}
+                className="flex-1"
+                disabled={follow.isPending}
+                onClick={() => follow.mutate(followAction)}
+              >
+                {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
+              </Button>
+              <Button asChild variant="secondary" className="flex-1">
+                <Link to="/chat/$userId" params={{ userId: profile.id }}>
+                  Message
+                </Link>
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Share profile"
+                onClick={() =>
+                  publishShare({
+                    ownerId: userId,
+                    kind: "profile",
+                    targetId: profile.id,
+                    title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
+                    description: profile.bio || `Follow @${profile.username} on ATFUN.`,
+                  }).catch((error: Error) => toast.error(error.message))
+                }
+              >
+                <Share2 className="h-5 w-5" />
+              </Button>
             </>
           )}
         </div>
       </section>
       {isMe && <FollowRequests meId={userId} />}
-      {!isBlocked && !locked && <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />}
+      {!isBlocked && !locked && (
+        <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
+      )}
 
-      {!isBlocked && !locked && <nav aria-label="Profile content" className="grid grid-cols-2 border-y border-border">
-        <button type="button" aria-label="Posts" aria-pressed={profileTab === "posts"} onClick={() => setProfileTab("posts")} className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}><Grid3X3 className="h-6 w-6" /></button>
-        <button type="button" aria-label="Reels" aria-pressed={profileTab === "reels"} onClick={() => setProfileTab("reels")} className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}><Clapperboard className="h-6 w-6" /></button>
-      </nav>}
+      {!isBlocked && !locked && (
+        <nav aria-label="Profile content" className="grid grid-cols-2 border-y border-border">
+          <button
+            type="button"
+            aria-label="Posts"
+            aria-pressed={profileTab === "posts"}
+            onClick={() => setProfileTab("posts")}
+            className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
+          >
+            <Grid3X3 className="h-6 w-6" />
+          </button>
+          <button
+            type="button"
+            aria-label="Reels"
+            aria-pressed={profileTab === "reels"}
+            onClick={() => setProfileTab("reels")}
+            className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
+          >
+            <Clapperboard className="h-6 w-6" />
+          </button>
+        </nav>
+      )}
 
       {!isBlocked && locked ? (
-        <div className="py-10 text-center"><Lock className="mx-auto h-8 w-8" /><p className="mt-2 font-bold">This account is private</p><p className="text-sm text-muted-foreground">Follow to see their posts.</p></div>
+        <div className="py-10 text-center">
+          <Lock className="mx-auto h-8 w-8" />
+          <p className="mt-2 font-bold">This account is private</p>
+          <p className="text-sm text-muted-foreground">Follow to see their posts.</p>
+        </div>
       ) : isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
       ) : visiblePosts.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">{profileTab === "reels" ? "No Reels yet." : "No posts yet."}</p>
+        <p className="py-10 text-center text-muted-foreground">
+          {profileTab === "reels" ? "No Reels yet." : "No posts yet."}
+        </p>
       ) : (
         <div className="grid grid-cols-3 gap-0.5">
-          {visiblePosts.map((p) => <button key={p.id} onClick={() => setOpenPost(p.id)}><GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} /></button>)}
+          {visiblePosts.map((p) => (
+            <button key={p.id} onClick={() => setOpenPost(p.id)}>
+              <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
+            </button>
+          ))}
         </div>
       )}
-      {!isMe && !isBlocked && <ReportDialog open={reporting} onOpenChange={setReporting} meId={userId} target={{ kind: "account", userId: profile.id }} />}
+      {!isMe && !isBlocked && (
+        <ReportDialog
+          open={reporting}
+          onOpenChange={setReporting}
+          meId={userId}
+          target={{ kind: "account", userId: profile.id }}
+        />
+      )}
       <PeopleListDialog profileId={profile.id} kind={list} onClose={() => setList(null)} />
-      <Dialog open={openPost !== null} onOpenChange={(open) => { if (!open) setOpenPost(null); }}>
+      <Dialog
+        open={openPost !== null}
+        onOpenChange={(open) => {
+          if (!open) setOpenPost(null);
+        }}
+      >
         <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 sm:rounded-none">
           <DialogTitle className="sr-only">Profile posts</DialogTitle>
-          <div ref={viewerScroller} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none]">
-            {visiblePosts.map((post) => <section key={post.id} className="h-full min-h-full w-full snap-start snap-always overflow-y-auto overscroll-y-contain"><PostCard post={post} meId={userId} immersive /></section>)}
+          <div
+            ref={viewerScroller}
+            className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none]"
+          >
+            {visiblePosts.map((post) => (
+              <section
+                key={post.id}
+                className="h-full min-h-full w-full snap-start snap-always overflow-y-auto overscroll-y-contain"
+              >
+                <PostCard post={post} meId={userId} immersive />
+              </section>
+            ))}
           </div>
         </DialogContent>
       </Dialog>

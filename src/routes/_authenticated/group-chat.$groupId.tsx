@@ -1,7 +1,21 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText, Mic, Square } from "lucide-react";
+import {
+  Send,
+  Users,
+  UserPlus,
+  Pencil,
+  Trash2,
+  LogOut,
+  Check,
+  X,
+  Search,
+  Paperclip,
+  FileText,
+  Mic,
+  Square,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,70 +58,182 @@ function GroupChat() {
   const lastTypingSent = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["group-messages", groupId];
-  const group = useQuery({ queryKey: ["group", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_conversations").select("*").eq("id", groupId).single();
-    if (error) throw error; return data;
-  }});
-  const messages = useQuery({ queryKey: key, queryFn: async () => {
-    const { data, error } = await db.from("group_messages").select("*").eq("conversation_id", groupId).order("created_at");
-    if (error) throw error; return data ?? [];
-  }});
-  const attachments = useQuery({ queryKey: ["group-message-attachments", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_message_attachments").select("id,message_id,sender_id,storage_path,file_name,mime_type,file_size").eq("conversation_id", groupId);
-    if (error) throw error;
-    const rows = data ?? [];
-    if (!rows.length) return [];
-    const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row: any) => row.storage_path), 60 * 60);
-    if (signedError) throw signedError;
-    return rows.map((row: any, index: number) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
-  }});
-  const reactions = useQuery({ queryKey: ["group-message-reactions", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_message_reactions").select("id,message_id,user_id,emoji").eq("conversation_id", groupId);
-    if (error) throw error; return data ?? [];
-  }});
-  const reads = useQuery({ queryKey: ["group-message-reads", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_message_reads").select("message_id,user_id,read_at").eq("conversation_id", groupId);
-    if (error) throw error; return data ?? [];
-  }});
-  const members = useQuery({ queryKey: ["group-members", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_members").select("user_id,role,joined_at").eq("conversation_id", groupId).order("joined_at");
-    if (error) throw error;
-    const ids = (data ?? []).map((m: { user_id: string }) => m.user_id);
-    if (!ids.length) return [];
-    const { data: profiles, error: profileError } = await db.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
-    if (profileError) throw profileError;
-    return (data ?? []).map((m: any) => ({ ...m, profile: (profiles ?? []).find((p: any) => p.id === m.user_id) }));
-  }});
+  const group = useQuery({
+    queryKey: ["group", groupId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_conversations")
+        .select("*")
+        .eq("id", groupId)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const messages = useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_messages")
+        .select("*")
+        .eq("conversation_id", groupId)
+        .order("created_at");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const attachments = useQuery({
+    queryKey: ["group-message-attachments", groupId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_message_attachments")
+        .select("id,message_id,sender_id,storage_path,file_name,mime_type,file_size")
+        .eq("conversation_id", groupId);
+      if (error) throw error;
+      const rows = data ?? [];
+      if (!rows.length) return [];
+      const { data: signed, error: signedError } = await supabase.storage
+        .from("media")
+        .createSignedUrls(
+          rows.map((row: any) => row.storage_path),
+          60 * 60,
+        );
+      if (signedError) throw signedError;
+      return rows.map((row: any, index: number) => ({
+        ...row,
+        signedUrl: signed?.[index]?.signedUrl ?? null,
+      }));
+    },
+  });
+  const reactions = useQuery({
+    queryKey: ["group-message-reactions", groupId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_message_reactions")
+        .select("id,message_id,user_id,emoji")
+        .eq("conversation_id", groupId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const reads = useQuery({
+    queryKey: ["group-message-reads", groupId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_message_reads")
+        .select("message_id,user_id,read_at")
+        .eq("conversation_id", groupId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const members = useQuery({
+    queryKey: ["group-members", groupId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_members")
+        .select("user_id,role,joined_at")
+        .eq("conversation_id", groupId)
+        .order("joined_at");
+      if (error) throw error;
+      const ids = (data ?? []).map((m: { user_id: string }) => m.user_id);
+      if (!ids.length) return [];
+      const { data: profiles, error: profileError } = await db
+        .from("profiles")
+        .select("id,username,display_name,avatar_url")
+        .in("id", ids);
+      if (profileError) throw profileError;
+      return (data ?? []).map((m: any) => ({
+        ...m,
+        profile: (profiles ?? []).find((p: any) => p.id === m.user_id),
+      }));
+    },
+  });
   const isOwner = group.data?.created_by === userId;
   const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
-  const filteredMessages = (messages.data ?? []).filter((message: any) => !normalizedSearch || String(message.body ?? "").toLocaleLowerCase().includes(normalizedSearch));
+  const filteredMessages = (messages.data ?? []).filter(
+    (message: any) =>
+      !normalizedSearch ||
+      String(message.body ?? "")
+        .toLocaleLowerCase()
+        .includes(normalizedSearch),
+  );
 
   useEffect(() => {
-    const channel = supabase.channel("group-chat-" + groupId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "group_messages", filter: "conversation_id=eq." + groupId }, (payload) => {
-        if (payload.eventType === "DELETE") {
-          const deletedId = (payload.old as any)?.id;
-          if (deletedId) qc.setQueryData<any[]>(key, (old = []) => old.filter((m) => m.id !== deletedId));
-          return;
-        }
-        const message = payload.new as any;
-        if (message?.id) qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === message.id) ? old : [...old, message]);
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "group_message_attachments", filter: "conversation_id=eq." + groupId }, () => { void qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] }); })
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_message_reads", filter: "conversation_id=eq." + groupId }, (payload) => {
-        const receipt = payload.new as any;
-        qc.setQueryData<any[]>(["group-message-reads", groupId], (old = []) => old.some((r) => r.message_id === receipt.message_id && r.user_id === receipt.user_id) ? old : [...old, receipt]);
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "group_message_reactions", filter: "conversation_id=eq." + groupId }, () => {
-        void qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
-      })
+    const channel = supabase
+      .channel("group-chat-" + groupId)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "group_messages",
+          filter: "conversation_id=eq." + groupId,
+        },
+        (payload) => {
+          if (payload.eventType === "DELETE") {
+            const deletedId = (payload.old as any)?.id;
+            if (deletedId)
+              qc.setQueryData<any[]>(key, (old = []) => old.filter((m) => m.id !== deletedId));
+            return;
+          }
+          const message = payload.new as any;
+          if (message?.id)
+            qc.setQueryData<any[]>(key, (old = []) =>
+              old.some((m) => m.id === message.id) ? old : [...old, message],
+            );
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "group_message_attachments",
+          filter: "conversation_id=eq." + groupId,
+        },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] });
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "group_message_reads",
+          filter: "conversation_id=eq." + groupId,
+        },
+        (payload) => {
+          const receipt = payload.new as any;
+          qc.setQueryData<any[]>(["group-message-reads", groupId], (old = []) =>
+            old.some((r) => r.message_id === receipt.message_id && r.user_id === receipt.user_id)
+              ? old
+              : [...old, receipt],
+          );
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "group_message_reactions",
+          filter: "conversation_id=eq." + groupId,
+        },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
+        },
+      )
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         const senderId = payload?.userId as string | undefined;
         if (!senderId || senderId === userId) return;
         const previous = typingExpiryTimers.current.get(senderId);
         if (previous) clearTimeout(previous);
         if (payload?.isTyping) {
-          setTypingUserIds((current) => current.includes(senderId) ? current : [...current, senderId]);
+          setTypingUserIds((current) =>
+            current.includes(senderId) ? current : [...current, senderId],
+          );
           const expiry = setTimeout(() => {
             setTypingUserIds((current) => current.filter((id) => id !== senderId));
             typingExpiryTimers.current.delete(senderId);
@@ -117,7 +243,8 @@ function GroupChat() {
           setTypingUserIds((current) => current.filter((id) => id !== senderId));
           typingExpiryTimers.current.delete(senderId);
         }
-      }).subscribe((status) => {
+      })
+      .subscribe((status) => {
         if (status === "SUBSCRIBED") typingChannel.current = channel;
       });
     return () => {
@@ -130,18 +257,34 @@ function GroupChat() {
   }, [groupId, qc]);
   useEffect(() => {
     if (!messages.data?.length) return;
-    const alreadyRead = new Set((reads.data ?? []).filter((r: any) => r.user_id === userId).map((r: any) => r.message_id));
-    const incoming = messages.data.filter((m: any) => m.sender_id !== userId && !alreadyRead.has(m.id));
+    const alreadyRead = new Set(
+      (reads.data ?? []).filter((r: any) => r.user_id === userId).map((r: any) => r.message_id),
+    );
+    const incoming = messages.data.filter(
+      (m: any) => m.sender_id !== userId && !alreadyRead.has(m.id),
+    );
     if (!incoming.length) return;
-    void db.from("group_message_reads").upsert(incoming.map((m: any) => ({ message_id: m.id, conversation_id: groupId, user_id: userId })), { onConflict: "message_id,user_id", ignoreDuplicates: true })
-      .then(({ error }: { error: any }) => { if (!error) void qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] }); });
+    void db
+      .from("group_message_reads")
+      .upsert(
+        incoming.map((m: any) => ({ message_id: m.id, conversation_id: groupId, user_id: userId })),
+        { onConflict: "message_id,user_id", ignoreDuplicates: true },
+      )
+      .then(({ error }: { error: any }) => {
+        if (!error) void qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] });
+      });
   }, [messages.data, reads.data, userId, groupId, db, qc]);
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
-  useEffect(() => () => {
-    if (recordingTimer.current) clearInterval(recordingTimer.current);
-    recorder.current?.stream.getTracks().forEach((track) => track.stop());
-    recordingStream.current?.getTracks().forEach((track) => track.stop());
-  }, []);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.data?.length]);
+  useEffect(
+    () => () => {
+      if (recordingTimer.current) clearInterval(recordingTimer.current);
+      recorder.current?.stream.getTracks().forEach((track) => track.stop());
+      recordingStream.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
 
   function publishTyping(isTyping: boolean) {
     const channel = typingChannel.current;
@@ -172,10 +315,17 @@ function GroupChat() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recordingStream.current = stream;
-      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
-      const activeRecorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      const activeRecorder = new MediaRecorder(
+        stream,
+        preferred ? { mimeType: preferred } : undefined,
+      );
       const chunks: BlobPart[] = [];
-      activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      activeRecorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
       activeRecorder.onerror = () => {
         if (recordingTimer.current) clearInterval(recordingTimer.current);
         recordingTimer.current = null;
@@ -192,7 +342,9 @@ function GroupChat() {
           toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");
         } else if (blob.size) {
           const extension = mime === "audio/mp4" ? "m4a" : "webm";
-          setSelectedFile(new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }));
+          setSelectedFile(
+            new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }),
+          );
           toast.success("Voice note ready to send.");
         }
         stream.getTracks().forEach((track) => track.stop());
@@ -205,7 +357,11 @@ function GroupChat() {
       setRecording(true);
       recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
     } catch (error) {
-      toast.error(error instanceof Error && error.name === "NotAllowedError" ? "Allow microphone access to record a voice note." : "Could not start voice recording.");
+      toast.error(
+        error instanceof Error && error.name === "NotAllowedError"
+          ? "Allow microphone access to record a voice note."
+          : "Could not start voice recording.",
+      );
     }
   }
 
@@ -226,21 +382,58 @@ function GroupChat() {
     let createdMessageId: string | null = null;
     try {
       if (file) {
-        const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4", "application/pdf"]);
+        const allowed = new Set([
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/gif",
+          "video/mp4",
+          "video/webm",
+          "video/quicktime",
+          "audio/mpeg",
+          "audio/wav",
+          "audio/ogg",
+          "audio/webm",
+          "audio/mp4",
+          "application/pdf",
+        ]);
         const normalizedMime = file.type.split(";")[0];
-        if (!allowed.has(normalizedMime)) throw new Error("Choose an image, video, audio file or PDF.");
-        if (file.size > 20 * 1024 * 1024) throw new Error("Group attachments must be 20 MB or smaller.");
+        if (!allowed.has(normalizedMime))
+          throw new Error("Choose an image, video, audio file or PDF.");
+        if (file.size > 20 * 1024 * 1024)
+          throw new Error("Group attachments must be 20 MB or smaller.");
       }
       const messageBody = text || (file ? "Shared an attachment" : "");
-      const { data, error } = await db.from("group_messages").insert({ conversation_id: groupId, sender_id: userId, body: messageBody, reply_to_message_id: replyingTo?.id ?? null }).select().single();
+      const { data, error } = await db
+        .from("group_messages")
+        .insert({
+          conversation_id: groupId,
+          sender_id: userId,
+          body: messageBody,
+          reply_to_message_id: replyingTo?.id ?? null,
+        })
+        .select()
+        .single();
       if (error) throw error;
       createdMessageId = data.id;
       if (file) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
         uploadedPath = `${userId}/${groupId}/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+        const { error: uploadError } = await supabase.storage
+          .from("media")
+          .upload(uploadedPath, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
-        const { error: attachmentError } = await db.from("group_message_attachments").insert({ conversation_id: groupId, message_id: data.id, sender_id: userId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type.split(";")[0], file_size: file.size });
+        const { error: attachmentError } = await db
+          .from("group_message_attachments")
+          .insert({
+            conversation_id: groupId,
+            message_id: data.id,
+            sender_id: userId,
+            storage_path: uploadedPath,
+            file_name: file.name.slice(0, 180),
+            mime_type: file.type.split(";")[0],
+            file_size: file.size,
+          });
         if (attachmentError) throw attachmentError;
       }
       setBody("");
@@ -249,23 +442,38 @@ function GroupChat() {
       setReplyingTo(null);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       publishTyping(false);
-      qc.setQueryData<any[]>(key, (old = []) => old.some((m) => m.id === data.id) ? old : [...old, data]);
+      qc.setQueryData<any[]>(key, (old = []) =>
+        old.some((m) => m.id === data.id) ? old : [...old, data],
+      );
       void qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] });
     } catch (error) {
       if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
-      if (createdMessageId) await db.from("group_messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
+      if (createdMessageId)
+        await db.from("group_messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
       toast.error(error instanceof Error ? error.message : "Message could not be sent.");
-    } finally { setSending(false); }
+    } finally {
+      setSending(false);
+    }
   }
 
   async function toggleReaction(messageId: string, emoji: string) {
-    const existing = reactions.data?.find((r: any) => r.message_id === messageId && r.user_id === userId && r.emoji === emoji);
+    const existing = reactions.data?.find(
+      (r: any) => r.message_id === messageId && r.user_id === userId && r.emoji === emoji,
+    );
     if (existing) {
       const { error } = await db.from("group_message_reactions").delete().eq("id", existing.id);
-      if (error) { toast.error("Could not remove reaction."); return; }
+      if (error) {
+        toast.error("Could not remove reaction.");
+        return;
+      }
     } else {
-      const { error } = await db.from("group_message_reactions").insert({ message_id: messageId, conversation_id: groupId, user_id: userId, emoji });
-      if (error) { toast.error(error.code === "23505" ? "Reaction already added." : "Could not add reaction."); return; }
+      const { error } = await db
+        .from("group_message_reactions")
+        .insert({ message_id: messageId, conversation_id: groupId, user_id: userId, emoji });
+      if (error) {
+        toast.error(error.code === "23505" ? "Reaction already added." : "Could not add reaction.");
+        return;
+      }
     }
     await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
   }
@@ -273,11 +481,23 @@ function GroupChat() {
   async function deleteMessage(message: any) {
     if (message.sender_id !== userId && !isOwner) return;
     if (!window.confirm("Delete this group message for everyone?")) return;
-    const ownAttachments = (attachments.data ?? []).filter((item: any) => item.message_id === message.id && (item.sender_id === userId || isOwner));
-    const { error } = await db.from("group_messages").delete().eq("id", message.id).eq("conversation_id", groupId);
-    if (error) { toast.error(error.message || "Could not delete message."); return; }
+    const ownAttachments = (attachments.data ?? []).filter(
+      (item: any) => item.message_id === message.id && (item.sender_id === userId || isOwner),
+    );
+    const { error } = await db
+      .from("group_messages")
+      .delete()
+      .eq("id", message.id)
+      .eq("conversation_id", groupId);
+    if (error) {
+      toast.error(error.message || "Could not delete message.");
+      return;
+    }
     qc.setQueryData<any[]>(key, (old = []) => old.filter((item) => item.id !== message.id));
-    if (ownAttachments.length) await supabase.storage.from("media").remove(ownAttachments.map((item: any) => item.storage_path));
+    if (ownAttachments.length)
+      await supabase.storage
+        .from("media")
+        .remove(ownAttachments.map((item: any) => item.storage_path));
     await qc.invalidateQueries({ queryKey: ["group-message-attachments", groupId] });
     await qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] });
     await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
@@ -286,10 +506,22 @@ function GroupChat() {
 
   async function saveTitle() {
     const title = titleDraft.trim();
-    if (!title || title.length > 80) { toast.error("Group name must be 1–80 characters."); return; }
-    const { error } = await db.from("group_conversations").update({ title }).eq("id", groupId).eq("created_by", userId);
-    if (error) { toast.error(error.message); return; }
-    setEditingTitle(false); await qc.invalidateQueries({ queryKey: ["group", groupId] }); await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+    if (!title || title.length > 80) {
+      toast.error("Group name must be 1–80 characters.");
+      return;
+    }
+    const { error } = await db
+      .from("group_conversations")
+      .update({ title })
+      .eq("id", groupId)
+      .eq("created_by", userId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setEditingTitle(false);
+    await qc.invalidateQueries({ queryKey: ["group", groupId] });
+    await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
     toast.success("Group name updated.");
   }
 
@@ -299,22 +531,40 @@ function GroupChat() {
     if (!username || memberBusy) return;
     setMemberBusy(true);
     try {
-      const { data: profile, error: lookupError } = await db.from("profiles").select("id,username").eq("username", username).maybeSingle();
+      const { data: profile, error: lookupError } = await db
+        .from("profiles")
+        .select("id,username")
+        .eq("username", username)
+        .maybeSingle();
       if (lookupError) throw lookupError;
       if (!profile) throw new Error("That username was not found.");
-      if (profile.id === userId || members.data?.some((m: any) => m.user_id === profile.id)) throw new Error("That person is already in this group.");
-      const { error } = await db.from("group_members").insert({ conversation_id: groupId, user_id: profile.id, role: "member" });
+      if (profile.id === userId || members.data?.some((m: any) => m.user_id === profile.id))
+        throw new Error("That person is already in this group.");
+      const { error } = await db
+        .from("group_members")
+        .insert({ conversation_id: groupId, user_id: profile.id, role: "member" });
       if (error) throw error;
-      setInviteUsername(""); await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
+      setInviteUsername("");
+      await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
       toast.success("Member added.");
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not add member."); }
-    finally { setMemberBusy(false); }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add member.");
+    } finally {
+      setMemberBusy(false);
+    }
   }
 
   async function removeMember(memberId: string) {
     if (!isOwner || memberId === userId) return;
-    const { error } = await db.from("group_members").delete().eq("conversation_id", groupId).eq("user_id", memberId);
-    if (error) { toast.error(error.message); return; }
+    const { error } = await db
+      .from("group_members")
+      .delete()
+      .eq("conversation_id", groupId)
+      .eq("user_id", memberId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
     toast.success("Member removed.");
   }
@@ -323,70 +573,424 @@ function GroupChat() {
     if (isOwner) {
       const confirmed = window.confirm("Delete this group and its messages for everyone?");
       if (!confirmed) return;
-      const { error } = await db.from("group_conversations").delete().eq("id", groupId).eq("created_by", userId);
-      if (error) { toast.error(error.message); return; }
+      const { error } = await db
+        .from("group_conversations")
+        .delete()
+        .eq("id", groupId)
+        .eq("created_by", userId);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
       toast.success("Group deleted.");
     } else {
-      const { error } = await db.from("group_members").delete().eq("conversation_id", groupId).eq("user_id", userId);
-      if (error) { toast.error(error.message); return; }
+      const { error } = await db
+        .from("group_members")
+        .delete()
+        .eq("conversation_id", groupId)
+        .eq("user_id", userId);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
       toast.success("You left the group.");
     }
     await qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
     navigate({ to: "/groups" });
   }
 
-  if (group.isError || messages.isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>This group conversation couldn't load.</p><Button variant="outline" onClick={() => { void group.refetch(); void messages.refetch(); void members.refetch(); }}>Try again</Button></div>;
-  return <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
-    <ChatsHubNav/>
-    <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
-      <Link to="/groups" className="font-bold text-primary">←</Link>
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><Users/></span>
-      <div className="min-w-0 flex-1">
-        {editingTitle ? <div className="flex gap-1"><Input autoFocus value={titleDraft} onChange={(e) => setTitleDraft(e.target.value)} maxLength={80} aria-label="Group name"/><Button size="icon" onClick={() => void saveTitle()} aria-label="Save group name"><Check/></Button><Button size="icon" variant="outline" onClick={() => setEditingTitle(false)} aria-label="Cancel"><X/></Button></div> : <h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1>}
-        <button className="text-xs text-muted-foreground underline" onClick={() => setShowMembers((v) => !v)}>{members.data?.length ?? 0} members · {showMembers ? "Hide members" : "View members"}</button>
+  if (group.isError || messages.isError)
+    return (
+      <div role="alert" className="space-y-3 py-10 text-center">
+        <p>This group conversation couldn't load.</p>
+        <Button
+          variant="outline"
+          onClick={() => {
+            void group.refetch();
+            void messages.refetch();
+            void members.refetch();
+          }}
+        >
+          Try again
+        </Button>
       </div>
-      <Button size="icon" variant="ghost" aria-label={showSearch ? "Close message search" : "Search messages"} onClick={() => { setShowSearch((value) => !value); setMessageSearch(""); }}><Search className="h-4 w-4"/></Button>
-      {isOwner && !editingTitle && <Button size="icon" variant="ghost" aria-label="Rename group" onClick={() => { setTitleDraft(group.data?.title ?? ""); setEditingTitle(true); }}><Pencil className="h-4 w-4"/></Button>}
-      <Button size="icon" variant="ghost" aria-label={isOwner ? "Delete group" : "Leave group"} onClick={() => void leaveGroup()}><LogOut className="h-4 w-4"/></Button>
-    </header>
-    {showSearch && <div className="flex items-center gap-2 border-b border-ink/20 py-2"><Input autoFocus value={messageSearch} onChange={(event) => setMessageSearch(event.target.value)} placeholder="Search messages in this group…" aria-label="Search group messages"/><span className="shrink-0 text-xs text-muted-foreground">{normalizedSearch ? filteredMessages.length + " found" : (messages.data?.length ?? 0) + " messages"}</span><Button size="icon" variant="ghost" aria-label="Clear search" onClick={() => setMessageSearch("")}><X className="h-4 w-4"/></Button></div>}
-    {showMembers && <section className="max-h-48 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
-      {isOwner && <form onSubmit={addMember} className="flex gap-2"><Input value={inviteUsername} onChange={(e) => setInviteUsername(e.target.value)} placeholder="Add member by username" maxLength={20}/><Button type="submit" size="sm" disabled={memberBusy || !inviteUsername.trim()}><UserPlus className="mr-1 h-4 w-4"/>Add</Button></form>}
-      {members.data?.map((member: any) => <div key={member.user_id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1 truncate">@{member.profile?.username ?? "member"} {member.user_id === userId ? "(you)" : ""}</span><span className="text-xs text-muted-foreground">{member.role === "owner" ? "Owner" : "Member"}</span>{isOwner && member.user_id !== userId && <Button size="icon" variant="ghost" aria-label={"Remove @" + (member.profile?.username ?? "member")} onClick={() => void removeMember(member.user_id)}><Trash2 className="h-4 w-4"/></Button>}</div>)}
-    </section>}
-    <div className="flex-1 space-y-2 overflow-y-auto py-4">
-      {messages.isLoading && <p className="text-center text-sm text-muted-foreground">Loading messages…</p>}
-      {messages.data?.length === 0 && <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>}
-      {normalizedSearch && filteredMessages.length === 0 && <p className="text-center text-sm text-muted-foreground">No messages match “{messageSearch.trim()}”.</p>}
-      {normalizedSearch && filteredMessages.length > 0 && <p className="px-2 text-xs text-muted-foreground">Showing {filteredMessages.length} matching messages</p>}
-      {filteredMessages.map((m: any) => {
-        const grouped = (reactions.data ?? []).filter((r: any) => r.message_id === m.id).reduce((acc: Record<string, any[]>, r: any) => { (acc[r.emoji] ??= []).push(r); return acc; }, {});
-        return <div key={m.id} className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}><div className="max-w-[86%]">
-          <div className={cn("rounded-2xl border-2 border-ink px-4 py-2", m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card")}>{m.reply_to_message_id && <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80"><span className="font-semibold">Replying to</span><p className="line-clamp-2">{messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)?.body ?? "Earlier message"}</p></div>}<p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
-            {(attachments.data ?? []).filter((item: any) => item.message_id === m.id).map((item: any) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
-              {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="h-20 max-w-28 rounded object-cover"/> : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded"/> : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-48"/> : <FileText className="h-5 w-5 shrink-0"/>}
-              <span className="min-w-0 break-all">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
-            </a>)}
-            <p className="mt-1 text-right text-[10px] opacity-70">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{m.sender_id === userId ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}` : ""}</p></div>
-          <div className="mt-1 flex flex-wrap items-center gap-1"><button type="button" onClick={() => setReplyingTo(m)} className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted" aria-label="Reply to message">Reply</button>
-            {(m.sender_id === userId || isOwner) && <button type="button" onClick={() => void deleteMessage(m)} className="rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10" aria-label="Delete message"><Trash2 className="mr-1 inline h-3 w-3"/>Delete</button>}
-            {Object.entries(grouped).map(([emoji, list]) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={emoji + " reaction, " + (list as any[]).length + " people"} className={cn("rounded-full border px-2 py-0.5 text-xs", (list as any[]).some((r) => r.user_id === userId) ? "border-primary bg-primary/15" : "border-ink/30 bg-card")}>{emoji} {(list as any[]).length}</button>)}
-            <div className="flex gap-0.5">{["👍","❤️","😂","😮","😢","🎉"].map((emoji) => <button key={emoji} type="button" onClick={() => void toggleReaction(m.id, emoji)} aria-label={"React with " + emoji} className="rounded p-1 text-sm opacity-80 hover:bg-muted"><span>{emoji}</span></button>)}</div>
+    );
+  return (
+    <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
+      <ChatsHubNav />
+      <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
+        <Link to="/groups" className="font-bold text-primary">
+          ←
+        </Link>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Users />
+        </span>
+        <div className="min-w-0 flex-1">
+          {editingTitle ? (
+            <div className="flex gap-1">
+              <Input
+                autoFocus
+                value={titleDraft}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                maxLength={80}
+                aria-label="Group name"
+              />
+              <Button size="icon" onClick={() => void saveTitle()} aria-label="Save group name">
+                <Check />
+              </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={() => setEditingTitle(false)}
+                aria-label="Cancel"
+              >
+                <X />
+              </Button>
+            </div>
+          ) : (
+            <h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1>
+          )}
+          <button
+            className="text-xs text-muted-foreground underline"
+            onClick={() => setShowMembers((v) => !v)}
+          >
+            {members.data?.length ?? 0} members · {showMembers ? "Hide members" : "View members"}
+          </button>
+        </div>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={showSearch ? "Close message search" : "Search messages"}
+          onClick={() => {
+            setShowSearch((value) => !value);
+            setMessageSearch("");
+          }}
+        >
+          <Search className="h-4 w-4" />
+        </Button>
+        {isOwner && !editingTitle && (
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Rename group"
+            onClick={() => {
+              setTitleDraft(group.data?.title ?? "");
+              setEditingTitle(true);
+            }}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        )}
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={isOwner ? "Delete group" : "Leave group"}
+          onClick={() => void leaveGroup()}
+        >
+          <LogOut className="h-4 w-4" />
+        </Button>
+      </header>
+      {showSearch && (
+        <div className="flex items-center gap-2 border-b border-ink/20 py-2">
+          <Input
+            autoFocus
+            value={messageSearch}
+            onChange={(event) => setMessageSearch(event.target.value)}
+            placeholder="Search messages in this group…"
+            aria-label="Search group messages"
+          />
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {normalizedSearch
+              ? filteredMessages.length + " found"
+              : (messages.data?.length ?? 0) + " messages"}
+          </span>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Clear search"
+            onClick={() => setMessageSearch("")}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+      {showMembers && (
+        <section className="max-h-48 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
+          {isOwner && (
+            <form onSubmit={addMember} className="flex gap-2">
+              <Input
+                value={inviteUsername}
+                onChange={(e) => setInviteUsername(e.target.value)}
+                placeholder="Add member by username"
+                maxLength={20}
+              />
+              <Button type="submit" size="sm" disabled={memberBusy || !inviteUsername.trim()}>
+                <UserPlus className="mr-1 h-4 w-4" />
+                Add
+              </Button>
+            </form>
+          )}
+          {members.data?.map((member: any) => (
+            <div key={member.user_id} className="flex items-center gap-2 text-sm">
+              <span className="min-w-0 flex-1 truncate">
+                @{member.profile?.username ?? "member"} {member.user_id === userId ? "(you)" : ""}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {member.role === "owner" ? "Owner" : "Member"}
+              </span>
+              {isOwner && member.user_id !== userId && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={"Remove @" + (member.profile?.username ?? "member")}
+                  onClick={() => void removeMember(member.user_id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+      <div className="flex-1 space-y-2 overflow-y-auto py-4">
+        {messages.isLoading && (
+          <p className="text-center text-sm text-muted-foreground">Loading messages…</p>
+        )}
+        {messages.data?.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">Start the conversation 👋</p>
+        )}
+        {normalizedSearch && filteredMessages.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">
+            No messages match “{messageSearch.trim()}”.
+          </p>
+        )}
+        {normalizedSearch && filteredMessages.length > 0 && (
+          <p className="px-2 text-xs text-muted-foreground">
+            Showing {filteredMessages.length} matching messages
+          </p>
+        )}
+        {filteredMessages.map((m: any) => {
+          const grouped = (reactions.data ?? [])
+            .filter((r: any) => r.message_id === m.id)
+            .reduce((acc: Record<string, any[]>, r: any) => {
+              (acc[r.emoji] ??= []).push(r);
+              return acc;
+            }, {});
+          return (
+            <div
+              key={m.id}
+              className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}
+            >
+              <div className="max-w-[86%]">
+                <div
+                  className={cn(
+                    "rounded-2xl border-2 border-ink px-4 py-2",
+                    m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
+                  )}
+                >
+                  {m.reply_to_message_id && (
+                    <div className="mb-2 rounded-lg border-l-2 border-primary/70 bg-black/10 px-2 py-1 text-xs opacity-80">
+                      <span className="font-semibold">Replying to</span>
+                      <p className="line-clamp-2">
+                        {messages.data?.find((parent: any) => parent.id === m.reply_to_message_id)
+                          ?.body ?? "Earlier message"}
+                      </p>
+                    </div>
+                  )}
+                  <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
+                  {(attachments.data ?? [])
+                    .filter((item: any) => item.message_id === m.id)
+                    .map((item: any) => (
+                      <a
+                        key={item.id}
+                        href={item.signedUrl ?? undefined}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline"
+                      >
+                        {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                          <img
+                            src={item.signedUrl}
+                            alt={item.file_name}
+                            className="h-20 max-w-28 rounded object-cover"
+                          />
+                        ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                          <video
+                            src={item.signedUrl}
+                            controls
+                            className="max-h-32 max-w-40 rounded"
+                          />
+                        ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
+                          <audio src={item.signedUrl} controls className="max-w-48" />
+                        ) : (
+                          <FileText className="h-5 w-5 shrink-0" />
+                        )}
+                        <span className="min-w-0 break-all">
+                          {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
+                        </span>
+                      </a>
+                    ))}
+                  <p className="mt-1 text-right text-[10px] opacity-70">
+                    {new Date(m.created_at).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    {m.sender_id === userId
+                      ? ` · Seen by ${(reads.data ?? []).filter((r: any) => r.message_id === m.id && r.user_id !== userId).length}`
+                      : ""}
+                  </p>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setReplyingTo(m)}
+                    className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
+                    aria-label="Reply to message"
+                  >
+                    Reply
+                  </button>
+                  {(m.sender_id === userId || isOwner) && (
+                    <button
+                      type="button"
+                      onClick={() => void deleteMessage(m)}
+                      className="rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10"
+                      aria-label="Delete message"
+                    >
+                      <Trash2 className="mr-1 inline h-3 w-3" />
+                      Delete
+                    </button>
+                  )}
+                  {Object.entries(grouped).map(([emoji, list]) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => void toggleReaction(m.id, emoji)}
+                      aria-label={emoji + " reaction, " + (list as any[]).length + " people"}
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-xs",
+                        (list as any[]).some((r) => r.user_id === userId)
+                          ? "border-primary bg-primary/15"
+                          : "border-ink/30 bg-card",
+                      )}
+                    >
+                      {emoji} {(list as any[]).length}
+                    </button>
+                  ))}
+                  <div className="flex gap-0.5">
+                    {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => void toggleReaction(m.id, emoji)}
+                        aria-label={"React with " + emoji}
+                        className="rounded p-1 text-sm opacity-80 hover:bg-muted"
+                      >
+                        <span>{emoji}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {typingUserIds.length > 0 && (
+          <p className="px-2 text-xs italic text-muted-foreground">
+            {typingUserIds
+              .map(
+                (id) =>
+                  members.data?.find((member: any) => member.user_id === id)?.profile?.username ??
+                  "Someone",
+              )
+              .map((name) => "@" + name)
+              .join(", ")}{" "}
+            {typingUserIds.length === 1 ? "is" : "are"} typing…
+          </p>
+        )}
+        <div ref={bottom} />
+      </div>
+      {replyingTo && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs">
+          <div className="min-w-0 flex-1">
+            <span className="font-semibold">Replying to message</span>
+            <p className="truncate text-muted-foreground">{replyingTo.body}</p>
           </div>
-        </div></div>;
-      })}
-      {typingUserIds.length > 0 && <p className="px-2 text-xs italic text-muted-foreground">{typingUserIds.map((id) => members.data?.find((member: any) => member.user_id === id)?.profile?.username ?? "Someone").map((name) => "@" + name).join(", ")} {typingUserIds.length === 1 ? "is" : "are"} typing…</p>}
-      <div ref={bottom}/>
+          <button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {selectedFile && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+          <span className="min-w-0 flex-1 truncate">
+            {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedFile(null);
+              if (attachmentInput.current) attachmentInput.current.value = "";
+            }}
+            aria-label="Remove attachment"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {recording && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+          <span className="flex-1 font-medium">
+            Recording voice note · {Math.floor(recordingSeconds / 60)}:
+            {String(recordingSeconds % 60).padStart(2, "0")}
+          </span>
+          <Button type="button" size="sm" variant="destructive" onClick={stopVoiceRecording}>
+            <Square className="mr-1 h-3 w-3" />
+            Stop
+          </Button>
+        </div>
+      )}
+      <form onSubmit={send} className="flex items-center gap-2">
+        <input
+          ref={attachmentInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf"
+          className="hidden"
+          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+        />
+        <button
+          type="button"
+          aria-label="Attach a file"
+          disabled={recording || sending}
+          onClick={() => attachmentInput.current?.click()}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"
+        >
+          <Paperclip className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Record voice note"
+          disabled={recording || sending || !!selectedFile}
+          onClick={() => void startVoiceRecording()}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"
+        >
+          <Mic className="h-4 w-4" />
+        </button>
+        <input
+          value={body}
+          onChange={(e) => handleBodyChange(e.target.value)}
+          maxLength={4000}
+          placeholder="Message the group…"
+          className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+        />
+        <button
+          disabled={(!body.trim() && !selectedFile) || sending || recording}
+          aria-label="Send group message"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"
+        >
+          <Send className="h-5 w-5" />
+        </button>
+      </form>
     </div>
-    {replyingTo && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs"><div className="min-w-0 flex-1"><span className="font-semibold">Replying to message</span><p className="truncate text-muted-foreground">{replyingTo.body}</p></div><button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply"><X className="h-4 w-4"/></button></div>}
-    {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
-    {recording && <div className="mb-2 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs"><span className="h-2 w-2 animate-pulse rounded-full bg-destructive"/><span className="flex-1 font-medium">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")}</span><Button type="button" size="sm" variant="destructive" onClick={stopVoiceRecording}><Square className="mr-1 h-3 w-3"/>Stop</Button></div>}
-    <form onSubmit={send} className="flex items-center gap-2">
-      <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
-      <button type="button" aria-label="Attach a file" disabled={recording || sending} onClick={() => attachmentInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"><Paperclip className="h-4 w-4"/></button>
-      <button type="button" aria-label="Record voice note" disabled={recording || sending || !!selectedFile} onClick={() => void startVoiceRecording()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"><Mic className="h-4 w-4"/></button>
-      <input value={body} onChange={(e) => handleBodyChange(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/>
-      <button disabled={(!body.trim() && !selectedFile) || sending || recording} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button>
-    </form>
-  </div>;
+  );
 }

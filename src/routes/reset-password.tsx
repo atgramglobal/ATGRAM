@@ -28,14 +28,20 @@ function ResetPassword() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Password updated");
     navigate({ to: "/feed" });
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border-2 border-ink bg-card p-7 shadow-pop-lg">
+      <form
+        onSubmit={submit}
+        className="w-full max-w-sm space-y-4 rounded-3xl border-2 border-ink bg-card p-7 shadow-pop-lg"
+      >
         <h1 className="text-2xl font-extrabold">New password</h1>
         <input
           type="password"
@@ -46,7 +52,9 @@ function ResetPassword() {
           placeholder="New password"
           className="w-full rounded-xl border-2 border-ink px-4 py-3 outline-none focus:border-primary"
         />
-        <Button variant="pop" className="h-12 w-full" disabled={busy}>Save password</Button>
+        <Button variant="pop" className="h-12 w-full" disabled={busy}>
+          Save password
+        </Button>
       </form>
     </div>
   );

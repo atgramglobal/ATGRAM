@@ -37,5 +37,9 @@ export function UserAvatar({
       )}
     </div>
   );
-  return ring ? <div className={cn("ring-brand inline-block shrink-0")}>{inner}</div> : <div className="shrink-0">{inner}</div>;
+  return ring ? (
+    <div className={cn("ring-brand inline-block shrink-0")}>{inner}</div>
+  ) : (
+    <div className="shrink-0">{inner}</div>
+  );
 }

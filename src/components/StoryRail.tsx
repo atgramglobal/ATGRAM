@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Pause, Play, Plus, Send, Trash2, X, BookmarkPlus, Vote, HelpCircle, MessageCircleQuestion } from "lucide-react";
+import {
+  Camera,
+  Pause,
+  Play,
+  Plus,
+  Send,
+  Trash2,
+  X,
+  BookmarkPlus,
+  Vote,
+  HelpCircle,
+  MessageCircleQuestion,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atfun";
@@ -8,18 +20,71 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
-type StorySticker = { id: string; story_id: string; owner_id: string; kind: "poll" | "quiz" | "question"; prompt: string; options: string[]; correct_option: number | null };
-type Story = { id: string; user_id: string; media_path: string; media_type: "image" | "video"; caption: string | null; created_at: string; expires_at: string; profiles: Profile | null };
+type StorySticker = {
+  id: string;
+  story_id: string;
+  owner_id: string;
+  kind: "poll" | "quiz" | "question";
+  prompt: string;
+  options: string[];
+  correct_option: number | null;
+};
+type Story = {
+  id: string;
+  user_id: string;
+  media_path: string;
+  media_type: "image" | "video";
+  caption: string | null;
+  created_at: string;
+  expires_at: string;
+  profiles: Profile | null;
+};
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
 function StoryItem({ story, count, onOpen }: { story: Story; count: number; onOpen: () => void }) {
-  return <button onClick={onOpen} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center" aria-label={`View ${count} stories by @${story.profiles?.username ?? "member"}`}>
-    <span className="rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-yellow-300 p-[3px]"><span className="block rounded-full bg-background p-[2px]"><UserAvatar profile={story.profiles ?? { id: story.user_id, username: "member", display_name: null, bio: null, avatar_url: null }} size={52} /></span></span>
-    <span className="w-full truncate text-[11px] font-semibold">{story.profiles?.username ?? "member"}{count > 1 ? ` · ${count}` : ""}</span>
-  </button>;
+  return (
+    <button
+      onClick={onOpen}
+      className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center"
+      aria-label={`View ${count} stories by @${story.profiles?.username ?? "member"}`}
+    >
+      <span className="rounded-full bg-gradient-to-tr from-fuchsia-500 via-orange-400 to-yellow-300 p-[3px]">
+        <span className="block rounded-full bg-background p-[2px]">
+          <UserAvatar
+            profile={
+              story.profiles ?? {
+                id: story.user_id,
+                username: "member",
+                display_name: null,
+                bio: null,
+                avatar_url: null,
+              }
+            }
+            size={52}
+          />
+        </span>
+      </span>
+      <span className="w-full truncate text-[11px] font-semibold">
+        {story.profiles?.username ?? "member"}
+        {count > 1 ? ` · ${count}` : ""}
+      </span>
+    </button>
+  );
 }
 
-function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories: Story[]; index: number; viewerId: string; onChange: (index: number) => void; onClose: () => void }) {
+function StoryViewer({
+  stories,
+  index,
+  viewerId,
+  onChange,
+  onClose,
+}: {
+  stories: Story[];
+  index: number;
+  viewerId: string;
+  onChange: (index: number) => void;
+  onClose: () => void;
+}) {
   const story = stories[index] ?? null;
   const { data: media } = useMediaUrl(story?.media_path);
   const [stickerAnswer, setStickerAnswer] = useState("");
@@ -28,16 +93,35 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     queryKey: ["story-stickers", story?.id],
     enabled: !!story?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("story_stickers").select("*").eq("story_id", story!.id).order("created_at");
+      const { data, error } = await supabase
+        .from("story_stickers")
+        .select("*")
+        .eq("story_id", story!.id)
+        .order("created_at");
       if (error) throw error;
-      return (data ?? []).map((row) => ({ ...row, options: Array.isArray(row.options) ? row.options as string[] : [] })) as StorySticker[];
+      return (data ?? []).map((row) => ({
+        ...row,
+        options: Array.isArray(row.options) ? (row.options as string[]) : [],
+      })) as StorySticker[];
     },
   });
   const { data: myStickerResponses = [] } = useQuery({
-    queryKey: ["story-sticker-responses", story?.id, viewerId, stickers.map((item) => item.id).join(",")],
+    queryKey: [
+      "story-sticker-responses",
+      story?.id,
+      viewerId,
+      stickers.map((item) => item.id).join(","),
+    ],
     enabled: !!story?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("story_sticker_responses").select("sticker_id,choice_index,answer").eq("user_id", viewerId).in("sticker_id", stickers.map((item) => item.id));
+      const { data, error } = await supabase
+        .from("story_sticker_responses")
+        .select("sticker_id,choice_index,answer")
+        .eq("user_id", viewerId)
+        .in(
+          "sticker_id",
+          stickers.map((item) => item.id),
+        );
       if (error) throw error;
       return data ?? [];
     },
@@ -59,7 +143,10 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
   const onChangeRef = useRef(onChange);
   const onCloseRef = useRef(onClose);
 
-  useEffect(() => { onChangeRef.current = onChange; onCloseRef.current = onClose; }, [onChange, onClose]);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    onCloseRef.current = onClose;
+  }, [onChange, onClose]);
 
   useEffect(() => {
     const syncVisibility = () => {
@@ -75,7 +162,10 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
         }
       } else if (resumeVideoOnVisible.current) {
         resumeVideoOnVisible.current = false;
-        void video.play().then(() => setVideoPaused(false)).catch(() => setVideoPaused(true));
+        void video
+          .play()
+          .then(() => setVideoPaused(false))
+          .catch(() => setVideoPaused(true));
       }
     };
     syncVisibility();
@@ -104,19 +194,39 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     setVideoProgress(0);
     setPhotoPaused(false);
     void (async () => {
-      const { error } = await supabase.from("story_views").insert({ story_id: story.id, viewer_id: viewerId });
-      if (error && error.code !== "23505") console.warn("Story view could not be recorded", error.message);
+      const { error } = await supabase
+        .from("story_views")
+        .insert({ story_id: story.id, viewer_id: viewerId });
+      if (error && error.code !== "23505")
+        console.warn("Story view could not be recorded", error.message);
       if (story.user_id === viewerId) {
-        const [{ count: viewCount, error: viewError }, { count: replyCount, error: replyError }] = await Promise.all([
-          supabase.from("story_views").select("story_id", { count: "exact", head: true }).eq("story_id", story.id),
-          supabase.from("story_replies").select("id", { count: "exact", head: true }).eq("story_id", story.id),
-        ]);
+        const [{ count: viewCount, error: viewError }, { count: replyCount, error: replyError }] =
+          await Promise.all([
+            supabase
+              .from("story_views")
+              .select("story_id", { count: "exact", head: true })
+              .eq("story_id", story.id),
+            supabase
+              .from("story_replies")
+              .select("id", { count: "exact", head: true })
+              .eq("story_id", story.id),
+          ]);
         if (active && !viewError) setViews(viewCount ?? 0);
         if (active && !replyError) setReplies(replyCount ?? 0);
       }
     })();
-    void supabase.from("story_reactions").select("emoji").eq("story_id", story.id).eq("user_id", viewerId).maybeSingle().then(({ data }) => { if (active) setMyReaction(data?.emoji ?? null); });
-    return () => { active = false; };
+    void supabase
+      .from("story_reactions")
+      .select("emoji")
+      .eq("story_id", story.id)
+      .eq("user_id", viewerId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) setMyReaction(data?.emoji ?? null);
+      });
+    return () => {
+      active = false;
+    };
   }, [story?.id, viewerId, story?.user_id]);
 
   useEffect(() => {
@@ -134,43 +244,91 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     if (!story || !body || sendingReply || story.user_id === viewerId) return;
     setSendingReply(true);
     try {
-      const { error } = await supabase.from("story_replies").insert({ story_id: story.id, sender_id: viewerId, body });
+      const { error } = await supabase
+        .from("story_replies")
+        .insert({ story_id: story.id, sender_id: viewerId, body });
       if (error) throw error;
       setReplyText("");
       toast.success("Story reply sent");
-    } catch (error) { toast.error((error as Error).message || "Could not send story reply."); }
-    finally { setSendingReply(false); }
+    } catch (error) {
+      toast.error((error as Error).message || "Could not send story reply.");
+    } finally {
+      setSendingReply(false);
+    }
   }
 
   async function addSticker(kind: "poll" | "quiz" | "question") {
     if (!story || story.user_id !== viewerId) return;
-    const prompt = window.prompt(kind === "poll" ? "Poll question:" : kind === "quiz" ? "Quiz question:" : "Question sticker prompt:")?.trim().slice(0, 180);
+    const prompt = window
+      .prompt(
+        kind === "poll"
+          ? "Poll question:"
+          : kind === "quiz"
+            ? "Quiz question:"
+            : "Question sticker prompt:",
+      )
+      ?.trim()
+      .slice(0, 180);
     if (!prompt) return;
     let options: string[] = [];
     let correctOption: number | null = null;
     if (kind !== "question") {
-      options = (window.prompt("Enter 2–4 answer choices separated by |") ?? "").split("|").map((value) => value.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
-      if (options.length < 2) { toast.error("Add at least two answer choices."); return; }
+      options = (window.prompt("Enter 2–4 answer choices separated by |") ?? "")
+        .split("|")
+        .map((value) => value.trim().slice(0, 80))
+        .filter(Boolean)
+        .slice(0, 4);
+      if (options.length < 2) {
+        toast.error("Add at least two answer choices.");
+        return;
+      }
       if (kind === "quiz") {
         const answer = Number(window.prompt(`Which choice is correct? Enter 1–${options.length}`));
-        if (!Number.isInteger(answer) || answer < 1 || answer > options.length) { toast.error("Choose a valid correct answer number."); return; }
+        if (!Number.isInteger(answer) || answer < 1 || answer > options.length) {
+          toast.error("Choose a valid correct answer number.");
+          return;
+        }
         correctOption = answer - 1;
       }
     }
     setStickerBusy(true);
-    const { error } = await supabase.from("story_stickers").insert({ story_id: story.id, owner_id: viewerId, kind, prompt, options, correct_option: correctOption });
+    const { error } = await supabase
+      .from("story_stickers")
+      .insert({
+        story_id: story.id,
+        owner_id: viewerId,
+        kind,
+        prompt,
+        options,
+        correct_option: correctOption,
+      });
     setStickerBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await qc.invalidateQueries({ queryKey: ["story-stickers", story.id] });
     toast.success("Interactive sticker added");
   }
 
-  async function answerSticker(sticker: StorySticker, choiceIndex: number | null, answer: string | null) {
+  async function answerSticker(
+    sticker: StorySticker,
+    choiceIndex: number | null,
+    answer: string | null,
+  ) {
     if (!story || story.user_id === viewerId || stickerBusy) return;
     setStickerBusy(true);
-    const { error } = await supabase.from("story_sticker_responses").upsert({ sticker_id: sticker.id, user_id: viewerId, choice_index: choiceIndex, answer }, { onConflict: "sticker_id,user_id" });
+    const { error } = await supabase
+      .from("story_sticker_responses")
+      .upsert(
+        { sticker_id: sticker.id, user_id: viewerId, choice_index: choiceIndex, answer },
+        { onConflict: "sticker_id,user_id" },
+      );
     setStickerBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setStickerAnswer("");
     await qc.invalidateQueries({ queryKey: ["story-sticker-responses", story.id, viewerId] });
     toast.success(sticker.kind === "question" ? "Answer sent" : "Vote recorded");
@@ -178,14 +336,33 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
 
   async function saveHighlight() {
     if (!story || story.user_id !== viewerId) return;
-    const title = window.prompt("Name this highlight (up to 30 characters):", story.caption?.slice(0, 30) || "Highlights")?.trim().slice(0, 30);
+    const title = window
+      .prompt(
+        "Name this highlight (up to 30 characters):",
+        story.caption?.slice(0, 30) || "Highlights",
+      )
+      ?.trim()
+      .slice(0, 30);
     if (!title) return;
-    const extension = story.media_path.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || (story.media_type === "video" ? "mp4" : "jpg");
+    const extension =
+      story.media_path
+        .split(".")
+        .pop()
+        ?.replace(/[^a-z0-9]/gi, "") || (story.media_type === "video" ? "mp4" : "jpg");
     const destination = `${viewerId}/highlights/${crypto.randomUUID()}.${extension}`;
     try {
-      const { error: copyError } = await supabase.storage.from("media").copy(story.media_path, destination);
+      const { error: copyError } = await supabase.storage
+        .from("media")
+        .copy(story.media_path, destination);
       if (copyError) throw copyError;
-      const { error } = await supabase.from("story_highlights").insert({ user_id: viewerId, title, media_path: destination, media_type: story.media_type });
+      const { error } = await supabase
+        .from("story_highlights")
+        .insert({
+          user_id: viewerId,
+          title,
+          media_path: destination,
+          media_type: story.media_type,
+        });
       if (error) {
         await supabase.storage.from("media").remove([destination]);
         throw error;
@@ -202,9 +379,15 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     if (!window.confirm("Delete this story? This cannot be undone.")) return;
     setDeleting(true);
     try {
-      const { error } = await supabase.from("stories").delete().eq("id", story.id).eq("user_id", viewerId);
+      const { error } = await supabase
+        .from("stories")
+        .delete()
+        .eq("id", story.id)
+        .eq("user_id", viewerId);
       if (error) throw error;
-      const { error: storageError } = await supabase.storage.from("media").remove([story.media_path]);
+      const { error: storageError } = await supabase.storage
+        .from("media")
+        .remove([story.media_path]);
       await qc.invalidateQueries({ queryKey: ["stories", viewerId] });
       onClose();
       if (storageError) toast.warning("Story deleted, but its media cleanup will need retrying.");
@@ -221,41 +404,354 @@ function StoryViewer({ stories, index, viewerId, onChange, onClose }: { stories:
     setReacting(true);
     try {
       if (myReaction) {
-        const { error } = await supabase.from("story_reactions").delete().eq("story_id", story.id).eq("user_id", viewerId);
+        const { error } = await supabase
+          .from("story_reactions")
+          .delete()
+          .eq("story_id", story.id)
+          .eq("user_id", viewerId);
         if (error) throw error;
       }
-      const { error } = await supabase.from("story_reactions").insert({ story_id: story.id, user_id: viewerId, emoji });
+      const { error } = await supabase
+        .from("story_reactions")
+        .insert({ story_id: story.id, user_id: viewerId, emoji });
       if (error) throw error;
       setMyReaction(emoji);
       toast.success("Reaction sent");
-    } catch (error) { toast.error((error as Error).message || "Could not send reaction."); }
-    finally { setReacting(false); await qc.invalidateQueries({ queryKey: ["stories", viewerId] }); }
+    } catch (error) {
+      toast.error((error as Error).message || "Could not send reaction.");
+    } finally {
+      setReacting(false);
+      await qc.invalidateQueries({ queryKey: ["stories", viewerId] });
+    }
   }
 
-  return <Dialog open={!!story} onOpenChange={(open) => !open && onClose()}>
-    <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
-      <DialogTitle className="sr-only">ATFUN story</DialogTitle>
-      {story && <div className="relative flex h-full w-full flex-col items-center justify-center">
-        <style>{`@keyframes atfun-story-progress { from { width: 0%; } to { width: 100%; } }`}</style><div className="absolute left-3 right-3 top-4 z-10 flex gap-1" aria-label={`Story ${index + 1} of ${stories.length}`}>{stories.map((s, i) => <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35"><span className="block h-full rounded-full bg-white" style={i < index ? { width: "100%" } : i === index && story.media_type === "image" ? { width: "0%", animation: "atfun-story-progress 5s linear forwards", animationPlayState: photoPaused ? "paused" : "running" } : { width: i === index && story.media_type === "video" ? `${videoProgress}%` : "0%" }} /></span>)}</div>
-        <div className="absolute left-4 top-8 z-10 flex items-center gap-2">{story.profiles && <UserAvatar profile={story.profiles} size={34} />}<span className="font-bold">{story.profiles?.username ?? "member"}</span><span className="text-xs text-white/70">{new Date(story.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>
-        {story.user_id === viewerId && <><Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => void saveHighlight()} aria-label="Add story to highlights"><BookmarkPlus className="h-5 w-5" /></Button><Button variant="ghost" size="icon" className="absolute right-14 top-7 z-10 text-white hover:bg-white/15" onClick={() => void deleteStory()} disabled={deleting} aria-label="Delete this story"><Trash2 className="h-5 w-5" /></Button></>}
-        {story.media_type === "image" && <Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => setPhotoPaused((paused) => !paused)} aria-label={photoPaused ? "Resume story" : "Pause story"}>{photoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>}
-        {story.media_type === "video" && <Button variant="ghost" size="icon" className="absolute right-24 top-7 z-10 text-white hover:bg-white/15" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} aria-label={videoPaused ? "Resume story video" : "Pause story video"}>{videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}</Button>}
-        <Button variant="ghost" size="icon" className="absolute right-3 top-7 z-10 text-white" onClick={onClose} aria-label="Close story"><X /></Button>
-        {media && (story.media_type === "video" ? <video ref={videoRef} key={story.id} src={media} autoPlay muted controls playsInline className="max-h-full max-w-full object-contain" onClick={() => { const video = videoRef.current; if (!video) return; if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } }} onTimeUpdate={(event) => { const video = event.currentTarget; if (Number.isFinite(video.duration) && video.duration > 0) setVideoProgress(Math.min(100, (video.currentTime / video.duration) * 100)); }} onEnded={() => { setVideoProgress(100); if (index < stories.length - 1) onChange(index + 1); else onClose(); }} /> : <img src={media} alt={story.caption || "Story"} className="max-h-full max-w-full object-contain" />)}
-        <button className="absolute inset-y-20 left-0 z-[2] w-1/4" aria-label="Previous story" onClick={() => index > 0 ? onChange(index - 1) : onClose()} />
-        <button className="absolute inset-y-20 right-0 z-[2] w-1/4" aria-label="Next story" onClick={() => index < stories.length - 1 ? onChange(index + 1) : onClose()} />
-        {story.user_id === viewerId && <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5"><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("poll")}><Vote className="mr-1 h-3.5 w-3.5" />Poll</Button><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("quiz")}><HelpCircle className="mr-1 h-3.5 w-3.5" />Quiz</Button><Button size="sm" variant="secondary" disabled={stickerBusy} onClick={() => void addSticker("question")}><MessageCircleQuestion className="mr-1 h-3.5 w-3.5" />Question</Button></div>}
-        {stickers.length > 0 && <div className="absolute left-4 right-4 top-1/2 z-[4] max-h-[38dvh] -translate-y-1/2 space-y-2 overflow-y-auto">{stickers.map((sticker) => {
-          const response = myStickerResponses.find((item) => item.sticker_id === sticker.id);
-          return <div key={sticker.id} className="mx-auto max-w-sm rounded-2xl bg-white/95 p-3 text-center text-black shadow-xl"><p className="mb-2 text-sm font-bold">{sticker.prompt}</p>{sticker.kind === "question" ? story.user_id === viewerId ? <p className="text-xs text-slate-600">Question sticker · answers are private to you</p> : <form onSubmit={(event) => { event.preventDefault(); if (stickerAnswer.trim()) void answerSticker(sticker, null, stickerAnswer.trim().slice(0, 500)); }} className="flex gap-2"><input value={stickerAnswer} onChange={(event) => setStickerAnswer(event.target.value.slice(0, 500))} maxLength={500} placeholder="Your answer…" className="min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm" /><Button size="sm" type="submit" disabled={!stickerAnswer.trim() || stickerBusy}>Send</Button></form> : <div className="grid grid-cols-2 gap-2">{sticker.options.map((option, choice) => <button key={choice} disabled={story.user_id === viewerId || stickerBusy || !!response} onClick={() => void answerSticker(sticker, choice, null)} className={`rounded-lg border px-2 py-2 text-xs font-semibold ${response?.choice_index === choice ? "border-primary bg-primary/15" : "border-slate-300 bg-white"}`}>{option}{sticker.kind === "quiz" && response && response.choice_index === choice ? (choice === sticker.correct_option ? " ✓" : " ✕") : ""}</button>)}</div>}{response && <p className="mt-2 text-xs text-slate-600">{sticker.kind === "question" ? "Your answer was sent" : sticker.kind === "quiz" ? (response.choice_index === sticker.correct_option ? "Correct answer!" : "Thanks for playing!") : "Your vote is recorded"}</p>}</div>;
-        })}</div>}
-        {story.caption && <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">{story.caption}</p>}
-        {story.user_id === viewerId ? <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">👁 {views} views · {replies} replies</p> : <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2"><div className="flex items-center justify-center gap-2">{REACTIONS.map((emoji) => <button key={emoji} disabled={reacting} onClick={() => void react(emoji)} aria-label={`React ${emoji}`} aria-pressed={myReaction === emoji} className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}>{emoji}</button>)}</div><form onSubmit={sendReply} className="flex items-center gap-2"><input value={replyText} onChange={(e) => setReplyText(e.target.value.slice(0, 500))} maxLength={500} placeholder="Reply to story…" aria-label="Reply to story" className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70" /><Button type="submit" variant="ghost" size="icon" disabled={!replyText.trim() || sendingReply} aria-label="Send story reply" className="shrink-0 text-white"><Send className="h-5 w-5" /></Button></form></div>}
-
-      </div>}
-    </DialogContent>
-  </Dialog>;
+  return (
+    <Dialog open={!!story} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
+        <DialogTitle className="sr-only">ATFUN story</DialogTitle>
+        {story && (
+          <div className="relative flex h-full w-full flex-col items-center justify-center">
+            <style>{`@keyframes atfun-story-progress { from { width: 0%; } to { width: 100%; } }`}</style>
+            <div
+              className="absolute left-3 right-3 top-4 z-10 flex gap-1"
+              aria-label={`Story ${index + 1} of ${stories.length}`}
+            >
+              {stories.map((s, i) => (
+                <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
+                  <span
+                    className="block h-full rounded-full bg-white"
+                    style={
+                      i < index
+                        ? { width: "100%" }
+                        : i === index && story.media_type === "image"
+                          ? {
+                              width: "0%",
+                              animation: "atfun-story-progress 5s linear forwards",
+                              animationPlayState: photoPaused ? "paused" : "running",
+                            }
+                          : {
+                              width:
+                                i === index && story.media_type === "video"
+                                  ? `${videoProgress}%`
+                                  : "0%",
+                            }
+                    }
+                  />
+                </span>
+              ))}
+            </div>
+            <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
+              {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
+              <span className="font-bold">{story.profiles?.username ?? "member"}</span>
+              <span className="text-xs text-white/70">
+                {new Date(story.created_at).toLocaleTimeString([], {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+            {story.user_id === viewerId && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                  onClick={() => void saveHighlight()}
+                  aria-label="Add story to highlights"
+                >
+                  <BookmarkPlus className="h-5 w-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
+                  onClick={() => void deleteStory()}
+                  disabled={deleting}
+                  aria-label="Delete this story"
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </>
+            )}
+            {story.media_type === "image" && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                onClick={() => setPhotoPaused((paused) => !paused)}
+                aria-label={photoPaused ? "Resume story" : "Pause story"}
+              >
+                {photoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+              </Button>
+            )}
+            {story.media_type === "video" && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
+                onClick={() => {
+                  const video = videoRef.current;
+                  if (!video) return;
+                  if (video.paused) {
+                    void video.play();
+                    setVideoPaused(false);
+                  } else {
+                    video.pause();
+                    setVideoPaused(true);
+                  }
+                }}
+                aria-label={videoPaused ? "Resume story video" : "Pause story video"}
+              >
+                {videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-3 top-7 z-10 text-white"
+              onClick={onClose}
+              aria-label="Close story"
+            >
+              <X />
+            </Button>
+            {media &&
+              (story.media_type === "video" ? (
+                <video
+                  ref={videoRef}
+                  key={story.id}
+                  src={media}
+                  autoPlay
+                  muted
+                  controls
+                  playsInline
+                  className="max-h-full max-w-full object-contain"
+                  onClick={() => {
+                    const video = videoRef.current;
+                    if (!video) return;
+                    if (video.paused) {
+                      void video.play();
+                      setVideoPaused(false);
+                    } else {
+                      video.pause();
+                      setVideoPaused(true);
+                    }
+                  }}
+                  onTimeUpdate={(event) => {
+                    const video = event.currentTarget;
+                    if (Number.isFinite(video.duration) && video.duration > 0)
+                      setVideoProgress(Math.min(100, (video.currentTime / video.duration) * 100));
+                  }}
+                  onEnded={() => {
+                    setVideoProgress(100);
+                    if (index < stories.length - 1) onChange(index + 1);
+                    else onClose();
+                  }}
+                />
+              ) : (
+                <img
+                  src={media}
+                  alt={story.caption || "Story"}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ))}
+            <button
+              className="absolute inset-y-20 left-0 z-[2] w-1/4"
+              aria-label="Previous story"
+              onClick={() => (index > 0 ? onChange(index - 1) : onClose())}
+            />
+            <button
+              className="absolute inset-y-20 right-0 z-[2] w-1/4"
+              aria-label="Next story"
+              onClick={() => (index < stories.length - 1 ? onChange(index + 1) : onClose())}
+            />
+            {story.user_id === viewerId && (
+              <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={stickerBusy}
+                  onClick={() => void addSticker("poll")}
+                >
+                  <Vote className="mr-1 h-3.5 w-3.5" />
+                  Poll
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={stickerBusy}
+                  onClick={() => void addSticker("quiz")}
+                >
+                  <HelpCircle className="mr-1 h-3.5 w-3.5" />
+                  Quiz
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={stickerBusy}
+                  onClick={() => void addSticker("question")}
+                >
+                  <MessageCircleQuestion className="mr-1 h-3.5 w-3.5" />
+                  Question
+                </Button>
+              </div>
+            )}
+            {stickers.length > 0 && (
+              <div className="absolute left-4 right-4 top-1/2 z-[4] max-h-[38dvh] -translate-y-1/2 space-y-2 overflow-y-auto">
+                {stickers.map((sticker) => {
+                  const response = myStickerResponses.find(
+                    (item) => item.sticker_id === sticker.id,
+                  );
+                  return (
+                    <div
+                      key={sticker.id}
+                      className="mx-auto max-w-sm rounded-2xl bg-white/95 p-3 text-center text-black shadow-xl"
+                    >
+                      <p className="mb-2 text-sm font-bold">{sticker.prompt}</p>
+                      {sticker.kind === "question" ? (
+                        story.user_id === viewerId ? (
+                          <p className="text-xs text-slate-600">
+                            Question sticker · answers are private to you
+                          </p>
+                        ) : (
+                          <form
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              if (stickerAnswer.trim())
+                                void answerSticker(
+                                  sticker,
+                                  null,
+                                  stickerAnswer.trim().slice(0, 500),
+                                );
+                            }}
+                            className="flex gap-2"
+                          >
+                            <input
+                              value={stickerAnswer}
+                              onChange={(event) =>
+                                setStickerAnswer(event.target.value.slice(0, 500))
+                              }
+                              maxLength={500}
+                              placeholder="Your answer…"
+                              className="min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm"
+                            />
+                            <Button
+                              size="sm"
+                              type="submit"
+                              disabled={!stickerAnswer.trim() || stickerBusy}
+                            >
+                              Send
+                            </Button>
+                          </form>
+                        )
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          {sticker.options.map((option, choice) => (
+                            <button
+                              key={choice}
+                              disabled={story.user_id === viewerId || stickerBusy || !!response}
+                              onClick={() => void answerSticker(sticker, choice, null)}
+                              className={`rounded-lg border px-2 py-2 text-xs font-semibold ${response?.choice_index === choice ? "border-primary bg-primary/15" : "border-slate-300 bg-white"}`}
+                            >
+                              {option}
+                              {sticker.kind === "quiz" &&
+                              response &&
+                              response.choice_index === choice
+                                ? choice === sticker.correct_option
+                                  ? " ✓"
+                                  : " ✕"
+                                : ""}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {response && (
+                        <p className="mt-2 text-xs text-slate-600">
+                          {sticker.kind === "question"
+                            ? "Your answer was sent"
+                            : sticker.kind === "quiz"
+                              ? response.choice_index === sticker.correct_option
+                                ? "Correct answer!"
+                                : "Thanks for playing!"
+                              : "Your vote is recorded"}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {story.caption && (
+              <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">
+                {story.caption}
+              </p>
+            )}
+            {story.user_id === viewerId ? (
+              <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">
+                👁 {views} views · {replies} replies
+              </p>
+            ) : (
+              <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2">
+                <div className="flex items-center justify-center gap-2">
+                  {REACTIONS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      disabled={reacting}
+                      onClick={() => void react(emoji)}
+                      aria-label={`React ${emoji}`}
+                      aria-pressed={myReaction === emoji}
+                      className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+                <form onSubmit={sendReply} className="flex items-center gap-2">
+                  <input
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
+                    maxLength={500}
+                    placeholder="Reply to story…"
+                    aria-label="Reply to story"
+                    className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70"
+                  />
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    size="icon"
+                    disabled={!replyText.trim() || sendingReply}
+                    aria-label="Send story reply"
+                    className="shrink-0 text-white"
+                  >
+                    <Send className="h-5 w-5" />
+                  </Button>
+                </form>
+              </div>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function StoryRail({ userId }: { userId: string }) {
@@ -264,7 +760,13 @@ export function StoryRail({ userId }: { userId: string }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
-  const { data: stories = [], isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: stories = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["stories", userId],
     queryFn: async () => {
       // Fetch stories and profiles separately so a missing/stale PostgREST
@@ -295,18 +797,41 @@ export function StoryRail({ userId }: { userId: string }) {
   });
   const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values());
   async function addStory(file: File) {
-    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) { toast.error("Choose an image or video."); return; }
-    if (file.size > 50 * 1024 * 1024) { toast.error("Stories must be 50 MB or smaller."); return; }
+    if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+      toast.error("Choose an image or video.");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error("Stories must be 50 MB or smaller.");
+      return;
+    }
     setUploading(true);
     let path: string | null = null;
     try {
-      const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+      const extensions: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif",
+        "video/mp4": "mp4",
+        "video/webm": "webm",
+        "video/quicktime": "mov",
+      };
       const extension = extensions[file.type];
       if (!extension) throw new Error("This image or video format is not supported.");
       path = `${userId}/stories/${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+      const { error: uploadError } = await supabase.storage
+        .from("media")
+        .upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
-      const { error } = await supabase.from("stories").insert({ user_id: userId, media_path: path, media_type: file.type.startsWith("video/") ? "video" : "image", caption: caption.trim() || null });
+      const { error } = await supabase
+        .from("stories")
+        .insert({
+          user_id: userId,
+          media_path: path,
+          media_type: file.type.startsWith("video/") ? "video" : "image",
+          caption: caption.trim() || null,
+        });
       if (error) throw error;
       setCaption("");
       await qc.invalidateQueries({ queryKey: ["stories", userId] });
@@ -314,22 +839,99 @@ export function StoryRail({ userId }: { userId: string }) {
     } catch (error) {
       if (path) await supabase.storage.from("media").remove([path]);
       toast.error((error as Error).message || "Could not share story.");
-    } finally { setUploading(false); if (input.current) input.current.value = ""; }
+    } finally {
+      setUploading(false);
+      if (input.current) input.current.value = "";
+    }
   }
-  return <section aria-label="Stories" className="mb-5">
-    <div className="mb-2 flex items-center gap-2"><input value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 500))} placeholder="Add a story caption (optional)" aria-label="Story caption" maxLength={500} className="min-w-0 flex-1 rounded-full border bg-card px-3 py-2 text-xs" /></div>
-    <div className="flex items-center gap-3 overflow-x-auto pb-2">
-      <button onClick={() => input.current?.click()} disabled={uploading} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5" aria-label="Add a story">
-        <span className="relative flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-primary bg-accent"><Camera className="h-6 w-6" /><Plus className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-primary p-0.5 text-primary-foreground" /></span>
-        <span className="text-[11px] font-semibold">{uploading ? "Uploading…" : "Your story"}</span>
-      </button>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="hidden" aria-label="Choose story media" disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void addStory(file); }} />
-      {owners.filter((s) => s.user_id !== userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
-      {owners.filter((s) => s.user_id === userId).map((s) => <StoryItem key={s.user_id} story={s} count={stories.filter((x) => x.user_id === s.user_id).length} onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))} />)}
-      {!isLoading && !isError && stories.length === 0 && <p className="self-center text-xs text-muted-foreground">Share a photo or video that disappears after 24 hours.</p>}
-      {isLoading && <p role="status" className="self-center text-xs text-muted-foreground">Loading stories…</p>}
-      {isError && <div role="alert" className="max-w-[220px] self-center text-xs text-destructive"><p>Stories couldn’t load{error instanceof Error && error.message ? `: ${error.message}` : "."}</p><button className="mt-1 font-semibold underline" onClick={() => void refetch()}>Try again</button></div>}
-    </div>
-    <StoryViewer stories={stories} index={selectedIndex ?? 0} viewerId={userId} onChange={setSelectedIndex} onClose={() => setSelectedIndex(null)} />
-  </section>;
+  return (
+    <section aria-label="Stories" className="mb-5">
+      <div className="mb-2 flex items-center gap-2">
+        <input
+          value={caption}
+          onChange={(e) => setCaption(e.target.value.slice(0, 500))}
+          placeholder="Add a story caption (optional)"
+          aria-label="Story caption"
+          maxLength={500}
+          className="min-w-0 flex-1 rounded-full border bg-card px-3 py-2 text-xs"
+        />
+      </div>
+      <div className="flex items-center gap-3 overflow-x-auto pb-2">
+        <button
+          onClick={() => input.current?.click()}
+          disabled={uploading}
+          className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
+          aria-label="Add a story"
+        >
+          <span className="relative flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-dashed border-primary bg-accent">
+            <Camera className="h-6 w-6" />
+            <Plus className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+          </span>
+          <span className="text-[11px] font-semibold">
+            {uploading ? "Uploading…" : "Your story"}
+          </span>
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+          className="hidden"
+          aria-label="Choose story media"
+          disabled={uploading}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void addStory(file);
+          }}
+        />
+        {owners
+          .filter((s) => s.user_id !== userId)
+          .map((s) => (
+            <StoryItem
+              key={s.user_id}
+              story={s}
+              count={stories.filter((x) => x.user_id === s.user_id).length}
+              onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))}
+            />
+          ))}
+        {owners
+          .filter((s) => s.user_id === userId)
+          .map((s) => (
+            <StoryItem
+              key={s.user_id}
+              story={s}
+              count={stories.filter((x) => x.user_id === s.user_id).length}
+              onOpen={() => setSelectedIndex(stories.findIndex((x) => x.user_id === s.user_id))}
+            />
+          ))}
+        {!isLoading && !isError && stories.length === 0 && (
+          <p className="self-center text-xs text-muted-foreground">
+            Share a photo or video that disappears after 24 hours.
+          </p>
+        )}
+        {isLoading && (
+          <p role="status" className="self-center text-xs text-muted-foreground">
+            Loading stories…
+          </p>
+        )}
+        {isError && (
+          <div role="alert" className="max-w-[220px] self-center text-xs text-destructive">
+            <p>
+              Stories couldn’t load
+              {error instanceof Error && error.message ? `: ${error.message}` : "."}
+            </p>
+            <button className="mt-1 font-semibold underline" onClick={() => void refetch()}>
+              Try again
+            </button>
+          </div>
+        )}
+      </div>
+      <StoryViewer
+        stories={stories}
+        index={selectedIndex ?? 0}
+        viewerId={userId}
+        onChange={setSelectedIndex}
+        onClose={() => setSelectedIndex(null)}
+      />
+    </section>
+  );
 }

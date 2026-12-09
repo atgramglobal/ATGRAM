@@ -11,12 +11,27 @@ import { Button } from "@/components/ui/button";
 import { generateAltText } from "@/lib/alt-text.functions";
 import { photoDataUrl, preparePhoto } from "@/lib/photo";
 import { TextPost } from "@/components/TextPost";
-import { canUseTextBackground, TEXT_BACKGROUNDS, validateTextPost, type TextBackground } from "@/lib/text-post";
+import {
+  canUseTextBackground,
+  TEXT_BACKGROUNDS,
+  validateTextPost,
+  type TextBackground,
+} from "@/lib/text-post";
 import { normalizePostLocation } from "@/lib/post-location";
 
 export const Route = createFileRoute("/_authenticated/new")({
-  head: () => ({ meta: [{ title: "New post — ATFUN" }, { name: "description", content: "Share a thought, photo or video on ATFUN." }, { property: "og:title", content: "New post — ATFUN" }, { property: "og:description", content: "Share a thought, photo or video on ATFUN." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  validateSearch: (s: Record<string, unknown>): { caption?: string } => (typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {}),
+  head: () => ({
+    meta: [
+      { title: "New post — ATFUN" },
+      { name: "description", content: "Share a thought, photo or video on ATFUN." },
+      { property: "og:title", content: "New post — ATFUN" },
+      { property: "og:description", content: "Share a thought, photo or video on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  validateSearch: (s: Record<string, unknown>): { caption?: string } =>
+    typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {},
   component: NewPost,
 });
 
@@ -30,7 +45,9 @@ function NewPost() {
   const [previews, setPreviews] = useState<string[]>([]);
   const search = Route.useSearch();
   const [caption, setCaption] = useState(search.caption ?? "");
-  const [mentionMatches, setMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  const [mentionMatches, setMentionMatches] = useState<
+    { id: string; username: string; display_name: string | null }[]
+  >([]);
   const [mentionTerm, setMentionTerm] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -45,22 +62,37 @@ function NewPost() {
   const [location, setLocation] = useState("");
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
-  useEffect(() => () => { previews.forEach((url) => URL.revokeObjectURL(url)); }, [previews]);
+  useEffect(
+    () => () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    },
+    [previews],
+  );
   useEffect(() => {
-    if (mentionTerm === null || mentionTerm.length > 20) { setMentionMatches([]); return; }
+    if (mentionTerm === null || mentionTerm.length > 20) {
+      setMentionMatches([]);
+      return;
+    }
     let active = true;
     const timer = window.setTimeout(async () => {
-      const { data, error } = await supabase.from("profiles")
+      const { data, error } = await supabase
+        .from("profiles")
         .select("id, username, display_name")
         .ilike("username", `${mentionTerm}%`)
         .neq("id", userId)
         .order("username")
         .limit(6);
       if (!active) return;
-      if (error) { setMentionMatches([]); return; }
+      if (error) {
+        setMentionMatches([]);
+        return;
+      }
       setMentionMatches(data ?? []);
     }, 180);
-    return () => { active = false; window.clearTimeout(timer); };
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [mentionTerm, userId]);
 
   function updateCaption(value: string) {
@@ -70,11 +102,16 @@ function NewPost() {
   }
 
   function insertMention(username: string) {
-    setCaption((current) => current.replace(/(?:^|\s)@[a-zA-Z0-9_]{0,20}$/, (token) => `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `));
+    setCaption((current) =>
+      current.replace(
+        /(?:^|\s)@[a-zA-Z0-9_]{0,20}$/,
+        (token) =>
+          `${token.startsWith(" ") ? " " : token.startsWith("\n") ? "\n" : ""}@${username} `,
+      ),
+    );
     setMentionTerm(null);
     setMentionMatches([]);
   }
-
 
   async function choosePhoto(chosen: File) {
     const version = ++selection.current;
@@ -87,8 +124,14 @@ function NewPost() {
     setDescriptionError(null);
     if (chosen.type.startsWith("video/")) {
       setPreparing(false);
-      if (!["video/mp4", "video/webm", "video/quicktime"].includes(chosen.type)) { toast.error("Choose an MP4, WebM or MOV video."); return; }
-      if (chosen.size > 50 * 1024 * 1024) { toast.error("Videos must be 50 MB or smaller."); return; }
+      if (!["video/mp4", "video/webm", "video/quicktime"].includes(chosen.type)) {
+        toast.error("Choose an MP4, WebM or MOV video.");
+        return;
+      }
+      if (chosen.size > 50 * 1024 * 1024) {
+        toast.error("Videos must be 50 MB or smaller.");
+        return;
+      }
       const url = URL.createObjectURL(chosen);
       setFile(chosen);
       setFiles([chosen]);
@@ -104,8 +147,11 @@ function NewPost() {
       setFiles([prepared]);
       setPreview(url);
       setPreviews([url]);
-    } catch (error) { toast.error((error as Error).message); }
-    finally { if (version === selection.current) setPreparing(false); }
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      if (version === selection.current) setPreparing(false);
+    }
   }
 
   async function describePhoto() {
@@ -118,8 +164,11 @@ function NewPost() {
       if (version !== selection.current) return;
       if (result.error) setDescriptionError(result.error);
       else if (result.text) setAltText(result.text);
-    } catch (error) { if (version === selection.current) setDescriptionError((error as Error).message); }
-    finally { setDescribing(false); }
+    } catch (error) {
+      if (version === selection.current) setDescriptionError((error as Error).message);
+    } finally {
+      setDescribing(false);
+    }
   }
 
   async function submit() {
@@ -132,13 +181,30 @@ function NewPost() {
         for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
       }
       const path = uploaded[0] ?? "";
-      const { data: created, error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null, location: normalizePostLocation(location) ?? null }).select("id").single();
+      const { data: created, error } = await supabase
+        .from("posts")
+        .insert({
+          user_id: userId,
+          image_url: path,
+          caption: text?.caption ?? (caption.trim() || null),
+          alt_text: mode === "media" ? altText.trim() || null : null,
+          sub_profile_id: postAs || null,
+          post_type: mode,
+          bg_gradient: text?.bg_gradient ?? null,
+          location: normalizePostLocation(location) ?? null,
+        })
+        .select("id")
+        .single();
       if (error || !created) {
         if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
         throw error ?? new Error("The post could not be created.");
       }
       if (uploaded.length > 1) {
-        const { error: mediaError } = await supabase.from("post_media").insert(uploaded.map((media_path, position) => ({ post_id: created.id, media_path, position })));
+        const { error: mediaError } = await supabase
+          .from("post_media")
+          .insert(
+            uploaded.map((media_path, position) => ({ post_id: created.id, media_path, position })),
+          );
         if (mediaError) {
           await supabase.from("posts").delete().eq("id", created.id);
           await supabase.storage.from("media").remove(uploaded);
@@ -161,53 +227,123 @@ function NewPost() {
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold">New post</h1>
       <div className="flex gap-2" role="group" aria-label="Post type">
-        <Button variant={mode === "media" ? "pop" : "outline"} aria-pressed={mode === "media"} disabled={busy || preparing || describing} onClick={() => setMode("media")}><ImagePlus className="h-4 w-4" />Photo / video</Button>
-        <Button variant={mode === "text" ? "pop" : "outline"} aria-pressed={mode === "text"} disabled={busy || preparing || describing} onClick={() => setMode("text")}><Type className="h-4 w-4" />Text</Button>
+        <Button
+          variant={mode === "media" ? "pop" : "outline"}
+          aria-pressed={mode === "media"}
+          disabled={busy || preparing || describing}
+          onClick={() => setMode("media")}
+        >
+          <ImagePlus className="h-4 w-4" />
+          Photo / video
+        </Button>
+        <Button
+          variant={mode === "text" ? "pop" : "outline"}
+          aria-pressed={mode === "text"}
+          disabled={busy || preparing || describing}
+          onClick={() => setMode("text")}
+        >
+          <Type className="h-4 w-4" />
+          Text
+        </Button>
       </div>
-      {mode === "text" ? <TextPost text={caption} background={effectiveBackground} preview /> : <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
-        {preview && file?.type.startsWith("video/") ? (
-          <video src={preview} controls muted playsInline className="h-full w-full bg-muted object-contain" />
-        ) : previews.length > 1 ? (
-          <div className="grid h-full w-full grid-cols-2 gap-1 overflow-hidden">{previews.map((url, index) => <img key={url} src={url} alt={`Selected photo ${index + 1}`} className="h-full w-full object-cover" />)}</div>
-        ) : preview ? (
-          <img src={preview} alt={altText || "Selected photo"} className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex flex-col items-center gap-2 text-accent-foreground">
-            <ImagePlus className="h-12 w-12" />
-            <span className="font-bold">{preparing ? "Preparing photo…" : "Tap to choose up to 10 photos or one video"}</span>
-          </div>
-        )}
-        <input
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-          aria-label="Choose a photo or video"
-          disabled={busy || describing || preparing}
-          className="hidden"
-          onChange={(e) => {
-            const selected = Array.from(e.target.files ?? []);
-            if (!selected.length) return;
-            if (selected.length > 10) { toast.error("Choose up to 10 photos."); return; }
-            if (selected.some((item) => item.type.startsWith("video/")) && selected.length > 1) { toast.error("Choose one video at a time."); return; }
-            if (selected.length === 1) { void choosePhoto(selected[0]); return; }
-            const version = ++selection.current;
-            setPreparing(true);
-            setFile(null); setFiles([]); setPreview(null); setPreviews([]); setAltText("");
-            Promise.all(selected.map((item) => preparePhoto(item))).then((prepared) => {
-              if (version !== selection.current) return;
-              const urls = prepared.map((item) => URL.createObjectURL(item));
-              setFiles(prepared); setFile(prepared[0]); setPreviews(urls); setPreview(urls[0]);
-            }).catch((error) => toast.error((error as Error).message)).finally(() => { if (version === selection.current) setPreparing(false); });
-            e.target.value = "";
-          }}
-        />
-      </label>}
+      {mode === "text" ? (
+        <TextPost text={caption} background={effectiveBackground} preview />
+      ) : (
+        <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
+          {preview && file?.type.startsWith("video/") ? (
+            <video
+              src={preview}
+              controls
+              muted
+              playsInline
+              className="h-full w-full bg-muted object-contain"
+            />
+          ) : previews.length > 1 ? (
+            <div className="grid h-full w-full grid-cols-2 gap-1 overflow-hidden">
+              {previews.map((url, index) => (
+                <img
+                  key={url}
+                  src={url}
+                  alt={`Selected photo ${index + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              ))}
+            </div>
+          ) : preview ? (
+            <img
+              src={preview}
+              alt={altText || "Selected photo"}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-2 text-accent-foreground">
+              <ImagePlus className="h-12 w-12" />
+              <span className="font-bold">
+                {preparing ? "Preparing photo…" : "Tap to choose up to 10 photos or one video"}
+              </span>
+            </div>
+          )}
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+            aria-label="Choose a photo or video"
+            disabled={busy || describing || preparing}
+            className="hidden"
+            onChange={(e) => {
+              const selected = Array.from(e.target.files ?? []);
+              if (!selected.length) return;
+              if (selected.length > 10) {
+                toast.error("Choose up to 10 photos.");
+                return;
+              }
+              if (selected.some((item) => item.type.startsWith("video/")) && selected.length > 1) {
+                toast.error("Choose one video at a time.");
+                return;
+              }
+              if (selected.length === 1) {
+                void choosePhoto(selected[0]);
+                return;
+              }
+              const version = ++selection.current;
+              setPreparing(true);
+              setFile(null);
+              setFiles([]);
+              setPreview(null);
+              setPreviews([]);
+              setAltText("");
+              Promise.all(selected.map((item) => preparePhoto(item)))
+                .then((prepared) => {
+                  if (version !== selection.current) return;
+                  const urls = prepared.map((item) => URL.createObjectURL(item));
+                  setFiles(prepared);
+                  setFile(prepared[0]);
+                  setPreviews(urls);
+                  setPreview(urls[0]);
+                })
+                .catch((error) => toast.error((error as Error).message))
+                .finally(() => {
+                  if (version === selection.current) setPreparing(false);
+                });
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
       {subs.length > 0 && (
         <label className="block space-y-1">
           <span className="font-bold">Post as</span>
-          <select value={postAs} onChange={(e) => setPostAs(e.target.value)} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3">
+          <select
+            value={postAs}
+            onChange={(e) => setPostAs(e.target.value)}
+            className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3"
+          >
             <option value="">My main profile</option>
-            {subs.map((s) => <option key={s.id} value={s.id}>@{s.username}</option>)}
+            {subs.map((s) => (
+              <option key={s.id} value={s.id}>
+                @{s.username}
+              </option>
+            ))}
           </select>
         </label>
       )}
@@ -222,35 +358,133 @@ function NewPost() {
         className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
       />
       {mentionMatches.length > 0 && mentionTerm !== null && (
-        <div role="listbox" aria-label="Mention suggestions" className="-mt-3 overflow-hidden rounded-xl border-2 border-ink bg-card shadow-pop">
+        <div
+          role="listbox"
+          aria-label="Mention suggestions"
+          className="-mt-3 overflow-hidden rounded-xl border-2 border-ink bg-card shadow-pop"
+        >
           {mentionMatches.map((person) => (
-            <button key={person.id} type="button" role="option" aria-selected="false" onClick={() => insertMention(person.username)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent">
+            <button
+              key={person.id}
+              type="button"
+              role="option"
+              aria-selected="false"
+              onClick={() => insertMention(person.username)}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent"
+            >
               <span className="font-bold">@{person.username}</span>
-              {person.display_name && <span className="truncate text-sm text-muted-foreground">{person.display_name}</span>}
+              {person.display_name && (
+                <span className="truncate text-sm text-muted-foreground">
+                  {person.display_name}
+                </span>
+              )}
             </button>
           ))}
         </div>
       )}
-      {mode === "text" ? <div className="space-y-2">
-        <div className="flex items-center justify-between"><span className="font-bold">Background</span><span className="text-xs text-muted-foreground">{Array.from(caption).length} / 2200</span></div>
-        <div className="flex gap-3" role="group" aria-label="Text background">
-          <Button variant="outline" size="icon" aria-label="Plain background" aria-pressed={!effectiveBackground} disabled={busy} onClick={() => setBackground(null)}><Ban className="h-4 w-4" /></Button>
-          {TEXT_BACKGROUNDS.map((value) => <Button key={value} variant="outline" size="icon" title={`${value} background`} aria-label={`${value} background`} aria-pressed={effectiveBackground === value} disabled={busy || !canUseTextBackground(caption)} onClick={() => setBackground(value)} className={`text-background-${value} ${effectiveBackground === value ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`} />)}
+      {mode === "text" ? (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-bold">Background</span>
+            <span className="text-xs text-muted-foreground">
+              {Array.from(caption).length} / 2200
+            </span>
+          </div>
+          <div className="flex gap-3" role="group" aria-label="Text background">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Plain background"
+              aria-pressed={!effectiveBackground}
+              disabled={busy}
+              onClick={() => setBackground(null)}
+            >
+              <Ban className="h-4 w-4" />
+            </Button>
+            {TEXT_BACKGROUNDS.map((value) => (
+              <Button
+                key={value}
+                variant="outline"
+                size="icon"
+                title={`${value} background`}
+                aria-label={`${value} background`}
+                aria-pressed={effectiveBackground === value}
+                disabled={busy || !canUseTextBackground(caption)}
+                onClick={() => setBackground(value)}
+                className={`text-background-${value} ${effectiveBackground === value ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}
+              />
+            ))}
+          </div>
         </div>
-      </div> : <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="photo-alt-text" className="font-bold">Photo description</label>
-          <Button variant="outline" disabled={!file || file.type.startsWith("video/") || files.length > 1 || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="photo-alt-text" className="font-bold">
+              Photo description
+            </label>
+            <Button
+              variant="outline"
+              disabled={
+                !file ||
+                file.type.startsWith("video/") ||
+                files.length > 1 ||
+                busy ||
+                describing ||
+                preparing
+              }
+              onClick={describePhoto}
+            >
+              <Sparkles className="h-4 w-4" />
+              {describing ? "Describing…" : "Generate with AI"}
+            </Button>
+          </div>
+          <textarea
+            id="photo-alt-text"
+            value={altText}
+            onChange={(e) => setAltText(e.target.value)}
+            maxLength={1000}
+            rows={3}
+            disabled={describing || busy}
+            className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+          />
+          {describing && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Generating photo description…
+            </p>
+          )}
+          {descriptionError && (
+            <p role="alert" className="text-sm text-destructive">
+              {descriptionError}
+            </p>
+          )}
         </div>
-        <textarea id="photo-alt-text" value={altText} onChange={(e) => setAltText(e.target.value)} maxLength={1000} rows={3} disabled={describing || busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
-        {describing && <p role="status" className="text-sm text-muted-foreground">Generating photo description…</p>}
-        {descriptionError && <p role="alert" className="text-sm text-destructive">{descriptionError}</p>}
-      </div>}
+      )}
       <label className="block space-y-2">
-        <span className="flex items-center gap-2 font-bold"><MapPin className="h-4 w-4" />Add location</span>
-        <input aria-label="Post location" placeholder="City or place" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} disabled={busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
+        <span className="flex items-center gap-2 font-bold">
+          <MapPin className="h-4 w-4" />
+          Add location
+        </span>
+        <input
+          aria-label="Post location"
+          placeholder="City or place"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          maxLength={120}
+          disabled={busy}
+          className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+        />
       </label>
-      <Button variant="pop" className="h-12 w-full text-base" disabled={(mode === "media" ? files.length === 0 : !caption.trim()) || busy || describing || preparing} onClick={submit}>
+      <Button
+        variant="pop"
+        className="h-12 w-full text-base"
+        disabled={
+          (mode === "media" ? files.length === 0 : !caption.trim()) ||
+          busy ||
+          describing ||
+          preparing
+        }
+        onClick={submit}
+      >
         {busy ? "Sharing…" : "Share"}
       </Button>
     </div>

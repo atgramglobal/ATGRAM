@@ -25,13 +25,21 @@ export function notificationQuery(userId: string) {
 }
 
 export function useNotifications(userId: string) {
-  return useQuery({ ...notificationQuery(userId), enabled: Boolean(userId), refetchInterval: 60_000 });
+  return useQuery({
+    ...notificationQuery(userId),
+    enabled: Boolean(userId),
+    refetchInterval: 60_000,
+  });
 }
 
 export async function markActivityRead(userId: string, events: Activity[]) {
   if (!events.length) return;
   const { error } = await supabase.from("notification_reads").upsert(
-    events.map((e) => ({ user_id: userId, event_id: e.event_id, read_at: new Date().toISOString() })),
+    events.map((e) => ({
+      user_id: userId,
+      event_id: e.event_id,
+      read_at: new Date().toISOString(),
+    })),
     { onConflict: "user_id,event_id" },
   );
   if (error) throw error;

@@ -1,12 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const migration = readFileSync("drizzle/migrations/0008_session1_presence_comments_trash.sql", "utf8");
+const migration = readFileSync(
+  "drizzle/migrations/0008_session1_presence_comments_trash.sql",
+  "utf8",
+);
 
 describe("comment permissions migration", () => {
   it("soft-delete policy allows comment author or post owner", () => {
     expect(migration).toContain("Authors and post owners soft-delete comments");
-    expect(migration).toMatch(/user_id = auth\.uid\(\) OR EXISTS \(SELECT 1 FROM public\.posts p WHERE p\.id = post_id AND p\.user_id = auth\.uid\(\)\)/);
+    expect(migration).toMatch(
+      /user_id = auth\.uid\(\) OR EXISTS \(SELECT 1 FROM public\.posts p WHERE p\.id = post_id AND p\.user_id = auth\.uid\(\)\)/,
+    );
   });
 
   it("pin trigger restricts pinning to the post owner", () => {

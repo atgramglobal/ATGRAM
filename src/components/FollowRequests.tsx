@@ -25,7 +25,11 @@ export function FollowRequests({ meId }: { meId: string }) {
     mutationFn: async ({ id, accept }: { id: string; accept: boolean }) => {
       const { error } = accept
         ? await supabase.rpc("accept_follow_request", { _requester: id })
-        : await supabase.from("follow_requests").delete().eq("requester_id", id).eq("target_id", meId);
+        : await supabase
+            .from("follow_requests")
+            .delete()
+            .eq("requester_id", id)
+            .eq("target_id", meId);
       if (error) throw error;
     },
     onSuccess: (_, v) => {
@@ -38,7 +42,15 @@ export function FollowRequests({ meId }: { meId: string }) {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-  if (isError) return <div role="alert"><p>Couldn’t load follow requests.</p><Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
+  if (isError)
+    return (
+      <div role="alert">
+        <p>Couldn’t load follow requests.</p>
+        <Button variant="outline" onClick={() => refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
   if (!data?.length) return null;
   return (
     <section className="rounded-3xl border-2 border-ink bg-card p-4 shadow-pop">
@@ -46,12 +58,30 @@ export function FollowRequests({ meId }: { meId: string }) {
       <div className="space-y-2">
         {data.map((p) => (
           <div key={p.id} className="flex items-center gap-3">
-            <Link to="/u/$username" params={{ username: p.username }} className="flex flex-1 items-center gap-3">
+            <Link
+              to="/u/$username"
+              params={{ username: p.username }}
+              className="flex flex-1 items-center gap-3"
+            >
               <UserAvatar profile={p} size={40} />
               <span className="font-bold">{p.username}</span>
             </Link>
-            <Button size="sm" variant="pop" disabled={act.isPending} onClick={() => act.mutate({ id: p.id, accept: true })}>Approve</Button>
-            <Button size="sm" variant="popOutline" disabled={act.isPending} onClick={() => act.mutate({ id: p.id, accept: false })}>Decline</Button>
+            <Button
+              size="sm"
+              variant="pop"
+              disabled={act.isPending}
+              onClick={() => act.mutate({ id: p.id, accept: true })}
+            >
+              Approve
+            </Button>
+            <Button
+              size="sm"
+              variant="popOutline"
+              disabled={act.isPending}
+              onClick={() => act.mutate({ id: p.id, accept: false })}
+            >
+              Decline
+            </Button>
           </div>
         ))}
       </div>

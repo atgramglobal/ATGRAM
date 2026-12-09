@@ -6,7 +6,10 @@ const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser } } }));
 import { authUserQuery } from "@/lib/auth-query";
 
-afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
 
 describe("Opening performance", () => {
   it("switches to slow-connection feedback after the user's two-second target", () => {

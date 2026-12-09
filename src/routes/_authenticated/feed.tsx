@@ -10,7 +10,16 @@ import { StoryRail } from "@/components/StoryRail";
 import { RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
-  head: () => ({ meta: [{ title: "Home — ATFUN" }, { name: "description", content: "Your ATFUN feed." }, { property: "og:title", content: "Home — ATFUN" }, { property: "og:description", content: "Your ATFUN feed." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "Home — ATFUN" },
+      { name: "description", content: "Your ATFUN feed." },
+      { property: "og:title", content: "Home — ATFUN" },
+      { property: "og:description", content: "Your ATFUN feed." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Feed,
 });
 
@@ -43,15 +52,22 @@ function Feed() {
       let source: { id: string; user_id: string }[] = [];
       if (discover !== true) {
         const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
-        const following = await supabase.from("posts").select(POST_SELECT).in("user_id", ids)
-          .order("created_at", { ascending: false }).range(from, to);
+        const following = await supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .in("user_id", ids)
+          .order("created_at", { ascending: false })
+          .range(from, to);
         if (following.error) throw following.error;
         source = following.data ?? [];
         if (pageParam.offset === 0 && source.length === 0) discover = true;
       }
       if (discover === true) {
-        const fallback = await supabase.from("posts").select(POST_SELECT)
-          .order("created_at", { ascending: false }).range(from, to);
+        const fallback = await supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .order("created_at", { ascending: false })
+          .range(from, to);
         if (fallback.error) throw fallback.error;
         source = fallback.data ?? [];
       }
@@ -59,24 +75,62 @@ function Feed() {
       return {
         posts,
         discover: discover === true,
-        nextPage: source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
+        nextPage:
+          source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
       };
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
   });
-  const { data: blocked, isLoading: blocksLoading, isError: blocksError, refetch: retryBlocks } = useBlockedIds(userId);
-  const { data: muted, isLoading: mutesLoading, isError: mutesError, refetch: retryMutes } = useMutedIds(userId);
-  const pages = data?.pages ?? []; 
-  const posts = pages.flatMap((page) => page.posts).filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
+  const {
+    data: blocked,
+    isLoading: blocksLoading,
+    isError: blocksError,
+    refetch: retryBlocks,
+  } = useBlockedIds(userId);
+  const {
+    data: muted,
+    isLoading: mutesLoading,
+    isError: mutesError,
+    refetch: retryMutes,
+  } = useMutedIds(userId);
+  const pages = data?.pages ?? [];
+  const posts = pages
+    .flatMap((page) => page.posts)
+    .filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
   const discover = pages[0]?.discover ?? false;
 
-  const retry = () => { void refetch(); void retryBlocks(); void retryMutes(); };
-  if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Your feed couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
+  const retry = () => {
+    void refetch();
+    void retryBlocks();
+    void retryMutes();
+  };
+  if (isError || blocksError || mutesError)
+    return (
+      <div role="alert" className="space-y-3 py-10 text-center">
+        <p>Your feed couldn’t load.</p>
+        <Button variant="outline" onClick={retry}>
+          Try again
+        </Button>
+      </div>
+    );
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
     <div className="space-y-0 md:space-y-6">
-      <div className="flex items-center justify-between px-3 py-2 md:px-0"><h1 className="text-xl font-extrabold">Home</h1><Button type="button" variant="outline" size="sm" onClick={() => void refetch()} disabled={isRefetching} aria-label="Refresh home feed"><RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />{isRefetching ? "Refreshing…" : "Refresh"}</Button></div>
+      <div className="flex items-center justify-between px-3 py-2 md:px-0">
+        <h1 className="text-xl font-extrabold">Home</h1>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void refetch()}
+          disabled={isRefetching}
+          aria-label="Refresh home feed"
+        >
+          <RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />
+          {isRefetching ? "Refreshing…" : "Refresh"}
+        </Button>
+      </div>
       <StoryRail userId={userId} />
       <SuggestedPeople userId={userId} />
       {discover && posts.length > 0 && (
@@ -88,11 +142,25 @@ function Feed() {
         <div className="rounded-3xl border-2 border-ink bg-card p-8 text-center shadow-pop">
           <h2 className="text-2xl font-extrabold">Nothing here yet</h2>
           <p className="mt-2 text-muted-foreground">Be the first to share a photo!</p>
-          <Button asChild variant="pop" className="mt-5"><Link to="/new">Create a post</Link></Button>
+          <Button asChild variant="pop" className="mt-5">
+            <Link to="/new">Create a post</Link>
+          </Button>
         </div>
       )}
-      {posts.map((p) => <PostCard key={p.id} post={p} meId={userId} />)}
-      {hasNextPage && <div className="flex justify-center py-5"><Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>{isFetchingNextPage ? "Loading…" : "Load more posts"}</Button></div>}
+      {posts.map((p) => (
+        <PostCard key={p.id} post={p} meId={userId} />
+      ))}
+      {hasNextPage && (
+        <div className="flex justify-center py-5">
+          <Button
+            variant="outline"
+            onClick={() => void fetchNextPage()}
+            disabled={isFetchingNextPage}
+          >
+            {isFetchingNextPage ? "Loading…" : "Load more posts"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
