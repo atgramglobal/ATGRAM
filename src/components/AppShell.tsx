@@ -11,7 +11,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
@@ -206,6 +206,45 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: restriction } = useMyRestriction(userId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
+  useEffect(() => {
+    const key = "atfun_wellbeing_" + userId;
+    let lastTick = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      const elapsed = Math.min(now - lastTick, 30_000);
+      lastTick = now;
+      if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      let data = { day: today, ms: 0, goal: 120, quiet: false };
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) data = { ...data, ...JSON.parse(saved) };
+      } catch {
+        // Keep tracking with safe defaults if local data is malformed.
+      }
+      if (data.day !== today) data = { ...data, day: today, ms: 0 };
+      data.ms = Math.max(0, Number(data.ms) || 0) + elapsed;
+      data.goal = Math.max(15, Math.min(480, Number(data.goal) || 120));
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        window.dispatchEvent(new CustomEvent("atfun-wellbeing-update", { detail: data }));
+      } catch {
+        // The app remains usable if browser storage is unavailable.
+      }
+    };
+    const timer = window.setInterval(tick, 15_000);
+    const resetClock = () => { lastTick = Date.now(); };
+    document.addEventListener("visibilitychange", resetClock);
+    window.addEventListener("focus", resetClock);
+    window.addEventListener("blur", resetClock);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", resetClock);
+      window.removeEventListener("focus", resetClock);
+      window.removeEventListener("blur", resetClock);
+    };
+  }, [userId]);
+
   const isReels = pathname === "/reels";
   const visibleMenuItems = menuItems.filter((item) => item.key !== "founder" || isStaff === true);
   const normalizedMenuQuery = menuSearch
