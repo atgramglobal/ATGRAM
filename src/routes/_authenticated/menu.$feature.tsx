@@ -4377,6 +4377,109 @@ function ATFUNLiveCenter() {
 }
 
 
+
+function ATDJCenter() {
+  const { userId } = Route.useRouteContext();
+  const audioRefs = useRef<Array<HTMLAudioElement | null>>([null, null]);
+  const objectUrls = useRef<string[]>([]);
+  const [names, setNames] = useState(["", ""]);
+  const [loaded, setLoaded] = useState([false, false]);
+  const [playing, setPlaying] = useState([false, false]);
+  const [volumes, setVolumes] = useState([1, 1]);
+  const [crossfade, setCrossfade] = useState(50);
+  const [masterVolume, setMasterVolume] = useState(1);
+  const [syncStart, setSyncStart] = useState(false);
+  const [error, setError] = useState("");
+  const [cue, setCue] = useState(["", ""]);
+  const [history, setHistory] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem("atfun_dj_history_" + userId) || "[]");
+      if (Array.isArray(raw)) setHistory(raw.filter((x): x is string => typeof x === "string").slice(0, 12));
+    } catch { /* A damaged history must not prevent mixing. */ }
+  }, [userId]);
+  const effectiveVolume = (deck: number) => {
+    const fade = crossfade / 100;
+    return Math.max(0, Math.min(1, volumes[deck] * masterVolume * (deck === 0 ? 1 - fade : fade) * 2));
+  };
+  useEffect(() => {
+    audioRefs.current.forEach((audio, i) => {
+      if (audio) audio.volume = effectiveVolume(i);
+    });
+  }, [crossfade, volumes, masterVolume]);
+  useEffect(() => () => {
+    audioRefs.current.forEach((audio) => { if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); } });
+    objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+  const loadFile = (deck: number, file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("audio/")) { setError("Choose a supported audio file."); return; }
+    const url = URL.createObjectURL(file);
+    const old = audioRefs.current[deck]?.src;
+    if (old && objectUrls.current.includes(old)) {
+      URL.revokeObjectURL(old);
+      objectUrls.current = objectUrls.current.filter((x) => x !== old);
+    }
+    objectUrls.current.push(url);
+    if (audioRefs.current[deck]) {
+      audioRefs.current[deck]!.src = url;
+      audioRefs.current[deck]!.load();
+      audioRefs.current[deck]!.volume = effectiveVolume(deck);
+    }
+    setNames((oldNames) => oldNames.map((x, i) => i === deck ? file.name : x));
+    setLoaded((oldLoaded) => oldLoaded.map((x, i) => i === deck ? true : x));
+    setPlaying((oldPlaying) => oldPlaying.map((x, i) => i === deck ? false : x));
+    setError("");
+  };
+  const playDeck = async (deck: number) => {
+    const audio = audioRefs.current[deck];
+    if (!audio || !loaded[deck]) { setError("Load an audio file onto this deck first."); return; }
+    try { await audio.play(); setPlaying((old) => old.map((x, i) => i === deck ? true : x)); setError(""); }
+    catch { setError("Playback was blocked. Tap Play again and check the file format."); }
+  };
+  const pauseDeck = (deck: number) => {
+    audioRefs.current[deck]?.pause();
+    setPlaying((old) => old.map((x, i) => i === deck ? false : x));
+  };
+  const playBoth = async () => {
+    const available = audioRefs.current.filter((audio, i) => audio && loaded[i]) as HTMLAudioElement[];
+    if (!available.length) { setError("Load at least one audio file first."); return; }
+    try {
+      await Promise.all(available.map((audio) => audio.play()));
+      setPlaying(loaded.map(Boolean));
+      setError("");
+    } catch { setError("One deck could not start. Try playing each deck separately."); }
+  };
+  const stopBoth = () => {
+    audioRefs.current.forEach((audio) => { if (audio) { audio.pause(); audio.currentTime = 0; } });
+    setPlaying([false, false]);
+  };
+  const saveMix = () => {
+    const label = names.filter(Boolean).join(" + ") || "Untitled mix";
+    const next = [new Date().toLocaleString() + " — " + label, ...history].slice(0, 12);
+    try { window.localStorage.setItem("atfun_dj_history_" + userId, JSON.stringify(next)); setHistory(next); toast.success("Mix setup saved to this device."); }
+    catch { toast.error("Could not save this mix setup."); }
+  };
+  const deckCard = (deck: number) => <article className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-3" key={deck}>
+    <div className="flex items-center justify-between gap-2"><h2 className="font-black">DECK {deck + 1}</h2><span className={"rounded-full px-2 py-1 text-[10px] font-extrabold " + (playing[deck] ? "bg-green-100 text-green-800" : "bg-muted text-muted-foreground")}>{playing[deck] ? "PLAYING" : loaded[deck] ? "LOADED" : "EMPTY"}</span></div>
+    <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 px-2 text-center text-sm font-bold">＋ Load audio<input className="sr-only" type="file" accept="audio/*" onChange={(e) => loadFile(deck, e.target.files?.[0])}/></label>
+    <p className="min-h-10 break-words text-xs text-muted-foreground">{names[deck] || "No track loaded"}</p>
+    <audio ref={(el) => { audioRefs.current[deck] = el; }} controls preload="metadata" className="w-full" onPlay={() => setPlaying((old) => old.map((x, i) => i === deck ? true : x))} onPause={() => setPlaying((old) => old.map((x, i) => i === deck ? false : x))} onEnded={() => setPlaying((old) => old.map((x, i) => i === deck ? false : x))}/>
+    <div className="flex flex-wrap gap-2"><button type="button" onClick={() => void playDeck(deck)} className="min-h-10 flex-1 rounded-full bg-primary px-3 text-sm font-bold text-primary-foreground">▶ Play</button><button type="button" onClick={() => pauseDeck(deck)} className="min-h-10 flex-1 rounded-full border border-border px-3 text-sm font-bold">Ⅱ Pause</button><button type="button" onClick={() => { const audio = audioRefs.current[deck]; if (audio) audio.currentTime = 0; pauseDeck(deck); }} className="min-h-10 rounded-full border border-border px-3 text-sm font-bold">↺</button></div>
+    <label className="block text-xs font-semibold">Deck volume · {Math.round(volumes[deck] * 100)}%<input aria-label={"Deck " + (deck + 1) + " volume"} type="range" min="0" max="1" step="0.01" value={volumes[deck]} onChange={(e) => setVolumes((old) => old.map((x, i) => i === deck ? Number(e.target.value) : x))} className="mt-2 w-full"/></label>
+    <label className="block text-xs font-semibold">Cue point (optional)<input value={cue[deck]} onChange={(e) => setCue((old) => old.map((x, i) => i === deck ? e.target.value : x))} placeholder="e.g. 00:32" maxLength={12} className="mt-1 w-full rounded-lg border border-border bg-background p-2"/></label>
+    <button type="button" onClick={() => { const seconds = cue[deck].split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0); if (!cue[deck].trim() || !Number.isFinite(seconds) || seconds < 0 || !audioRefs.current[deck]) { setError("Enter a cue time such as 00:32 after loading a track."); return; } audioRefs.current[deck]!.currentTime = seconds; void playDeck(deck); }} disabled={!loaded[deck]} className="w-full rounded-full border border-border px-3 py-2 text-xs font-bold disabled:opacity-40">Jump to cue & play</button>
+  </article>;
+  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <header className="rounded-2xl bg-gradient-to-br from-slate-950 via-violet-950 to-fuchsia-700 p-5 text-white shadow-lg"><div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-3xl">🎧</span><h1 className="text-2xl font-black">AT DJ</h1></div><p className="mt-2 text-sm text-violet-100">Two-deck audio mixer for practising transitions with audio files on your device.</p></header>
+    <div className="grid grid-cols-2 gap-3">{deckCard(0)}{deckCard(1)}</div>
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h2 className="font-black">CROSSFADER</h2><span className="text-xs font-bold text-muted-foreground">{crossfade < 45 ? "DECK 1" : crossfade > 55 ? "DECK 2" : "CENTRE"}</span></div><input aria-label="Crossfader between deck one and deck two" type="range" min="0" max="100" value={crossfade} onChange={(e) => setCrossfade(Number(e.target.value))} className="w-full"/><div className="flex justify-between text-xs text-muted-foreground"><span>Deck 1 ◀</span><span>Equal mix</span><span>▶ Deck 2</span></div><label className="block text-sm font-semibold">Master volume · {Math.round(masterVolume * 100)}%<input aria-label="Master volume" type="range" min="0" max="1" step="0.01" value={masterVolume} onChange={(e) => setMasterVolume(Number(e.target.value))} className="mt-2 w-full"/></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={syncStart} onChange={(e) => setSyncStart(e.target.checked)}/> Start both decks together</label><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void (syncStart ? playBoth() : playDeck(0))} className="min-h-11 flex-1 rounded-full bg-primary px-4 font-bold text-primary-foreground">{syncStart ? "▶ Play both decks" : "▶ Play deck 1"}</button><button type="button" onClick={stopBoth} className="min-h-11 flex-1 rounded-full border border-border px-4 font-bold">■ Stop & rewind both</button><button type="button" onClick={saveMix} className="min-h-11 rounded-full border border-border px-4 font-bold">Save mix setup</button></div></section>
+    {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</p>}
+    <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Recent mix setups</h2>{history.length ? <ul className="mt-2 space-y-2">{history.map((item, i) => <li key={i} className="break-words border-b border-border py-2 text-xs text-muted-foreground">{item}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">Your saved mix setups will appear here.</p>}</section>
+    <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">Audio files stay on this device and are not uploaded. This is a practice mixer, not a public DJ broadcast or an online music catalogue. Respect copyright and use audio you have permission to play. Keep this page open during playback.</p>
+  </section>;
+}
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -4412,6 +4515,7 @@ function MenuFeature() {
   if (feature === "weather") return <WeatherForecastCenter />;
   if (feature === "service-center") return <ServiceCenter />;
   if (feature === "atfun-live") return <ATFUNLiveCenter />;
+  if (feature === "at-dj") return <ATDJCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
