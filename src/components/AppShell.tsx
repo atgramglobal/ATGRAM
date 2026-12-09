@@ -59,19 +59,72 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-0 z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
       >
         <div className="mx-auto grid h-16 w-full max-w-[480px] grid-cols-[34px_minmax(0,1fr)_repeat(6,34px)] items-center gap-[3px] px-2 max-[360px]:gap-px max-[360px]:px-[5px]">
-          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#22c55e] hover:bg-white/10" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#22c55e] hover:bg-white/10"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+          >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
           <Link to="/feed" className="flex h-11 min-w-0 items-center gap-1 overflow-hidden">
-            <img src={logo} alt="ATFUN" className="h-[34px] w-[34px] shrink-0 rounded-full object-contain" width={34} height={34} />
-            <span className="truncate text-[19px] font-black tracking-[0.7px] text-white max-[360px]:text-base">ATFUN</span>
+            <img
+              src={logo}
+              alt="ATFUN"
+              className="h-[34px] w-[34px] shrink-0 rounded-full object-contain"
+              width={34}
+              height={34}
+            />
+            <span className="truncate text-[19px] font-black tracking-[0.7px] text-white max-[360px]:text-base">
+              ATFUN
+            </span>
           </Link>
-          <Link to="/explore" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Explore" title="Explore"><Search className="h-[22px] w-[22px]" /></Link>
-          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Safety Center — settings" title="Safety Center"><ShieldCheck className="h-[22px] w-[22px]" /></Link>
-          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Security and privacy checkup — settings" title="Security and privacy checkup"><LockKeyhole className="h-[21px] w-[21px]" /></Link>
-          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Settings" title="Settings"><Settings className="h-[22px] w-[22px]" /></Link>
-          <Link to="/explore" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Friends" title="Friends"><Users className="h-[22px] w-[22px]" /></Link>
-          <AccountSwitcher meId={userId} username={me?.username} className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" />
+          <Link
+            to="/explore"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+            aria-label="Explore"
+            title="Explore"
+          >
+            <Search className="h-[22px] w-[22px]" />
+          </Link>
+          <Link
+            to="/settings"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+            aria-label="Safety Center — settings"
+            title="Safety Center"
+          >
+            <ShieldCheck className="h-[22px] w-[22px]" />
+          </Link>
+          <Link
+            to="/settings"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+            aria-label="Security and privacy checkup — settings"
+            title="Security and privacy checkup"
+          >
+            <LockKeyhole className="h-[21px] w-[21px]" />
+          </Link>
+          <Link
+            to="/settings"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+            aria-label="Settings"
+            title="Settings"
+          >
+            <Settings className="h-[22px] w-[22px]" />
+          </Link>
+          <Link
+            to="/explore"
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+            aria-label="Friends"
+            title="Friends"
+          >
+            <Users className="h-[22px] w-[22px]" />
+          </Link>
+          <AccountSwitcher
+            meId={userId}
+            username={me?.username}
+            className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10"
+          />
         </div>
         {mobileMenuOpen && (
           <div
@@ -174,7 +227,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <div className="my-2 border-t border-border" />
                 <AccountSwitcher meId={userId} username={me?.username} withLabel />
                 <ThemeToggle withLabel />
-                <button type="button" onClick={() => void signOut()} className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent">
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent"
+                >
                   <LogOut className="h-6 w-6" />
                   Sign out
                 </button>
@@ -219,47 +276,52 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-[#0b315c] bg-[#071b36]"
         >
           <div className="mx-auto grid min-h-[76px] w-full max-w-[480px] grid-cols-7 items-stretch">
-          <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
-            <Home className="h-[27px] w-[27px]" />
-            <span>Home</span>
-          </Link>
-          <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels">
-            <Clapperboard className="h-[27px] w-[27px]" />
-            <span>Reels</span>
-          </Link>
-          <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
-            <PlusSquare className="h-[27px] w-[27px]" />
-            <span>Create</span>
-          </Link>
-          <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Messages">
-            <MessageCircle className="h-[27px] w-[27px]" />
-            <span>Messages</span>
-          </Link>
-          <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI">
-            <Bot className="h-[27px] w-[27px]" />
-            <span>ATFUN AI</span>
-          </Link>
-          <Link
-            to="/notifications"
-            className={bottomCls}
-            activeProps={bottomActive}
-            aria-label="Notifications"
-          >
-            <NotificationBell userId={userId} />
-            <span>Notifications</span>
-          </Link>
-          {me && (
+            <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
+              <Home className="h-[27px] w-[27px]" />
+              <span>Home</span>
+            </Link>
+            <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels">
+              <Clapperboard className="h-[27px] w-[27px]" />
+              <span>Reels</span>
+            </Link>
+            <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
+              <PlusSquare className="h-[27px] w-[27px]" />
+              <span>Create</span>
+            </Link>
             <Link
-              to="/u/$username"
-              params={{ username: me.username }}
+              to="/inbox"
               className={bottomCls}
               activeProps={bottomActive}
-              aria-label="Profile"
+              aria-label="Messages"
             >
-              <UserAvatar profile={me} size={27} />
-              <span>Profile</span>
+              <MessageCircle className="h-[27px] w-[27px]" />
+              <span>Messages</span>
             </Link>
-          )}
+            <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI">
+              <Bot className="h-[27px] w-[27px]" />
+              <span>ATFUN AI</span>
+            </Link>
+            <Link
+              to="/notifications"
+              className={bottomCls}
+              activeProps={bottomActive}
+              aria-label="Notifications"
+            >
+              <NotificationBell userId={userId} />
+              <span>Notifications</span>
+            </Link>
+            {me && (
+              <Link
+                to="/u/$username"
+                params={{ username: me.username }}
+                className={bottomCls}
+                activeProps={bottomActive}
+                aria-label="Profile"
+              >
+                <UserAvatar profile={me} size={27} />
+                <span>Profile</span>
+              </Link>
+            )}
           </div>
         </nav>
       )}
