@@ -890,70 +890,551 @@ function ShoppingCenter() {
   );
 }
 
-
-type BiblePassage = { id: string; book: string; chapter: number; title: string; verses: { n: number; text: string }[]; theme: string };
-type BibleState = { bookmarks: string[]; notes: Record<string,string>; completed: string[] };
+type BiblePassage = {
+  id: string;
+  book: string;
+  chapter: number;
+  title: string;
+  verses: { n: number; text: string }[];
+  theme: string;
+};
+type BibleState = { bookmarks: string[]; notes: Record<string, string>; completed: string[] };
 const biblePassages: BiblePassage[] = [
-  {id:"psalm23",book:"Psalms",chapter:23,title:"The LORD is my shepherd",theme:"Comfort and trust",verses:[{n:1,text:"The LORD is my shepherd; I shall not want."},{n:2,text:"He maketh me to lie down in green pastures: he leadeth me beside the still waters."},{n:3,text:"He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake."},{n:4,text:"Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."},{n:5,text:"Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over."},{n:6,text:"Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."}]},
-  {id:"john1",book:"John",chapter:1,title:"The Word made flesh",theme:"Jesus Christ",verses:[{n:1,text:"In the beginning was the Word, and the Word was with God, and the Word was God."},{n:2,text:"The same was in the beginning with God."},{n:3,text:"All things were made by him; and without him was not any thing made that was made."},{n:4,text:"In him was life; and the life was the light of men."},{n:5,text:"And the light shineth in darkness; and the darkness comprehended it not."}]},
-  {id:"gen1",book:"Genesis",chapter:1,title:"The creation",theme:"Creation",verses:[{n:1,text:"In the beginning God created the heaven and the earth."},{n:2,text:"And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters."},{n:3,text:"And God said, Let there be light: and there was light."},{n:4,text:"And God saw the light, that it was good: and God divided the light from the darkness."}]},
-  {id:"matt6",book:"Matthew",chapter:6,title:"Trust and prayer",theme:"Prayer and worry",verses:[{n:9,text:"After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name."},{n:10,text:"Thy kingdom come. Thy will be done in earth, as it is in heaven."},{n:11,text:"Give us this day our daily bread."},{n:12,text:"And forgive us our debts, as we forgive our debtors."},{n:13,text:"And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen."},{n:25,text:"Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on."},{n:33,text:"But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."}]},
-  {id:"prov3",book:"Proverbs",chapter:3,title:"Trust in the LORD",theme:"Wisdom",verses:[{n:5,text:"Trust in the LORD with all thine heart; and lean not unto thine own understanding."},{n:6,text:"In all thy ways acknowledge him, and he shall direct thy paths."},{n:7,text:"Be not wise in thine own eyes: fear the LORD, and depart from evil."}]},
-  {id:"rom8",book:"Romans",chapter:8,title:"Life in the Spirit",theme:"Hope",verses:[{n:1,text:"There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit."},{n:28,text:"And we know that all things work together for good to them that love God, to them who are the called according to his purpose."},{n:38,text:"For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,"},{n:39,text:"Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."}]},
-  {id:"1cor13",book:"1 Corinthians",chapter:13,title:"The way of love",theme:"Love",verses:[{n:4,text:"Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,"},{n:5,text:"Doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil;"},{n:6,text:"Rejoiceth not in iniquity, but rejoiceth in the truth;"},{n:7,text:"Beareth all things, believeth all things, hopeth all things, endureth all things."},{n:13,text:"And now abideth faith, hope, charity, these three; but the greatest of these is charity."}]},
-  {id:"phil4",book:"Philippians",chapter:4,title:"Peace and contentment",theme:"Peace",verses:[{n:6,text:"Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God."},{n:7,text:"And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."},{n:8,text:"Finally, brethren, whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure, whatsoever things are lovely, whatsoever things are of good report; if there be any virtue, and if there be any praise, think on these things."}]},
-  {id:"isa40",book:"Isaiah",chapter:40,title:"Strength for the weary",theme:"Strength",verses:[{n:29,text:"He giveth power to the faint; and to them that have no might he increaseth strength."},{n:30,text:"Even the youths shall faint and be weary, and the young men shall utterly fall:"},{n:31,text:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."}]},
-  {id:"eph6",book:"Ephesians",chapter:6,title:"The whole armour of God",theme:"Faith",verses:[{n:10,text:"Finally, my brethren, be strong in the Lord, and in the power of his might."},{n:11,text:"Put on the whole armour of God, that ye may be able to stand against the wiles of the devil."},{n:13,text:"Wherefore take unto you the whole armour of God, that ye may be able to withstand in the evil day, and having done all, to stand."}]},
-  {id:"josh1",book:"Joshua",chapter:1,title:"Be strong and courageous",theme:"Courage",verses:[{n:8,text:"This book of the law shall not depart out of thy mouth; but thou shalt meditate therein day and night, that thou mayest observe to do according to all that is written therein: for then thou shalt make thy way prosperous, and then thou shalt have good success."},{n:9,text:"Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."}]}
+  {
+    id: "psalm23",
+    book: "Psalms",
+    chapter: 23,
+    title: "The LORD is my shepherd",
+    theme: "Comfort and trust",
+    verses: [
+      { n: 1, text: "The LORD is my shepherd; I shall not want." },
+      {
+        n: 2,
+        text: "He maketh me to lie down in green pastures: he leadeth me beside the still waters.",
+      },
+      {
+        n: 3,
+        text: "He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.",
+      },
+      {
+        n: 4,
+        text: "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      },
+      {
+        n: 5,
+        text: "Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.",
+      },
+      {
+        n: 6,
+        text: "Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever.",
+      },
+    ],
+  },
+  {
+    id: "john1",
+    book: "John",
+    chapter: 1,
+    title: "The Word made flesh",
+    theme: "Jesus Christ",
+    verses: [
+      {
+        n: 1,
+        text: "In the beginning was the Word, and the Word was with God, and the Word was God.",
+      },
+      { n: 2, text: "The same was in the beginning with God." },
+      {
+        n: 3,
+        text: "All things were made by him; and without him was not any thing made that was made.",
+      },
+      { n: 4, text: "In him was life; and the life was the light of men." },
+      { n: 5, text: "And the light shineth in darkness; and the darkness comprehended it not." },
+    ],
+  },
+  {
+    id: "gen1",
+    book: "Genesis",
+    chapter: 1,
+    title: "The creation",
+    theme: "Creation",
+    verses: [
+      { n: 1, text: "In the beginning God created the heaven and the earth." },
+      {
+        n: 2,
+        text: "And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.",
+      },
+      { n: 3, text: "And God said, Let there be light: and there was light." },
+      {
+        n: 4,
+        text: "And God saw the light, that it was good: and God divided the light from the darkness.",
+      },
+    ],
+  },
+  {
+    id: "matt6",
+    book: "Matthew",
+    chapter: 6,
+    title: "Trust and prayer",
+    theme: "Prayer and worry",
+    verses: [
+      {
+        n: 9,
+        text: "After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name.",
+      },
+      { n: 10, text: "Thy kingdom come. Thy will be done in earth, as it is in heaven." },
+      { n: 11, text: "Give us this day our daily bread." },
+      { n: 12, text: "And forgive us our debts, as we forgive our debtors." },
+      {
+        n: 13,
+        text: "And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen.",
+      },
+      {
+        n: 25,
+        text: "Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on.",
+      },
+      {
+        n: 33,
+        text: "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",
+      },
+    ],
+  },
+  {
+    id: "prov3",
+    book: "Proverbs",
+    chapter: 3,
+    title: "Trust in the LORD",
+    theme: "Wisdom",
+    verses: [
+      {
+        n: 5,
+        text: "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
+      },
+      { n: 6, text: "In all thy ways acknowledge him, and he shall direct thy paths." },
+      { n: 7, text: "Be not wise in thine own eyes: fear the LORD, and depart from evil." },
+    ],
+  },
+  {
+    id: "rom8",
+    book: "Romans",
+    chapter: 8,
+    title: "Life in the Spirit",
+    theme: "Hope",
+    verses: [
+      {
+        n: 1,
+        text: "There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.",
+      },
+      {
+        n: 28,
+        text: "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",
+      },
+      {
+        n: 38,
+        text: "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,",
+      },
+      {
+        n: 39,
+        text: "Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.",
+      },
+    ],
+  },
+  {
+    id: "1cor13",
+    book: "1 Corinthians",
+    chapter: 13,
+    title: "The way of love",
+    theme: "Love",
+    verses: [
+      {
+        n: 4,
+        text: "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,",
+      },
+      {
+        n: 5,
+        text: "Doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil;",
+      },
+      { n: 6, text: "Rejoiceth not in iniquity, but rejoiceth in the truth;" },
+      {
+        n: 7,
+        text: "Beareth all things, believeth all things, hopeth all things, endureth all things.",
+      },
+      {
+        n: 13,
+        text: "And now abideth faith, hope, charity, these three; but the greatest of these is charity.",
+      },
+    ],
+  },
+  {
+    id: "phil4",
+    book: "Philippians",
+    chapter: 4,
+    title: "Peace and contentment",
+    theme: "Peace",
+    verses: [
+      {
+        n: 6,
+        text: "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.",
+      },
+      {
+        n: 7,
+        text: "And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
+      },
+      {
+        n: 8,
+        text: "Finally, brethren, whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure, whatsoever things are lovely, whatsoever things are of good report; if there be any virtue, and if there be any praise, think on these things.",
+      },
+    ],
+  },
+  {
+    id: "isa40",
+    book: "Isaiah",
+    chapter: 40,
+    title: "Strength for the weary",
+    theme: "Strength",
+    verses: [
+      {
+        n: 29,
+        text: "He giveth power to the faint; and to them that have no might he increaseth strength.",
+      },
+      {
+        n: 30,
+        text: "Even the youths shall faint and be weary, and the young men shall utterly fall:",
+      },
+      {
+        n: 31,
+        text: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
+      },
+    ],
+  },
+  {
+    id: "eph6",
+    book: "Ephesians",
+    chapter: 6,
+    title: "The whole armour of God",
+    theme: "Faith",
+    verses: [
+      {
+        n: 10,
+        text: "Finally, my brethren, be strong in the Lord, and in the power of his might.",
+      },
+      {
+        n: 11,
+        text: "Put on the whole armour of God, that ye may be able to stand against the wiles of the devil.",
+      },
+      {
+        n: 13,
+        text: "Wherefore take unto you the whole armour of God, that ye may be able to withstand in the evil day, and having done all, to stand.",
+      },
+    ],
+  },
+  {
+    id: "josh1",
+    book: "Joshua",
+    chapter: 1,
+    title: "Be strong and courageous",
+    theme: "Courage",
+    verses: [
+      {
+        n: 8,
+        text: "This book of the law shall not depart out of thy mouth; but thou shalt meditate therein day and night, that thou mayest observe to do according to all that is written therein: for then thou shalt make thy way prosperous, and then thou shalt have good success.",
+      },
+      {
+        n: 9,
+        text: "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
+      },
+    ],
+  },
 ];
-const emptyBibleState: BibleState = {bookmarks:[],notes:{},completed:[]};
+const emptyBibleState: BibleState = { bookmarks: [], notes: {}, completed: [] };
 function BibleCenter() {
-  const {userId}=Route.useRouteContext();
-  const storageKey=`atfun_bible_v1_${userId}`;
-  const [state,setState]=useState<BibleState>(emptyBibleState);
-  const [loaded,setLoaded]=useState(false);
-  const [query,setQuery]=useState("");
-  const [theme,setTheme]=useState("All");
-  const [selected,setSelected]=useState("psalm23");
-  const [noteDraft,setNoteDraft]=useState("");
-  const [tab,setTab]=useState("read");
-  useEffect(()=>{try{const parsed=JSON.parse(window.localStorage.getItem(storageKey)||"{}") as Partial<BibleState>;setState({bookmarks:Array.isArray(parsed.bookmarks)?parsed.bookmarks:[],notes:parsed.notes&&typeof parsed.notes==="object"?parsed.notes:{},completed:Array.isArray(parsed.completed)?parsed.completed:[]});}catch{toast.error("Saved Bible study data could not be read.");}finally{setLoaded(true);}},[storageKey]);
-  function persist(next:BibleState){try{window.localStorage.setItem(storageKey,JSON.stringify(next));setState(next);return true;}catch{toast.error("Could not save Bible study data on this device.");return false;}}
-  const passage=biblePassages.find(p=>p.id===selected)||biblePassages[0];
-  const filtered=biblePassages.filter(p=>(theme==="All"||p.theme===theme)&&(!query.trim()||[p.book,p.title,p.theme,...p.verses.map(v=>v.text)].join(" ").toLowerCase().includes(query.trim().toLowerCase())));
-  const themes=["All",...Array.from(new Set(biblePassages.map(p=>p.theme)))];
-  function choose(id:string){setSelected(id);setNoteDraft(state.notes[id]||"");setTab("read");}
-  function toggleBookmark(id:string){persist({...state,bookmarks:state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id]});}
-  function saveNote(){persist({...state,notes:{...state.notes,[selected]:noteDraft}});toast.success("Study note saved on this device.");}
-  function toggleComplete(id:string){persist({...state,completed:state.completed.includes(id)?state.completed.filter(x=>x!==id):[...state.completed,id]});}
-  const field="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
-  if(!loaded)return <section className="p-4">Loading Bible reading area…</section>;
-  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-    <div className="rounded-2xl bg-gradient-to-br from-violet-950 via-violet-800 to-indigo-600 p-4 text-white shadow-lg">
-      <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-2xl">✝️</span><h1 className="text-xl font-black">ATFUN BIBLE</h1></div>
-      <p className="mt-2 text-sm text-violet-100">Read selected King James Version passages, keep study notes and track your reading.</p>
-      <p className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">This workspace includes a curated KJV reading selection, not the complete Bible. Verse references and text are displayed from the King James Version (public domain). Your notes, bookmarks and progress remain on this device.</p>
-    </div>
-    <div className="grid grid-cols-3 gap-2">{([["read","📖 Read"],["saved","🔖 Bookmarks"],["notes","📝 Study notes"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setTab(id)} aria-pressed={tab===id} className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm ${tab===id?"border-violet-800 bg-violet-800 text-white":"border-border bg-card"}`}>{label}</button>)}</div>
-    {tab==="read"&&<div className="space-y-4">
-      <label className="block text-sm font-bold">Search passages<input className={field+" mt-1"} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search a word, theme or Bible book…"/></label>
-      <div className="flex flex-wrap gap-2">{themes.map(t=><button key={t} type="button" onClick={()=>setTheme(t)} aria-pressed={theme===t} className={`rounded-full border px-3 py-2 text-xs font-bold ${theme===t?"border-violet-800 bg-violet-800 text-white":"border-border bg-card"}`}>{t}</button>)}</div>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <div className="space-y-2"><h2 className="font-extrabold">Reading selection</h2>{filtered.map(p=><button key={p.id} type="button" onClick={()=>choose(p.id)} className={`w-full rounded-xl border p-3 text-left ${selected===p.id?"border-violet-700 bg-violet-50 dark:bg-violet-950/30":"border-border bg-card"}`}><b className="block text-sm">{p.book} {p.chapter}</b><span className="text-xs text-muted-foreground">{p.title}</span><span className="mt-1 block text-[11px] text-muted-foreground">{p.theme} · {p.verses.length} selected verses</span></button>)}</div>
-        <article className="space-y-3 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-start justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-violet-700">King James Version</p><h2 className="text-xl font-black">{passage.book} {passage.chapter}</h2><p className="text-sm text-muted-foreground">{passage.title}</p></div><button type="button" onClick={()=>toggleBookmark(passage.id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">{state.bookmarks.includes(passage.id)?"★ Saved":"☆ Save"}</button></div>
-          <div className="space-y-3">{passage.verses.map(v=><p key={v.n} className="text-sm leading-7"><sup className="mr-2 font-extrabold text-violet-700">{v.n}</sup>{v.text}</p>)}</div>
-          <button type="button" onClick={()=>toggleComplete(passage.id)} className={`min-h-11 w-full rounded-xl border px-4 font-bold ${state.completed.includes(passage.id)?"border-green-700 bg-green-50 text-green-800":"border-border"}`}>{state.completed.includes(passage.id)?"✓ Marked as read — undo":"Mark this selection as read"}</button>
-          <label className="block text-sm font-bold">Reflection / study note<textarea className={field+" mt-1"} rows={4} value={noteDraft} onChange={e=>setNoteDraft(e.target.value)} placeholder="What stands out to you in this passage?"/></label>
-          <button type="button" onClick={saveNote} className="min-h-11 rounded-xl bg-violet-800 px-4 font-bold text-white">Save study note</button>
-        </article>
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_bible_v1_${userId}`;
+  const [state, setState] = useState<BibleState>(emptyBibleState);
+  const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState("All");
+  const [selected, setSelected] = useState("psalm23");
+  const [noteDraft, setNoteDraft] = useState("");
+  const [tab, setTab] = useState("read");
+  useEffect(() => {
+    try {
+      const parsed = JSON.parse(
+        window.localStorage.getItem(storageKey) || "{}",
+      ) as Partial<BibleState>;
+      setState({
+        bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+        notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+        completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+      });
+    } catch {
+      toast.error("Saved Bible study data could not be read.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+  function persist(next: BibleState) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setState(next);
+      return true;
+    } catch {
+      toast.error("Could not save Bible study data on this device.");
+      return false;
+    }
+  }
+  const passage = biblePassages.find((p) => p.id === selected) || biblePassages[0];
+  const filtered = biblePassages.filter(
+    (p) =>
+      (theme === "All" || p.theme === theme) &&
+      (!query.trim() ||
+        [p.book, p.title, p.theme, ...p.verses.map((v) => v.text)]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.trim().toLowerCase())),
+  );
+  const themes = ["All", ...Array.from(new Set(biblePassages.map((p) => p.theme)))];
+  function choose(id: string) {
+    setSelected(id);
+    setNoteDraft(state.notes[id] || "");
+    setTab("read");
+  }
+  function toggleBookmark(id: string) {
+    persist({
+      ...state,
+      bookmarks: state.bookmarks.includes(id)
+        ? state.bookmarks.filter((x) => x !== id)
+        : [...state.bookmarks, id],
+    });
+  }
+  function saveNote() {
+    persist({ ...state, notes: { ...state.notes, [selected]: noteDraft } });
+    toast.success("Study note saved on this device.");
+  }
+  function toggleComplete(id: string) {
+    persist({
+      ...state,
+      completed: state.completed.includes(id)
+        ? state.completed.filter((x) => x !== id)
+        : [...state.completed, id],
+    });
+  }
+  const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
+  if (!loaded) return <section className="p-4">Loading Bible reading area…</section>;
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-violet-950 via-violet-800 to-indigo-600 p-4 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
+          <span className="text-2xl">✝️</span>
+          <h1 className="text-xl font-black">ATFUN BIBLE</h1>
+        </div>
+        <p className="mt-2 text-sm text-violet-100">
+          Read selected King James Version passages, keep study notes and track your reading.
+        </p>
+        <p className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
+          This workspace includes a curated KJV reading selection, not the complete Bible. Verse
+          references and text are displayed from the King James Version (public domain). Your notes,
+          bookmarks and progress remain on this device.
+        </p>
       </div>
-      <p className="text-xs text-muted-foreground">Showing {filtered.length} curated reading selections. This is not a complete verse-by-verse Bible search.</p>
-    </div>}
-    {tab==="saved"&&<div className="space-y-2"><h2 className="text-lg font-extrabold">Bookmarked passages</h2>{state.bookmarks.length?state.bookmarks.map(id=>{const p=biblePassages.find(x=>x.id===id);return p?<button key={id} type="button" onClick={()=>choose(id)} className="w-full rounded-xl border border-border bg-card p-3 text-left"><b>{p.book} {p.chapter}</b><span className="block text-xs text-muted-foreground">{p.title}</span></button>:null;}):<p className="text-sm text-muted-foreground">No bookmarks yet. Save a passage while reading.</p>}</div>}
-    {tab==="notes"&&<div className="space-y-2"><h2 className="text-lg font-extrabold">My study notes</h2>{Object.entries(state.notes).filter(([,v])=>v.trim()).length?Object.entries(state.notes).filter(([,v])=>v.trim()).map(([id,note])=>{const p=biblePassages.find(x=>x.id===id);return <article key={id} className="rounded-xl border border-border bg-card p-3"><button type="button" onClick={()=>choose(id)} className="font-extrabold text-violet-700 underline">{p? `${p.book} ${p.chapter}` : id}</button><p className="mt-2 whitespace-pre-wrap text-sm">{note}</p></article>}):<p className="text-sm text-muted-foreground">No study notes yet.</p>}</div>}
-    <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Reading progress</h3><p className="mt-1 text-sm text-muted-foreground">{state.completed.length} of {biblePassages.length} curated selections marked as read.</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-violet-700" style={{width:`${Math.min(100,state.completed.length/biblePassages.length*100)}%`}}/></div></div>
-  </section>;
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            ["read", "📖 Read"],
+            ["saved", "🔖 Bookmarks"],
+            ["notes", "📝 Study notes"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm ${tab === id ? "border-violet-800 bg-violet-800 text-white" : "border-border bg-card"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "read" && (
+        <div className="space-y-4">
+          <label className="block text-sm font-bold">
+            Search passages
+            <input
+              className={field + " mt-1"}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a word, theme or Bible book…"
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {themes.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTheme(t)}
+                aria-pressed={theme === t}
+                className={`rounded-full border px-3 py-2 text-xs font-bold ${theme === t ? "border-violet-800 bg-violet-800 text-white" : "border-border bg-card"}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="space-y-2">
+              <h2 className="font-extrabold">Reading selection</h2>
+              {filtered.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => choose(p.id)}
+                  className={`w-full rounded-xl border p-3 text-left ${selected === p.id ? "border-violet-700 bg-violet-50 dark:bg-violet-950/30" : "border-border bg-card"}`}
+                >
+                  <b className="block text-sm">
+                    {p.book} {p.chapter}
+                  </b>
+                  <span className="text-xs text-muted-foreground">{p.title}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    {p.theme} · {p.verses.length} selected verses
+                  </span>
+                </button>
+              ))}
+            </div>
+            <article className="space-y-3 rounded-xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-violet-700">
+                    King James Version
+                  </p>
+                  <h2 className="text-xl font-black">
+                    {passage.book} {passage.chapter}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">{passage.title}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(passage.id)}
+                  className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+                >
+                  {state.bookmarks.includes(passage.id) ? "★ Saved" : "☆ Save"}
+                </button>
+              </div>
+              <div className="space-y-3">
+                {passage.verses.map((v) => (
+                  <p key={v.n} className="text-sm leading-7">
+                    <sup className="mr-2 font-extrabold text-violet-700">{v.n}</sup>
+                    {v.text}
+                  </p>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleComplete(passage.id)}
+                className={`min-h-11 w-full rounded-xl border px-4 font-bold ${state.completed.includes(passage.id) ? "border-green-700 bg-green-50 text-green-800" : "border-border"}`}
+              >
+                {state.completed.includes(passage.id)
+                  ? "✓ Marked as read — undo"
+                  : "Mark this selection as read"}
+              </button>
+              <label className="block text-sm font-bold">
+                Reflection / study note
+                <textarea
+                  className={field + " mt-1"}
+                  rows={4}
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder="What stands out to you in this passage?"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={saveNote}
+                className="min-h-11 rounded-xl bg-violet-800 px-4 font-bold text-white"
+              >
+                Save study note
+              </button>
+            </article>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Showing {filtered.length} curated reading selections. This is not a complete
+            verse-by-verse Bible search.
+          </p>
+        </div>
+      )}
+      {tab === "saved" && (
+        <div className="space-y-2">
+          <h2 className="text-lg font-extrabold">Bookmarked passages</h2>
+          {state.bookmarks.length ? (
+            state.bookmarks.map((id) => {
+              const p = biblePassages.find((x) => x.id === id);
+              return p ? (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => choose(id)}
+                  className="w-full rounded-xl border border-border bg-card p-3 text-left"
+                >
+                  <b>
+                    {p.book} {p.chapter}
+                  </b>
+                  <span className="block text-xs text-muted-foreground">{p.title}</span>
+                </button>
+              ) : null;
+            })
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No bookmarks yet. Save a passage while reading.
+            </p>
+          )}
+        </div>
+      )}
+      {tab === "notes" && (
+        <div className="space-y-2">
+          <h2 className="text-lg font-extrabold">My study notes</h2>
+          {Object.entries(state.notes).filter(([, v]) => v.trim()).length ? (
+            Object.entries(state.notes)
+              .filter(([, v]) => v.trim())
+              .map(([id, note]) => {
+                const p = biblePassages.find((x) => x.id === id);
+                return (
+                  <article key={id} className="rounded-xl border border-border bg-card p-3">
+                    <button
+                      type="button"
+                      onClick={() => choose(id)}
+                      className="font-extrabold text-violet-700 underline"
+                    >
+                      {p ? `${p.book} ${p.chapter}` : id}
+                    </button>
+                    <p className="mt-2 whitespace-pre-wrap text-sm">{note}</p>
+                  </article>
+                );
+              })
+          ) : (
+            <p className="text-sm text-muted-foreground">No study notes yet.</p>
+          )}
+        </div>
+      )}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="font-extrabold">Reading progress</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {state.completed.length} of {biblePassages.length} curated selections marked as read.
+        </p>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-violet-700"
+            style={{
+              width: `${Math.min(100, (state.completed.length / biblePassages.length) * 100)}%`,
+            }}
+          />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function MenuFeature() {
