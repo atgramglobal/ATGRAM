@@ -3,14 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadMedia, useMe } from "@/lib/atfun";
+import { uploadMedia, useMe, useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { preparePhoto } from "@/lib/photo";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SubProfilesManager } from "@/components/SubProfilesManager";
 import { saveTheme, useSyncedTheme, type Theme } from "@/components/ThemeToggle";
-import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -114,6 +113,9 @@ function Settings() {
   const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">(
     "everyone",
   );
+  const [securityPrefs, setSecurityPrefs] = useState({ readReceipts: true, messageRequests: true, profileDiscovery: true });
+  const [youthChecks, setYouthChecks] = useState<Record<string, boolean>>({});
+
 
   useSyncedTheme(me?.theme_preference);
 
@@ -335,46 +337,117 @@ function Settings() {
     new Notification("ATFUN", { body: "Your browser notifications are working." });
   }
 
+
+  function isBackupEligibleKey(key: string) {
+    if (!/^atfun[_-]/i.test(key)) return false;
+    if (/auth|password|passwd|token|secret|credential|session|private.?key/i.test(key)) return false;
+    if (key === "atfun-theme") return true;
+    return key.endsWith("_" + userId) || key.includes("_" + userId + "_") || key.includes("_" + userId + ":");
+  }
+
+  function getBackupEntries(): [string, string][] {
+    const entries: [string, string][] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (!key || !isBackupEligibleKey(key)) continue;
+      const value = localStorage.getItem(key);
+      if (value !== null) entries.push([key, value]);
+    }
+    return entries;
+  }
+
   function exportSettings() {
-    const payload = {
-      format: "atfun-settings-v1",
-      exportedAt: new Date().toISOString(),
-      preferences: prefs,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "atfun-settings-backup.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Settings backup downloaded.");
+    try {
+      const entries = getBackupEntries();
+      const payload = {
+        format: "ATFUN_DEVICE_BACKUP",
+        version: 1,
+        application: "ATFUN",
+        exportedAt: new Date().toISOString(),
+        account: userId,
+        theme,
+        entries,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "atfun-device-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast.success("ATFUN device backup downloaded. Keep it somewhere safe.");
+    } catch {
+      toast.error("Backup could not be created. Check available device storage.");
+    }
   }
 
   async function importSettings(file?: File) {
     if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("Backup file exceeds the 25 MB limit.");
+      return;
+    }
     try {
       const parsed = JSON.parse(await file.text());
-      if (
-        parsed.format !== "atfun-settings-v1" ||
-        !parsed.preferences ||
-        typeof parsed.preferences !== "object"
-      )
-        throw new Error("This is not a valid ATFUN settings backup.");
-      const next = {
-        ...defaultPreferences,
-        ...parsed.preferences,
-        notifications: {
-          ...defaultPreferences.notifications,
-          ...(parsed.preferences.notifications || {}),
-        },
-      };
-      setPrefs(next);
-      localStorage.setItem(`atfun_settings_v1_${userId}`, JSON.stringify(next));
-      toast.success("Settings preferences restored.");
+      // Continue supporting the earlier settings-only export format.
+      if (parsed.format === "atfun-settings-v1" && parsed.preferences && typeof parsed.preferences === "object") {
+        const next = {
+          ...defaultPreferences,
+          ...parsed.preferences,
+          notifications: { ...defaultPreferences.notifications, ...(parsed.preferences.notifications || {}) },
+        };
+        setPrefs(next);
+        localStorage.setItem("atfun_settings_v1_" + userId, JSON.stringify(next));
+        toast.success("Settings preferences restored.");
+        return;
+      }
+      if (parsed.format !== "ATFUN_DEVICE_BACKUP" || parsed.version !== 1 || !Array.isArray(parsed.entries)) {
+        throw new Error("This is not a supported ATFUN device backup.");
+      }
+      if (String(parsed.account) !== String(userId)) {
+        throw new Error("This backup belongs to a different account. Sign in to the matching account first.");
+      }
+      const clean = parsed.entries.filter((entry: unknown): entry is [string, string] =>
+        Array.isArray(entry) &&
+        entry.length === 2 &&
+        typeof entry[0] === "string" &&
+        isBackupEligibleKey(entry[0]) &&
+        typeof entry[1] === "string"
+      );
+      if (!clean.length) throw new Error("No restorable ATFUN data was found.");
+      if (clean.length > 2000) throw new Error("The backup contains too many records.");
+      const bytes = clean.reduce((total, entry) => total + entry[0].length + entry[1].length, 0);
+      if (bytes > 20 * 1024 * 1024) throw new Error("Restored data exceeds the 20 MB safety limit.");
+      const approved = window.confirm(
+        "Restore " + clean.length + " saved ATFUN data items for this account? Matching local items will be replaced. Export a backup of this device first if you may need it.",
+      );
+      if (!approved) return;
+      for (const [key, value] of clean) localStorage.setItem(key, value);
+      if (parsed.theme === "dark" || parsed.theme === "light" || parsed.theme === "system") {
+        await saveTheme(parsed.theme as Theme, userId);
+      }
+      toast.success("ATFUN data restored. Reloading the app…");
+      window.setTimeout(() => window.location.reload(), 600);
     } catch (error) {
-      toast.error((error as Error).message || "Could not restore settings.");
+      toast.error((error as Error).message || "Could not restore this backup.");
     }
+  }
+
+  function clearLocalData() {
+    const entries = getBackupEntries();
+    if (!entries.length) {
+      toast.info("No eligible ATFUN local data was found.");
+      return;
+    }
+    const approved = window.confirm(
+      "Delete " + entries.length + " eligible ATFUN data items from this device? This cannot be undone. Cloud records are not deleted. Export a backup first.",
+    );
+    if (!approved) return;
+    entries.forEach(([key]) => localStorage.removeItem(key));
+    toast.success("Eligible local ATFUN data cleared. Reloading…");
+    window.setTimeout(() => window.location.reload(), 600);
   }
 
   if (isLoading) return <LoadingFeedback retry={() => refetch()} />;
@@ -920,29 +993,61 @@ function Settings() {
 
       {category === "backup" && (
         <section className={cardClass}>
-          <h2 className="font-extrabold">Backup and restore</h2>
+          <h2 className="font-extrabold">Backup & Data Recovery</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            Export or restore your ATFUN display, accessibility and notification preferences. This
-            settings file does not contain posts, messages, photos, passwords or other account
-            content.
+            Create a portable backup of eligible ATFUN data saved for this account on this device.
+            Restore it later on a device signed in to the same ATFUN account.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={exportSettings}>
-              Export settings backup
-            </Button>
+            <Button type="button" onClick={exportSettings}>⬇ Export device backup</Button>
             <label className={`${settingButton} inline-flex cursor-pointer items-center`}>
-              Import settings backup
+              ⬆ Restore from backup
               <input
                 type="file"
                 accept="application/json,.json"
                 className="hidden"
-                onChange={(e) => importSettings(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  void importSettings(file);
+                  e.currentTarget.value = "";
+                }}
               />
             </label>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Full account and media backup/restore requires a separate secure data migration
-            workflow.
+          <div className="mt-4 rounded-xl border border-ink/10 p-3">
+            <h3 className="font-bold">Backup contents</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Includes eligible account-scoped ATFUN browser data and your device theme preference.
+              Authentication tokens, passwords, credentials and session keys are deliberately excluded.
+            </p>
+            <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+              <span>Eligible saved data items</span><b className="tabular-nums">{getBackupEntries().length}</b>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+              <span>Signed-in account</span><b className="max-w-[55%] truncate">{userId}</b>
+            </div>
+          </div>
+          <div className="mt-3 rounded-xl border border-ink/10 p-3">
+            <h3 className="font-bold">Recovery checklist</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Export a fresh backup regularly.</li>
+              <li>Keep a second copy somewhere private and safe.</li>
+              <li>Test restoring a backup before relying on it.</li>
+              <li>Never share your backup file publicly.</li>
+            </ul>
+          </div>
+          <div className="mt-3 rounded-xl border border-destructive/50 p-3">
+            <h3 className="font-bold">Local data cleanup</h3>
+            <p className="my-2 text-sm text-muted-foreground">
+              This permanently removes eligible ATFUN data stored in this browser for this account.
+              It does not delete cloud posts, messages or account records. Export a backup first.
+            </p>
+            <Button type="button" variant="destructive" onClick={clearLocalData}>Clear eligible local data</Button>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            This is a device backup, not automatic cloud backup. Media files in IndexedDB, browser
+            cache, downloaded files and server-side records may not be included. The backup is not
+            encrypted; keep the JSON file private. File size is limited to 25 MB on import.
           </p>
         </section>
       )}
