@@ -181,14 +181,14 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   }
 
   return (
-    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2", immersive && "!mx-0 !h-full !w-full !rounded-none !border-0 !shadow-none")}>
+    <article className={cn("-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2", immersive && "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none")}>
       {post.location && <Link to="/explore" search={{ location: post.location }} className="flex items-center gap-1 px-3 pb-3 text-xs font-semibold text-primary"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{post.location}</span></Link>}
-      {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-[calc(100dvh-14rem)] items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "h-[calc(100dvh-14rem)] aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+      {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-0 flex-1 items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
         ) : img && <img src={img} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />}
       </div>}
-      <div className="space-y-3 px-4 py-4">
+      <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
         <div className="flex items-center justify-between gap-3">
           <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="transition-transform active:scale-125 text-white">
             <Heart className={cn("h-7 w-7", isLiked ? "fill-rose-500 text-rose-500" : "text-white")} />
@@ -219,7 +219,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
         </button>
         {showComments && <Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} />}
       </div>
-      <div className="flex items-center gap-3 p-3">
+      <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
         {post.profiles && (
           <Link to="/u/$username" params={{ username: post.profiles.username }} className="flex items-center gap-3">
             <UserAvatar profile={post.profiles} size={38} ring showOnline />
