@@ -192,3 +192,9 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added storage read policies that verify the exact attachment metadata row, sender-owned storage path, and current group membership or direct-message participant relationship before issuing signed media access.
 - [x] Added database path constraints tying attachment objects to the sender's folder and the corresponding conversation, preventing a sender from attaching an arbitrary existing media path.
 - [ ] Apply migration `0038_private_dm_media.sql` only after `0035_group_message_attachments.sql` and `0037_direct_message_attachments.sql`; validate sender, recipient/member, unrelated authenticated account, and signed-out access. Existing group and direct-message signed URL playback must be checked after migration.
+
+
+### Repository formatting cleanup — December 9, 2026
+- [x] Applied Prettier formatting across tracked TypeScript and TSX source files.
+- [x] Ran ESLint automatic fixes and confirmed `prettier --check "**/*.{ts,tsx}"` passes.
+- [ ] Remaining ESLint failures are code-quality issues rather than formatting: explicit `any` types and React hook-rule violations in existing source files. These are tracked separately so formatting cleanup does not silently alter app behaviour.
