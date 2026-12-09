@@ -300,3 +300,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] PostCard now loads multi-photo metadata independently. If the table or its PostgREST relationship is not yet available, the card falls back to the primary post image/video and the feed remains usable.
 - [ ] Apply `0033_post_media.sql` to enable multi-photo carousel metadata in the live project; verify carousel behavior after the schema cache refreshes.
 - [ ] Verify build, tests, formatting and lint in GitHub Actions, then retest Home in Lovable preview.
+
+### Reliability audit follow-up — December 9, 2026
+- [x] Confirmed the latest production build succeeds and all authenticated/public route files register.
+- [x] Confirmed the previous verification failure was limited to Prettier lint errors in `PostCard.tsx`; the formatting workflow committed the correction at `018988729827843ff894e535ab61c8fcd1845d21`.
+- [x] Removed the `post_media` relationship from the shared post select; optional multi-photo metadata is now isolated from the core feed query.
+- [ ] Re-run the full verification workflow on the formatted branch head and inspect the result before declaring the code changes verified.
+- [ ] Live Supabase schema and storage policies cannot be proven from repository CI; deployment migrations and actual device navigation still require preview/backend verification.
