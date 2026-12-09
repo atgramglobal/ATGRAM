@@ -291,3 +291,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Prototype-style post/Reel share sheet: prepares available media, opens the device share menu, downloads media, copies a deep link to the selected post/Reel, and sends the link privately to a searchable ATFUN account list. Shared links open the matching feed item; media is attached only through the device share sheet.
 - [x] Profile sharing opens the actual ATFUN profile route for any member, rather than attempting to publish a share record owned by the profile being viewed.
 - [x] Profile sharing uses the selected member's `/u/:username` route; it does not attempt to create a public-share record owned by another member.
+
+- [x] Profile share sheet now matches the post/Reel sharing pattern with device sharing, copyable profile deep links, and searchable private ATFUN message recipients.
