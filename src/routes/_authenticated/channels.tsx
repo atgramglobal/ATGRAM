@@ -103,9 +103,7 @@ function PublicChannels() {
       let signedIndex = 0;
       return rows.map((channel) => ({
         ...channel,
-        avatar_url: channel.avatar_path
-          ? (signed.data?.[signedIndex++]?.signedUrl ?? null)
-          : null,
+        avatar_url: channel.avatar_path ? (signed.data?.[signedIndex++]?.signedUrl ?? null) : null,
       })) as Channel[];
     },
   });
@@ -189,21 +187,35 @@ function PublicChannels() {
       });
     if (activeChannelId) {
       realtime
-        .on("postgres_changes", {
-          event: "*", schema: "public", table: "channel_posts",
-          filter: "channel_id=eq." + activeChannelId,
-        }, () => {
-          void queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannelId] });
-        })
-        .on("postgres_changes", {
-          event: "*", schema: "public", table: "channel_post_comments",
-          filter: "channel_id=eq." + activeChannelId,
-        }, () => {
-          void queryClient.invalidateQueries({ queryKey: ["channel-comments", activeChannelId] });
-        });
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "channel_posts",
+            filter: "channel_id=eq." + activeChannelId,
+          },
+          () => {
+            void queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannelId] });
+          },
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "channel_post_comments",
+            filter: "channel_id=eq." + activeChannelId,
+          },
+          () => {
+            void queryClient.invalidateQueries({ queryKey: ["channel-comments", activeChannelId] });
+          },
+        );
     }
     realtime.subscribe();
-    return () => { void supabase.removeChannel(realtime); };
+    return () => {
+      void supabase.removeChannel(realtime);
+    };
   }, [activeChannelId, queryClient]);
 
   const commenterProfiles = useQuery({
@@ -263,18 +275,24 @@ function PublicChannels() {
       return;
     }
     setBusy(true);
-    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const path = userId + "/channels/" + activeChannel.id + "/avatar-" + crypto.randomUUID() + "." + extension;
+    const extension =
+      file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path =
+      userId + "/channels/" + activeChannel.id + "/avatar-" + crypto.randomUUID() + "." + extension;
     const { error: uploadError } = await supabase.storage.from("media").upload(path, file, {
-      contentType: file.type, upsert: false,
+      contentType: file.type,
+      upsert: false,
     });
     if (uploadError) {
       setBusy(false);
       toast.error(uploadError.message);
       return;
     }
-    const { error: updateError } = await supabase.from("channels")
-      .update({ avatar_path: path }).eq("id", activeChannel.id).eq("owner_id", userId);
+    const { error: updateError } = await supabase
+      .from("channels")
+      .update({ avatar_path: path })
+      .eq("id", activeChannel.id)
+      .eq("owner_id", userId);
     if (updateError) {
       await supabase.storage.from("media").remove([path]);
       setBusy(false);
@@ -282,7 +300,9 @@ function PublicChannels() {
       return;
     }
     if (activeChannel.avatar_path) {
-      const { error: cleanupError } = await supabase.storage.from("media").remove([activeChannel.avatar_path]);
+      const { error: cleanupError } = await supabase.storage
+        .from("media")
+        .remove([activeChannel.avatar_path]);
       if (cleanupError) toast.error("Photo updated; the previous image could not be cleaned up.");
     }
     await queryClient.invalidateQueries({ queryKey: ["public-channels"] });
@@ -484,7 +504,11 @@ function PublicChannels() {
           <div className="flex items-center gap-3">
             <div className="relative h-14 w-14 shrink-0">
               {activeChannel.avatar_url ? (
-                <img src={activeChannel.avatar_url} alt={activeChannel.name + " channel"} className="h-14 w-14 rounded-full object-cover" />
+                <img
+                  src={activeChannel.avatar_url}
+                  alt={activeChannel.name + " channel"}
+                  className="h-14 w-14 rounded-full object-cover"
+                />
               ) : (
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
                   {activeChannel.name.slice(0, 1).toUpperCase()}
@@ -492,10 +516,25 @@ function PublicChannels() {
               )}
               {activeChannel.owner_id === userId && (
                 <>
-                  <input ref={channelAvatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
-                    onChange={(event) => { void updateChannelAvatar(event.target.files?.[0]); event.target.value = ""; }} />
-                  <Button type="button" size="icon" variant="secondary" className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full"
-                    aria-label="Change channel photo" disabled={busy} onClick={() => channelAvatarInput.current?.click()}>
+                  <input
+                    ref={channelAvatarInput}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(event) => {
+                      void updateChannelAvatar(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="secondary"
+                    className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full"
+                    aria-label="Change channel photo"
+                    disabled={busy}
+                    onClick={() => channelAvatarInput.current?.click()}
+                  >
                     <ImagePlus className="h-3.5 w-3.5" />
                   </Button>
                 </>
@@ -816,7 +855,11 @@ function PublicChannels() {
                 className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
                 {channel.avatar_url ? (
-                  <img src={channel.avatar_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                  <img
+                    src={channel.avatar_url}
+                    alt=""
+                    className="h-12 w-12 shrink-0 rounded-full object-cover"
+                  />
                 ) : (
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
                     {channel.name.slice(0, 1).toUpperCase()}
