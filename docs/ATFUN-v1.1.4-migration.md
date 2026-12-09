@@ -182,6 +182,13 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Direct-message voice notes and private media hardening — December 9, 2026
 - [x] Added browser MediaRecorder voice-note capture to one-to-one chats, including microphone permission handling, elapsed-time display, stop control, and attachment handoff through the existing message send flow.
 - [x] Enforced the same 20 MB attachment limit for recorded voice notes; WebM/Opus and MP4 recordings use the existing audio MIME allowlist.
-- [x] Added migration `0038_private_dm_media.sql` to exclude the `dm` storage folder from the broad authenticated-media read policy and permit reads only when the requester is a sender or recipient in the matching attachment row.
-- [ ] Apply migrations `0037_direct_message_attachments.sql` and `0038_private_dm_media.sql` after prior group migrations; verify storage access with sender, recipient, unrelated signed-in account, and signed-out visitor.
+- [x] Added migration `0038_private_dm_media.sql` to remove group and direct-message attachment objects from the broad authenticated-media read policy; group media is readable only to current group members, and direct-message media only to the two conversation participants. Storage paths are constrained to the authenticated sender and the correct conversation folder.
+- [ ] Apply migrations `0037_direct_message_attachments.sql` and `0038_private_dm_media.sql` after prior group migrations; verify storage access with sender, recipient, unrelated signed-in account, non-member, and signed-out visitor.
 - [ ] Confirm the latest build and automated tests, then test microphone permission, recording, playback and attachment privacy on Android and desktop. Formatting/lint currently reports repository-wide Prettier violations and remains outstanding.
+
+
+### Private attachment storage authorization — December 9, 2026
+- [x] Hardened the shared media bucket so group-chat and direct-message attachment objects are excluded from the broad authenticated read policy.
+- [x] Added storage read policies that verify the exact attachment metadata row, sender-owned storage path, and current group membership or direct-message participant relationship before issuing signed media access.
+- [x] Added database path constraints tying attachment objects to the sender's folder and the corresponding conversation, preventing a sender from attaching an arbitrary existing media path.
+- [ ] Apply migration `0038_private_dm_media.sql` only after `0035_group_message_attachments.sql` and `0037_direct_message_attachments.sql`; validate sender, recipient/member, unrelated authenticated account, and signed-out access. Existing group and direct-message signed URL playback must be checked after migration.
