@@ -697,7 +697,7 @@ function ProfilePage() {
       {isMe && <div className="atfun-profile-customizer">
         <button type="button" className="flex w-full items-center justify-between" aria-expanded={customizeOpen} onClick={() => setCustomizeOpen((open) => !open)}><span className="flex items-center gap-2 font-bold"><Palette className="h-4 w-4" /> Customize profile</span><span>{customizeOpen ? "−" : "+"}</span></button>
         {customizeOpen && <div className="mt-3 space-y-3"><div><p className="mb-2 flex items-center gap-2 text-xs font-bold"><Palette className="h-3.5 w-3.5" /> Profile theme</p><div className="flex flex-wrap gap-2">{[["default","ATFUN Red"],["ocean","Ocean"],["sunset","Sunset"],["forest","Forest"],["royal","Royal"],["rose","Rose"],["midnight","Midnight"]].map(([value,label]) => <button key={value} type="button" aria-pressed={profileTheme===value} onClick={() => setProfileTheme(value)}>{label}</button>)}</div></div><div><p className="mb-2 flex items-center gap-2 text-xs font-bold"><LayoutGrid className="h-3.5 w-3.5" /> Profile layout</p><div className="flex flex-wrap gap-2">{[["classic","Classic"],["centered","Centered"],["compact","Compact"]].map(([value,label]) => <button key={value} type="button" aria-pressed={profileLayout===value} onClick={() => setProfileLayout(value)}>{label}</button>)}</div></div><p className="text-[11px] text-white/75">Your theme and layout are saved on this device for your account.</p></div>}
-      </div>
+      </div>}
       <div className="atfun-profile-content">
       <header className="flex items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
