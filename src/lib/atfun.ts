@@ -106,7 +106,11 @@ export function useMutedIds(userId: string) {
         .from("mutes")
         .select("muted_id")
         .eq("muter_id", userId);
-      if (error) throw error;
+      // Muting is an optional feature on older deployments. Its table has
+      // not been provisioned in every Supabase project, so it must not block Home.
+      const mutesTableMissing =
+        error?.code === "42P01" || error?.code === "PGRST205";
+      if (error && !mutesTableMissing) throw error;
       return new Set((data ?? []).map((m) => m.muted_id));
     },
   });
