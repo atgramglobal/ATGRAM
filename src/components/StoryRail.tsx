@@ -970,6 +970,7 @@ export function StoryRail({ userId }: { userId: string }) {
           disabled={uploading}
           onChange={(e) => {
             setSelectedFile(e.target.files?.[0] ?? null);
+            e.target.value = "";
           }}
         />
         {owners.map((story) => (
