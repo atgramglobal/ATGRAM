@@ -38,7 +38,10 @@ export const Route = createFileRoute("/_authenticated/channels")({
   head: () => ({
     meta: [
       { title: "Public Channels — ATFUN" },
-      { name: "description", content: "Discover public ATFUN channels and follow their broadcasts." },
+      {
+        name: "description",
+        content: "Discover public ATFUN channels and follow their broadcasts.",
+      },
     ],
   }),
   component: PublicChannels,
@@ -247,7 +250,9 @@ function PublicChannels() {
     const channelPosts = posts.data ?? [];
     const channelComments = comments.data ?? [];
     const profiles = commenterProfiles.data ?? [];
-    const followerCount = follows.data.filter((follow) => follow.channel_id === activeChannel.id).length;
+    const followerCount = follows.data.filter(
+      (follow) => follow.channel_id === activeChannel.id,
+    ).length;
     const canComment = activeChannel.owner_id === userId || isFollowing;
     return (
       <div className="space-y-4 px-3 py-4 md:px-0">
@@ -262,14 +267,19 @@ function PublicChannels() {
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="break-words text-xl font-extrabold">{activeChannel.name}</h1>
-              <p className="text-sm text-muted-foreground">@{activeChannel.handle} · Public channel</p>
+              <p className="text-sm text-muted-foreground">
+                @{activeChannel.handle} · Public channel
+              </p>
             </div>
           </div>
           {activeChannel.about && (
             <p className="mt-3 whitespace-pre-wrap text-sm">{activeChannel.about}</p>
           )}
           <div className="mt-3 flex gap-5 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><Users className="h-4 w-4" />{followerCount} followers</span>
+            <span className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              {followerCount} followers
+            </span>
             <span>{channelPosts.length} broadcasts</span>
           </div>
           {activeChannel.owner_id === userId ? (
@@ -287,7 +297,10 @@ function PublicChannels() {
         </section>
 
         {activeChannel.owner_id === userId && (
-          <form onSubmit={publishBroadcast} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+          <form
+            onSubmit={publishBroadcast}
+            className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"
+          >
             <h2 className="font-bold">Broadcast to your followers</h2>
             <textarea
               value={broadcast}
@@ -310,7 +323,9 @@ function PublicChannels() {
           <h2 className="text-lg font-bold">Channel broadcasts</h2>
           {posts.isLoading && <div className="h-20 animate-pulse rounded-xl bg-muted" />}
           {posts.isError && (
-            <Button variant="outline" onClick={() => void posts.refetch()}>Retry broadcasts</Button>
+            <Button variant="outline" onClick={() => void posts.refetch()}>
+              Retry broadcasts
+            </Button>
           )}
           {!posts.isLoading && channelPosts.length === 0 && (
             <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">
@@ -320,7 +335,10 @@ function PublicChannels() {
           {channelPosts.map((post) => {
             const postComments = channelComments.filter((comment) => comment.post_id === post.id);
             return (
-              <article key={post.id} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+              <article
+                key={post.id}
+                className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"
+              >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-bold">@{activeChannel.handle}</span>
                   <time className="text-xs text-muted-foreground">
@@ -341,7 +359,10 @@ function PublicChannels() {
                   );
                 })}
                 {canComment ? (
-                  <form onSubmit={(event) => void publishComment(event, post.id)} className="flex gap-2">
+                  <form
+                    onSubmit={(event) => void publishComment(event, post.id)}
+                    className="flex gap-2"
+                  >
                     <input
                       value={commentDrafts[post.id] ?? ""}
                       onChange={(event) =>
@@ -354,7 +375,11 @@ function PublicChannels() {
                       placeholder="Comment on this broadcast…"
                       className="min-w-0 flex-1 rounded-xl border-2 border-ink bg-background px-3 py-2 text-sm"
                     />
-                    <Button type="submit" size="icon" disabled={busy || !(commentDrafts[post.id] ?? "").trim()}>
+                    <Button
+                      type="submit"
+                      size="icon"
+                      disabled={busy || !(commentDrafts[post.id] ?? "").trim()}
+                    >
                       <Send className="h-4 w-4" />
                     </Button>
                   </form>
@@ -366,7 +391,9 @@ function PublicChannels() {
           })}
         </section>
         {comments.isError && (
-          <p role="alert" className="text-sm text-destructive">Channel comments couldn’t load.</p>
+          <p role="alert" className="text-sm text-destructive">
+            Channel comments couldn’t load.
+          </p>
         )}
       </div>
     );
@@ -396,13 +423,18 @@ function PublicChannels() {
         </Button>
       </div>
       {showCreate && (
-        <form onSubmit={createChannel} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+        <form
+          onSubmit={createChannel}
+          className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"
+        >
           <h2 className="font-bold">Create a public channel</h2>
           <label className="block space-y-1 text-sm">
             <span>Channel handle</span>
             <input
               value={channelHandle}
-              onChange={(event) => setChannelHandle(event.target.value.toLowerCase().replace(/^@/, "").slice(0, 20))}
+              onChange={(event) =>
+                setChannelHandle(event.target.value.toLowerCase().replace(/^@/, "").slice(0, 20))
+              }
               maxLength={20}
               autoCapitalize="none"
               placeholder="daily_news"
@@ -433,8 +465,12 @@ function PublicChannels() {
             />
           </label>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
-            <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create channel"}</Button>
+            <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy ? "Creating…" : "Create channel"}
+            </Button>
           </div>
         </form>
       )}
@@ -449,12 +485,17 @@ function PublicChannels() {
           </p>
         )}
         {visibleChannels.map((channel) => {
-          const followerCount = follows.data.filter((follow) => follow.channel_id === channel.id).length;
+          const followerCount = follows.data.filter(
+            (follow) => follow.channel_id === channel.id,
+          ).length;
           const following = follows.data.some(
             (follow) => follow.channel_id === channel.id && follow.follower_id === userId,
           );
           return (
-            <article key={channel.id} className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-card p-3">
+            <article
+              key={channel.id}
+              className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-card p-3"
+            >
               <button
                 type="button"
                 onClick={() => setActiveChannelId(channel.id)}
@@ -469,7 +510,9 @@ function PublicChannels() {
                     @{channel.handle} · {followerCount} followers
                   </span>
                   {channel.about && (
-                    <span className="mt-1 block truncate text-xs text-muted-foreground">{channel.about}</span>
+                    <span className="mt-1 block truncate text-xs text-muted-foreground">
+                      {channel.about}
+                    </span>
                   )}
                 </span>
               </button>
