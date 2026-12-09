@@ -282,6 +282,7 @@ function Settings() {
       const next = { ...current, ...patch };
       try {
         localStorage.setItem(`atfun_settings_v1_${userId}`, JSON.stringify(next));
+        window.dispatchEvent(new Event("atfun-settings-update"));
       } catch {
         toast.error("Could not save this preference on this device.");
       }
