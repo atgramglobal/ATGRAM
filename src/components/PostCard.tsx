@@ -1290,10 +1290,10 @@ function PostShareDialog({
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {friendsLoading && (
-                <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>
+                <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>
               )}
               {!friendsLoading && visibleFriends.length === 0 && (
-                <p className="p-3 text-sm text-muted-foreground">
+                <p className="p-3 text-sm text-purple-100">
                   No matching ATFUN accounts found.
                 </p>
               )}
