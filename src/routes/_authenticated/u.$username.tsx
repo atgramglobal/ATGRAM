@@ -110,11 +110,13 @@ function ProfileShareDialog({
       return;
     }
     const escapeHtml = (value: string) =>
-      value.replace(/[&<>"']/g, (char) =>
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
+      value.replace(
+        /[&<>"']/g,
+        (char) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
       );
     const bio = profile.bio || "";
-    const card = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATFUN profile card</title><style>body{font:16px Arial,sans-serif;background:#f3f5f8;color:#172033;padding:28px}.card{max-width:420px;margin:30px auto;background:#fff;border:3px solid #7c3aed;border-radius:18px;padding:28px;text-align:center;box-shadow:0 8px 24px #17203318}.logo{font-size:26px;font-weight:800;color:#7c3aed}.name{font-size:25px;font-weight:bold;margin:20px 0 4px}.handle{color:#64748b}.bio{margin:18px 0;white-space:pre-wrap}.link{overflow-wrap:anywhere;color:#6d28d9}.foot{margin-top:24px;color:#64748b;font-size:12px}@media print{body{background:#fff;padding:0}.card{margin:0 auto;box-shadow:none}}</style></head><body><div class="card"><div class="logo">ATFUN</div><div class="name">${escapeHtml(profile.display_name || profile.username)}</div><div class="handle">@${escapeHtml(profile.username)}</div>${bio ? '<p class="bio">' + escapeHtml(bio) + '</p>' : ""}<p class="link">${escapeHtml(profileUrl)}</p><div class="foot">Connect with me on ATFUN</div></div></body></html>`;
+    const card = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATFUN profile card</title><style>body{font:16px Arial,sans-serif;background:#f3f5f8;color:#172033;padding:28px}.card{max-width:420px;margin:30px auto;background:#fff;border:3px solid #7c3aed;border-radius:18px;padding:28px;text-align:center;box-shadow:0 8px 24px #17203318}.logo{font-size:26px;font-weight:800;color:#7c3aed}.name{font-size:25px;font-weight:bold;margin:20px 0 4px}.handle{color:#64748b}.bio{margin:18px 0;white-space:pre-wrap}.link{overflow-wrap:anywhere;color:#6d28d9}.foot{margin-top:24px;color:#64748b;font-size:12px}@media print{body{background:#fff;padding:0}.card{margin:0 auto;box-shadow:none}}</style></head><body><div class="card"><div class="logo">ATFUN</div><div class="name">${escapeHtml(profile.display_name || profile.username)}</div><div class="handle">@${escapeHtml(profile.username)}</div>${bio ? '<p class="bio">' + escapeHtml(bio) + "</p>" : ""}<p class="link">${escapeHtml(profileUrl)}</p><div class="foot">Connect with me on ATFUN</div></div></body></html>`;
     popup.document.open();
     popup.document.write(card);
     popup.document.close();
