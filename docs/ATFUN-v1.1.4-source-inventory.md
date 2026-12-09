@@ -288,4 +288,4 @@ A checked item means its source implementation has been committed to GitHub, not
 
 - [x] Comment sheet supports local search across comment text and member usernames, including matching replies, without changing the selected sort order.
 
-- [x] Prototype-style post/Reel share sheet: prepares available media, opens the device share menu, downloads media, copies a public post link, and sends the link privately to a searchable ATFUN account list. Private media files are not included in public link previews.
+- [x] Prototype-style post/Reel share sheet: prepares available media, opens the device share menu, downloads media, copies a deep link to the selected post/Reel, and sends the link privately to a searchable ATFUN account list. Shared links open the matching feed item; media is attached only through the device share sheet.
