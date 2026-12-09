@@ -161,8 +161,10 @@ function AdvertisingCenter() {
     try {
       const savedDrafts: unknown = JSON.parse(window.localStorage.getItem(draftsKey) || "[]");
       const savedCampaigns: unknown = JSON.parse(window.localStorage.getItem(campaignsKey) || "[]");
-      setDrafts(Array.isArray(savedDrafts) ? savedDrafts : []);
-      setCampaigns(Array.isArray(savedCampaigns) ? savedCampaigns : []);
+      const draftRows = Array.isArray(savedDrafts) ? (savedDrafts as PromotionDraft[]) : [];
+      setDrafts(draftRows);
+      setSelectedDraft(draftRows[0] ? String(draftRows[0].createdAt) : "");
+      setCampaigns(Array.isArray(savedCampaigns) ? (savedCampaigns as CampaignPlan[]) : []);
     } catch {
       toast.error("Saved advertising data could not be read on this device.");
     } finally {
