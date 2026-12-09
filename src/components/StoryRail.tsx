@@ -462,44 +462,48 @@ function StoryViewer({
         {story && (
           <div className="relative flex h-full w-full flex-col items-center justify-center">
             <style>{`@keyframes atfun-story-progress { from { width: 0%; } to { width: 100%; } }`}</style>
-            {!mediaFull && <div
-              className="absolute left-3 right-3 top-4 z-10 flex gap-1"
-              aria-label={`Story ${index + 1} of ${stories.length}`}
-            >
-              {stories.map((s, i) => (
-                <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
-                  <span
-                    className="block h-full rounded-full bg-white"
-                    style={
-                      i < index
-                        ? { width: "100%" }
-                        : i === index && story.media_type === "image"
-                          ? {
-                              width: "0%",
-                              animation: "atfun-story-progress 5s linear forwards",
-                              animationPlayState: photoPaused ? "paused" : "running",
-                            }
-                          : {
-                              width:
-                                i === index && story.media_type === "video"
-                                  ? `${videoProgress}%`
-                                  : "0%",
-                            }
-                    }
-                  />
+            {!mediaFull && (
+              <div
+                className="absolute left-3 right-3 top-4 z-10 flex gap-1"
+                aria-label={`Story ${index + 1} of ${stories.length}`}
+              >
+                {stories.map((s, i) => (
+                  <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
+                    <span
+                      className="block h-full rounded-full bg-white"
+                      style={
+                        i < index
+                          ? { width: "100%" }
+                          : i === index && story.media_type === "image"
+                            ? {
+                                width: "0%",
+                                animation: "atfun-story-progress 5s linear forwards",
+                                animationPlayState: photoPaused ? "paused" : "running",
+                              }
+                            : {
+                                width:
+                                  i === index && story.media_type === "video"
+                                    ? `${videoProgress}%`
+                                    : "0%",
+                              }
+                      }
+                    />
+                  </span>
+                ))}
+              </div>
+            )}
+            {!mediaFull && (
+              <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
+                {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
+                <span className="font-bold">{story.profiles?.username ?? "member"}</span>
+                <span className="text-xs text-white/70">
+                  {new Date(story.created_at).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
                 </span>
-              ))}
-            </div>}
-            {!mediaFull && <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
-              {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
-              <span className="font-bold">{story.profiles?.username ?? "member"}</span>
-              <span className="text-xs text-white/70">
-                {new Date(story.created_at).toLocaleTimeString([], {
-                  hour: "numeric",
-                  minute: "2-digit",
-                })}
-              </span>
-            </div>}
+              </div>
+            )}
             {!mediaFull && story.user_id === viewerId && (
               <>
                 <Button
@@ -555,15 +559,17 @@ function StoryViewer({
                 {videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
               </Button>
             )}
-            {!mediaFull && <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-3 top-7 z-10 text-white"
-              onClick={onClose}
-              aria-label="Close story"
-            >
-              <X />
-            </Button>}
+            {!mediaFull && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-3 top-7 z-10 text-white"
+                onClick={onClose}
+                aria-label="Close story"
+              >
+                <X />
+              </Button>
+            )}
             {media &&
               (story.media_type === "video" ? (
                 <video
@@ -574,7 +580,11 @@ function StoryViewer({
                   muted
                   controls
                   playsInline
-                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "max-h-full max-w-full object-contain"}
+                  className={
+                    mediaFull
+                      ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
+                      : "max-h-full max-w-full object-contain"
+                  }
                   onClick={() => setMediaFull((full) => !full)}
                   onTimeUpdate={(event) => {
                     const video = event.currentTarget;
@@ -591,7 +601,11 @@ function StoryViewer({
                 <img
                   src={media}
                   alt={story.caption || "Story"}
-                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "max-h-full max-w-full object-contain"}
+                  className={
+                    mediaFull
+                      ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
+                      : "max-h-full max-w-full object-contain"
+                  }
                   onClick={() => setMediaFull((full) => !full)}
                 />
               ))}
@@ -730,48 +744,49 @@ function StoryViewer({
                 {story.caption}
               </p>
             )}
-            {!mediaFull && (story.user_id === viewerId ? (
-              <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">
-                👁 {views} views · {replies} replies
-              </p>
-            ) : (
-              <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2">
-                <div className="flex items-center justify-center gap-2">
-                  {REACTIONS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      disabled={reacting}
-                      onClick={() => void react(emoji)}
-                      aria-label={`React ${emoji}`}
-                      aria-pressed={myReaction === emoji}
-                      className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}
+            {!mediaFull &&
+              (story.user_id === viewerId ? (
+                <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">
+                  👁 {views} views · {replies} replies
+                </p>
+              ) : (
+                <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2">
+                  <div className="flex items-center justify-center gap-2">
+                    {REACTIONS.map((emoji) => (
+                      <button
+                        key={emoji}
+                        disabled={reacting}
+                        onClick={() => void react(emoji)}
+                        aria-label={`React ${emoji}`}
+                        aria-pressed={myReaction === emoji}
+                        className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <form onSubmit={sendReply} className="flex items-center gap-2">
+                    <input
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
+                      maxLength={500}
+                      placeholder="Reply to story…"
+                      aria-label="Reply to story"
+                      className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70"
+                    />
+                    <Button
+                      type="submit"
+                      variant="ghost"
+                      size="icon"
+                      disabled={!replyText.trim() || sendingReply}
+                      aria-label="Send story reply"
+                      className="shrink-0 text-white"
                     >
-                      {emoji}
-                    </button>
-                  ))}
+                      <Send className="h-5 w-5" />
+                    </Button>
+                  </form>
                 </div>
-                <form onSubmit={sendReply} className="flex items-center gap-2">
-                  <input
-                    value={replyText}
-                    onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
-                    maxLength={500}
-                    placeholder="Reply to story…"
-                    aria-label="Reply to story"
-                    className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70"
-                  />
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    size="icon"
-                    disabled={!replyText.trim() || sendingReply}
-                    aria-label="Send story reply"
-                    className="shrink-0 text-white"
-                  >
-                    <Send className="h-5 w-5" />
-                  </Button>
-                </form>
-              </div>
-            ))}
+              ))}
           </div>
         )}
       </DialogContent>
