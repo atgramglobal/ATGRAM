@@ -2105,7 +2105,6 @@ function ConstitutionCenter() {
   );
 }
 
-
 type SupportRequest = {
   id: string;
   topic: string;
@@ -2158,15 +2157,14 @@ function SupportCenter() {
       const saved: unknown = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
       setRequests(
         Array.isArray(saved)
-          ? saved.filter(
-              (entry): entry is SupportRequest =>
-                Boolean(
-                  entry &&
-                    typeof entry === "object" &&
-                    typeof entry.id === "string" &&
-                    typeof entry.subject === "string" &&
-                    typeof entry.message === "string",
-                ),
+          ? saved.filter((entry): entry is SupportRequest =>
+              Boolean(
+                entry &&
+                typeof entry === "object" &&
+                typeof entry.id === "string" &&
+                typeof entry.subject === "string" &&
+                typeof entry.message === "string",
+              ),
             )
           : [],
       );
@@ -2263,8 +2261,15 @@ function SupportCenter() {
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="text-lg font-extrabold">Create a support request</h2>
-        <label className={label} htmlFor="support-topic">What do you need help with?</label>
-        <select id="support-topic" className={field} value={topic} onChange={(event) => setTopic(event.target.value)}>
+        <label className={label} htmlFor="support-topic">
+          What do you need help with?
+        </label>
+        <select
+          id="support-topic"
+          className={field}
+          value={topic}
+          onChange={(event) => setTopic(event.target.value)}
+        >
           {[
             "Account access",
             "Safety or harassment",
@@ -2274,17 +2279,28 @@ function SupportCenter() {
             "Business or creator tools",
             "Bug or technical problem",
             "Other",
-          ].map((option) => <option key={option}>{option}</option>)}
+          ].map((option) => (
+            <option key={option}>{option}</option>
+          ))}
         </select>
 
-        <label className={label} htmlFor="support-priority">Priority</label>
-        <select id="support-priority" className={field} value={priority} onChange={(event) => setPriority(event.target.value)}>
+        <label className={label} htmlFor="support-priority">
+          Priority
+        </label>
+        <select
+          id="support-priority"
+          className={field}
+          value={priority}
+          onChange={(event) => setPriority(event.target.value)}
+        >
           <option>Normal</option>
           <option>High</option>
           <option>Urgent — account safety</option>
         </select>
 
-        <label className={label} htmlFor="support-subject">Short subject</label>
+        <label className={label} htmlFor="support-subject">
+          Short subject
+        </label>
         <input
           id="support-subject"
           className={field}
@@ -2294,7 +2310,9 @@ function SupportCenter() {
           onChange={(event) => setSubject(event.target.value)}
         />
 
-        <label className={label} htmlFor="support-message">Describe what happened</label>
+        <label className={label} htmlFor="support-message">
+          Describe what happened
+        </label>
         <textarea
           id="support-message"
           className={field}
@@ -2322,7 +2340,10 @@ function SupportCenter() {
         <h2 className="text-lg font-extrabold">Your saved requests ({requests.length})</h2>
         {requests.length ? (
           requests.map((request) => (
-            <article key={request.id} className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <article
+              key={request.id}
+              className="space-y-2 rounded-xl border border-border bg-card p-4"
+            >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-bold">{request.subject}</h3>
                 <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-bold">
