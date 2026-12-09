@@ -127,3 +127,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Group messaging foundation
 - Native group creation, username-based member addition, member list, and realtime group chat have been added using dedicated group tables and RLS in migration `0024_group_messaging.sql`.
 - Apply the migration and complete multi-account authorization/realtime verification before production use. Attachments, member-management controls and read receipts are not yet included.
+
+
+## Multi-photo publishing batch — December 9, 2026
+- [x] New-post composer accepts up to 10 photos in one post or one supported video; video selections cannot be mixed with other media.
+- [x] Multi-photo uploads are stored in the authenticated user's existing private media bucket and linked to the post through `post_media`.
+- [x] Added owner-controlled insert/delete and authenticated post-visible read policies for attachment metadata; post deletion cascades attachment rows.
+- [x] Feed/Reels PostCard reads attachment metadata, creates signed media URLs, and provides next/previous carousel controls.
+- [ ] Apply migration `0033_post_media.sql` in the project's database migration process; verify RLS, cleanup, carousel and multi-account visibility. Build/lint/preview checks are pending.
