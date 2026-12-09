@@ -60,6 +60,8 @@ function NewPost() {
   const [mode, setMode] = useState<"media" | "text">("media");
   const [background, setBackground] = useState<TextBackground | null>(null);
   const [location, setLocation] = useState("");
+  const [musicTitle, setMusicTitle] = useState("");
+  const [musicArtist, setMusicArtist] = useState("");
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(
@@ -198,6 +200,23 @@ function NewPost() {
       if (error || !created) {
         if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
         throw error ?? new Error("The post could not be created.");
+      }
+      if (musicTitle.trim() && musicArtist.trim()) {
+        const { error: musicError } = await supabase.from("post_music").insert({
+          post_id: created.id,
+          track_title: musicTitle.trim(),
+          artist_name: musicArtist.trim(),
+        });
+        if (musicError) {
+          const musicTableMissing = musicError.code === "42P01" || musicError.code === "PGRST205";
+          if (musicTableMissing) {
+            toast.warning("Post published without music credit. Apply migration 0042 to enable music attribution.");
+          } else {
+            await supabase.from("posts").delete().eq("id", created.id);
+            if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+            throw musicError;
+          }
+        }
       }
       if (uploaded.length > 1) {
         const { error: mediaError } = await supabase
@@ -472,6 +491,28 @@ function NewPost() {
           )}
         </div>
       )}
+      <div className="space-y-2">
+        <span className="font-bold">Music attribution (optional)</span>
+        <input
+          aria-label="Track title"
+          placeholder="Song or track title"
+          value={musicTitle}
+          onChange={(e) => setMusicTitle(e.target.value.slice(0, 120))}
+          maxLength={120}
+          disabled={busy}
+          className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+        />
+        <input
+          aria-label="Artist name"
+          placeholder="Artist"
+          value={musicArtist}
+          onChange={(e) => setMusicArtist(e.target.value.slice(0, 120))}
+          maxLength={120}
+          disabled={busy}
+          className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+        />
+        <p className="text-xs text-muted-foreground">Credit only — this does not upload or play music.</p>
+      </div>
       <label className="block space-y-2">
         <span className="flex items-center gap-2 font-bold">
           <MapPin className="h-4 w-4" />
