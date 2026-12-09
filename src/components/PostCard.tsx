@@ -1162,6 +1162,8 @@ function Comments({
     },
     onSuccess: () => {
       setBody("");
+      setMentionTerm(null);
+      setMentionMatches([]);
       setReplyTo(null);
       refresh();
     },
@@ -1347,6 +1349,8 @@ function Comments({
                       setEditingComment(comment);
                       setReplyTo(null);
                       setBody(comment.body);
+                      setMentionTerm(null);
+                      setMentionMatches([]);
                     }}
                     className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800"
                   >
@@ -1495,6 +1499,8 @@ function Comments({
                 setReplyTo(null);
                 setEditingComment(null);
                 setBody("");
+                setMentionTerm(null);
+                setMentionMatches([]);
               }}
               className="font-bold text-emerald-200"
             >
