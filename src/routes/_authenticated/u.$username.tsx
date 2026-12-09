@@ -500,6 +500,7 @@ function ProfilePage() {
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
   const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [interestsSaving, setInterestsSaving] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
@@ -647,6 +648,24 @@ function ProfilePage() {
     },
     onError: (error: Error) => toast.error(error.message || "Could not remove cover photo."),
   });
+
+  async function editProfileInterests() {
+    if (!data || !isMe || interestsSaving) return;
+    const current = (data.profile.interests ?? []).join(", ");
+    const value = window.prompt("Add up to 10 interests, separated by commas.", current);
+    if (value === null) return;
+    const interests = [...new Set(value.split(",").map((item) => item.trim().replace(/^#/, "").slice(0, 30)).filter(Boolean))].slice(0, 10);
+    setInterestsSaving(true);
+    const { error } = await supabase.from("profiles").update({ interests }).eq("id", userId);
+    setInterestsSaving(false);
+    if (error) {
+      toast.error(error.message || "Could not update your interests.");
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["profile", username] });
+    await qc.invalidateQueries({ queryKey: ["me"] });
+    toast.success("Profile interests updated.");
+  }
 
   const follow = useMutation({
     mutationFn: async (action: "follow" | "unfollow" | "request" | "cancel") => {
@@ -1078,11 +1097,21 @@ function ProfilePage() {
             {!!profile.interests?.length && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {profile.interests.map((i) => (
-                  <span key={i} className="text-sm font-semibold text-primary">
+                  <span key={i} className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white">
                     #{i}
                   </span>
                 ))}
               </div>
+            )}
+            {isMe && (
+              <button
+                type="button"
+                disabled={interestsSaving}
+                onClick={() => void editProfileInterests()}
+                className="mt-1 rounded-full border border-white/55 bg-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+              >
+                {interestsSaving ? "Saving interests…" : profile.interests?.length ? "Edit interests" : "Add interests"}
+              </button>
             )}
           </div>
 
