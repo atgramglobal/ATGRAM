@@ -165,7 +165,11 @@ function Feed() {
             aria-label="Search posts, people or hashtags"
             className="min-w-0 flex-1 rounded-[11px] border border-[#8a6b00] bg-white px-3 py-[11px] text-sm text-[#171717] outline-none focus:ring-2 focus:ring-[#1877f2] max-[380px]:basis-full"
           />
-          <Button type="submit" size="sm" className="bg-[#0b315c] text-white hover:bg-[#164879] max-[380px]:flex-1">
+          <Button
+            type="submit"
+            size="sm"
+            className="bg-[#0b315c] text-white hover:bg-[#164879] max-[380px]:flex-1"
+          >
             Search
           </Button>
           {search && (
