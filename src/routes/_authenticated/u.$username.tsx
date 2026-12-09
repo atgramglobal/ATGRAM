@@ -570,8 +570,8 @@ function ProfilePhotoEditor({
       const cropHeight = outputHeight / (baseScale * zoom);
       const maxX = Math.max(0, (image.naturalWidth - cropWidth) / 2);
       const maxY = Math.max(0, (image.naturalHeight - cropHeight) / 2);
-      const sx = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 - panX * maxX));
-      const sy = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 - panY * maxY));
+      const sx = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 + panX * maxX));
+      const sy = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 + panY * maxY));
       const canvas = document.createElement("canvas");
       canvas.width = outputWidth;
       canvas.height = outputHeight;
@@ -642,7 +642,7 @@ function ProfilePhotoEditor({
                 className="h-full w-full select-none object-cover"
                 style={{
                   filter: PROFILE_PHOTO_FILTERS[filter],
-                  transform: `scale(${zoom}) translate(${-panX * 12}%, ${-panY * 12}%)`,
+                  transform: `translate(${-panX * (zoom - 1) * 50}%, ${-panY * (zoom - 1) * 50}%) scale(${zoom})`,
                 }}
               />
             )}
