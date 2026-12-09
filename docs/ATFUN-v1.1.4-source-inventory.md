@@ -285,3 +285,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Comment text renders tappable hashtag links to Explore and @mention links to member profiles, matching the prototype's interactive comment text.
 
 - [x] Comment composer @mention autocomplete searches member usernames, offers up to six matches, inserts the selected username, and clears suggestions when the composer context resets.
+
+- [x] Comment sheet supports local search across comment text and member usernames, including matching replies, without changing the selected sort order.
