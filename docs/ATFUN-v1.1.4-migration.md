@@ -235,3 +235,8 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Public channel moderation — December 9, 2026
 - [x] Added comment deletion for the comment author and channel owner, matching the existing database row-level DELETE policy.
 - [ ] Verify author, owner and unrelated-follower permissions and realtime updates in the connected Supabase project after migrations `0039`–`0041` are applied.
+
+### File-based route registration repair — December 9, 2026
+- [x] The committed TanStack route tree was stale and omitted newer page files, including Reels, Channels, Communities, Groups, Calls, Saved, Hidden, and Group Chat. Existing navigation links therefore pointed to routes that were not registered at runtime.
+- [x] Added a route-generation command before development startup and all build modes, using the project's matching TanStack Router CLI generator version. This rebuilds `src/routeTree.gen.ts` from every file in `src/routes/` without manually editing the generated file or changing page layouts.
+- [ ] Confirm the new route tree includes every page and verify direct navigation plus in-app links in the Lovable preview on Android and desktop. GitHub Actions build and tests are pending for this commit.
