@@ -40,9 +40,21 @@ type Story = {
 };
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
-function StoryItem({ story, count, isMine, onOpen }: { story: Story; count: number; isMine: boolean; onOpen: () => void }) {
+function StoryItem({
+  story,
+  count,
+  isMine,
+  onOpen,
+}: {
+  story: Story;
+  count: number;
+  isMine: boolean;
+  onOpen: () => void;
+}) {
   const { data: media } = useMediaUrl(story.media_path);
-  const label = isMine ? "Your story" : story.profiles?.display_name || story.profiles?.username || "member";
+  const label = isMine
+    ? "Your story"
+    : story.profiles?.display_name || story.profiles?.username || "member";
 
   return (
     <button
@@ -806,13 +818,12 @@ export function StoryRail({ userId }: { userId: string }) {
     },
     refetchInterval: 60_000,
   });
-  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values()).sort(
-    (a, b) =>
-      a.user_id === userId
-        ? -1
-        : b.user_id === userId
-          ? 1
-          : new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values()).sort((a, b) =>
+    a.user_id === userId
+      ? -1
+      : b.user_id === userId
+        ? 1
+        : new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
   async function addStory(file: File) {
     if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
