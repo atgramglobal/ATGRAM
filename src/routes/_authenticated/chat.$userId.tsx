@@ -43,7 +43,7 @@ function Chat() {
   const recorder = useRef<MediaRecorder | null>(null);
   const recordingStream = useRef<MediaStream | null>(null);
   const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const typingChannel = useRef<any>(null);
+  const typingChannel = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingExpiryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingSent = useRef(0);
@@ -132,7 +132,7 @@ function Chat() {
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
         if (payload.eventType === "DELETE") {
-          const deletedId = (payload.old as any)?.id;
+          const deletedId = (payload.old as { id?: string })?.id;
           if (deletedId)
             qc.setQueryData<Msg[]>(key, (old = []) =>
               old.filter((message) => message.id !== deletedId),
