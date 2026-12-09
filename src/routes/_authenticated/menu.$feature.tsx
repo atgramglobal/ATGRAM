@@ -1987,6 +1987,350 @@ function EventsCenter() {
   );
 }
 
+
+
+type MusicTrack = {
+  id: string;
+  title: string;
+  artist: string;
+  video: string;
+  country: "Kenya" | "Tanzania" | "Global";
+};
+type MusicPlaylist = { id: string; name: string; tracks: MusicTrack[] };
+
+const musicCatalogue: MusicTrack[] = [
+  { id: "prototype", title: "Prototype", artist: "Khaligraph Jones", video: "Y9cywUDHk7g", country: "Kenya" },
+  { id: "zoza", title: "ZOZA (NIKIFIKA 18)", artist: "Morgan Bahati", video: "fRw5yyFMnXg", country: "Kenya" },
+  { id: "tumeachana", title: "Tumeachana", artist: "Ibraah", video: "MoNymohcDmg", country: "Tanzania" },
+  { id: "ill-be-okay", title: "I'll Be Okay", artist: "Bien", video: "_POKM8PhWrA", country: "Kenya" },
+  { id: "housewife", title: "Housewife", artist: "Tate McRae", video: "DPEodkHzH-s", country: "Global" },
+  { id: "bby-wow", title: "BbY WOW", artist: "KAROL G, Judeline & rusowsky", video: "ckPbVDXw9Gc", country: "Global" },
+  { id: "mvua-ya-baraka", title: "Mvua Ya Baraka", artist: "Zuchu ft Diamond Platnumz", video: "Dy09mWiYsB0", country: "Tanzania" },
+  { id: "stop-the-wedding", title: "Stop The Wedding!", artist: "Ashe", video: "DLV8FpyxZPQ", country: "Global" },
+  { id: "dai-dai", title: "Dai Dai", artist: "Shakira & Burna Boy", video: "fcnDmrtj6Sk", country: "Global" },
+  { id: "choosin-texas", title: "Choosin' Texas", artist: "Ella Langley", video: "nUsrYVxrDwI", country: "Global" },
+  { id: "guzarish", title: "Guzarish", artist: "Satinder Sartaaj", video: "CEbB9kdu8ng", country: "Global" },
+  { id: "ordinary", title: "Ordinary", artist: "Alex Warren", video: "u2ah9tWTkmk", country: "Global" },
+  { id: "calm-down", title: "Calm Down", artist: "Rema", video: "CQLsdm1ZYAw", country: "Global" },
+  { id: "jeje", title: "Jeje", artist: "Diamond Platnumz", video: "g5rFro4XdZ0", country: "Tanzania" },
+];
+
+function MusicCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_music_v1_" + userId;
+  const apiKeyStorage = "atfun_youtube_data_api_key_v1_" + userId;
+  const [query, setQuery] = useState("");
+  const [country, setCountry] = useState("All");
+  const [apiKey, setApiKey] = useState("");
+  const [apiKeyDraft, setApiKeyDraft] = useState("");
+  const [searchResults, setSearchResults] = useState<MusicTrack[]>([]);
+  const [searchStatus, setSearchStatus] = useState("Connect YouTube search with your API key to search the worldwide music catalogue.");
+  const [searching, setSearching] = useState(false);
+  const [nextPage, setNextPage] = useState("");
+  const [current, setCurrent] = useState<MusicTrack | null>(null);
+  const [queue, setQueue] = useState<MusicTrack[]>([]);
+  const [queueIndex, setQueueIndex] = useState(-1);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState<"Off" | "All" | "One">("Off");
+  const [playlists, setPlaylists] = useState<MusicPlaylist[]>([]);
+  const [playlistName, setPlaylistName] = useState("");
+  const [selectedPlaylist, setSelectedPlaylist] = useState("");
+  const [liked, setLiked] = useState<string[]>([]);
+  const [localAudioUrl, setLocalAudioUrl] = useState("");
+  const [localAudioName, setLocalAudioName] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      setPlaylists(Array.isArray(saved.playlists) ? saved.playlists : []);
+      setLiked(Array.isArray(saved.liked) ? saved.liked : []);
+      const key = window.localStorage.getItem(apiKeyStorage) || "";
+      setApiKey(key);
+      setApiKeyDraft(key);
+    } catch {
+      toast.error("Music preferences could not be loaded from this device.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey, apiKeyStorage]);
+
+  function persist(nextPlaylists: MusicPlaylist[], nextLiked: string[]) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ playlists: nextPlaylists, liked: nextLiked }));
+      setPlaylists(nextPlaylists);
+      setLiked(nextLiked);
+      return true;
+    } catch {
+      toast.error("Could not save music playlists on this device.");
+      return false;
+    }
+  }
+
+  const catalogue = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase();
+    return musicCatalogue.filter((track) =>
+      (country === "All" || track.country === country) &&
+      (track.title + " " + track.artist + " " + track.country).toLocaleLowerCase().includes(q),
+    );
+  }, [query, country]);
+
+  function playTrack(track: MusicTrack) {
+    setCurrent(track);
+    const index = queue.findIndex((item) => item.id === track.id);
+    if (index >= 0) setQueueIndex(index);
+  }
+
+  function addToQueue(track: MusicTrack) {
+    setQueue((old) => [...old, track]);
+    toast.success("Added to Up Next.");
+  }
+
+  function playQueue(index: number) {
+    if (!queue.length) return;
+    const safeIndex = Math.max(0, Math.min(index, queue.length - 1));
+    setQueueIndex(safeIndex);
+    setCurrent(queue[safeIndex]);
+  }
+
+  function nextTrack() {
+    if (repeat === "One" && current) {
+      setCurrent({ ...current });
+      return;
+    }
+    if (!queue.length) {
+      toast.message("Your Up Next queue is empty.");
+      return;
+    }
+    if (shuffle && queue.length > 1) {
+      const choices = queue.map((_, index) => index).filter((index) => index !== queueIndex);
+      playQueue(choices[Math.floor(Math.random() * choices.length)]);
+      return;
+    }
+    const next = queueIndex + 1;
+    if (next < queue.length) playQueue(next);
+    else if (repeat === "All") playQueue(0);
+    else toast.message("You have reached the end of your queue.");
+  }
+
+  function previousTrack() {
+    if (queue.length) playQueue(queueIndex > 0 ? queueIndex - 1 : queue.length - 1);
+  }
+
+  function createPlaylist() {
+    const name = playlistName.trim().slice(0, 40);
+    if (!name) return toast.error("Enter a playlist name.");
+    if (playlists.length >= 50) return toast.error("You can create up to 50 playlists.");
+    if (playlists.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
+      return toast.error("A playlist with that name already exists.");
+    }
+    const next = [...playlists, { id: "playlist_" + Date.now(), name, tracks: [] }];
+    if (persist(next, liked)) {
+      setPlaylistName("");
+      toast.success("Playlist created.");
+    }
+  }
+
+  function saveToPlaylist(track: MusicTrack) {
+    if (!selectedPlaylist) return toast.error("Choose a playlist first.");
+    const next = playlists.map((playlist) =>
+      playlist.id === selectedPlaylist
+        ? { ...playlist, tracks: playlist.tracks.some((item) => item.id === track.id) ? playlist.tracks : [...playlist.tracks, track] }
+        : playlist,
+    );
+    if (persist(next, liked)) toast.success("Song saved to playlist.");
+  }
+
+  function toggleLike(track: MusicTrack) {
+    const next = liked.includes(track.id) ? liked.filter((id) => id !== track.id) : [...liked, track.id];
+    persist(playlists, next);
+  }
+
+  function deletePlaylist(id: string) {
+    if (!window.confirm("Delete this playlist?")) return;
+    persist(playlists.filter((playlist) => playlist.id !== id), liked);
+    if (selectedPlaylist === id) setSelectedPlaylist("");
+  }
+
+  async function searchYouTube(pageToken = "") {
+    const cleanQuery = query.trim();
+    if (!cleanQuery) return toast.error("Enter a song, artist or music video to search.");
+    if (!apiKey) return setSearchStatus("Add and save a YouTube Data API key below before searching.");
+    setSearching(true);
+    setSearchStatus("Searching YouTube worldwide…");
+    try {
+      const params = new URLSearchParams({
+        part: "snippet",
+        q: cleanQuery,
+        type: "video",
+        videoEmbeddable: "true",
+        maxResults: "25",
+        order: "relevance",
+        key: apiKey,
+      });
+      if (pageToken) params.set("pageToken", pageToken);
+      const response = await fetch("https://www.googleapis.com/youtube/v3/search?" + params.toString());
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error?.message || "YouTube search request failed.");
+      const results: MusicTrack[] = (data.items || [])
+        .filter((item: any) => item.id?.videoId)
+        .map((item: any) => ({
+          id: "youtube_" + item.id.videoId,
+          title: item.snippet?.title || "Untitled video",
+          artist: item.snippet?.channelTitle || "YouTube creator",
+          video: item.id.videoId,
+          country: "Global" as const,
+        }));
+      setSearchResults((old) => pageToken ? [...old, ...results] : results);
+      setNextPage(data.nextPageToken || "");
+      setSearchStatus(results.length ? results.length + " results loaded. Availability and embedding depend on each rights holder." : "No embeddable results found. Try another search.");
+    } catch (error) {
+      setSearchStatus("YouTube search failed: " + (error instanceof Error ? error.message : "Check the API key, API activation, restrictions and quota."));
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  function saveApiKey() {
+    const clean = apiKeyDraft.trim();
+    try {
+      if (clean) window.localStorage.setItem(apiKeyStorage, clean);
+      else window.localStorage.removeItem(apiKeyStorage);
+      setApiKey(clean);
+      setSearchResults([]);
+      setSearchStatus(clean ? "YouTube API key saved on this device." : "YouTube API key cleared.");
+      toast.success(clean ? "YouTube search key saved." : "YouTube search key cleared.");
+    } catch {
+      toast.error("Could not save the API key on this device.");
+    }
+  }
+
+  function trackCard(track: MusicTrack, source: string) {
+    return (
+      <article key={source + track.id} className="space-y-3 rounded-xl border border-border bg-card p-3">
+        <div className="flex items-center gap-3">
+          <img
+            src={"https://i.ytimg.com/vi/" + encodeURIComponent(track.video) + "/mqdefault.jpg"}
+            alt=""
+            loading="lazy"
+            className="h-20 w-28 shrink-0 rounded-lg bg-muted object-cover"
+          />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-bold">{track.title}</h3>
+            <p className="text-sm text-muted-foreground">{track.artist}</p>
+            <p className="text-xs text-muted-foreground">{track.country} · YouTube</p>
+          </div>
+          <button type="button" aria-label={liked.includes(track.id) ? "Unlike " + track.title : "Like " + track.title} onClick={() => toggleLike(track)} className="rounded-full border border-border px-3 py-2">
+            {liked.includes(track.id) ? "♥" : "♡"}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => playTrack(track)} className="min-h-10 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground">▶ Play inside ATFUN</button>
+          <button type="button" onClick={() => addToQueue(track)} className="min-h-10 rounded-full border border-border px-3 text-sm font-semibold">＋ Up Next</button>
+          <button type="button" onClick={() => saveToPlaylist(track)} disabled={!selectedPlaylist} className="min-h-10 rounded-full border border-border px-3 text-sm font-semibold disabled:opacity-40">＋ Playlist</button>
+          <a className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-primary underline" href={"https://www.youtube.com/watch?v=" + encodeURIComponent(track.video)} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+        </div>
+      </article>
+    );
+  }
+
+  if (!loaded) return <section className="mx-auto max-w-xl p-4">Loading ATFUN Music…</section>;
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-5 p-4">
+      <div className="flex items-center gap-2">
+        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
+        <div><h1 className="text-xl font-extrabold">🎵 ATFUN MUSIC</h1><p className="text-xs text-muted-foreground">Search · Discover · Watch and listen</p></div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex aspect-video items-center justify-center bg-black">
+          {current ? (
+            <iframe
+              key={current.video}
+              title={current.title + " by " + current.artist}
+              src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(current.video) + "?autoplay=1&playsinline=1&rel=0"}
+              className="h-full w-full"
+              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : <p className="px-5 text-center text-sm text-white">🎬 Choose a song to start watching or listening.</p>}
+        </div>
+        <div className="space-y-3 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0"><p className="text-xs text-muted-foreground">NOW PLAYING</p><p className="font-bold">{current ? current.title : "Nothing playing"}</p><p className="text-sm text-muted-foreground">{current?.artist || "Select a song below"}</p></div>
+            <div className="flex gap-2">
+              <button type="button" onClick={previousTrack} className="min-h-10 rounded-full border border-border px-3" aria-label="Previous track">⏮</button>
+              <button type="button" onClick={nextTrack} className="min-h-10 rounded-full border border-border px-3" aria-label="Next track">⏭</button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setShuffle((value) => !value)} aria-pressed={shuffle} className={"rounded-full border px-3 py-2 text-xs font-bold " + (shuffle ? "border-primary bg-primary/10" : "border-border")}>Shuffle: {shuffle ? "On" : "Off"}</button>
+            <button type="button" onClick={() => setRepeat((value) => value === "Off" ? "All" : value === "All" ? "One" : "Off")} aria-pressed={repeat !== "Off"} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Repeat: {repeat}</button>
+            <button type="button" onClick={() => { setCurrent(null); setQueueIndex(-1); }} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">🌍 Discover music</h2><span className="text-xs text-muted-foreground">Worldwide</span></div>
+        <input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void searchYouTube(); }} placeholder="Search any song, artist or music video…" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+        <div className="flex flex-wrap gap-2">
+          <select value={country} onChange={(event) => setCountry(event.target.value)} className="min-h-10 flex-1 rounded-xl border border-border bg-background px-3 text-sm">
+            {["All", "Kenya", "Tanzania", "Global"].map((value) => <option key={value}>{value}</option>)}
+          </select>
+          <button type="button" disabled={searching} onClick={() => void searchYouTube()} className="min-h-10 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50">{searching ? "Searching…" : "Search YouTube"}</button>
+        </div>
+        <p className="text-xs leading-5 text-muted-foreground" aria-live="polite">{searchStatus}</p>
+        {searchResults.length > 0 && <div className="space-y-3"><h3 className="font-bold">Live YouTube results ({searchResults.length})</h3>{searchResults.map((track) => trackCard(track, "search"))}{nextPage && <button type="button" disabled={searching} onClick={() => void searchYouTube(nextPage)} className="min-h-10 w-full rounded-xl border border-border font-bold">More results</button>}</div>}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">YouTube search connection</h2>
+        <p className="text-sm leading-5 text-muted-foreground">To search the worldwide YouTube catalogue, create a YouTube Data API v3 key in Google Cloud Console, enable the API and restrict the key to your ATFUN website domain. The key is stored only in this signed-in account's browser storage on this device.</p>
+        <input type="password" autoComplete="off" value={apiKeyDraft} onChange={(event) => setApiKeyDraft(event.target.value)} placeholder="Paste YouTube Data API key" className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm" />
+        <div className="flex gap-2"><button type="button" onClick={saveApiKey} className="min-h-10 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save key</button><button type="button" onClick={() => { setApiKeyDraft(""); setApiKey(""); setSearchResults([]); try { window.localStorage.removeItem(apiKeyStorage); } catch { toast.error("Could not clear the key."); } setSearchStatus("YouTube search key cleared."); }} className="min-h-10 rounded-xl border border-border px-4 font-bold">Clear</button></div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-extrabold">🎶 Music catalogue</h2><span className="text-xs text-muted-foreground">{catalogue.length} songs</span></div>
+        <div className="flex flex-wrap gap-2">{["All", "Kenya", "Tanzania", "Global"].map((value) => <button type="button" key={value} onClick={() => setCountry(value)} aria-pressed={country === value} className={"rounded-full border px-3 py-2 text-xs font-bold " + (country === value ? "border-primary bg-primary/10" : "border-border")}>{value}</button>)}</div>
+        {catalogue.length ? <div className="space-y-3">{catalogue.map((track) => trackCard(track, "catalogue"))}</div> : <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">No songs match this search and country. Try another term.</p>}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">▶ Up Next</h2><span className="text-xs text-muted-foreground">{queue.length} songs</span></div>
+        {queue.length ? queue.map((track, index) => <div key={index + track.id} className="flex items-center justify-between gap-2 border-t border-border py-2"><button type="button" onClick={() => playQueue(index)} className="min-w-0 flex-1 text-left text-sm"><span className="font-bold">{index === queueIndex ? "▶ " : ""}{track.title}</span><span className="block text-xs text-muted-foreground">{track.artist}</span></button><button type="button" onClick={() => { setQueue((old) => old.filter((_, i) => i !== index)); if (index < queueIndex) setQueueIndex((old) => old - 1); else if (index === queueIndex) setQueueIndex(-1); }} className="rounded-full border border-border px-3 py-2 text-xs">Remove</button></div>) : <p className="text-sm text-muted-foreground">Add songs from the catalogue to build your listening queue.</p>}
+        <button type="button" onClick={() => { setQueue([]); setQueueIndex(-1); }} disabled={!queue.length} className="min-h-9 rounded-full border border-border px-3 text-xs font-bold disabled:opacity-40">Clear queue</button>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">🎶 My Playlists</h2>
+        <div className="flex gap-2"><input value={playlistName} onChange={(event) => setPlaylistName(event.target.value)} maxLength={40} placeholder="New playlist name" className="min-h-10 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" /><button type="button" onClick={createPlaylist} className="rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground">＋ Create</button></div>
+        <label className="block text-xs font-bold" htmlFor="music-playlist-select">Choose playlist to save songs</label>
+        <select id="music-playlist-select" value={selectedPlaylist} onChange={(event) => setSelectedPlaylist(event.target.value)} className="min-h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"><option value="">Select playlist</option>{playlists.map((playlist) => <option key={playlist.id} value={playlist.id}>{playlist.name}</option>)}</select>
+        {playlists.length ? playlists.map((playlist) => <article key={playlist.id} className="space-y-2 border-t border-border pt-3"><div className="flex items-center justify-between gap-2"><div><h3 className="font-bold">{playlist.name}</h3><p className="text-xs text-muted-foreground">{playlist.tracks.length} songs</p></div><div className="flex gap-2"><button type="button" disabled={!playlist.tracks.length} onClick={() => { setQueue(playlist.tracks); setQueueIndex(0); setCurrent(playlist.tracks[0] || null); }} className="rounded-full border border-border px-3 py-2 text-xs font-bold disabled:opacity-40">▶ Play</button><button type="button" onClick={() => deletePlaylist(playlist.id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button></div></div>{playlist.tracks.map((track) => <button type="button" key={track.id} onClick={() => playTrack(track)} className="block w-full text-left text-sm text-muted-foreground">♪ {track.title} — {track.artist}</button>)}</article>) : <p className="text-sm text-muted-foreground">Create a playlist, then add songs from the catalogue.</p>}
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Your liked songs ({liked.length})</h2>
+        {liked.length ? liked.map((id) => { const track = musicCatalogue.find((item) => item.id === id); return track ? <button type="button" key={id} onClick={() => playTrack(track)} className="block w-full text-left text-sm">♥ {track.title} — {track.artist}</button> : <p key={id} className="text-xs text-muted-foreground">{id}</p>; }) : <p className="text-sm text-muted-foreground">Tap the heart on a song to save it here.</p>}
+      </div>
+
+      <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Play audio from your device</h2>
+        <p className="text-sm text-muted-foreground">Choose an audio file stored on your phone. It is played locally and is not uploaded to ATFUN.</p>
+        <input type="file" accept="audio/*" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; if (localAudioUrl) URL.revokeObjectURL(localAudioUrl); setLocalAudioUrl(URL.createObjectURL(file)); setLocalAudioName(file.name); }} className="block w-full text-sm" />
+        {localAudioUrl && <div className="space-y-2"><p className="text-sm font-semibold">{localAudioName}</p><audio controls src={localAudioUrl} className="w-full" /></div>}
+      </div>
+
+      <p className="text-xs leading-5 text-muted-foreground">Music videos and search results are provided by YouTube. Playback may be unavailable where a rights holder blocks embedding, a video is removed, or a network or regional restriction applies. ATFUN does not host or download copyrighted music.</p>
+    </section>
+  );
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -2014,6 +2358,7 @@ function MenuFeature() {
   if (feature === "language") return <LanguageTranslationCenter />;
   if (feature === "radio") return <RadioCenter />;
   if (feature === "tv") return <LiveTVCenter />;
+  if (feature === "music") return <MusicCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
