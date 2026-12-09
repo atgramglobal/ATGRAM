@@ -287,3 +287,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - Added vertical snap navigation and optional timed autoscroll; search is available from the header search control.
 - Like, comments, share, save, hide/report, and own-post edit/delete use existing app actions. Repost publishing, persistent view counting, and selectable licensed audio tracks still require dedicated data/provider work and remain pending.
 - GitHub Actions production build and automated tests passed on commit 0b870754aae842d9e92b5dcc4bfe27db658aef61. Repository-wide lint still reports existing Prettier formatting violations across the codebase; it is not a Reels build error.
+
+
+## Reels parity continuation — December 9, 2026
+- [x] Native Reels feed tabs: For You (engagement/recency), Following (own + followed accounts), Popular (likes), Latest (chronological).
+- [x] Video tap-to-pause/resume affordance added without removing double-tap like or the FULL SCREEN/FIT SCREEN media framing control.
+- [ ] Lovable preview, Android and multi-account privacy checks pending. The latest commits have no associated GitHub Actions run yet.
