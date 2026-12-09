@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <aside
               aria-label="Menu"
-              className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] text-white"
+              className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] pt-[env(safe-area-inset-top)] text-white"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#15803d] px-4 py-3 text-[22px] font-extrabold text-white">
@@ -283,7 +283,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
                 <nav
                   aria-label="Menu destinations"
-                  className="grid grid-cols-3 items-start gap-x-2 gap-y-3 px-2.5 py-3"
+                  className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
                 >
                   {menuItems
                     .filter((item) =>
