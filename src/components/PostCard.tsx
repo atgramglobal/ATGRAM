@@ -1081,7 +1081,7 @@ function Comments({
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
-  const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [sort, setSort] = useState<"newest" | "oldest" | "top">("newest");
   const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
   const [collapsedReplies, setCollapsedReplies] = useState<string[]>([]);
   const isOwner = meId === postOwnerId;
@@ -1204,11 +1204,15 @@ function Comments({
   const pinned = pinnedId
     ? all.find((comment) => comment.id === pinnedId && !comment.deleted_at)
     : undefined;
-  const orderedRoots = [...roots].sort((a, b) =>
-    sort === "newest"
-      ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      : new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-  );
+  const orderedRoots = [...roots].sort((a, b) => {
+    if (sort === "top") {
+      const likeDifference = b.comment_likes.length - a.comment_likes.length;
+      if (likeDifference !== 0) return likeDifference;
+    }
+    return sort === "oldest"
+      ? new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      : new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
   const ordered = pinned
     ? [pinned, ...orderedRoots.filter((comment) => comment.id !== pinned.id)]
     : orderedRoots;
@@ -1376,11 +1380,14 @@ function Comments({
             Sort
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value as "newest" | "oldest")}
+              onChange={(event) =>
+                setSort(event.target.value as "newest" | "oldest" | "top")
+              }
               className="rounded-full border border-emerald-300/70 bg-[#145c43] px-3 py-2 text-xs text-white outline-none"
               aria-label="Sort comments"
             >
               <option value="newest">Newest</option>
+              <option value="top">Top liked</option>
               <option value="oldest">Oldest</option>
             </select>
           </label>
