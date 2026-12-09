@@ -283,3 +283,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [ ] Verify edit/delete permissions, clipboard behaviour, nested replies, keyboard layout and accessibility on Android with multiple accounts.
 
 - [x] Comment text renders tappable hashtag links to Explore and @mention links to member profiles, matching the prototype's interactive comment text.
+
+- [x] Comment composer @mention autocomplete searches member usernames, offers up to six matches, inserts the selected username, and clears suggestions when the composer context resets.
