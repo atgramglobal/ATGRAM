@@ -281,3 +281,5 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added quick-insert emoji buttons to the comment/reply composer; retained the 5,000-character limit.
 - [x] Consolidated comment deletion and pin/unpin actions into the comment options menu.
 - [ ] Verify edit/delete permissions, clipboard behaviour, nested replies, keyboard layout and accessibility on Android with multiple accounts.
+
+- [x] Comment text renders tappable hashtag links to Explore and @mention links to member profiles, matching the prototype's interactive comment text.
