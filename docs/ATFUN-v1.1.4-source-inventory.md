@@ -237,3 +237,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added a bold top-left back arrow, adjacent destination title, and circular ATFUN logo at top right on mobile and desktop.
 - [x] Home retains its compact branded header; navigation destinations receive the title/back header.
 - [ ] Route-by-route responsive and device verification remains outstanding.
+
+
+## Reels discovery and playback batch — December 9, 2026
+- [x] Added For You, Following, Popular and Latest feed modes to the native Reels route.
+- [x] Following mode includes own posts and followed creators; block/mute filtering remains applied.
+- [x] Added a simple engagement/recency score for For You, like-count ranking for Popular, and newest-first Latest ordering.
+- [x] Added video tap-to-pause/resume with a visible playback affordance; double-tap like and FULL SCREEN/FIT SCREEN remain available.
+- [ ] Validate private-profile visibility, blocked/muted filtering, ranking, playback and vertical snap behaviour with multiple accounts in Lovable preview. No workflow run has yet verified these commits.
