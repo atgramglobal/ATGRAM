@@ -57,10 +57,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
   const visibleMenuItems = menuItems.filter((item) => item.key !== "founder" || isStaff === true);
-  const normalizedMenuQuery = menuSearch.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+  const normalizedMenuQuery = menuSearch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const matchesMenuSearch = (label: string, terms: string) => {
     const haystack = `${label} ${terms}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
-    return normalizedMenuQuery.split(/\\s+/).filter(Boolean).every((token) => haystack.includes(token));
+    return normalizedMenuQuery.split(/\s+/).filter(Boolean).every((token) => haystack.includes(token));
   };
 
 
@@ -204,7 +204,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   ))}
                 </section>
               </div>
-            </aside>    </aside>
+            </aside>
           </div>
         )}
       </header>
