@@ -214,7 +214,7 @@ function RootComponent() {
           <div className="atfun-startup-stage">
             <div className="atfun-startup-glass" aria-hidden="true" />
             <img src={logo} alt="ATFUN" className="atfun-startup-logo atfun-logo-badge" />
-            <img src={logo} alt="" aria-hidden="true" className="atfun-startup-reflection" />
+            <img src={logo} alt="" aria-hidden="true" className="atfun-startup-reflection atfun-logo-badge" />
           </div>
         </div>
       )}
