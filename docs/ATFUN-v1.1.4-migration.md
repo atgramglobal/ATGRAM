@@ -143,3 +143,9 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Multi-photo composer supports up to 10 photos per post (or one video); feed/Reels cards expose previous/next media controls.
 - [ ] Apply migrations `0033_post_media.sql` and `0034_post_reposts.sql` through the connected database migration process and verify owner/viewer/block/private-profile RLS behavior.
 - [ ] Confirm GitHub Actions build, lint and tests, then verify the flows in Lovable preview on Android and desktop. These commits are not yet production-verified.
+
+
+### Multi-photo swipe navigation — December 9, 2026
+- [x] Added horizontal touch-swipe navigation to multi-photo carousels in the standard feed and immersive Reels/profile viewer.
+- [x] Swipe detection ignores predominantly vertical gestures and requires a clear horizontal movement; existing previous/next controls remain available for accessibility and desktop use.
+- [ ] Verify touch gestures on Android/iOS and ensure vertical feed scrolling remains natural in the Lovable preview. Build and browser checks are pending.
