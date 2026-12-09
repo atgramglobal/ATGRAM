@@ -259,3 +259,11 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Multi-photo posts: native composer accepts up to 10 photos or one video; media paths are stored in the `post_media` table with owner-only insert/delete policies and post-visibility-based reads. Migration `0033_post_media.sql`.
 - [x] Persistent repost/undo: new `post_reposts` table, unique per-user/post key, RLS for own repost management, and repost controls on feed cards and immersive Reels. Migration `0034_post_reposts.sql`.
 - [ ] Apply migrations `0033`–`0034`, verify RLS and storage access, and complete build/lint/browser testing before treating these features as live.
+
+
+## Shared comments presentation batch — December 9, 2026
+- [x] Replaced the compact inline comment list with one shared emerald-green comments sheet styled after the supplied ATFUN prototype.
+- [x] The sheet uses a rounded top edge and grab handle, comment count, newest/oldest sorting, profile avatars, author/time row, threaded reply indentation, and pinned-comment marker.
+- [x] Added a fixed bottom composer with reply context, 5,000-character counter, and safe-area spacing; comment likes, replies, pinning, soft-delete and restore actions remain available.
+- [x] Applied the same sheet to standard feed posts and immersive Reels through the shared PostCard component.
+- [ ] Verify opening/closing, keyboard behaviour, scrolling, safe-area spacing and comment actions on Android/Lovable preview; database migration/RLS and multi-account checks remain separate.
