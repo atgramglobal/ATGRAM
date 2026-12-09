@@ -299,3 +299,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Native multi-photo post composer supports up to 10 photos; one video remains supported separately.
 - [x] Added post attachment metadata table with RLS and cascading deletion, plus carousel display in feed and Reels.
 - [ ] Apply `0033_post_media.sql` and verify upload cleanup, RLS, carousel interactions, Lovable preview and Android/desktop layouts. No successful build/test run yet.
+
+
+## Public channels
+- Replaced the Public Channels placeholder with searchable channel discovery, unique handles, channel creation, follow/unfollow, owner-only text broadcasts, and follower-only comments.
+- Added database row-level security for channel ownership, follows, broadcasts and comments. Apply migration `0039_public_channels.sql` before testing these features.
+- Channel image/voice broadcasts, photo editing and realtime updates remain follow-up parity work.

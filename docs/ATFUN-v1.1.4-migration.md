@@ -197,4 +197,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 ### Repository formatting cleanup — December 9, 2026
 - [x] Applied Prettier formatting across tracked TypeScript and TSX source files.
 - [x] Ran ESLint automatic fixes and confirmed `prettier --check "**/*.{ts,tsx}"` passes.
-- [ ] Remaining ESLint failures are code-quality issues rather than formatting: explicit `any` types and React hook-rule violations in existing source files. These are tracked separately so formatting cleanup does not silently alter app behaviour.
+- [x] GitHub Actions confirms the production build, automated tests, Prettier check, and lint command pass. The lint report retains non-blocking explicit-`any` warnings for a later type-safety pass.
+
+
+### Native public channels — December 9, 2026
+- [x] Replaced the placeholder Public Channels page with channel discovery and search, channel creation with unique handles, owner-controlled text broadcasts, follow/unfollow, and follower-only comments.
+- [x] Added migration `0039_public_channels.sql` with row-level security for channel ownership, follows, broadcasts, and comments; comments are linked to both the post and channel to prevent cross-channel reference mismatches.
+- [ ] Apply migration `0039_public_channels.sql` after `0038_private_dm_media.sql`; test creation, handle collisions, following, broadcast publishing, comment permissions, and deletion with owner/follower/unrelated accounts.
+- [ ] Verify the channel screens in Lovable preview and on Android. Image and voice broadcasts, channel photo editing, and realtime broadcast refresh remain follow-up work.
