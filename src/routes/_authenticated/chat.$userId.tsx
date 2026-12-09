@@ -68,7 +68,12 @@ function Chat() {
     const channel = supabase
       .channel(`chat-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_attachments" }, () => { void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] }); })
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
+        if (payload.eventType === "DELETE") {
+          const deletedId = (payload.old as any)?.id;
+          if (deletedId) qc.setQueryData<Msg[]>(key, (old = []) => old.filter((message) => message.id !== deletedId));
+          return;
+        }
         const m = payload.new as Msg;
         const relevant =
           (m.sender_id === otherId && m.recipient_id === userId) || (m.sender_id === userId && m.recipient_id === otherId);
