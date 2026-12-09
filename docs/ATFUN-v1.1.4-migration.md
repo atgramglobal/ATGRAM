@@ -288,3 +288,9 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Story owners can now see submitted question-sticker answers and poll/quiz response totals; viewers see their own saved question answer and cannot submit another answer to the same sticker.
 - [x] The story composer now has separate Add photo and Add video controls and includes the prototype's poll, question and quiz guidance text.
 - [ ] Verify the final formatted main-branch source with production build, route registration, automated tests, formatting and lint. Test story creation, full-screen media toggling, sticker voting/answers and owner response visibility with two accounts in Lovable preview.
+
+### Home feed availability and prototype coverage — December 9, 2026
+- [x] Confirmed Home is the authenticated `/feed` route and includes Stories, feed search, All/Following/Videos/Photos/Text filters, Latest/Popular sorting, post cards, and suggested accounts after every five posts.
+- [x] Fixed Home loading so an older Supabase project without the optional `hidden_posts` table (migration `0025_hidden_posts.sql`) can still open the feed. If the table exists, hidden-post filtering continues to apply; only a missing-table response is treated as an empty hide list.
+- [ ] Verify Home opens in the user's Lovable preview and confirm whether migration `0025_hidden_posts.sql` has been applied. If the feed still reports an error, capture the exact Supabase error to identify any additional missing schema or access-policy issue.
+- [ ] Compare Home on Android against the supplied prototype for remaining visual/content differences. GitHub CI does not validate the live Supabase schema or Android rendering.
