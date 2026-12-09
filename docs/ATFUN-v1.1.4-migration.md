@@ -83,6 +83,15 @@ Move all persistent user-owned data to Supabase with RLS and storage policies. U
 - Existing ATFUN users, posts, profiles, messages, and account access remain intact.
 
 
+
+
+## Reels parity batch — December 9, 2026
+
+- [x] Added native For You, Following, Popular and Latest feed tabs; Following includes the signed-in user's own posts and followed accounts.
+- [x] For You uses a lightweight engagement/recency ranking; Popular sorts by like count; Latest is chronological.
+- [x] Added video tap-to-pause and tap-to-resume controls with a visible play/pause affordance; existing double-tap like and FULL SCREEN/FIT SCREEN controls remain available.
+- [ ] Validate tab privacy/filtering, ranking, snap scrolling, playback and responsive layout in the Lovable preview with multiple accounts. The commits have not yet produced a GitHub Actions run; do not treat this batch as build-verified.
+
 ## Implementation progress — December 8, 2026
 
 - [x] Profile post grid opens an immersive, vertically scrollable post viewer.
