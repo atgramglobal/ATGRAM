@@ -61,9 +61,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     { to: "/calls", label: "Call", icon: <MessageCircle className="h-8 w-8" />, theme: "from-green-900 to-lime-500" },
     { to: "/settings", label: "Settings", icon: <Settings className="h-8 w-8" />, theme: "from-slate-800 to-zinc-500" },
   ] as const;
-  const filteredMenuItems = menuItems.filter((item) =>
-    item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()),
-  );
+  const filteredMenuItems = menuItems
+    .filter((item) => item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   async function signOut() {
     await qc.cancelQueries();
