@@ -135,3 +135,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added owner-controlled insert/delete and authenticated post-visible read policies for attachment metadata; post deletion cascades attachment rows.
 - [x] Feed/Reels PostCard reads attachment metadata, creates signed media URLs, and provides next/previous carousel controls.
 - [ ] Apply migration `0033_post_media.sql` in the project's database migration process; verify RLS, cleanup, carousel and multi-account visibility. Build/lint/preview checks are pending.
+
+## Reposts and multi-photo posts — December 9, 2026
+
+- [x] Added a persistent per-user repost table with a unique user/post key and row-level policies for creating and removing only the signed-in user's repost.
+- [x] Repost actions are available from standard feed cards and immersive Reels; the UI reflects the current user's repost state and supports undo.
+- [x] Multi-photo composer supports up to 10 photos per post (or one video); feed/Reels cards expose previous/next media controls.
+- [ ] Apply migrations `0033_post_media.sql` and `0034_post_reposts.sql` through the connected database migration process and verify owner/viewer/block/private-profile RLS behavior.
+- [ ] Confirm GitHub Actions build, lint and tests, then verify the flows in Lovable preview on Android and desktop. These commits are not yet production-verified.
