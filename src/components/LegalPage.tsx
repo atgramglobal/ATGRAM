@@ -18,7 +18,7 @@ export function LegalPage({
           <img
             src={logo}
             alt="ATFUN"
-            className="h-12 w-auto max-w-[150px] object-contain"
+            className="atfun-logo-badge h-12 w-12 shrink-0 rounded-full object-contain"
             width={150}
             height={84}
           />
