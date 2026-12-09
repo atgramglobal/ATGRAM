@@ -267,3 +267,12 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Added a fixed bottom composer with reply context, 5,000-character counter, and safe-area spacing; comment likes, replies, pinning, soft-delete and restore actions remain available.
 - [x] Applied the same sheet to standard feed posts and immersive Reels through the shared PostCard component.
 - [ ] Verify opening/closing, keyboard behaviour, scrolling, safe-area spacing and comment actions on Android/Lovable preview; database migration/RLS and multi-account checks remain separate.
+
+
+## Shared comments interaction batch — December 9, 2026
+- [x] Edit an authenticated user's own comment from its options menu; update is scoped to the comment ID and author ID.
+- [x] Copy comment text using the device clipboard.
+- [x] Collapse and expand reply threads independently per parent comment.
+- [x] Added quick-insert emoji buttons to the comment/reply composer; retained the 5,000-character limit.
+- [x] Consolidated comment deletion and pin/unpin actions into the comment options menu.
+- [ ] Verify edit/delete permissions, clipboard behaviour, nested replies, keyboard layout and accessibility on Android with multiple accounts.
