@@ -36,7 +36,11 @@ function HiddenPosts() {
         .select("post_id, created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
-      if (hiddenError) throw hiddenError;
+      // The hidden-posts feature was added in migration 0025. Keep the
+      // rest of the app usable on projects that have not applied it yet.
+      const hiddenTableMissing =
+        hiddenError?.code === "42P01" || hiddenError?.code === "PGRST205";
+      if (hiddenError && !hiddenTableMissing) throw hiddenError;
       const ids = (hidden ?? []).map((row) => row.post_id);
       if (!ids.length) return [] as PostRow[];
       const { data, error } = await supabase.from("posts").select(POST_SELECT).in("id", ids);
