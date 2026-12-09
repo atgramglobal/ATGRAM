@@ -639,7 +639,9 @@ export function PostCard({
           meId={meId}
           mediaUrls={mediaItems}
           isReel={immersive}
-          musicLabel={musicCredit ? `${musicCredit.track_title} · ${musicCredit.artist_name}` : undefined}
+          musicLabel={
+            musicCredit ? `${musicCredit.track_title} · ${musicCredit.artist_name}` : undefined
+          }
         />
         {post.user_id !== meId && (
           <ReportDialog
@@ -1112,7 +1114,11 @@ function PostShareDialog({
   }, [open, post.id, mediaUrls]);
 
   const title = `${isReel ? "Reel" : "Post"} by @${post.profiles?.username ?? "member"} — ATFUN`;
-  const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : "", musicLabel ? `🎵 ${musicLabel}` : ""]
+  const caption = [
+    post.caption ?? "",
+    post.location ? `📍 ${post.location}` : "",
+    musicLabel ? `🎵 ${musicLabel}` : "",
+  ]
     .filter(Boolean)
     .join("\n");
   function getShareUrl() {
