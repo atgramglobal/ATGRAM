@@ -42,7 +42,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
+  const menuItems = [
+    { to: "/feed", label: "Home", icon: <Home className="h-8 w-8" />, theme: "from-blue-800 to-sky-500" },
+    { to: "/reels", label: "Reels", icon: <Clapperboard className="h-8 w-8" />, theme: "from-fuchsia-800 to-pink-500" },
+    { to: "/new", label: "Create", icon: <PlusSquare className="h-8 w-8" />, theme: "from-emerald-800 to-green-500" },
+    { to: "/inbox", label: "Messages", icon: <MessageCircle className="h-8 w-8" />, theme: "from-indigo-800 to-violet-500" },
+    { to: "/ai", label: "ATFUN AI", icon: <Bot className="h-8 w-8" />, theme: "from-violet-900 to-purple-500" },
+    { to: "/notifications", label: "Notifications", icon: <NotificationBell userId={userId} />, theme: "from-orange-800 to-amber-500" },
+    { to: "/explore", label: "Explore", icon: <Search className="h-8 w-8" />, theme: "from-cyan-800 to-teal-500" },
+    { to: "/saved", label: "Saved posts", icon: <Bookmark className="h-8 w-8" />, theme: "from-rose-900 to-red-500" },
+    { to: "/hidden", label: "Hidden posts", icon: <EyeOff className="h-8 w-8" />, theme: "from-slate-700 to-slate-500" },
+    { to: "/communities", label: "Communities", icon: <Users className="h-8 w-8" />, theme: "from-teal-900 to-cyan-500" },
+    { to: "/groups", label: "Private Groups", icon: <Users className="h-8 w-8" />, theme: "from-blue-900 to-indigo-500" },
+    { to: "/public-groups", label: "Public Groups", icon: <Users className="h-8 w-8" />, theme: "from-sky-900 to-blue-500" },
+    { to: "/channels", label: "Public Channels", icon: <MessageCircle className="h-8 w-8" />, theme: "from-purple-900 to-fuchsia-500" },
+    { to: "/calls", label: "Call", icon: <MessageCircle className="h-8 w-8" />, theme: "from-green-900 to-lime-500" },
+    { to: "/settings", label: "Settings", icon: <Settings className="h-8 w-8" />, theme: "from-slate-800 to-zinc-500" },
+  ] as const;
+  const filteredMenuItems = menuItems.filter((item) =>
+    item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()),
+  );
 
   async function signOut() {
     await qc.cancelQueries();
@@ -114,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="absolute inset-y-0 left-0 flex h-full w-[min(78vw,300px)] max-w-[300px] flex-col overflow-hidden border-r-[3px] border-[#22c55e] bg-card text-foreground shadow-xl"
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#0ea5e9] px-4 py-3 text-xl font-extrabold text-white">
+              <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#0ea5e9] px-4 py-3 text-[22px] font-extrabold text-white">
                 Menu
                 <button
                   type="button"
@@ -125,102 +146,87 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <X className="h-6 w-6" />
                 </button>
               </div>
-              <nav
-                aria-label="Menu destinations"
-                className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
-              >
-                {(
-                  [
-                    { to: "/feed", label: "Home", icon: <Home className="h-6 w-6" /> },
-                    { to: "/reels", label: "Reels", icon: <Clapperboard className="h-6 w-6" /> },
-                    { to: "/new", label: "Create", icon: <PlusSquare className="h-6 w-6" /> },
-                    {
-                      to: "/inbox",
-                      label: "Messages",
-                      icon: <MessageCircle className="h-6 w-6" />,
-                    },
-                    { to: "/ai", label: "ATFUN AI", icon: <Bot className="h-6 w-6" /> },
-                    {
-                      to: "/notifications",
-                      label: "Notifications",
-                      icon: <NotificationBell userId={userId} />,
-                    },
-                    { to: "/explore", label: "Explore", icon: <Search className="h-6 w-6" /> },
-                    { to: "/saved", label: "Saved posts", icon: <Bookmark className="h-6 w-6" /> },
-                    { to: "/hidden", label: "Hidden posts", icon: <EyeOff className="h-6 w-6" /> },
-                    {
-                      to: "/communities",
-                      label: "Communities",
-                      icon: <Users className="h-6 w-6" />,
-                    },
-                    { to: "/groups", label: "Private Groups", icon: <Users className="h-6 w-6" /> },
-                    {
-                      to: "/public-groups",
-                      label: "Public Groups",
-                      icon: <Users className="h-6 w-6" />,
-                    },
-                    {
-                      to: "/channels",
-                      label: "Public Channels",
-                      icon: <MessageCircle className="h-6 w-6" />,
-                    },
-                    { to: "/calls", label: "Call", icon: <MessageCircle className="h-6 w-6" /> },
-                    { to: "/settings", label: "Settings", icon: <Settings className="h-6 w-6" /> },
-                  ] as const
-                ).map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium hover:bg-accent"
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-                      {item.icon}
-                    </span>
-                    {item.label}
-                  </Link>
-                ))}
-                {me && (
-                  <Link
-                    to="/u/$username"
-                    params={{ username: me.username }}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium hover:bg-accent"
-                  >
-                    <UserAvatar profile={me} size={26} />
-                    Profile
-                  </Link>
-                )}
-                {isStaff && (
-                  <Link
-                    to="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium hover:bg-accent"
-                  >
-                    <ShieldCheck className="h-6 w-6" />
-                    Admin
-                  </Link>
-                )}
-                <div className="my-2 border-t border-border" />
-                <AccountSwitcher meId={userId} username={me?.username} withLabel />
-                <ThemeToggle withLabel />
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent"
-                >
-                  <LogOut className="h-6 w-6" />
-                  Sign out
-                </button>
-                <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
-                  <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>
-                    Guidelines
-                  </Link>
-                  <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>
-                    Privacy
-                  </Link>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
+                <div className="px-3 pb-2 pt-3">
+                  <label htmlFor="atfun-menu-search" className="mb-2 block text-sm font-bold">
+                    Find a feature
+                  </label>
+                  <input
+                    id="atfun-menu-search"
+                    type="search"
+                    value={menuSearch}
+                    onChange={(event) => setMenuSearch(event.target.value)}
+                    placeholder="Search any feature…"
+                    autoComplete="off"
+                    className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                  <p className="mt-1.5 text-xs text-muted-foreground" role="status" aria-live="polite">
+                    {filteredMenuItems.length} menu sections available
+                  </p>
                 </div>
-              </nav>
+                <nav aria-label="Menu destinations" className="grid grid-cols-3 items-stretch gap-2 p-2.5">
+                  {filteredMenuItems.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      className={`flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br ${item.theme} px-1.5 py-2.5 text-center text-white shadow-md transition-transform active:scale-[0.97]`}
+                    >
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] border border-white/25 bg-white/15 text-white shadow-sm">
+                        {item.icon}
+                      </span>
+                      <span className="w-full break-words text-[11px] font-bold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+                        {item.label}
+                      </span>
+                    </Link>
+                  ))}
+                  {me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase()) && (
+                    <Link
+                      to="/u/$username"
+                      params={{ username: me.username }}
+                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-red-900 to-rose-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
+                    >
+                      <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
+                        <UserAvatar profile={me} size={34} />
+                      </span>
+                      <span className="w-full break-words text-[11px] font-bold leading-tight">Profile</span>
+                    </Link>
+                  )}
+                  {isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase()) && (
+                    <Link
+                      to="/admin"
+                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                      className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[14px] border border-white/35 bg-gradient-to-br from-slate-900 to-violet-500 px-1.5 py-2.5 text-center text-white shadow-md active:scale-[0.97]"
+                    >
+                      <span className="grid h-12 w-12 place-items-center rounded-[14px] border border-white/25 bg-white/15">
+                        <ShieldCheck className="h-8 w-8" />
+                      </span>
+                      <span className="w-full break-words text-[11px] font-bold leading-tight">Admin</span>
+                    </Link>
+                  )}
+                </nav>
+                {filteredMenuItems.length === 0 && !(me && "Profile".toLowerCase().includes(menuSearch.trim().toLowerCase())) && !(isStaff && "Admin".toLowerCase().includes(menuSearch.trim().toLowerCase())) && (
+                  <p className="px-4 py-8 text-center text-sm text-muted-foreground">No matching features. Try another search.</p>
+                )}
+                <div className="mx-3 my-2 border-t border-border" />
+                <div className="space-y-1 px-3 pb-4">
+                  <AccountSwitcher meId={userId} username={me?.username} withLabel />
+                  <ThemeToggle withLabel />
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent"
+                  >
+                    <LogOut className="h-6 w-6" />
+                    Sign out
+                  </button>
+                  <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
+                    <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>Guidelines</Link>
+                    <Link to="/privacy" onClick={() => setMobileMenuOpen(false)}>Privacy</Link>
+                  </div>
+                </div>
+              </div>
             </aside>
           </div>
         )}
