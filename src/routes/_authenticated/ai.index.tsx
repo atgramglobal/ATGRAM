@@ -12,5 +12,11 @@ export const Route = createFileRoute("/_authenticated/ai/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <AiChat userId={Route.useRouteContext().userId} threadId={null} />,
+  component: AiIndex,
 });
+
+function AiIndex() {
+  const { userId } = Route.useRouteContext();
+  return <AiChat userId={userId} threadId={null} />;
+}
+
