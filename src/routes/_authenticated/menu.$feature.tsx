@@ -3456,7 +3456,7 @@ function MenuFeature() {
   if (feature === "tv") return <LiveTVCenter />;
   if (feature === "music") return <MusicCenter />;
   if (feature === "news") return <NewsUpdatesCenter />;
-  if (feature === "quaran") return <QuranCenter />;
+  if (feature === "quran") return <QuranCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
