@@ -19,4 +19,3 @@ function AiIndex() {
   const { userId } = Route.useRouteContext();
   return <AiChat userId={userId} threadId={null} />;
 }
-
