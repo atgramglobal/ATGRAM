@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <header
-        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-[calc(64px+env(safe-area-inset-top))] border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
+        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
       >
         <div className="mx-auto grid h-16 w-full max-w-[480px] grid-cols-[34px_minmax(0,1fr)_repeat(6,34px)] items-center gap-[3px] px-2 max-[360px]:gap-px max-[360px]:px-[5px]">
           <button
