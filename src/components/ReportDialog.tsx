@@ -35,22 +35,18 @@ export function ReportDialog({
     const reason = details.trim() || REPORT_CATEGORIES.find((c) => c[0] === category)![1];
     const { error } =
       target.kind === "post"
-        ? await supabase
-            .from("reports")
-            .insert({
-              post_id: target.postId,
-              reporter_id: meId,
-              category,
-              reason: reason.slice(0, 500),
-            })
-        : await supabase
-            .from("account_reports")
-            .insert({
-              reported_id: target.userId,
-              reporter_id: meId,
-              category,
-              reason: reason.slice(0, 500),
-            });
+        ? await supabase.from("reports").insert({
+            post_id: target.postId,
+            reporter_id: meId,
+            category,
+            reason: reason.slice(0, 500),
+          })
+        : await supabase.from("account_reports").insert({
+            reported_id: target.userId,
+            reporter_id: meId,
+            category,
+            reason: reason.slice(0, 500),
+          });
     setBusy(false);
     if (error && error.code !== "23505") {
       toast.error(error.message);

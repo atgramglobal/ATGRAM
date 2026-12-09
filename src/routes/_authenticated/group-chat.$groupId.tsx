@@ -423,17 +423,15 @@ function GroupChat() {
           .from("media")
           .upload(uploadedPath, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
-        const { error: attachmentError } = await db
-          .from("group_message_attachments")
-          .insert({
-            conversation_id: groupId,
-            message_id: data.id,
-            sender_id: userId,
-            storage_path: uploadedPath,
-            file_name: file.name.slice(0, 180),
-            mime_type: file.type.split(";")[0],
-            file_size: file.size,
-          });
+        const { error: attachmentError } = await db.from("group_message_attachments").insert({
+          conversation_id: groupId,
+          message_id: data.id,
+          sender_id: userId,
+          storage_path: uploadedPath,
+          file_name: file.name.slice(0, 180),
+          mime_type: file.type.split(";")[0],
+          file_size: file.size,
+        });
         if (attachmentError) throw attachmentError;
       }
       setBody("");

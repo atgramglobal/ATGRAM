@@ -63,14 +63,12 @@ function PublicGroups() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase
-      .from("communities")
-      .insert({
-        owner_id: userId,
-        name: cleanName,
-        description: description.trim(),
-        visibility: "public",
-      });
+    const { error } = await supabase.from("communities").insert({
+      owner_id: userId,
+      name: cleanName,
+      description: description.trim(),
+      visibility: "public",
+    });
     setBusy(false);
     if (error) {
       toast.error(error.message);

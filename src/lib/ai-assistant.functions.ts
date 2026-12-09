@@ -47,14 +47,12 @@ export const sendAiMessage = createServerFn({ method: "POST" })
       if (error) return fail("Couldn't start a new chat.", null);
       conversationId = conv.id;
     }
-    const { error: insErr } = await supabase
-      .from("ai_messages")
-      .insert({
-        conversation_id: conversationId,
-        user_id: userId,
-        role: "user",
-        content: data.text,
-      });
+    const { error: insErr } = await supabase.from("ai_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "user",
+      content: data.text,
+    });
     if (insErr) return fail("Couldn't save your message.", conversationId);
 
     const { data: rows, error: histErr } = await supabase
@@ -72,14 +70,12 @@ export const sendAiMessage = createServerFn({ method: "POST" })
     const result = await askAssistant(getRequest(), history);
     if (!result.text) return fail(result.error ?? "ATFUN AI couldn't answer.", conversationId);
 
-    const { error: saveErr } = await supabase
-      .from("ai_messages")
-      .insert({
-        conversation_id: conversationId,
-        user_id: userId,
-        role: "assistant",
-        content: result.text,
-      });
+    const { error: saveErr } = await supabase.from("ai_messages").insert({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: "assistant",
+      content: result.text,
+    });
     if (saveErr) console.error("ai reply save failed", saveErr.message);
     await supabase
       .from("ai_conversations")

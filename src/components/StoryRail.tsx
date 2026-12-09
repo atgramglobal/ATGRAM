@@ -292,16 +292,14 @@ function StoryViewer({
       }
     }
     setStickerBusy(true);
-    const { error } = await supabase
-      .from("story_stickers")
-      .insert({
-        story_id: story.id,
-        owner_id: viewerId,
-        kind,
-        prompt,
-        options,
-        correct_option: correctOption,
-      });
+    const { error } = await supabase.from("story_stickers").insert({
+      story_id: story.id,
+      owner_id: viewerId,
+      kind,
+      prompt,
+      options,
+      correct_option: correctOption,
+    });
     setStickerBusy(false);
     if (error) {
       toast.error(error.message);
@@ -355,14 +353,12 @@ function StoryViewer({
         .from("media")
         .copy(story.media_path, destination);
       if (copyError) throw copyError;
-      const { error } = await supabase
-        .from("story_highlights")
-        .insert({
-          user_id: viewerId,
-          title,
-          media_path: destination,
-          media_type: story.media_type,
-        });
+      const { error } = await supabase.from("story_highlights").insert({
+        user_id: viewerId,
+        title,
+        media_path: destination,
+        media_type: story.media_type,
+      });
       if (error) {
         await supabase.storage.from("media").remove([destination]);
         throw error;
@@ -824,14 +820,12 @@ export function StoryRail({ userId }: { userId: string }) {
         .from("media")
         .upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
-      const { error } = await supabase
-        .from("stories")
-        .insert({
-          user_id: userId,
-          media_path: path,
-          media_type: file.type.startsWith("video/") ? "video" : "image",
-          caption: caption.trim() || null,
-        });
+      const { error } = await supabase.from("stories").insert({
+        user_id: userId,
+        media_path: path,
+        media_type: file.type.startsWith("video/") ? "video" : "image",
+        caption: caption.trim() || null,
+      });
       if (error) throw error;
       setCaption("");
       await qc.invalidateQueries({ queryKey: ["stories", userId] });

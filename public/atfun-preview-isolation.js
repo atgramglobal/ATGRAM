@@ -74,12 +74,14 @@
     const nativeLocalStorage = window.localStorage;
     const isolatedLocalStorage = makeStorageView(nativeLocalStorage, `${prefix}local:`);
     replaceWindowProperty("localStorage", isolatedLocalStorage);
-    if (window.localStorage !== isolatedLocalStorage) throw new Error("localStorage isolation failed");
+    if (window.localStorage !== isolatedLocalStorage)
+      throw new Error("localStorage isolation failed");
 
     const nativeSessionStorage = window.sessionStorage;
     const isolatedSessionStorage = makeStorageView(nativeSessionStorage, `${prefix}session:`);
     replaceWindowProperty("sessionStorage", isolatedSessionStorage);
-    if (window.sessionStorage !== isolatedSessionStorage) throw new Error("sessionStorage isolation failed");
+    if (window.sessionStorage !== isolatedSessionStorage)
+      throw new Error("sessionStorage isolation failed");
 
     const nativeIndexedDB = window.indexedDB;
     if (nativeIndexedDB) {
@@ -140,7 +142,10 @@
         configurable: true,
         value() {
           return Promise.reject(
-            new DOMException("Service workers are disabled in this standalone preview.", "SecurityError"),
+            new DOMException(
+              "Service workers are disabled in this standalone preview.",
+              "SecurityError",
+            ),
           );
         },
       });

@@ -24,9 +24,11 @@
           };
         }
         if (property === "getItem") return (key) => storage.getItem(scope + String(key));
-        if (property === "setItem") return (key, value) => storage.setItem(scope + String(key), String(value));
+        if (property === "setItem")
+          return (key, value) => storage.setItem(scope + String(key), String(value));
         if (property === "removeItem") return (key) => storage.removeItem(scope + String(key));
-        if (property === "clear") return () => scopedKeys().forEach((key) => storage.removeItem(scope + key));
+        if (property === "clear")
+          return () => scopedKeys().forEach((key) => storage.removeItem(scope + key));
         if (property === Symbol.toStringTag) return "Storage";
         if (typeof property === "string") return storage.getItem(scope + property) ?? undefined;
         return undefined;
@@ -65,12 +67,14 @@
     const nativeLocalStorage = window.localStorage;
     const isolatedLocalStorage = makeStorageView(nativeLocalStorage, `${prefix}local:`);
     replaceWindowProperty("localStorage", isolatedLocalStorage);
-    if (window.localStorage !== isolatedLocalStorage) throw new Error("localStorage isolation failed");
+    if (window.localStorage !== isolatedLocalStorage)
+      throw new Error("localStorage isolation failed");
 
     const nativeSessionStorage = window.sessionStorage;
     const isolatedSessionStorage = makeStorageView(nativeSessionStorage, `${prefix}session:`);
     replaceWindowProperty("sessionStorage", isolatedSessionStorage);
-    if (window.sessionStorage !== isolatedSessionStorage) throw new Error("sessionStorage isolation failed");
+    if (window.sessionStorage !== isolatedSessionStorage)
+      throw new Error("sessionStorage isolation failed");
 
     const nativeIndexedDB = window.indexedDB;
     if (nativeIndexedDB) {
@@ -128,7 +132,10 @@
         configurable: true,
         value() {
           return Promise.reject(
-            new DOMException("Service workers are disabled in this standalone preview.", "SecurityError"),
+            new DOMException(
+              "Service workers are disabled in this standalone preview.",
+              "SecurityError",
+            ),
           );
         },
       });

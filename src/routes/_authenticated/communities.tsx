@@ -102,14 +102,12 @@ function Communities() {
       }
       toast.success(current.status === "pending" ? "Request cancelled" : "You left the community");
     } else {
-      const { error } = await supabase
-        .from("community_members")
-        .insert({
-          community_id: group.id,
-          user_id: userId,
-          role: "member",
-          status: group.visibility === "public" ? "active" : "pending",
-        });
+      const { error } = await supabase.from("community_members").insert({
+        community_id: group.id,
+        user_id: userId,
+        role: "member",
+        status: group.visibility === "public" ? "active" : "pending",
+      });
       if (error) {
         toast.error(error.message);
         return;

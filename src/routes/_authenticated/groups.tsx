@@ -127,15 +127,13 @@ function Groups() {
         .single();
       if (error) throw error;
       const memberIds = [...new Set([userId, ...found.map((p: { id: string }) => p.id)])];
-      const { error: memberError } = await db
-        .from("group_members")
-        .insert(
-          memberIds.map((id) => ({
-            conversation_id: group.id,
-            user_id: id,
-            role: id === userId ? "owner" : "member",
-          })),
-        );
+      const { error: memberError } = await db.from("group_members").insert(
+        memberIds.map((id) => ({
+          conversation_id: group.id,
+          user_id: id,
+          role: id === userId ? "owner" : "member",
+        })),
+      );
       if (memberError) {
         await db.from("group_conversations").delete().eq("id", group.id);
         throw memberError;
