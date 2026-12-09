@@ -1067,7 +1067,7 @@ function ProfilePage() {
   });
   const { data: featuredPostIds = [], refetch: refetchFeatured } = useQuery({
     queryKey: ["profile-featured-posts", data?.profile.id],
-    enabled: !!data?.profile.id && !locked && !isBlocked,
+    enabled: !!data?.profile.id,
     queryFn: async () => {
       const { data: rows, error } = await supabase.from("profile_featured_posts").select("post_id, position").eq("user_id", data!.profile.id).order("position", { ascending: true });
       if (error) throw error;
