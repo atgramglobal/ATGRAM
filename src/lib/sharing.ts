@@ -1,19 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-export async function publishShare(input: {
+export async function createPublicShareLink(input: {
   ownerId: string;
   kind: "post" | "profile";
   targetId: string;
   title: string;
   description: string;
 }) {
-  if (
-    !confirm(
-      "Publish this title and description in a public link preview? Your private photo files will not be included.",
-    )
-  )
-    return;
   const { data, error } = await supabase
     .from("public_shares")
     .upsert(
@@ -29,7 +23,23 @@ export async function publishShare(input: {
     .select("id")
     .single();
   if (error) throw error;
-  const url = `${window.location.origin}/share/${data.id}`;
+  return `${window.location.origin}/share/${data.id}`;
+}
+
+export async function publishShare(input: {
+  ownerId: string;
+  kind: "post" | "profile";
+  targetId: string;
+  title: string;
+  description: string;
+}) {
+  if (
+    !confirm(
+      "Publish this title and description in a public link preview? Your private photo files will not be included.",
+    )
+  )
+    return;
+  const url = await createPublicShareLink(input);
   if (navigator.share) {
     try {
       await navigator.share({ title: input.title, url });
