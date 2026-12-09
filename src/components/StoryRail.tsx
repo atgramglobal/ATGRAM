@@ -785,6 +785,7 @@ function StoryViewer({
 export function StoryRail({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
@@ -1000,9 +1001,21 @@ export function StoryRail({ userId }: { userId: string }) {
         <input
           ref={input}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+          accept="image/*"
           className="hidden"
-          aria-label="Choose story media"
+          aria-label="Choose story photo"
+          disabled={uploading}
+          onChange={(e) => {
+            setSelectedFile(e.target.files?.[0] ?? null);
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={videoInput}
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime"
+          className="hidden"
+          aria-label="Choose story video"
           disabled={uploading}
           onChange={(e) => {
             setSelectedFile(e.target.files?.[0] ?? null);
@@ -1076,14 +1089,29 @@ export function StoryRail({ userId }: { userId: string }) {
                   className="max-h-64 w-full rounded-xl object-contain"
                 />
               ))}
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={() => input.current?.click()}
-            >
-              {selectedFile ? "Change photo or video" : "Add photo or video"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                onClick={() => input.current?.click()}
+              >
+                Add photo
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-full"
+                onClick={() => videoInput.current?.click()}
+              >
+                Add video
+              </Button>
+              {selectedFile && (
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                  {selectedFile.name}
+                </span>
+              )}
+            </div>
             <label className="block space-y-1 text-sm font-semibold">
               Story caption (optional)
               <textarea
@@ -1095,8 +1123,11 @@ export function StoryRail({ userId }: { userId: string }) {
                 className="w-full rounded-xl border border-input bg-background px-3 py-2 font-normal"
               />
             </label>
-            <section className="space-y-2 rounded-xl border border-border p-3">
+            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
               <b>📊 Add a poll (optional)</b>
+              <p className="text-xs text-muted-foreground">
+                Ask a question and let viewers choose one answer.
+              </p>
               <input
                 value={pollQuestion}
                 onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))}
@@ -1121,8 +1152,11 @@ export function StoryRail({ userId }: { userId: string }) {
                 />
               </div>
             </section>
-            <section className="space-y-2 rounded-xl border border-border p-3">
+            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
               <b>💬 Add a question sticker (optional)</b>
+              <p className="text-xs text-muted-foreground">
+                Invite viewers to send a written response to your story.
+              </p>
               <input
                 value={questionPrompt}
                 onChange={(event) => setQuestionPrompt(event.target.value.slice(0, 120))}
@@ -1131,8 +1165,11 @@ export function StoryRail({ userId }: { userId: string }) {
                 className="w-full rounded-lg border border-input bg-background px-3 py-2"
               />
             </section>
-            <section className="space-y-2 rounded-xl border border-border p-3">
+            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
               <b>🧠 Add a quiz (optional)</b>
+              <p className="text-xs text-muted-foreground">
+                Challenge viewers with one question, three choices and one correct answer.
+              </p>
               <input
                 value={quizQuestion}
                 onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))}
