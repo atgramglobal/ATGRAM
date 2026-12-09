@@ -206,9 +206,22 @@ function NewPost() {
             uploaded.map((media_path, position) => ({ post_id: created.id, media_path, position })),
           );
         if (mediaError) {
-          await supabase.from("posts").delete().eq("id", created.id);
-          await supabase.storage.from("media").remove(uploaded);
-          throw mediaError;
+          const mediaTableMissing =
+            mediaError.code === "42P01" ||
+            mediaError.code === "PGRST200" ||
+            mediaError.code === "PGRST205";
+          if (mediaTableMissing) {
+            // Keep the successfully-created post and its primary media usable
+            // until migration 0033 is applied; clean up extra uploaded files.
+            await supabase.storage.from("media").remove(uploaded.slice(1));
+            toast.warning(
+              "Your post was published with its first photo. Apply migration 0033 to enable multi-photo posts.",
+            );
+          } else {
+            await supabase.from("posts").delete().eq("id", created.id);
+            await supabase.storage.from("media").remove(uploaded);
+            throw mediaError;
+          }
         }
       }
       await qc.invalidateQueries({ queryKey: ["posts"] });
