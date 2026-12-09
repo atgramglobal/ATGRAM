@@ -10,6 +10,7 @@ import {
   Bookmark,
   Users,
   ShieldCheck,
+  LockKeyhole,
   Bot,
   Clapperboard,
   Menu,
@@ -55,50 +56,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <header
-        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-0 z-[1000] grid h-16 grid-cols-[40px_minmax(0,1fr)_38px_38px_38px] grid-rows-[64px] items-center gap-[5px] overflow-visible border-b-[3px] border-[#0b315c] bg-[#071b36] px-[9px] text-white max-[360px]:grid-cols-[36px_minmax(0,1fr)_34px_34px_34px] max-[360px]:gap-[3px] max-[360px]:px-[6px]`}
+        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-0 z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
       >
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-[#22c55e] hover:bg-white/10 max-[360px]:h-9 max-[360px]:w-9"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-        <Link to="/feed" className="flex h-11 min-w-0 items-center gap-2 overflow-hidden">
-          <img
-            src={logo}
-            alt="ATFUN"
-            className="h-9 w-9 shrink-0 rounded-full object-contain"
-            width={36}
-            height={36}
-          />
-          <span className="truncate text-[19px] font-black tracking-[0.7px] text-white">ATFUN</span>
-        </Link>
-        <Link
-          to="/explore"
-          className="flex h-[38px] w-[38px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-          aria-label="Search"
-        >
-          <Search className="h-6 w-6" />
-        </Link>
-        <Link
-          to="/settings"
-          className="flex h-[38px] w-[38px] items-center justify-center rounded-lg text-white hover:bg-white/10"
-          aria-label="Settings"
-        >
-          <Settings className="h-6 w-6" />
-        </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={signOut}
-          className="h-[38px] w-[38px] text-white hover:bg-white/10"
-          aria-label="Sign out"
-        >
-          <LogOut className="h-6 w-6" />
-        </Button>
+        <div className="mx-auto grid h-16 w-full max-w-[480px] grid-cols-[34px_minmax(0,1fr)_repeat(6,34px)] items-center gap-[3px] px-2 max-[360px]:gap-px max-[360px]:px-[5px]">
+          <button type="button" onClick={() => setMobileMenuOpen((open) => !open)} className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#22c55e] hover:bg-white/10" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen}>
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+          <Link to="/feed" className="flex h-11 min-w-0 items-center gap-1 overflow-hidden">
+            <img src={logo} alt="ATFUN" className="h-[34px] w-[34px] shrink-0 rounded-full object-contain" width={34} height={34} />
+            <span className="truncate text-[19px] font-black tracking-[0.7px] text-white max-[360px]:text-base">ATFUN</span>
+          </Link>
+          <Link to="/explore" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Explore" title="Explore"><Search className="h-[22px] w-[22px]" /></Link>
+          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Safety Center — settings" title="Safety Center"><ShieldCheck className="h-[22px] w-[22px]" /></Link>
+          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Security and privacy checkup — settings" title="Security and privacy checkup"><LockKeyhole className="h-[21px] w-[21px]" /></Link>
+          <Link to="/settings" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Settings" title="Settings"><Settings className="h-[22px] w-[22px]" /></Link>
+          <Link to="/explore" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label="Friends" title="Friends"><Users className="h-[22px] w-[22px]" /></Link>
+          <AccountSwitcher meId={userId} username={me?.username} className="flex h-[34px] w-[34px] items-center justify-center rounded-lg text-white hover:bg-white/10" />
+        </div>
         {mobileMenuOpen && (
           <div
             className="fixed inset-0 z-[1100] bg-black/55"
@@ -200,6 +174,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <div className="my-2 border-t border-border" />
                 <AccountSwitcher meId={userId} username={me?.username} withLabel />
                 <ThemeToggle withLabel />
+                <button type="button" onClick={() => void signOut()} className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-medium text-destructive hover:bg-accent">
+                  <LogOut className="h-6 w-6" />
+                  Sign out
+                </button>
                 <div className="flex gap-4 px-3 py-3 text-sm text-muted-foreground">
                   <Link to="/guidelines" onClick={() => setMobileMenuOpen(false)}>
                     Guidelines
@@ -215,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main
-        className={`${isReels ? "h-[100dvh] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-134px)] pb-[calc(70px+env(safe-area-inset-bottom)+18px)] pt-[64px]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 md:pb-[calc(70px+env(safe-area-inset-bottom)+18px)] md:pt-[64px]`}
+        className={`${isReels ? "h-[100dvh] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-140px)] pb-[calc(76px+env(safe-area-inset-bottom)+18px)] pt-[64px]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 md:pb-[calc(76px+env(safe-area-inset-bottom)+18px)] md:pt-[64px]`}
       >
         {restriction && (
           <div
@@ -238,8 +216,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!isReels && (
         <nav
           aria-label="Main navigation"
-          className="bottom-navigation fixed inset-x-0 bottom-0 z-30 grid min-h-[70px] grid-cols-7 items-stretch border-t-[3px] border-[#0b315c] bg-[#071b36] pb-[env(safe-area-inset-bottom)]"
+          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-[#0b315c] bg-[#071b36]"
         >
+          <div className="mx-auto grid min-h-[76px] w-full max-w-[480px] grid-cols-7 items-stretch">
           <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
             <Home className="h-[27px] w-[27px]" />
             <span>Home</span>
@@ -281,6 +260,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>Profile</span>
             </Link>
           )}
+          </div>
         </nav>
       )}
     </div>
