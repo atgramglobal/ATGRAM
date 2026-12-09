@@ -222,6 +222,19 @@
 }
 
 
+/* Shared ATFUN logo treatment: red circular field with a yellow border. */
+.atfun-logo-badge {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  border: 4px solid #ffd400;
+  border-radius: 50%;
+  background: #e50914;
+  padding: 5px;
+  object-fit: contain;
+}
+
 /* ATFUN branded startup screen */
 .atfun-startup-splash {
   position: fixed;
@@ -249,8 +262,10 @@
   position: relative;
   z-index: 3;
   display: block;
-  width: min(78vw, 420px);
-  max-height: 42vh;
+  width: min(78vw, 340px);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
   opacity: 1;
   filter: none;
