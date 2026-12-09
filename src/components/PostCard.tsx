@@ -21,7 +21,7 @@ import {
   Play,
   Pause,
 } from "lucide-react";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
@@ -116,7 +116,7 @@ export function PostCard({
       return (data ?? []).map((item) => item.signedUrl).filter((url): url is string => !!url);
     },
   });
-  const mediaItems = galleryUrls.length ? galleryUrls : img ? [img] : [];
+  const mediaItems = useMemo(() => (galleryUrls.length ? galleryUrls : img ? [img] : []), [galleryUrls, img]);
   const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
   const mediaTouchStart = useRef<{ x: number; y: number } | null>(null);
   function handleMediaTouchStart(event: TouchEvent<HTMLElement>) {
@@ -134,6 +134,7 @@ export function PostCard({
     setMediaIndex((index) => (index + (dx < 0 ? 1 : -1) + mediaItems.length) % mediaItems.length);
   }
   const [showComments, setShowComments] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption ?? "");
@@ -307,33 +308,8 @@ export function PostCard({
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
 
-  const shareLink = window.location.origin;
-
-  async function onShare() {
-    if (post.post_type === "text") {
-      try {
-        if (navigator.share) await navigator.share({ title: "ATFUN", text: post.caption ?? "" });
-        else {
-          await navigator.clipboard.writeText(post.caption ?? "");
-          toast.success("Post text copied");
-        }
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === "AbortError"))
-          toast.error("Could not share this post.");
-      }
-      return;
-    }
-    if (!img) {
-      toast.error("Media is still loading — try again in a moment.");
-      return;
-    }
-    await shareMedia({
-      mediaUrl: img,
-      filename: `atfun-${post.id.slice(0, 8)}`,
-      title: `Post by @${post.profiles?.username ?? "member"} — ATFUN`,
-      text: post.caption ?? undefined,
-      link: shareLink,
-    });
+  function onShare() {
+    setShareOpen(true);
   }
 
   async function hidePost() {
@@ -647,6 +623,13 @@ export function PostCard({
             />
           </DialogContent>
         </Dialog>
+        <PostShareDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          post={post}
+          meId={meId}
+          mediaUrls={mediaItems}
+        />
         {post.user_id !== meId && (
           <ReportDialog
             open={reporting}
@@ -932,6 +915,13 @@ export function PostCard({
             />
           </DialogContent>
         </Dialog>
+        <PostShareDialog
+          open={shareOpen}
+          onOpenChange={setShareOpen}
+          post={post}
+          meId={meId}
+          mediaUrls={mediaItems}
+        />
       </div>
       <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
         {post.profiles && (
