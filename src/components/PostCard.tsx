@@ -1082,6 +1082,8 @@ function Comments({
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
+  const [collapsedReplies, setCollapsedReplies] = useState<string[]>([]);
   const isOwner = meId === postOwnerId;
 
   const { data, isLoading, isError } = useQuery({
@@ -1115,6 +1117,25 @@ function Comments({
     onSuccess: () => {
       setBody("");
       setReplyTo(null);
+      refresh();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const editComment = useMutation({
+    mutationFn: async () => {
+      if (!editingComment || !body.trim()) return;
+      const { error } = await supabase
+        .from("comments")
+        .update({ body: body.trim() })
+        .eq("id", editingComment.id)
+        .eq("user_id", meId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setBody("");
+      setEditingComment(null);
+      toast.success("Comment updated");
       refresh();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -1225,6 +1246,20 @@ function Comments({
             comment.body
           )}
         </p>
+        {!comment.deleted_at && (
+          <div className="mt-1 flex items-center justify-end pl-[46px]">
+            <details className="relative">
+              <summary className="cursor-pointer list-none rounded-lg px-2 py-1 text-lg font-black leading-none text-emerald-100 hover:bg-emerald-800/70" aria-label="Comment options">•••</summary>
+              <div className="absolute right-0 top-8 z-20 grid min-w-32 gap-1 rounded-xl border border-emerald-300/50 bg-[#06412f] p-1.5 shadow-xl">
+                <button type="button" onClick={() => { void navigator.clipboard.writeText(comment.body).then(() => toast.success("Comment copied")).catch(() => toast.error("Could not copy comment")); }} className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800">Copy</button>
+                {comment.user_id === meId && <button type="button" onClick={() => { setEditingComment(comment); setReplyTo(null); setBody(comment.body); }} className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800">Edit</button>}
+                {canDelete && <button type="button" onClick={() => softDelete.mutate(comment.id)} className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-200 hover:bg-emerald-800">Delete</button>}
+                {isOwner && depth === 0 && <button type="button" onClick={() => pin.mutate(isPinned ? null : comment.id)} className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800">{isPinned ? "Unpin" : "Pin"}</button>}
+              </div>
+            </details>
+          </div>
+        )}
+
         <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-emerald-200/80">
           {!comment.deleted_at && (
             <>
@@ -1245,15 +1280,7 @@ function Comments({
               >
                 Reply
               </button>
-              {isOwner && (
-                <button
-                  type="button"
-                  onClick={() => pin.mutate(isPinned ? null : comment.id)}
-                  className="hover:text-white"
-                >
-                  {isPinned ? "Unpin" : "Pin"}
-                </button>
-              )}
+
             </>
           )}
           {comment.deleted_at && canDelete && (
@@ -1275,9 +1302,21 @@ function Comments({
             </button>
           )}
         </div>
-        {repliesOf(comment.id).map((reply) => (
-          <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
-        ))}
+        {repliesOf(comment.id).length > 0 && (
+          <>
+            <button
+              type="button"
+              aria-expanded={!collapsedReplies.includes(comment.id)}
+              onClick={() => setCollapsedReplies((current) => current.includes(comment.id) ? current.filter((id) => id !== comment.id) : [...current, comment.id])}
+              className="ml-[46px] mt-2 rounded-full border border-emerald-300/40 px-3 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-800/60"
+            >
+              {collapsedReplies.includes(comment.id) ? "Show" : "Hide"} {repliesOf(comment.id).length} {repliesOf(comment.id).length === 1 ? "reply" : "replies"}
+            </button>
+            {!collapsedReplies.includes(comment.id) && repliesOf(comment.id).map((reply) => (
+              <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
+            ))}
+          </>
+        )}
       </article>
     );
   }
@@ -1323,34 +1362,35 @@ function Comments({
         ))}
       </div>
       <footer className="shrink-0 border-t border-emerald-100/20 bg-[#064e3b] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
-        {replyTo && (
+        {(replyTo || editingComment) && (
           <div className="mb-2 flex items-center justify-between rounded-xl bg-[#145c43] px-3 py-2 text-xs text-emerald-50">
-            <span>
-              Replying to <b>@{replyTo.profiles?.username ?? "member"}</b>
-            </span>
-            <button
-              type="button"
-              onClick={() => setReplyTo(null)}
-              className="font-bold text-emerald-200"
-            >
-              Cancel
-            </button>
+            <span>{editingComment ? "Editing your comment" : <>Replying to <b>@{replyTo?.profiles?.username ?? "member"}</b></>}</span>
+            <button type="button" onClick={() => { setReplyTo(null); setEditingComment(null); setBody(""); }} className="font-bold text-emerald-200">Cancel</button>
+          </div>
+        )}
+        {!editingComment && (
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {["❤️", "😂", "👏", "🔥", "😍", "🙏"].map((emoji) => (
+              <button key={emoji} type="button" onClick={() => setBody((current) => (current + emoji).slice(0, 5000))} aria-label={`Insert ${emoji}`} className="grid h-8 w-8 place-items-center rounded-full border border-emerald-300/40 bg-[#145c43] text-base hover:bg-emerald-700">{emoji}</button>
+            ))}
           </div>
         )}
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (body.trim() && !add.isPending) add.mutate();
+            if (!body.trim()) return;
+            if (editingComment) { if (!editComment.isPending) editComment.mutate(); }
+            else if (!add.isPending) add.mutate();
           }}
           className="flex items-end gap-2"
         >
           <textarea
             value={body}
             onChange={(event) => setBody(event.target.value.slice(0, 5000))}
-            placeholder={replyTo ? "Write a reply…" : "Write a comment…"}
+            placeholder={editingComment ? "Edit your comment…" : replyTo ? "Write a reply…" : "Write a comment…"}
             maxLength={5000}
             rows={2}
-            aria-label={replyTo ? "Write a reply" : "Write a comment"}
+            aria-label={editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"}
             className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-emerald-300/60 bg-[#0b5a43] px-3 py-2.5 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:border-emerald-200"
           />
           <button
@@ -1358,7 +1398,7 @@ function Comments({
             disabled={!body.trim() || add.isPending}
             className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-[#145c43] px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
           >
-            {add.isPending ? "Sending…" : "Send"}
+            {editingComment ? (editComment.isPending ? "Saving…" : "Save") : add.isPending ? "Sending…" : "Send"}
           </button>
         </form>
         <p className="mt-1 text-right text-[10px] text-emerald-100/65">{body.length}/5000</p>
