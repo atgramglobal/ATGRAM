@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, FileText, X } from "lucide-react";
+import { Send, Paperclip, FileText, X, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,11 @@ function Chat() {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordingStream = useRef<MediaStream | null>(null);
+  const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const db = supabase as any;
   const [sending, setSending] = useState(false);
@@ -63,6 +68,12 @@ function Chat() {
       return (data ?? []) as Msg[];
     },
   });
+
+  useEffect(() => () => {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recorder.current?.stream.getTracks().forEach((track) => track.stop());
+    recordingStream.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   useEffect(() => {
     const channel = supabase
@@ -128,6 +139,59 @@ function Chat() {
     } finally { setSending(false); }
   }
 
+  async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Voice recording is not supported by this browser.");
+      return;
+    }
+    if (sending || selectedFile) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStream.current = stream;
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+      const activeRecorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const chunks: BlobPart[] = [];
+      activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      activeRecorder.onerror = () => {
+        if (recordingTimer.current) clearInterval(recordingTimer.current);
+        recordingTimer.current = null;
+        toast.error("Voice recording failed.");
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStream.current = null;
+        recorder.current = null;
+        setRecording(false);
+      };
+      activeRecorder.onstop = () => {
+        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0];
+        const blob = new Blob(chunks, { type: mime });
+        if (blob.size > 20 * 1024 * 1024) {
+          toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");
+        } else if (blob.size) {
+          const extension = mime === "audio/mp4" ? "m4a" : "webm";
+          setSelectedFile(new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }));
+          toast.success("Voice note ready to send.");
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStream.current = null;
+        recorder.current = null;
+      };
+      recorder.current = activeRecorder;
+      activeRecorder.start(250);
+      setRecordingSeconds(0);
+      setRecording(true);
+      recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
+    } catch (error) {
+      toast.error(error instanceof Error && error.name === "NotAllowedError" ? "Allow microphone access to record a voice note." : "Could not start voice recording.");
+    }
+  }
+
+  function stopVoiceRecording() {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recordingTimer.current = null;
+    setRecording(false);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  }
+
   if (other.isError || msgs.isError) return <div role="alert" className="space-y-3 py-10 text-center"><p>This conversation couldn’t load.</p><Button variant="outline" onClick={() => { void other.refetch(); void msgs.refetch(); }}>Try again</Button></div>;
 
   return (
@@ -162,12 +226,14 @@ function Chat() {
         ))}
         <div ref={bottom} />
       </div>
+      {recording && <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished</p>}
       {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
       <form onSubmit={send} className="flex gap-2">
         <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
-        <button type="button" aria-label="Attach a file" disabled={sending || otherId === userId} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"><Paperclip className="h-4 w-4"/></button>
-        <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
-        <button disabled={(!body.trim() && !selectedFile) || sending || otherId === userId} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send"><Send className="h-5 w-5"/></button>
+        <button type="button" aria-label="Attach a file" disabled={sending || recording || otherId === userId} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"><Paperclip className="h-4 w-4"/></button>
+        <button type="button" aria-label={recording ? "Stop voice recording" : "Record a voice note"} disabled={sending || otherId === userId || (!!selectedFile && !recording)} onClick={() => recording ? stopVoiceRecording() : void startVoiceRecording()} className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:opacity-50", recording ? "bg-red-600 text-white" : "bg-card")}>{recording ? <Square className="h-4 w-4"/> : <Mic className="h-4 w-4"/>}</button>
+        <input value={body} onChange={(e) => setBody(e.target.value)} disabled={recording} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
+        <button disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send"><Send className="h-5 w-5"/></button>
       </form>
     </div>
   );
