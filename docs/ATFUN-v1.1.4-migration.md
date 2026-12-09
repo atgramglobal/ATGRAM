@@ -224,3 +224,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [ ] Apply migration `0041_channel_profiles_realtime.sql` after `0040_channel_media_broadcasts.sql`; confirm the four channel tables are included in the Supabase Realtime publication.
 - [ ] Verify photo upload/replacement and realtime changes across owner, follower and unrelated signed-in accounts, then test Android and desktop preview.
 - [x] Prettier/ESLint formatter completed for the channel profile and realtime source changes; final CI verification is running on the formatted main branch.
+
+### Channel owner management — December 9, 2026
+- [x] Channel owners can edit the channel name, unique handle and description without changing the existing channel profile layout.
+- [x] Added a confirmed permanent-delete action restricted by the channel owner check and existing database row-level security.
+- [x] Channel deletion relies on the channel foreign-key cascade to remove follower records, broadcasts and their comments; the route collects channel-owned broadcast media and avatar paths before deleting the channel, then removes those stored objects after the database delete succeeds.
+- [ ] Verify editing, duplicate-handle errors, cancellation and deletion with owner/follower accounts; confirm storage cleanup and database cascade behavior in Supabase after migrations 0039–0041 are applied.
+- [ ] Run GitHub Actions verification and test the owner controls in Lovable preview on Android and desktop.
