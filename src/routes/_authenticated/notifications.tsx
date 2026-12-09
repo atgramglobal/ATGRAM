@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bell, Check, CheckCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
@@ -45,16 +45,29 @@ type NotificationFilter = "all" | "unread" | "mentions" | "follows";
 function Notifications() {
   const { userId } = Route.useRouteContext();
   const [filter, setFilter] = useState<NotificationFilter>("all");
+  const [preferences, setPreferences] = useState<Record<string, boolean>>({ likes: true, comments: true, replies: true, followers: true, stories: true });
+  useEffect(() => {
+    try { const saved = localStorage.getItem("atfun_settings_v1_" + userId); if (saved) { const parsed = JSON.parse(saved); setPreferences((current) => ({ ...current, ...(parsed.notifications ?? {}) })); } }
+    catch { toast.error("Could not load your notification preferences."); }
+  }, [userId]);
   const qc = useQueryClient();
   const { data, refetch, isFetching } = useSuspenseQuery(notificationQuery(userId));
-  const unread = data.filter((event) => !event.is_read);
+  const visibleData = useMemo(() => data.filter((event) => {
+    if (event.kind === "like") return preferences.likes !== false;
+    if (event.kind === "comment") return preferences.comments !== false && preferences.replies !== false;
+    if (event.kind === "reply" || event.kind === "comment_reply") return preferences.replies !== false;
+    if (event.kind === "follow" || event.kind === "request") return preferences.followers !== false;
+    if (event.kind === "story_reaction") return preferences.stories !== false;
+    return true;
+  }), [data, preferences]);
+  const unread = visibleData.filter((event) => !event.is_read);
   const filtered = useMemo(() => {
-    if (filter === "unread") return data.filter((event) => !event.is_read);
-    if (filter === "mentions") return data.filter((event) => event.kind === "mention");
+    if (filter === "unread") return visibleData.filter((event) => !event.is_read);
+    if (filter === "mentions") return visibleData.filter((event) => event.kind === "mention");
     if (filter === "follows")
-      return data.filter((event) => event.kind === "follow" || event.kind === "request");
-    return data;
-  }, [data, filter]);
+      return visibleData.filter((event) => event.kind === "follow" || event.kind === "request");
+    return visibleData;
+  }, [visibleData, filter]);
   const read = useMutation({
     mutationFn: (events: Activity[]) => markActivityRead(userId, events),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", userId] }),
@@ -90,7 +103,7 @@ function Notifications() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
         {(
           [
-            { value: "all", label: "All " + data.length },
+            { value: "all", label: "All " + visibleData.length },
             { value: "unread", label: "Unread " + unread.length },
             { value: "mentions", label: "Mentions" },
             { value: "follows", label: "Follows" },
@@ -108,7 +121,7 @@ function Notifications() {
           </Button>
         ))}
       </div>
-      {!data.length && (
+      {!visibleData.length && (
         <div className="border-y border-ink py-12 text-center">
           <Bell className="mx-auto mb-4 h-10 w-10 text-notification" />
           <p className="font-bold">No activity yet</p>
@@ -153,7 +166,7 @@ function Notifications() {
           </div>
         ))}
       </div>
-      {data.length > 0 && filtered.length === 0 && (
+      {visibleData.length > 0 && filtered.length === 0 && (
         <p className="py-8 text-center text-sm text-muted-foreground">
           {filter === "unread"
             ? "You’re all caught up."
