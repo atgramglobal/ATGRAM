@@ -272,6 +272,24 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
   const [list, setList] = useState<"followers" | "following" | null>(null);
+  const visiblePosts = useMemo(
+    () =>
+      profileTab === "reels"
+        ? (data?.posts ?? []).filter((post) =>
+            /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""),
+          )
+        : (data?.posts ?? []),
+    [data?.posts, profileTab],
+  );
+  useEffect(() => {
+    if (!openPost) return;
+    const index = visiblePosts.findIndex((post) => post.id === openPost);
+    const scroller = viewerScroller.current;
+    if (index < 0 || !scroller) return;
+    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
+  }, [openPost, visiblePosts]);
+
+
   const { data: mutualFollowers = [] } = useQuery({
     queryKey: ["profile-mutual-followers", userId, data?.profile.id],
     enabled: !!data?.profile.id && data.profile.id !== userId,
@@ -370,21 +388,6 @@ function ProfilePage() {
       ? profile.website
       : `https://${profile.website}`
     : null;
-  const visiblePosts = useMemo(
-    () =>
-      profileTab === "reels"
-        ? posts.filter((post) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""))
-        : posts,
-    [posts, profileTab],
-  );
-  useEffect(() => {
-    if (!openPost) return;
-    const index = visiblePosts.findIndex((post) => post.id === openPost);
-    const scroller = viewerScroller.current;
-    if (index < 0 || !scroller) return;
-    scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
-  }, [openPost, visiblePosts]);
-
   return (
     <div className="atfun-profile w-full space-y-4 font-sans tracking-normal">
       <header className="flex items-center justify-between gap-3 py-1">
