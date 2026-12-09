@@ -2010,6 +2010,7 @@ function MenuFeature() {
   if (feature === "events") return <EventsCenter />;
   if (feature === "constitution") return <ConstitutionCenter />;
   if (feature === "support") return <SupportCenter />;
+  if (feature === "dictionary") return <DictionaryCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2369,6 +2370,123 @@ function SupportCenter() {
         ) : (
           <p className="text-sm text-muted-foreground">No saved support requests yet.</p>
         )}
+      </div>
+    </section>
+  );
+}
+
+
+const offlineDictionary: Record<string, string> = {
+  app: "A software application designed to perform tasks.",
+  create: "To bring something into existence.",
+  discover: "To find or learn something for the first time.",
+  connect: "To join or link together.",
+  privacy: "The right to keep personal information and activities protected.",
+  community: "A group of people connected by shared interests or place.",
+  algorithm: "A set of instructions used to solve a problem or perform a task.",
+  database: "An organised collection of information stored electronically.",
+  secure: "Protected against danger or unauthorised access.",
+  social: "Relating to interaction and relationships between people.",
+  innovation: "A new idea, method or product.",
+  moderation: "Reviewing content or behaviour to help keep a community safe.",
+};
+
+function DictionaryCenter() {
+  const [word, setWord] = useState("");
+  const [searchedWord, setSearchedWord] = useState("");
+  const cleanWord = searchedWord.trim().toLowerCase();
+  const definition = cleanWord ? offlineDictionary[cleanWord] : undefined;
+  const onlineUrl = cleanWord
+    ? `https://www.dictionary.com/browse/${encodeURIComponent(cleanWord)}`
+    : "https://www.dictionary.com/";
+
+  function lookup() {
+    const nextWord = word.trim().toLowerCase();
+    if (!nextWord) {
+      toast.error("Enter a word to look up.");
+      return;
+    }
+    if (!/^[\p{L}'’-]{1,40}$/u.test(nextWord)) {
+      toast.error("Enter one word using letters, apostrophes or hyphens.");
+      return;
+    }
+    setSearchedWord(nextWord);
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <div className="flex items-center gap-2">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <h1 className="text-xl font-extrabold">Dictionary</h1>
+      </div>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Look up a word using ATFUN’s small built-in offline word list. For words not included,
+        open a full online dictionary.
+      </p>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <label htmlFor="atfun-dictionary-word" className="text-sm font-semibold">
+          Enter a word
+        </label>
+        <input
+          id="atfun-dictionary-word"
+          value={word}
+          onChange={(event) => setWord(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") lookup();
+          }}
+          maxLength={40}
+          autoComplete="off"
+          placeholder="e.g. community"
+          className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        />
+        <button
+          type="button"
+          onClick={lookup}
+          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
+        >
+          Look up
+        </button>
+      </div>
+
+      {searchedWord ? (
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4" aria-live="polite">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {definition ? "Offline definition" : "Not in the offline word list"}
+          </p>
+          <h2 className="text-xl font-extrabold">{searchedWord}</h2>
+          <p className="text-sm leading-6">
+            {definition ??
+              `No offline definition found for “${searchedWord}”. Connect to the internet and use a full dictionary.`}
+          </p>
+          {!definition ? (
+            <a
+              href={onlineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-center text-sm font-bold text-primary underline"
+            >
+              Search this word online ↗
+            </a>
+          ) : null}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+          Search for a word to see its meaning.
+        </div>
+      )}
+
+      <div className="rounded-xl border border-border bg-muted/40 p-4">
+        <h2 className="font-bold">Available offline words</h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          {Object.keys(offlineDictionary).join(" · ")}
+        </p>
       </div>
     </section>
   );
