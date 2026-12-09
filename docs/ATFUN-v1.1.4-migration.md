@@ -273,3 +273,4 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Matched the story rail's 78px item width, 9px horizontal gap, circular 68px media previews and grey viewed ring. Viewed status is read from the signed-in viewer's story-view records.
 - [ ] The Safety and Security header shortcuts currently lead to the existing Settings page; dedicated safety/security checkup screens are not yet implemented.
 - [ ] Confirm the latest formatted commit's production build, route registration, automated tests, formatting and lint. Visual verification in the Lovable Android preview is still required.
+- [x] Prettier and ESLint auto-fixes completed successfully for the final Home/header/Stories source changes. The production build, route registration and automated tests passed on the same source state before formatting; a fresh Verify run is triggered by this documentation commit to validate the formatted main branch.
