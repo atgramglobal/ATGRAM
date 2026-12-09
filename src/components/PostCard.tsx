@@ -1292,15 +1292,6 @@ function Comments({
               <Undo2 className="h-3.5 w-3.5" /> Restore
             </button>
           )}
-          {!comment.deleted_at && canDelete && (
-            <button
-              type="button"
-              onClick={() => softDelete.mutate(comment.id)}
-              className="hover:text-rose-300"
-            >
-              Delete
-            </button>
-          )}
         </div>
         {repliesOf(comment.id).length > 0 && (
           <>
