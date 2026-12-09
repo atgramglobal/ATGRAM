@@ -1272,8 +1272,7 @@ function Comments({
     (comment.profiles?.username ?? "").toLocaleLowerCase().includes(normalizedSearch);
   const visibleOrdered = normalizedSearch
     ? ordered.filter(
-        (comment) =>
-          matchesComment(comment) || repliesOf(comment.id).some(matchesComment),
+        (comment) => matchesComment(comment) || repliesOf(comment.id).some(matchesComment),
       )
     : ordered;
 
@@ -1424,10 +1423,8 @@ function Comments({
             </button>
           )}
         </div>
-        {(normalizedSearch
-          ? repliesOf(comment.id).filter(matchesComment)
-          : repliesOf(comment.id)
-        ).length > 0 && (
+        {(normalizedSearch ? repliesOf(comment.id).filter(matchesComment) : repliesOf(comment.id))
+          .length > 0 && (
           <>
             <button
               type="button"
@@ -1442,22 +1439,24 @@ function Comments({
               className="ml-[46px] mt-2 rounded-full border border-emerald-300/40 px-3 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-800/60"
             >
               {collapsedReplies.includes(comment.id) ? "Show" : "Hide"}{" "}
+              {
+                (normalizedSearch
+                  ? repliesOf(comment.id).filter(matchesComment)
+                  : repliesOf(comment.id)
+                ).length
+              }{" "}
               {(normalizedSearch
                 ? repliesOf(comment.id).filter(matchesComment)
                 : repliesOf(comment.id)
-              ).length}{" "}
-              {(normalizedSearch
-                ? repliesOf(comment.id).filter(matchesComment)
-                : repliesOf(comment.id)
-              ).length === 1 ? "reply" : "replies"}
+              ).length === 1
+                ? "reply"
+                : "replies"}
             </button>
             {!collapsedReplies.includes(comment.id) &&
               (normalizedSearch
                 ? repliesOf(comment.id).filter(matchesComment)
                 : repliesOf(comment.id)
-              ).map((reply) => (
-                <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
-              ))}
+              ).map((reply) => <CommentItem key={reply.id} comment={reply} depth={depth + 1} />)}
           </>
         )}
       </article>
