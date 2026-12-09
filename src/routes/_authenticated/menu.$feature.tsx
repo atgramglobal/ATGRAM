@@ -2375,7 +2375,6 @@ function SupportCenter() {
   );
 }
 
-
 const offlineDictionary: Record<string, string> = {
   app: "A software application designed to perform tasks.",
   create: "To bring something into existence.",
@@ -2426,8 +2425,8 @@ function DictionaryCenter() {
         <h1 className="text-xl font-extrabold">Dictionary</h1>
       </div>
       <p className="text-sm leading-6 text-muted-foreground">
-        Look up a word using ATFUN’s small built-in offline word list. For words not included,
-        open a full online dictionary.
+        Look up a word using ATFUN’s small built-in offline word list. For words not included, open
+        a full online dictionary.
       </p>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
