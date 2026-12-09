@@ -42,7 +42,11 @@ function Feed() {
           supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
         ]);
         if (follows.error) throw follows.error;
-        if (hidden.error) throw hidden.error;
+        // Older Supabase projects may not yet have migration 0025 applied.
+        // A missing optional hide table must not prevent Home from opening.
+        const hiddenTableMissing =
+          hidden.error?.code === "42P01" || hidden.error?.code === "PGRST205";
+        if (hidden.error && !hiddenTableMissing) throw hidden.error;
         const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
         let discover = pageParam.discover;
         let source: { id: string; user_id: string }[] = [];
