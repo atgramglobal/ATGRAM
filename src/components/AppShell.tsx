@@ -24,27 +24,133 @@ const bottomCls =
 const bottomActive = { className: `${bottomCls} bg-white/25` };
 
 const menuItems = [
-  { key: "advertise", label: "ATFUN ADVERTISEMENTS", icon: "📣", search: "advertising ads paid campaigns promotions sponsored posts reels", gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)" },
-  { key: "education", label: "ATFUN EDUCATION", icon: "🎓", search: "education school learning courses lessons students", gradient: "linear-gradient(135deg,#123c69,#2563a6 55%,#38bdf8)" },
-  { key: "office", label: "ATFUN OFFICE", icon: "🏢", search: "documents productivity office", gradient: "linear-gradient(135deg,#334155,#64748b 55%,#94a3b8)" },
-  { key: "shopping", label: "ATFUN SHOPPING", icon: "🛍️", search: "marketplace buy sell products sellers global orders", gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)" },
-  { key: "bible", label: "BIBLE", icon: "✝️", search: "bible scripture", gradient: "linear-gradient(135deg,#4c1d95,#7c3aed 55%,#c4b5fd)" },
-  { key: "communities", label: "COMMUNITIES & EVENTS", icon: "👥", search: "communities groups events gatherings", gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)" },
-  { key: "constitution", label: "CONSTITUTION", icon: "⚖️", search: "constitution law rights", gradient: "linear-gradient(135deg,#292524,#78716c 55%,#d6d3d1)" },
-  { key: "support", label: "CUSTOMER SUPPORT & HELP CENTER", icon: "🛟", search: "customer support help center assistance tickets", gradient: "linear-gradient(135deg,#075985,#0284c7 55%,#7dd3fc)" },
-  { key: "dictionary", label: "DICTIONARY", icon: "📘", search: "dictionary definitions words", gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)" },
-  { key: "founder", label: "FOUNDER COMMAND CENTER", icon: "🛡️", search: "founder command center private founder accounts", gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)" },
-  { key: "language", label: "LANGUAGE & TRANSLATION", icon: "🌐", search: "language translation translate", gradient: "linear-gradient(135deg,#164e63,#0e7490 55%,#2dd4bf)" },
-  { key: "radio", label: "LIVE RADIO", icon: "📻", search: "live radio audio stations", gradient: "linear-gradient(135deg,#581c87,#9333ea 55%,#e879f9)" },
-  { key: "tv", label: "LIVE TV", icon: "📺", search: "live tv television", gradient: "linear-gradient(135deg,#312e81,#4f46e5 55%,#a5b4fc)" },
-  { key: "music", label: "MUSIC", icon: "🎵", search: "music songs artists", gradient: "linear-gradient(135deg,#831843,#db2777 55%,#f9a8d4)" },
-  { key: "news", label: "NEWS UPDATES", icon: "📰", search: "news updates headlines", gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)" },
-  { key: "quran", label: "QUARAN", icon: "📖", search: "quran quaran koran surah ayah", gradient: "linear-gradient(135deg,#064e3b,#047857 55%,#a3e635)" },
-  { key: "verified", label: "VERIFIED BADGE", icon: "☑️", search: "verified badge verification", gradient: "linear-gradient(135deg,#713f12,#ca8a04 55%,#fde047)" },
-  { key: "world-data", label: "WORLD DATA & STATISTICS", icon: "📊", search: "world data statistics economy population indicators", gradient: "linear-gradient(135deg,#14532d,#15803d 55%,#facc15)" },
+  {
+    key: "advertise",
+    label: "ATFUN ADVERTISEMENTS",
+    icon: "📣",
+    search: "advertising ads paid campaigns promotions sponsored posts reels",
+    gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)",
+  },
+  {
+    key: "education",
+    label: "ATFUN EDUCATION",
+    icon: "🎓",
+    search: "education school learning courses lessons students",
+    gradient: "linear-gradient(135deg,#123c69,#2563a6 55%,#38bdf8)",
+  },
+  {
+    key: "office",
+    label: "ATFUN OFFICE",
+    icon: "🏢",
+    search: "documents productivity office",
+    gradient: "linear-gradient(135deg,#334155,#64748b 55%,#94a3b8)",
+  },
+  {
+    key: "shopping",
+    label: "ATFUN SHOPPING",
+    icon: "🛍️",
+    search: "marketplace buy sell products sellers global orders",
+    gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)",
+  },
+  {
+    key: "bible",
+    label: "BIBLE",
+    icon: "✝️",
+    search: "bible scripture",
+    gradient: "linear-gradient(135deg,#4c1d95,#7c3aed 55%,#c4b5fd)",
+  },
+  {
+    key: "communities",
+    label: "COMMUNITIES & EVENTS",
+    icon: "👥",
+    search: "communities groups events gatherings",
+    gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)",
+  },
+  {
+    key: "constitution",
+    label: "CONSTITUTION",
+    icon: "⚖️",
+    search: "constitution law rights",
+    gradient: "linear-gradient(135deg,#292524,#78716c 55%,#d6d3d1)",
+  },
+  {
+    key: "support",
+    label: "CUSTOMER SUPPORT & HELP CENTER",
+    icon: "🛟",
+    search: "customer support help center assistance tickets",
+    gradient: "linear-gradient(135deg,#075985,#0284c7 55%,#7dd3fc)",
+  },
+  {
+    key: "dictionary",
+    label: "DICTIONARY",
+    icon: "📘",
+    search: "dictionary definitions words",
+    gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
+  },
+  {
+    key: "founder",
+    label: "FOUNDER COMMAND CENTER",
+    icon: "🛡️",
+    search: "founder command center private founder accounts",
+    gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)",
+  },
+  {
+    key: "language",
+    label: "LANGUAGE & TRANSLATION",
+    icon: "🌐",
+    search: "language translation translate",
+    gradient: "linear-gradient(135deg,#164e63,#0e7490 55%,#2dd4bf)",
+  },
+  {
+    key: "radio",
+    label: "LIVE RADIO",
+    icon: "📻",
+    search: "live radio audio stations",
+    gradient: "linear-gradient(135deg,#581c87,#9333ea 55%,#e879f9)",
+  },
+  {
+    key: "tv",
+    label: "LIVE TV",
+    icon: "📺",
+    search: "live tv television",
+    gradient: "linear-gradient(135deg,#312e81,#4f46e5 55%,#a5b4fc)",
+  },
+  {
+    key: "music",
+    label: "MUSIC",
+    icon: "🎵",
+    search: "music songs artists",
+    gradient: "linear-gradient(135deg,#831843,#db2777 55%,#f9a8d4)",
+  },
+  {
+    key: "news",
+    label: "NEWS UPDATES",
+    icon: "📰",
+    search: "news updates headlines",
+    gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)",
+  },
+  {
+    key: "quran",
+    label: "QUARAN",
+    icon: "📖",
+    search: "quran quaran koran surah ayah",
+    gradient: "linear-gradient(135deg,#064e3b,#047857 55%,#a3e635)",
+  },
+  {
+    key: "verified",
+    label: "VERIFIED BADGE",
+    icon: "☑️",
+    search: "verified badge verification",
+    gradient: "linear-gradient(135deg,#713f12,#ca8a04 55%,#fde047)",
+  },
+  {
+    key: "world-data",
+    label: "WORLD DATA & STATISTICS",
+    icon: "📊",
+    search: "world data statistics economy population indicators",
+    gradient: "linear-gradient(135deg,#14532d,#15803d 55%,#facc15)",
+  },
 ] as const;
-
-
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
@@ -57,12 +163,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
   const visibleMenuItems = menuItems.filter((item) => item.key !== "founder" || isStaff === true);
-  const normalizedMenuQuery = menuSearch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const normalizedMenuQuery = menuSearch
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
   const matchesMenuSearch = (label: string, terms: string) => {
-    const haystack = `${label} ${terms}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    return normalizedMenuQuery.split(/\s+/).filter(Boolean).every((token) => haystack.includes(token));
+    const haystack = `${label} ${terms}`
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    return normalizedMenuQuery
+      .split(/\s+/)
+      .filter(Boolean)
+      .every((token) => haystack.includes(token));
   };
-
 
   return (
     <div className="min-h-screen md:flex">
@@ -130,7 +245,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Menu
                 <button
                   type="button"
-                  onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setMenuSearch("");
+                  }}
                   className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/15"
                   aria-label="Close menu"
                 >
@@ -139,7 +257,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
                 <div className="px-3 pb-1 pt-3">
-                  <label htmlFor="atfun-menu-search" className="mb-2 block text-sm font-bold text-white">
+                  <label
+                    htmlFor="atfun-menu-search"
+                    className="mb-2 block text-sm font-bold text-white"
+                  >
                     Find a feature
                   </label>
                   <input
@@ -153,18 +274,32 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                   />
                   <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
-                    {visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)).length} menu features · 2 app tools
+                    {
+                      visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search))
+                        .length
+                    }{" "}
+                    menu features · 2 app tools
                   </p>
                 </div>
-                <nav aria-label="Menu destinations" className="grid grid-cols-3 items-start gap-x-2 gap-y-3 px-2.5 py-3">
+                <nav
+                  aria-label="Menu destinations"
+                  className="grid grid-cols-3 items-start gap-x-2 gap-y-3 px-2.5 py-3"
+                >
                   {menuItems
-                    .filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+                    .filter((item) =>
+                      `${item.label} ${item.search}`
+                        .toLowerCase()
+                        .includes(menuSearch.trim().toLowerCase()),
+                    )
                     .map((item) => (
                       <Link
                         key={item.key}
                         to="/menu/$feature"
                         params={{ feature: item.key }}
-                        onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setMenuSearch("");
+                        }}
                         aria-label={item.label}
                         title={item.label}
                         className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
@@ -182,26 +317,49 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </Link>
                     ))}
                 </nav>
-                {visibleMenuItems.every((item) => !matchesMenuSearch(item.label, item.search)) && menuSearch.trim() && (
-                  <p className="px-4 py-5 text-center text-sm text-white/85">No matching features. Try another search.</p>
-                )}
+                {visibleMenuItems.every((item) => !matchesMenuSearch(item.label, item.search)) &&
+                  menuSearch.trim() && (
+                    <p className="px-4 py-5 text-center text-sm text-white/85">
+                      No matching features. Try another search.
+                    </p>
+                  )}
                 <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
                   <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
                   {[
-                    { key: "offline", icon: "📥", label: "ATFUN Offline Center", search: "offline no internet saved local downloads connection" },
-                    { key: "language", icon: "🌍", label: "Language & Translation Center", search: "language translation multilingual words" },
-                  ].filter((item) => matchesMenuSearch(item.label, item.search)).map((item) => (
-                    <Link
-                      key={item.key}
-                      to="/menu/$feature"
-                      params={{ feature: item.key }}
-                      onClick={() => { setMobileMenuOpen(false); setMenuSearch(""); }}
-                      className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
-                    >
-                      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]" aria-hidden="true">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </Link>
-                  ))}
+                    {
+                      key: "offline",
+                      icon: "📥",
+                      label: "ATFUN Offline Center",
+                      search: "offline no internet saved local downloads connection",
+                    },
+                    {
+                      key: "language",
+                      icon: "🌍",
+                      label: "Language & Translation Center",
+                      search: "language translation multilingual words",
+                    },
+                  ]
+                    .filter((item) => matchesMenuSearch(item.label, item.search))
+                    .map((item) => (
+                      <Link
+                        key={item.key}
+                        to="/menu/$feature"
+                        params={{ feature: item.key }}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setMenuSearch("");
+                        }}
+                        className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
+                      >
+                        <span
+                          className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]"
+                          aria-hidden="true"
+                        >
+                          {item.icon}
+                        </span>
+                        <span>{item.label}</span>
+                      </Link>
+                    ))}
                 </section>
               </div>
             </aside>
