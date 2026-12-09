@@ -159,13 +159,9 @@ function ProfileShareDialog({
               className="mt-2 h-10 w-full rounded-xl border border-purple-200/60 bg-[#4c1d95] px-3 text-sm text-white outline-none placeholder:text-purple-100/70 focus-visible:ring-2 focus-visible:ring-purple-200"
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
-              {isLoading && (
-                <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>
-              )}
+              {isLoading && <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>}
               {!isLoading && filteredFriends.length === 0 && (
-                <p className="p-3 text-sm text-purple-100">
-                  No matching ATFUN accounts found.
-                </p>
+                <p className="p-3 text-sm text-purple-100">No matching ATFUN accounts found.</p>
               )}
               {filteredFriends.map((friend) => (
                 <button
