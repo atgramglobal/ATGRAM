@@ -1247,7 +1247,29 @@ function Comments({
           {comment.deleted_at ? (
             <span className="italic text-emerald-200/60">Comment deleted</span>
           ) : (
-            comment.body
+            comment.body.split(/(#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g).map((part, index) =>
+              part.startsWith("#") ? (
+                <Link
+                  key={index}
+                  to="/explore"
+                  search={{ hashtag: part.slice(1) }}
+                  className="font-semibold text-emerald-200 underline-offset-2 hover:underline"
+                >
+                  {part}
+                </Link>
+              ) : part.startsWith("@") ? (
+                <Link
+                  key={index}
+                  to="/u/$username"
+                  params={{ username: part.slice(1) }}
+                  className="font-semibold text-emerald-200 underline-offset-2 hover:underline"
+                >
+                  {part}
+                </Link>
+              ) : (
+                part
+              ),
+            )
           )}
         </p>
         {!comment.deleted_at && (
