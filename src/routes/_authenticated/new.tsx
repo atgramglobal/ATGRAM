@@ -60,6 +60,27 @@ function NewPost() {
   const [mode, setMode] = useState<"media" | "text">("media");
   const [background, setBackground] = useState<TextBackground | null>(null);
   const [location, setLocation] = useState("");
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const DRAFT_KEY = "atfun-post-draft:v1";
+  useEffect(() => {
+    if (search.caption) return;
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft: unknown = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+      const saved = draft as { caption?: unknown; altText?: unknown; savedAt?: unknown };
+      if (typeof saved.caption !== "string" || typeof saved.savedAt !== "string") return;
+      setCaption(saved.caption.slice(0, 2200));
+      setAltText(typeof saved.altText === "string" ? saved.altText.slice(0, 1000) : "");
+      setDraftSavedAt(saved.savedAt);
+      setDraftRestored(true);
+    } catch {
+      window.localStorage.removeItem(DRAFT_KEY);
+    }
+  }, [search.caption]);
+
   const [musicTitle, setMusicTitle] = useState("");
   const [musicArtist, setMusicArtist] = useState("");
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
@@ -170,6 +191,46 @@ function NewPost() {
       if (version === selection.current) setDescriptionError((error as Error).message);
     } finally {
       setDescribing(false);
+    }
+  }
+
+  function saveDraft() {
+    if (busy || preparing || describing) return;
+    const draft = { caption, altText, savedAt: new Date().toISOString() };
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      setDraftSavedAt(draft.savedAt);
+      setDraftRestored(false);
+      toast.success("Text draft saved on this device. Media files are not included.");
+    } catch {
+      toast.error("Could not save the draft on this device.");
+    }
+  }
+
+  function clearComposer() {
+    if (busy || preparing || describing) return;
+    selection.current += 1;
+    previews.forEach((url) => URL.revokeObjectURL(url));
+    setFiles([]);
+    setFile(null);
+    setPreview(null);
+    setPreviews([]);
+    setCaption("");
+    setAltText("");
+    setDescriptionError(null);
+    setLocation("");
+    setMusicTitle("");
+    setMusicArtist("");
+    setPostAs("");
+    setBackground(null);
+    setMentionTerm(null);
+    setMentionMatches([]);
+    setDraftRestored(false);
+    setDraftSavedAt(null);
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      toast.error("The composer was cleared, but the saved draft could not be removed.");
     }
   }
 
@@ -532,6 +593,36 @@ function NewPost() {
           className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
         />
       </label>
+      {draftRestored && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Your saved text draft was restored. Selected media is not stored in drafts.
+        </p>
+      )}
+      {draftSavedAt && !draftRestored && (
+        <p className="text-xs text-muted-foreground">
+          Draft saved {new Date(draftSavedAt).toLocaleString()} on this device.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          disabled={busy || preparing || describing || (!caption.trim() && !altText.trim())}
+          onClick={saveDraft}
+        >
+          Save text draft
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          disabled={busy || preparing || describing}
+          onClick={clearComposer}
+        >
+          Clear composer
+        </Button>
+      </div>
       <Button
         variant="pop"
         className="h-12 w-full text-base"
