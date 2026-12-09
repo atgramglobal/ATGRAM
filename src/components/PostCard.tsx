@@ -116,7 +116,10 @@ export function PostCard({
       return (data ?? []).map((item) => item.signedUrl).filter((url): url is string => !!url);
     },
   });
-  const mediaItems = useMemo(() => (galleryUrls.length ? galleryUrls : img ? [img] : []), [galleryUrls, img]);
+  const mediaItems = useMemo(
+    () => (galleryUrls.length ? galleryUrls : img ? [img] : []),
+    [galleryUrls, img],
+  );
   const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
   const mediaTouchStart = useRef<{ x: number; y: number } | null>(null);
   function handleMediaTouchStart(event: TouchEvent<HTMLElement>) {
@@ -1169,7 +1172,10 @@ function PostShareDialog({
     setSendingTo(friend.id);
     try {
       const url = await getShareUrl();
-      const message = `${caption ? `${caption}\n\n` : ""}View this post on ATFUN: ${url}`.slice(0, 1000);
+      const message = `${caption ? `${caption}\n\n` : ""}View this post on ATFUN: ${url}`.slice(
+        0,
+        1000,
+      );
       const { error } = await supabase.from("messages").insert({
         sender_id: meId,
         recipient_id: friend.id,
@@ -1208,7 +1214,11 @@ function PostShareDialog({
           {preparing ? "Preparing post media…" : status}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
-          <Button className="col-span-2 min-h-11" disabled={preparing} onClick={() => void shareToApps()}>
+          <Button
+            className="col-span-2 min-h-11"
+            disabled={preparing}
+            onClick={() => void shareToApps()}
+          >
             Share to apps
           </Button>
           <Button
@@ -1220,7 +1230,12 @@ function PostShareDialog({
           >
             <Download className="mr-2 h-4 w-4" /> Download media
           </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => void copyLink()}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => void copyLink()}
+          >
             Copy post link
           </Button>
           <Button
@@ -1244,9 +1259,13 @@ function PostShareDialog({
               className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
-              {friendsLoading && <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>}
+              {friendsLoading && (
+                <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>
+              )}
               {!friendsLoading && visibleFriends.length === 0 && (
-                <p className="p-3 text-sm text-muted-foreground">No matching ATFUN accounts found.</p>
+                <p className="p-3 text-sm text-muted-foreground">
+                  No matching ATFUN accounts found.
+                </p>
               )}
               {visibleFriends.map((friend) => (
                 <button
@@ -1258,8 +1277,12 @@ function PostShareDialog({
                 >
                   <UserAvatar profile={friend} size={38} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold">{friend.display_name || friend.username}</span>
-                    <span className="block truncate text-xs text-muted-foreground">@{friend.username}</span>
+                    <span className="block truncate text-sm font-bold">
+                      {friend.display_name || friend.username}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      @{friend.username}
+                    </span>
                   </span>
                   <span className="text-xs font-bold text-primary">
                     {sendingTo === friend.id ? "Sending…" : "Send"}
@@ -1270,7 +1293,9 @@ function PostShareDialog({
           </section>
         )}
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-          Share to apps opens your phone’s share menu. Available apps and media attachments depend on your device and browser. Public links show the post title and description; private media files are not included in the public preview.
+          Share to apps opens your phone’s share menu. Available apps and media attachments depend
+          on your device and browser. Public links show the post title and description; private
+          media files are not included in the public preview.
         </p>
       </DialogContent>
     </Dialog>
