@@ -204,4 +204,5 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Replaced the placeholder Public Channels page with channel discovery and search, channel creation with unique handles, owner-controlled text broadcasts, follow/unfollow, and follower-only comments.
 - [x] Added migration `0039_public_channels.sql` with row-level security for channel ownership, follows, broadcasts, and comments; comments are linked to both the post and channel to prevent cross-channel reference mismatches.
 - [ ] Apply migration `0039_public_channels.sql` after `0038_private_dm_media.sql`; test creation, handle collisions, following, broadcast publishing, comment permissions, and deletion with owner/follower/unrelated accounts.
+- [x] Applied Prettier formatting to the channel route and generated database types; the formatting workflow completed successfully. Full verification on the formatted commit is being rerun.
 - [ ] Verify the channel screens in Lovable preview and on Android. Image and voice broadcasts, channel photo editing, and realtime broadcast refresh remain follow-up work.
