@@ -152,6 +152,21 @@ const menuItems = [
   },
 ] as const;
 
+const menuTools = [
+  {
+    key: "offline",
+    icon: "📥",
+    label: "ATFUN Offline Center",
+    search: "offline no internet saved local downloads connection",
+  },
+  {
+    key: "language",
+    icon: "🌍",
+    label: "Language & Translation Center",
+    search: "language translation multilingual words",
+  },
+] as const;
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -178,6 +193,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       .filter(Boolean)
       .every((token) => haystack.includes(token));
   };
+  const visibleMenuTools = menuTools.filter((item) =>
+    matchesMenuSearch(item.label, item.search),
+  );
+  const matchingMenuCount =
+    visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)).length +
+    visibleMenuTools.length;
 
   return (
     <div className="min-h-screen md:flex">
@@ -274,23 +295,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                   />
                   <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
-                    {
-                      visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search))
-                        .length
-                    }{" "}
-                    menu features · 2 app tools
+                    {normalizedMenuQuery ? `${matchingMenuCount} matching features and tools` : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
                   </p>
                 </div>
                 <nav
                   aria-label="Menu destinations"
                   className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
                 >
-                  {menuItems
-                    .filter((item) =>
-                      `${item.label} ${item.search}`
-                        .toLowerCase()
-                        .includes(menuSearch.trim().toLowerCase()),
-                    )
+                  {visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search))
                     .map((item) => (
                       <Link
                         key={item.key}
@@ -306,7 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <span
                           className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
-                          style={{ background: item.gradient }}
+                          style={{ background: "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))" }}
                           aria-hidden="true"
                         >
                           {item.icon}
@@ -317,30 +329,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </Link>
                     ))}
                 </nav>
-                {visibleMenuItems.every((item) => !matchesMenuSearch(item.label, item.search)) &&
-                  menuSearch.trim() && (
+                {matchingMenuCount === 0 && normalizedMenuQuery && (
                     <p className="px-4 py-5 text-center text-sm text-white/85">
                       No matching features. Try another search.
                     </p>
                   )}
-                <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
-                  <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
-                  {[
-                    {
-                      key: "offline",
-                      icon: "📥",
-                      label: "ATFUN Offline Center",
-                      search: "offline no internet saved local downloads connection",
-                    },
-                    {
-                      key: "language",
-                      icon: "🌍",
-                      label: "Language & Translation Center",
-                      search: "language translation multilingual words",
-                    },
-                  ]
-                    .filter((item) => matchesMenuSearch(item.label, item.search))
-                    .map((item) => (
+                {visibleMenuTools.length > 0 && (
+                  <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
+                    <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
+                    {visibleMenuTools.map((item) => (
                       <Link
                         key={item.key}
                         to="/menu/$feature"
@@ -360,7 +357,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <span>{item.label}</span>
                       </Link>
                     ))}
-                </section>
+                  </section>
+                )}      </section>
               </div>
             </aside>
           </div>
