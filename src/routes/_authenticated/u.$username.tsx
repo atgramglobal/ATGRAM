@@ -250,10 +250,34 @@ function ProfileShareDialog({
 
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
+  const [open, setOpen] = useState(false);
   return (
-    <div className="h-32 bg-muted">
-      {url && <img src={url} alt="Cover photo" className="h-full w-full object-cover" />}
-    </div>
+    <>
+      <div className="h-full bg-muted">
+        {url && (
+          <button
+            type="button"
+            aria-label="View full cover photo"
+            onClick={() => setOpen(true)}
+            className="block h-full w-full cursor-zoom-in"
+          >
+            <img src={url} alt="Profile cover photo" className="h-full w-full object-cover" />
+          </button>
+        )}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[95dvh] max-w-5xl border-0 bg-black/95 p-2">
+          <DialogTitle className="sr-only">Profile cover photo</DialogTitle>
+          {url && (
+            <img
+              src={url}
+              alt="Full-size profile cover photo"
+              className="max-h-[86dvh] w-full rounded-lg object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
