@@ -160,9 +160,7 @@ function AdvertisingCenter() {
   useEffect(() => {
     try {
       const savedDrafts: unknown = JSON.parse(window.localStorage.getItem(draftsKey) || "[]");
-      const savedCampaigns: unknown = JSON.parse(
-        window.localStorage.getItem(campaignsKey) || "[]",
-      );
+      const savedCampaigns: unknown = JSON.parse(window.localStorage.getItem(campaignsKey) || "[]");
       setDrafts(Array.isArray(savedDrafts) ? savedDrafts : []);
       setCampaigns(Array.isArray(savedCampaigns) ? savedCampaigns : []);
     } catch {
@@ -278,7 +276,9 @@ function AdvertisingCenter() {
   const labelClass = "block text-sm font-semibold text-foreground";
 
   if (!loaded) {
-    return <section className="mx-auto w-full max-w-xl p-4">Loading advertising workspace…</section>;
+    return (
+      <section className="mx-auto w-full max-w-xl p-4">Loading advertising workspace…</section>
+    );
   }
 
   return (
@@ -415,13 +415,17 @@ function AdvertisingCenter() {
           value={days}
           onChange={(event) => setDays(event.target.value)}
         >
-          {[["1", "1 day"], ["3", "3 days"], ["7", "7 days"], ["14", "14 days"], ["30", "30 days"]].map(
-            ([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ),
-          )}
+          {[
+            ["1", "1 day"],
+            ["3", "3 days"],
+            ["7", "7 days"],
+            ["14", "14 days"],
+            ["30", "30 days"],
+          ].map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <label className={labelClass} htmlFor="ad-objective">
           Campaign objective
@@ -432,11 +436,15 @@ function AdvertisingCenter() {
           value={objective}
           onChange={(event) => setObjective(event.target.value)}
         >
-          {["Awareness", "Website visits", "Messages and enquiries", "Event attendance", "Product discovery"].map(
-            (option) => (
-              <option key={option}>{option}</option>
-            ),
-          )}
+          {[
+            "Awareness",
+            "Website visits",
+            "Messages and enquiries",
+            "Event attendance",
+            "Product discovery",
+          ].map((option) => (
+            <option key={option}>{option}</option>
+          ))}
         </select>
         <label className={labelClass} htmlFor="ad-audience">
           Audience approach
@@ -469,7 +477,10 @@ function AdvertisingCenter() {
         <h2 className="text-lg font-extrabold">Campaign plans ({campaigns.length})</h2>
         {campaigns.length ? (
           campaigns.map((campaign, index) => (
-            <article key={campaign.createdAt} className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <article
+              key={campaign.createdAt}
+              className="space-y-2 rounded-xl border border-border bg-card p-4"
+            >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold">{campaign.title || "Campaign"}</h3>
                 <span className="rounded-full border border-border px-3 py-1 text-xs font-bold">
@@ -513,14 +524,19 @@ function AdvertisingCenter() {
         <h2 className="text-lg font-extrabold">Your saved drafts ({drafts.length})</h2>
         {drafts.length ? (
           drafts.map((draft, index) => (
-            <article key={draft.createdAt} className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <article
+              key={draft.createdAt}
+              className="space-y-2 rounded-xl border border-border bg-card p-4"
+            >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold">{draft.title || "Untitled promotion"}</h3>
                 <span className="rounded-full border border-border px-3 py-1 text-xs font-bold">
                   {draft.kind || "Promotion"}
                 </span>
               </div>
-              <p className="whitespace-pre-wrap text-sm text-muted-foreground">{draft.desc || ""}</p>
+              <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                {draft.desc || ""}
+              </p>
               {draft.contact && (
                 <p className="break-all text-xs text-muted-foreground">{draft.contact}</p>
               )}
@@ -542,7 +558,9 @@ function AdvertisingCenter() {
         <h2 className="font-extrabold">Advertising safety</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-5 text-muted-foreground">
           <li>Be truthful about products, prices and claims.</li>
-          <li>Do not include passwords, private phone numbers, home addresses or personal documents.</li>
+          <li>
+            Do not include passwords, private phone numbers, home addresses or personal documents.
+          </li>
           <li>Do not advertise restricted or unsafe products.</li>
           <li>Get permission before using another person&apos;s photos, logo or work.</li>
           <li>Do not target children with manipulative or inappropriate promotions.</li>
