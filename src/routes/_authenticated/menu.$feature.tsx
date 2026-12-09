@@ -2144,7 +2144,6 @@ const supportFaqs = [
   },
 ];
 
-
 const languagePhrasebook: Record<"en" | "sw", Record<string, string>> = {
   en: {
     hello: "Habari",
@@ -2208,7 +2207,9 @@ function LanguageTranslationCenter() {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<LanguagePreferences>;
+      const saved = JSON.parse(
+        window.localStorage.getItem(storageKey) || "{}",
+      ) as Partial<LanguagePreferences>;
       setPreferences({
         ui: ["en", "sw", "fr", "ar", "es"].includes(saved.ui || "")
           ? (saved.ui as LanguagePreferences["ui"])
@@ -2253,8 +2254,7 @@ function LanguageTranslationCenter() {
       return;
     }
     setResult(
-      languagePhrasebook[next.source][clean] ||
-        "This phrase is not in the offline phrasebook yet.",
+      languagePhrasebook[next.source][clean] || "This phrase is not in the offline phrasebook yet.",
     );
   }
 
@@ -2290,7 +2290,9 @@ function LanguageTranslationCenter() {
         <p className="text-sm text-muted-foreground">
           This saves your preference. Most of ATFUN’s interface is currently available in English.
         </p>
-        <label htmlFor="atfun-ui-language" className="sr-only">Preferred app language</label>
+        <label htmlFor="atfun-ui-language" className="sr-only">
+          Preferred app language
+        </label>
         <select
           id="atfun-ui-language"
           value={preferences.ui}
@@ -2339,7 +2341,9 @@ function LanguageTranslationCenter() {
               <option value="sw">Kiswahili</option>
             </select>
           </label>
-          <span aria-hidden="true" className="pt-5">→</span>
+          <span aria-hidden="true" className="pt-5">
+            →
+          </span>
           <label className="min-w-0 flex-1">
             <span className="mb-1 block text-xs text-muted-foreground">To</span>
             <select
@@ -2358,7 +2362,9 @@ function LanguageTranslationCenter() {
             </select>
           </label>
         </div>
-        <label htmlFor="atfun-language-phrase" className="sr-only">Phrase to translate</label>
+        <label htmlFor="atfun-language-phrase" className="sr-only">
+          Phrase to translate
+        </label>
         <textarea
           id="atfun-language-phrase"
           rows={3}
