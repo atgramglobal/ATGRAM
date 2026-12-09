@@ -82,7 +82,12 @@ function Inbox() {
           className="h-11 w-full rounded-2xl border-2 border-ink bg-card py-2 pl-10 pr-10 text-sm shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
         {search && (
-          <button type="button" aria-label="Clear conversation search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <button
+            type="button"
+            aria-label="Clear conversation search"
+            onClick={() => setSearch("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          >
             <X className="h-4 w-4" />
           </button>
         )}
