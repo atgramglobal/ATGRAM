@@ -6,6 +6,7 @@ import {
   MessageCircle,
   Mic,
   Plus,
+  Pencil,
   Radio,
   Send,
   Square,
@@ -69,6 +70,10 @@ function PublicChannels() {
   const queryClient = useQueryClient();
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showEditChannel, setShowEditChannel] = useState(false);
+  const [editChannelName, setEditChannelName] = useState("");
+  const [editChannelHandle, setEditChannelHandle] = useState("");
+  const [editChannelAbout, setEditChannelAbout] = useState("");
   const [channelName, setChannelName] = useState("");
   const [channelHandle, setChannelHandle] = useState("");
   const [channelAbout, setChannelAbout] = useState("");
@@ -308,6 +313,100 @@ function PublicChannels() {
     await queryClient.invalidateQueries({ queryKey: ["public-channels"] });
     setBusy(false);
     toast.success("Channel photo updated.");
+  }
+
+  function openChannelEditor(channel: Channel) {
+    setEditChannelName(channel.name);
+    setEditChannelHandle(channel.handle);
+    setEditChannelAbout(channel.about);
+    setShowEditChannel(true);
+  }
+
+  async function saveChannelEdits(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeChannel || activeChannel.owner_id !== userId || busy) return;
+    const name = editChannelName.trim();
+    const handle = editChannelHandle.trim().replace(/^@/, "").toLowerCase();
+    const about = editChannelAbout.trim();
+    if (!name || name.length > 40) {
+      toast.error("Channel names must be 1–40 characters.");
+      return;
+    }
+    if (!/^[a-z0-9_.]{3,20}$/.test(handle)) {
+      toast.error("Use 3–20 lowercase letters, numbers, dots or underscores for the handle.");
+      return;
+    }
+    if (about.length > 160) {
+      toast.error("Channel descriptions must be 160 characters or fewer.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase
+      .from("channels")
+      .update({ name, handle, about })
+      .eq("id", activeChannel.id)
+      .eq("owner_id", userId);
+    setBusy(false);
+    if (error) {
+      toast.error(
+        error.code === "23505" ? "That channel handle is already taken." : error.message,
+      );
+      return;
+    }
+    setShowEditChannel(false);
+    await queryClient.invalidateQueries({ queryKey: ["public-channels"] });
+    toast.success("Channel details updated.");
+  }
+
+  async function deleteChannel() {
+    if (!activeChannel || activeChannel.owner_id !== userId || busy) return;
+    const confirmed = window.confirm(
+      "Permanently delete this channel? All broadcasts, comments and followers will be removed. This cannot be undone.",
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      const mediaPaths: string[] = activeChannel.avatar_path ? [activeChannel.avatar_path] : [];
+      // Read every broadcast page before deleting the channel so its media can be cleaned up too.
+      for (let start = 0; ; start += 1000) {
+        const { data, error } = await supabase
+          .from("channel_posts")
+          .select("media_path")
+          .eq("channel_id", activeChannel.id)
+          .range(start, start + 999);
+        if (error) throw error;
+        for (const post of data ?? []) {
+          if (post.media_path) mediaPaths.push(post.media_path);
+        }
+        if (!data || data.length < 1000) break;
+      }
+      const { error: deleteError } = await supabase
+        .from("channels")
+        .delete()
+        .eq("id", activeChannel.id)
+        .eq("owner_id", userId);
+      if (deleteError) throw deleteError;
+      setActiveChannelId(null);
+      setShowEditChannel(false);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["public-channels"] }),
+        queryClient.invalidateQueries({ queryKey: ["channel-follows"] }),
+        queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannel.id] }),
+        queryClient.invalidateQueries({ queryKey: ["channel-comments", activeChannel.id] }),
+      ]);
+      if (mediaPaths.length) {
+        const { error: cleanupError } = await supabase.storage.from("media").remove(mediaPaths);
+        if (cleanupError) {
+          toast.error("Channel deleted, but some stored media could not be cleaned up.");
+          return;
+        }
+      }
+      toast.success("Channel and its content deleted.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this channel.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function toggleFollow(channel: Channel) {
@@ -558,7 +657,27 @@ function PublicChannels() {
             <span>{channelPosts.length} broadcasts</span>
           </div>
           {activeChannel.owner_id === userId ? (
-            <p className="mt-3 text-xs font-semibold text-primary">You own this channel</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <p className="mr-auto text-xs font-semibold text-primary">You own this channel</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => openChannelEditor(activeChannel)}
+              >
+                <Pencil className="mr-1 h-4 w-4" /> Edit channel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={busy}
+                onClick={() => void deleteChannel()}
+              >
+                <Trash2 className="mr-1 h-4 w-4" /> Delete
+              </Button>
+            </div>
           ) : (
             <Button
               className="mt-3"
@@ -570,6 +689,56 @@ function PublicChannels() {
             </Button>
           )}
         </section>
+
+        {activeChannel.owner_id === userId && showEditChannel && (
+          <form
+            onSubmit={saveChannelEdits}
+            className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"
+          >
+            <h2 className="font-bold">Edit channel details</h2>
+            <label className="block space-y-1 text-sm">
+              <span>Channel handle</span>
+              <input
+                value={editChannelHandle}
+                onChange={(event) =>
+                  setEditChannelHandle(event.target.value.toLowerCase().replace(/^@/, "").slice(0, 20))
+                }
+                maxLength={20}
+                autoCapitalize="none"
+                className="w-full rounded-xl border-2 border-ink bg-background px-3 py-2"
+                required
+              />
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span>Channel name</span>
+              <input
+                value={editChannelName}
+                onChange={(event) => setEditChannelName(event.target.value.slice(0, 40))}
+                maxLength={40}
+                className="w-full rounded-xl border-2 border-ink bg-background px-3 py-2"
+                required
+              />
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span>About</span>
+              <textarea
+                value={editChannelAbout}
+                onChange={(event) => setEditChannelAbout(event.target.value.slice(0, 160))}
+                rows={2}
+                maxLength={160}
+                className="w-full rounded-xl border-2 border-ink bg-background px-3 py-2"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" disabled={busy} onClick={() => setShowEditChannel(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={busy}>
+                {busy ? "Saving…" : "Save changes"}
+              </Button>
+            </div>
+          </form>
+        )}
 
         {activeChannel.owner_id === userId && (
           <form
