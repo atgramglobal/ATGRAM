@@ -296,3 +296,4 @@ A checked item means its source implementation has been committed to GitHub, not
 - [x] Profile share sheet offers native app sharing, copy-profile-link, and private delivery to a searchable ATFUN account list; profile links open the selected member's `/u/:username` page.
 
 - [x] Profile sharing includes the prototype actions: Share to apps, Copy profile link, Copy username, Download profile card (print/save as PDF), and Send in ATFUN to a searchable account list.
+- [x] Profile actions also expose copy-profile-link and download-profile-card controls from the profile options menu.
