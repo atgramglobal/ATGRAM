@@ -1141,7 +1141,7 @@ function PostShareDialog({
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      const fallback = [caption, getShareUrl()].filter(Boolean).join("\\n\\n");
+      const fallback = [caption, getShareUrl()].filter(Boolean).join("\n\n");
       try {
         if (navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(fallback);
@@ -1167,7 +1167,7 @@ function PostShareDialog({
     } catch {
       window.prompt(
         "Copy this ATFUN post link:",
-        [caption, getShareUrl()].filter(Boolean).join("\\n\\n"),
+        [caption, getShareUrl()].filter(Boolean).join("\n\n"),
       );
     }
   }
