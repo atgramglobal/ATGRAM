@@ -26,6 +26,8 @@ type Channel = {
   handle: string;
   name: string;
   about: string;
+  avatar_path: string | null;
+  avatar_url?: string | null;
   created_at: string;
 };
 type ChannelFollow = { channel_id: string; follower_id: string };
@@ -76,6 +78,7 @@ function PublicChannels() {
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const broadcastInput = useRef<HTMLInputElement>(null);
+  const channelAvatarInput = useRef<HTMLInputElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const recordingStream = useRef<MediaStream | null>(null);
   const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -87,11 +90,23 @@ function PublicChannels() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channels")
-        .select("id,owner_id,handle,name,about,created_at")
+        .select("id,owner_id,handle,name,about,avatar_path,created_at")
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
-      return (data ?? []) as Channel[];
+      const rows = data ?? [];
+      const paths = rows.flatMap((channel) => (channel.avatar_path ? [channel.avatar_path] : []));
+      const signed = paths.length
+        ? await supabase.storage.from("media").createSignedUrls(paths, 60 * 60)
+        : { data: [], error: null };
+      if (signed.error) throw signed.error;
+      let signedIndex = 0;
+      return rows.map((channel) => ({
+        ...channel,
+        avatar_url: channel.avatar_path
+          ? (signed.data?.[signedIndex++]?.signedUrl ?? null)
+          : null,
+      })) as Channel[];
     },
   });
   const follows = useQuery({
@@ -163,6 +178,34 @@ function PublicChannels() {
     () => [...new Set((comments.data ?? []).map((comment) => comment.user_id))],
     [comments.data],
   );
+  useEffect(() => {
+    const realtime = supabase
+      .channel("atfun-public-channels-" + (activeChannelId ?? "directory"))
+      .on("postgres_changes", { event: "*", schema: "public", table: "channels" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["public-channels"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "channel_follows" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["channel-follows"] });
+      });
+    if (activeChannelId) {
+      realtime
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "channel_posts",
+          filter: "channel_id=eq." + activeChannelId,
+        }, () => {
+          void queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannelId] });
+        })
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "channel_post_comments",
+          filter: "channel_id=eq." + activeChannelId,
+        }, () => {
+          void queryClient.invalidateQueries({ queryKey: ["channel-comments", activeChannelId] });
+        });
+    }
+    realtime.subscribe();
+    return () => { void supabase.removeChannel(realtime); };
+  }, [activeChannelId, queryClient]);
+
   const commenterProfiles = useQuery({
     queryKey: ["channel-commenter-profiles", commenterIds],
     enabled: commenterIds.length > 0,
@@ -207,6 +250,44 @@ function PublicChannels() {
     await queryClient.invalidateQueries({ queryKey: ["public-channels"] });
     setActiveChannelId(data.id);
     toast.success("Your channel is ready.");
+  }
+
+  async function updateChannelAvatar(file: File | undefined) {
+    if (!activeChannel || activeChannel.owner_id !== userId || !file || busy) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Channel photos must be 5 MB or smaller.");
+      return;
+    }
+    setBusy(true);
+    const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = userId + "/channels/" + activeChannel.id + "/avatar-" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from("media").upload(path, file, {
+      contentType: file.type, upsert: false,
+    });
+    if (uploadError) {
+      setBusy(false);
+      toast.error(uploadError.message);
+      return;
+    }
+    const { error: updateError } = await supabase.from("channels")
+      .update({ avatar_path: path }).eq("id", activeChannel.id).eq("owner_id", userId);
+    if (updateError) {
+      await supabase.storage.from("media").remove([path]);
+      setBusy(false);
+      toast.error(updateError.message);
+      return;
+    }
+    if (activeChannel.avatar_path) {
+      const { error: cleanupError } = await supabase.storage.from("media").remove([activeChannel.avatar_path]);
+      if (cleanupError) toast.error("Photo updated; the previous image could not be cleaned up.");
+    }
+    await queryClient.invalidateQueries({ queryKey: ["public-channels"] });
+    setBusy(false);
+    toast.success("Channel photo updated.");
   }
 
   async function toggleFollow(channel: Channel) {
@@ -401,8 +482,24 @@ function PublicChannels() {
         </Button>
         <section className="rounded-2xl border-2 border-ink bg-card p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
-              {activeChannel.name.slice(0, 1).toUpperCase()}
+            <div className="relative h-14 w-14 shrink-0">
+              {activeChannel.avatar_url ? (
+                <img src={activeChannel.avatar_url} alt={activeChannel.name + " channel"} className="h-14 w-14 rounded-full object-cover" />
+              ) : (
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-xl font-extrabold text-primary-foreground">
+                  {activeChannel.name.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              {activeChannel.owner_id === userId && (
+                <>
+                  <input ref={channelAvatarInput} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+                    onChange={(event) => { void updateChannelAvatar(event.target.files?.[0]); event.target.value = ""; }} />
+                  <Button type="button" size="icon" variant="secondary" className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full"
+                    aria-label="Change channel photo" disabled={busy} onClick={() => channelAvatarInput.current?.click()}>
+                    <ImagePlus className="h-3.5 w-3.5" />
+                  </Button>
+                </>
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="break-words text-xl font-extrabold">{activeChannel.name}</h1>
@@ -718,9 +815,13 @@ function PublicChannels() {
                 onClick={() => setActiveChannelId(channel.id)}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
-                  {channel.name.slice(0, 1).toUpperCase()}
-                </span>
+                {channel.avatar_url ? (
+                  <img src={channel.avatar_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
+                    {channel.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
                 <span className="min-w-0">
                   <span className="block truncate font-bold">{channel.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
