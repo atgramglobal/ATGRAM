@@ -3234,9 +3234,14 @@ function NewsUpdatesCenter() {
   );
 }
 
-
-
-type QuranSurah = { number: number; name: string; englishName: string; englishNameTranslation: string; numberOfAyahs: number; revelationType: string };
+type QuranSurah = {
+  number: number;
+  name: string;
+  englishName: string;
+  englishNameTranslation: string;
+  numberOfAyahs: number;
+  revelationType: string;
+};
 type QuranAyah = { numberInSurah: number; text: string };
 type QuranNoteState = { bookmarks: string[]; notes: Record<string, string>; completed: number[] };
 
@@ -3280,16 +3285,20 @@ function QuranCenter() {
         const response = await fetch("https://api.alquran.cloud/v1/surah");
         if (!response.ok) throw new Error("The Quran catalogue is currently unavailable.");
         const data = await response.json();
-        if (data.code !== 200 || !Array.isArray(data.data)) throw new Error("The Quran catalogue returned an unexpected response.");
+        if (data.code !== 200 || !Array.isArray(data.data))
+          throw new Error("The Quran catalogue returned an unexpected response.");
         if (active) setSurahs(data.data);
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Could not connect to the Quran text service.");
+        if (active)
+          setError(e instanceof Error ? e.message : "Could not connect to the Quran text service.");
       } finally {
         if (active) setLoadingList(false);
       }
     }
     void loadSurahList();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -3300,10 +3309,13 @@ function QuranCenter() {
       setArabic([]);
       setTranslation([]);
       try {
-        const response = await fetch("https://api.alquran.cloud/v1/surah/" + selected + "/editions/quran-uthmani,en.sahih");
+        const response = await fetch(
+          "https://api.alquran.cloud/v1/surah/" + selected + "/editions/quran-uthmani,en.sahih",
+        );
         if (!response.ok) throw new Error("Could not load this Surah. Please try again.");
         const data = await response.json();
-        if (data.code !== 200 || !Array.isArray(data.data) || data.data.length < 2) throw new Error("The Quran text service returned incomplete data.");
+        if (data.code !== 200 || !Array.isArray(data.data) || data.data.length < 2)
+          throw new Error("The Quran text service returned incomplete data.");
         if (active) {
           setArabic(data.data[0].ayahs || []);
           setTranslation(data.data[1].ayahs || []);
@@ -3316,7 +3328,9 @@ function QuranCenter() {
       }
     }
     void loadSelectedSurah();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [selected, state.notes]);
 
   function persist(next: QuranNoteState) {
@@ -3331,101 +3345,351 @@ function QuranCenter() {
   }
 
   const current = surahs.find((surah) => surah.number === selected);
-  const filteredSurahs = useMemo(() => surahs.filter((surah) =>
-    (surah.englishName + " " + surah.name + " " + surah.englishNameTranslation + " " + surah.number).toLowerCase().includes(surahQuery.trim().toLowerCase())
-  ), [surahs, surahQuery]);
+  const filteredSurahs = useMemo(
+    () =>
+      surahs.filter((surah) =>
+        (
+          surah.englishName +
+          " " +
+          surah.name +
+          " " +
+          surah.englishNameTranslation +
+          " " +
+          surah.number
+        )
+          .toLowerCase()
+          .includes(surahQuery.trim().toLowerCase()),
+      ),
+    [surahs, surahQuery],
+  );
 
   function toggleBookmark(number: number) {
     const key = String(number);
-    persist({ ...state, bookmarks: state.bookmarks.includes(key) ? state.bookmarks.filter((x) => x !== key) : [...state.bookmarks, key] });
+    persist({
+      ...state,
+      bookmarks: state.bookmarks.includes(key)
+        ? state.bookmarks.filter((x) => x !== key)
+        : [...state.bookmarks, key],
+    });
   }
   function saveNote() {
     persist({ ...state, notes: { ...state.notes, [String(selected)]: noteDraft } });
     toast.success("Study note saved on this device.");
   }
   function toggleCompleted(number: number) {
-    persist({ ...state, completed: state.completed.includes(number) ? state.completed.filter((x) => x !== number) : [...state.completed, number] });
+    persist({
+      ...state,
+      completed: state.completed.includes(number)
+        ? state.completed.filter((x) => x !== number)
+        : [...state.completed, number],
+    });
   }
 
-  if (!loaded || loadingList) return <section className="mx-auto max-w-3xl p-4">Loading ATFUN Quran…</section>;
+  if (!loaded || loadingList)
+    return <section className="mx-auto max-w-3xl p-4">Loading ATFUN Quran…</section>;
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 p-4 text-white shadow-lg">
         <div className="flex items-center gap-3">
-          <Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link>
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="rounded-full border border-white/40 px-3 py-2"
+          >
+            ←
+          </Link>
           <span className="text-2xl">📖</span>
           <h1 className="text-xl font-black">ATFUN QURAN</h1>
         </div>
-        <p className="mt-2 text-sm text-emerald-100">Read the Quran in Arabic with an English translation. Explore all 114 Surahs.</p>
+        <p className="mt-2 text-sm text-emerald-100">
+          Read the Quran in Arabic with an English translation. Explore all 114 Surahs.
+        </p>
         <div className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
-          Quran text and translations are retrieved from AlQuran Cloud over the internet. English translation shown is Sahih International. Translation is an interpretation; consult qualified scholars for religious guidance. Bookmarks, notes and reading progress are saved only on this device.
+          Quran text and translations are retrieved from AlQuran Cloud over the internet. English
+          translation shown is Sahih International. Translation is an interpretation; consult
+          qualified scholars for religious guidance. Bookmarks, notes and reading progress are saved
+          only on this device.
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        {([["read", "📖 Read"], ["saved", "🔖 Bookmarks"], ["notes", "📝 Notes"]] as const).map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} className={"min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm " + (tab === id ? "border-emerald-800 bg-emerald-800 text-white" : "border-border bg-card")}>{label}</button>
+        {(
+          [
+            ["read", "📖 Read"],
+            ["saved", "🔖 Bookmarks"],
+            ["notes", "📝 Notes"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={
+              "min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm " +
+              (tab === id
+                ? "border-emerald-800 bg-emerald-800 text-white"
+                : "border-border bg-card")
+            }
+          >
+            {label}
+          </button>
         ))}
       </div>
 
-      {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}<button type="button" onClick={() => setSelected((n) => n)} className="ml-2 font-bold underline">Retry</button></div>}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200"
+        >
+          {error}
+          <button
+            type="button"
+            onClick={() => setSelected((n) => n)}
+            className="ml-2 font-bold underline"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {tab === "read" && (
         <div className="space-y-4">
-          <label className="block text-sm font-bold">Find a Surah
-            <input value={surahQuery} onChange={(e) => setSurahQuery(e.target.value)} placeholder="Search by name or number…" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm" />
+          <label className="block text-sm font-bold">
+            Find a Surah
+            <input
+              value={surahQuery}
+              onChange={(e) => setSurahQuery(e.target.value)}
+              placeholder="Search by name or number…"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm"
+            />
           </label>
           <div className="grid gap-3 sm:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
             <div className="max-h-[480px] space-y-2 overflow-y-auto">
               <h2 className="font-extrabold">114 Surahs</h2>
               {filteredSurahs.map((surah) => (
-                <button key={surah.number} type="button" onClick={() => setSelected(surah.number)} className={"w-full rounded-xl border p-3 text-left " + (selected === surah.number ? "border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30" : "border-border bg-card")}>
-                  <span className="flex items-center justify-between gap-2"><b className="text-sm">{surah.number}. {surah.englishName}</b><span className="font-arabic text-lg" dir="rtl">{surah.name}</span></span>
-                  <span className="mt-1 block text-xs text-muted-foreground">{surah.englishNameTranslation} · {surah.numberOfAyahs} Ayahs</span>
+                <button
+                  key={surah.number}
+                  type="button"
+                  onClick={() => setSelected(surah.number)}
+                  className={
+                    "w-full rounded-xl border p-3 text-left " +
+                    (selected === surah.number
+                      ? "border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30"
+                      : "border-border bg-card")
+                  }
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <b className="text-sm">
+                      {surah.number}. {surah.englishName}
+                    </b>
+                    <span className="font-arabic text-lg" dir="rtl">
+                      {surah.name}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {surah.englishNameTranslation} · {surah.numberOfAyahs} Ayahs
+                  </span>
                 </button>
               ))}
-              {!filteredSurahs.length && <p className="text-sm text-muted-foreground">No Surahs match that search.</p>}
+              {!filteredSurahs.length && (
+                <p className="text-sm text-muted-foreground">No Surahs match that search.</p>
+              )}
             </div>
             <article className="space-y-4 rounded-xl border border-border bg-card p-4">
-              {current && <div className="flex items-start justify-between gap-2">
-                <div><p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Surah {current.number} · {current.revelationType}</p><h2 className="text-xl font-black">{current.englishName}</h2><p className="text-sm text-muted-foreground">{current.englishNameTranslation}</p><p className="mt-1 text-right text-3xl" dir="rtl">{current.name}</p></div>
-                <button type="button" onClick={() => toggleBookmark(current.number)} className="shrink-0 rounded-full border border-border px-3 py-2 text-xs font-bold">{state.bookmarks.includes(String(current.number)) ? "★ Saved" : "☆ Save"}</button>
-              </div>}
-              {loadingSurah ? <p className="py-8 text-center text-sm text-muted-foreground">Loading Arabic text and translation…</p> : (
-                <div className="space-y-5">
-                  {arabic.map((ayah, index) => <div key={ayah.numberInSurah} className="space-y-3 border-b border-border pb-4">
-                    <div className="flex items-center justify-between"><span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{ayah.numberInSurah}</span><span className="text-xs text-muted-foreground">Ayah {ayah.numberInSurah}</span></div>
-                    <p className="text-right text-2xl leading-[2.1] sm:text-3xl" dir="rtl" lang="ar">{ayah.text}</p>
-                    <p className="text-sm leading-7">{translation[index]?.text || "Translation unavailable."}</p>
-                  </div>)}
+              {current && (
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
+                      Surah {current.number} · {current.revelationType}
+                    </p>
+                    <h2 className="text-xl font-black">{current.englishName}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {current.englishNameTranslation}
+                    </p>
+                    <p className="mt-1 text-right text-3xl" dir="rtl">
+                      {current.name}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(current.number)}
+                    className="shrink-0 rounded-full border border-border px-3 py-2 text-xs font-bold"
+                  >
+                    {state.bookmarks.includes(String(current.number)) ? "★ Saved" : "☆ Save"}
+                  </button>
                 </div>
               )}
-              {current && <div className="space-y-3 border-t border-border pt-4">
-                <button type="button" onClick={() => toggleCompleted(current.number)} className={"min-h-11 w-full rounded-xl border px-4 font-bold " + (state.completed.includes(current.number) ? "border-green-700 bg-green-50 text-green-800" : "border-border")}>{state.completed.includes(current.number) ? "✓ Marked as read — undo" : "Mark this Surah as read"}</button>
-                <label className="block text-sm font-bold">Personal reflection / study note
-                  <textarea rows={4} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Write a personal study note…" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm" />
-                </label>
-                <button type="button" onClick={saveNote} className="min-h-11 rounded-xl bg-emerald-800 px-4 font-bold text-white">Save study note</button>
-                <div className="flex justify-between gap-2"><button type="button" disabled={selected <= 1} onClick={() => setSelected((n) => n - 1)} className="rounded-full border border-border px-3 py-2 text-sm disabled:opacity-40">← Previous Surah</button><button type="button" disabled={selected >= 114} onClick={() => setSelected((n) => n + 1)} className="rounded-full border border-border px-3 py-2 text-sm disabled:opacity-40">Next Surah →</button></div>
-              </div>}
+              {loadingSurah ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Loading Arabic text and translation…
+                </p>
+              ) : (
+                <div className="space-y-5">
+                  {arabic.map((ayah, index) => (
+                    <div key={ayah.numberInSurah} className="space-y-3 border-b border-border pb-4">
+                      <div className="flex items-center justify-between">
+                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+                          {ayah.numberInSurah}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          Ayah {ayah.numberInSurah}
+                        </span>
+                      </div>
+                      <p
+                        className="text-right text-2xl leading-[2.1] sm:text-3xl"
+                        dir="rtl"
+                        lang="ar"
+                      >
+                        {ayah.text}
+                      </p>
+                      <p className="text-sm leading-7">
+                        {translation[index]?.text || "Translation unavailable."}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {current && (
+                <div className="space-y-3 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleCompleted(current.number)}
+                    className={
+                      "min-h-11 w-full rounded-xl border px-4 font-bold " +
+                      (state.completed.includes(current.number)
+                        ? "border-green-700 bg-green-50 text-green-800"
+                        : "border-border")
+                    }
+                  >
+                    {state.completed.includes(current.number)
+                      ? "✓ Marked as read — undo"
+                      : "Mark this Surah as read"}
+                  </button>
+                  <label className="block text-sm font-bold">
+                    Personal reflection / study note
+                    <textarea
+                      rows={4}
+                      value={noteDraft}
+                      onChange={(e) => setNoteDraft(e.target.value)}
+                      placeholder="Write a personal study note…"
+                      className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={saveNote}
+                    className="min-h-11 rounded-xl bg-emerald-800 px-4 font-bold text-white"
+                  >
+                    Save study note
+                  </button>
+                  <div className="flex justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={selected <= 1}
+                      onClick={() => setSelected((n) => n - 1)}
+                      className="rounded-full border border-border px-3 py-2 text-sm disabled:opacity-40"
+                    >
+                      ← Previous Surah
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selected >= 114}
+                      onClick={() => setSelected((n) => n + 1)}
+                      className="rounded-full border border-border px-3 py-2 text-sm disabled:opacity-40"
+                    >
+                      Next Surah →
+                    </button>
+                  </div>
+                </div>
+              )}
             </article>
           </div>
         </div>
       )}
 
-      {tab === "saved" && <div className="space-y-2"><h2 className="text-lg font-extrabold">Bookmarked Surahs</h2>{state.bookmarks.length ? state.bookmarks.map((id) => { const surah = surahs.find((item) => item.number === Number(id)); return surah ? <button key={id} type="button" onClick={() => { setSelected(surah.number); setTab("read"); }} className="w-full rounded-xl border border-border bg-card p-3 text-left"><b>{surah.number}. {surah.englishName}</b><span className="block text-xs text-muted-foreground">{surah.englishNameTranslation}</span></button> : null; }) : <p className="text-sm text-muted-foreground">No bookmarks yet. Save a Surah while reading.</p>}</div>}
+      {tab === "saved" && (
+        <div className="space-y-2">
+          <h2 className="text-lg font-extrabold">Bookmarked Surahs</h2>
+          {state.bookmarks.length ? (
+            state.bookmarks.map((id) => {
+              const surah = surahs.find((item) => item.number === Number(id));
+              return surah ? (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setSelected(surah.number);
+                    setTab("read");
+                  }}
+                  className="w-full rounded-xl border border-border bg-card p-3 text-left"
+                >
+                  <b>
+                    {surah.number}. {surah.englishName}
+                  </b>
+                  <span className="block text-xs text-muted-foreground">
+                    {surah.englishNameTranslation}
+                  </span>
+                </button>
+              ) : null;
+            })
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No bookmarks yet. Save a Surah while reading.
+            </p>
+          )}
+        </div>
+      )}
 
-      {tab === "notes" && <div className="space-y-2"><h2 className="text-lg font-extrabold">My Quran study notes</h2>{Object.entries(state.notes).filter(([, note]) => typeof note === "string" && note.trim()).length ? Object.entries(state.notes).filter(([, note]) => typeof note === "string" && note.trim()).map(([id, note]) => { const surah = surahs.find((item) => item.number === Number(id)); return <article key={id} className="rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => { setSelected(Number(id)); setTab("read"); }} className="font-extrabold text-emerald-700 underline">{surah ? surah.englishName : "Surah " + id}</button><p className="mt-2 whitespace-pre-wrap text-sm">{note}</p></article>; }) : <p className="text-sm text-muted-foreground">No study notes yet.</p>}</div>}
+      {tab === "notes" && (
+        <div className="space-y-2">
+          <h2 className="text-lg font-extrabold">My Quran study notes</h2>
+          {Object.entries(state.notes).filter(([, note]) => typeof note === "string" && note.trim())
+            .length ? (
+            Object.entries(state.notes)
+              .filter(([, note]) => typeof note === "string" && note.trim())
+              .map(([id, note]) => {
+                const surah = surahs.find((item) => item.number === Number(id));
+                return (
+                  <article key={id} className="rounded-xl border border-border bg-card p-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelected(Number(id));
+                        setTab("read");
+                      }}
+                      className="font-extrabold text-emerald-700 underline"
+                    >
+                      {surah ? surah.englishName : "Surah " + id}
+                    </button>
+                    <p className="mt-2 whitespace-pre-wrap text-sm">{note}</p>
+                  </article>
+                );
+              })
+          ) : (
+            <p className="text-sm text-muted-foreground">No study notes yet.</p>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-border bg-card p-3"><p className="text-xs text-muted-foreground">Surahs completed</p><p className="text-2xl font-black">{state.completed.length} / 114</p></div>
-        <div className="rounded-xl border border-border bg-card p-3"><p className="text-xs text-muted-foreground">Bookmarked</p><p className="text-2xl font-black">{state.bookmarks.length}</p></div>
+        <div className="rounded-xl border border-border bg-card p-3">
+          <p className="text-xs text-muted-foreground">Surahs completed</p>
+          <p className="text-2xl font-black">{state.completed.length} / 114</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3">
+          <p className="text-xs text-muted-foreground">Bookmarked</p>
+          <p className="text-2xl font-black">{state.bookmarks.length}</p>
+        </div>
       </div>
-      <p className="text-xs leading-5 text-muted-foreground">Quran text and translation are provided by AlQuran Cloud (api.alquran.cloud). An internet connection is required to load the Surah list and verses. ATFUN does not claim this is an offline Quran edition.</p>
+      <p className="text-xs leading-5 text-muted-foreground">
+        Quran text and translation are provided by AlQuran Cloud (api.alquran.cloud). An internet
+        connection is required to load the Surah list and verses. ATFUN does not claim this is an
+        offline Quran edition.
+      </p>
     </section>
   );
 }
-
 
 function MenuFeature() {
   const { feature } = Route.useParams();
