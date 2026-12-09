@@ -154,6 +154,12 @@ const menuItems = [
 
 const menuTools = [
   {
+    key: "service-center",
+    icon: "🧰",
+    label: "Service Center",
+    search: "service provider directory contacts repairs health transport local services",
+  },
+  {
     key: "weather",
     icon: "🌦️",
     label: "Weather Forecast",
