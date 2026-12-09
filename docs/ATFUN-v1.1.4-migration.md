@@ -247,3 +247,12 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Expanded automated route matching tests to cover all public entry points and authenticated destinations, including dynamic community, group-chat, direct-chat, profile, AI thread, and share routes.
 - [x] Fixed a malformed JSX expression in the mobile navigation drawer that prevented formatting and production builds from completing.
 - [ ] Verify the formatted main-branch commit with a fresh production build, full route-registration check, automated tests, and lint.
+
+### Shared navigation and shell parity — December 9, 2026
+- [x] Restored the supplied prototype's shared fixed top bar on all non-Reels pages instead of replacing it with a different destination-title header.
+- [x] Matched the header's 64 px height, dark navy surface, compact five-column layout, menu/logo/wordmark/search/settings/sign-out controls and narrow-phone spacing.
+- [x] Replaced the red dropdown menu with the prototype-style left drawer: capped 300 px width, dark card surface, blue menu heading, green edge and independently scrollable destinations.
+- [x] Matched the fixed seven-item bottom navigation: Home, Reels, Create, Messages, ATFUN AI, Notifications and Profile; restored the exact “Messages” label, 27 px icons, 11 px labels, 70 px bar and navy styling.
+- [x] Removed the desktop-only sidebar and generic destination header so the same shared navigation remains consistent across screen sizes.
+- [ ] Compare each individual page body against the supplied prototype and correct remaining differences in its layout, spacing, colors, typography and controls without replacing the original design.
+- [ ] Verify the updated shell and every destination in the Lovable preview on Android and desktop; CI verifies compilation and route matching, not visual rendering on the user's device.
