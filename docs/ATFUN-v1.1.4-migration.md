@@ -263,3 +263,4 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added Home feed search, All/Following/Videos/Photos/Text filters, and Latest/Popular sorting using the currently loaded feed posts.
 - [ ] Verify story thumbnail signed URLs, video previews, create-story upload, filter accuracy across paginated posts, and the exact mobile spacing in the Lovable Android preview. The feed search currently filters posts already loaded by pagination; it does not search the entire database.
 - [ ] Confirm the latest production build, automated tests, formatting and lint in GitHub Actions.
+- [x] Applied Prettier and ESLint auto-fixes to the Home/Stories changes; the formatting workflow completed successfully. A fresh verification run is being triggered against the formatted main-branch state.
