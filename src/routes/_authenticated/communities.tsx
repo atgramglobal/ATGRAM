@@ -162,7 +162,13 @@ function Communities() {
           </p>
         </div>
       </header>
-      <Link to="/menu/$feature" params={{ feature: "events" }} className="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">🎟️ Open Events & Tickets Center</Link>
+      <Link
+        to="/menu/$feature"
+        params={{ feature: "events" }}
+        className="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"
+      >
+        🎟️ Open Events & Tickets Center
+      </Link>
       <form
         onSubmit={createCommunity}
         className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"

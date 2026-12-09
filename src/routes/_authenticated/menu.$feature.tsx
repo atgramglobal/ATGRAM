@@ -44,7 +44,10 @@ const features: Record<
     description: "Shopping, products, sellers and marketplace services.",
   },
   bible: { title: "BIBLE", description: "Bible reading and scripture study." },
-  events: { title: "EVENTS & TICKETS", description: "Discover events, organise activities and manage your calendar." },
+  events: {
+    title: "EVENTS & TICKETS",
+    description: "Discover events, organise activities and manage your calendar.",
+  },
   communities: {
     title: "COMMUNITIES & EVENTS",
     description: "Discover and take part in ATFUN communities and events.",
@@ -1438,49 +1441,550 @@ function BibleCenter() {
   );
 }
 
-
-type AtfunEvent = {id:string;title:string;category:string;date:string;venue:string;price:string;capacity:number|null;description:string;ownerId:string;attendees:string[];createdAt:number};
-type PersonalEvent = {id:string;title:string;date:string;details:string};
-type EventState = {saved:string[];personal:PersonalEvent[];hosted:AtfunEvent[]};
-const emptyEventState:EventState={saved:[],personal:[],hosted:[]};
-const sampleEvents:AtfunEvent[]=[
- {id:"sample-school-fair",title:"School & Learning Fair",category:"Education",date:"",venue:"Community or school venue",price:"To be announced",capacity:null,description:"Explore learning resources, clubs and study opportunities.",ownerId:"sample",attendees:[],createdAt:0},
- {id:"sample-creative-day",title:"Creative Arts Day",category:"Arts & Culture",date:"",venue:"Local community venue",price:"To be announced",capacity:null,description:"A demonstration listing for art, music and creative showcases.",ownerId:"sample",attendees:[],createdAt:0},
- {id:"sample-tech-workshop",title:"Beginner Technology Workshop",category:"Technology",date:"",venue:"Learning centre",price:"To be announced",capacity:null,description:"An example event for digital skills and technology learning.",ownerId:"sample",attendees:[],createdAt:0},
- {id:"sample-community-cleanup",title:"Community Service Day",category:"Community",date:"",venue:"Organised public meeting point",price:"To be announced",capacity:null,description:"A sample listing for a supervised community activity.",ownerId:"sample",attendees:[],createdAt:0},
- {id:"sample-sports-day",title:"Youth Sports Festival",category:"Sports",date:"",venue:"Sports ground",price:"To be announced",capacity:null,description:"A sample listing for friendly sports and teamwork.",ownerId:"sample",attendees:[],createdAt:0}
+type AtfunEvent = {
+  id: string;
+  title: string;
+  category: string;
+  date: string;
+  venue: string;
+  price: string;
+  capacity: number | null;
+  description: string;
+  ownerId: string;
+  attendees: string[];
+  createdAt: number;
+};
+type PersonalEvent = { id: string; title: string; date: string; details: string };
+type EventState = { saved: string[]; personal: PersonalEvent[]; hosted: AtfunEvent[] };
+const emptyEventState: EventState = { saved: [], personal: [], hosted: [] };
+const sampleEvents: AtfunEvent[] = [
+  {
+    id: "sample-school-fair",
+    title: "School & Learning Fair",
+    category: "Education",
+    date: "",
+    venue: "Community or school venue",
+    price: "To be announced",
+    capacity: null,
+    description: "Explore learning resources, clubs and study opportunities.",
+    ownerId: "sample",
+    attendees: [],
+    createdAt: 0,
+  },
+  {
+    id: "sample-creative-day",
+    title: "Creative Arts Day",
+    category: "Arts & Culture",
+    date: "",
+    venue: "Local community venue",
+    price: "To be announced",
+    capacity: null,
+    description: "A demonstration listing for art, music and creative showcases.",
+    ownerId: "sample",
+    attendees: [],
+    createdAt: 0,
+  },
+  {
+    id: "sample-tech-workshop",
+    title: "Beginner Technology Workshop",
+    category: "Technology",
+    date: "",
+    venue: "Learning centre",
+    price: "To be announced",
+    capacity: null,
+    description: "An example event for digital skills and technology learning.",
+    ownerId: "sample",
+    attendees: [],
+    createdAt: 0,
+  },
+  {
+    id: "sample-community-cleanup",
+    title: "Community Service Day",
+    category: "Community",
+    date: "",
+    venue: "Organised public meeting point",
+    price: "To be announced",
+    capacity: null,
+    description: "A sample listing for a supervised community activity.",
+    ownerId: "sample",
+    attendees: [],
+    createdAt: 0,
+  },
+  {
+    id: "sample-sports-day",
+    title: "Youth Sports Festival",
+    category: "Sports",
+    date: "",
+    venue: "Sports ground",
+    price: "To be announced",
+    capacity: null,
+    description: "A sample listing for friendly sports and teamwork.",
+    ownerId: "sample",
+    attendees: [],
+    createdAt: 0,
+  },
 ];
-function EventsCenter(){
- const {userId}=Route.useRouteContext();
- const storageKey=`atfun_events_v1_${userId}`;
- const [state,setState]=useState<EventState>(emptyEventState);
- const [loaded,setLoaded]=useState(false);
- const [tab,setTab]=useState("discover");
- const [category,setCategory]=useState("All");
- const [title,setTitle]=useState("");const [eventCategory,setEventCategory]=useState("Education");
- const [date,setDate]=useState("");const [venue,setVenue]=useState("");const [price,setPrice]=useState("Free");
- const [capacity,setCapacity]=useState("");const [description,setDescription]=useState("");
- const [personalTitle,setPersonalTitle]=useState("");const [personalDate,setPersonalDate]=useState("");const [personalDetails,setPersonalDetails]=useState("");
- const categories=["All","Education","Arts & Culture","Technology","Community","Sports"];
- useEffect(()=>{try{const parsed=JSON.parse(window.localStorage.getItem(storageKey)||"{}") as Partial<EventState>;setState({saved:Array.isArray(parsed.saved)?parsed.saved:[],personal:Array.isArray(parsed.personal)?parsed.personal:[],hosted:Array.isArray(parsed.hosted)?parsed.hosted:[]});}catch{toast.error("Saved event data could not be loaded.");}finally{setLoaded(true);}},[storageKey]);
- function persist(next:EventState){try{window.localStorage.setItem(storageKey,JSON.stringify(next));setState(next);return true;}catch{toast.error("Could not save event data on this device.");return false;}}
- const events=[...sampleEvents,...state.hosted];
- function saveEvent(id:string){persist({...state,saved:state.saved.includes(id)?state.saved.filter(x=>x!==id):[...state.saved,id]});}
- function createEvent(e:React.FormEvent){e.preventDefault();const clean=title.trim();const dt=new Date(date);const cap=capacity?Number(capacity):null;if(clean.length<3||!date||Number.isNaN(dt.getTime())||dt.getTime()<Date.now()||!venue.trim()||(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>100000))){toast.error("Check the event name, future date, venue and capacity.");return;}const item:AtfunEvent={id:`evt_${crypto.randomUUID()}`,title:clean,category:eventCategory,date,venue:venue.trim().slice(0,120),price:price.trim().slice(0,40)||"To be announced",capacity:cap,description:description.trim().slice(0,500),ownerId:userId,attendees:[],createdAt:Date.now()};if(persist({...state,hosted:[item,...state.hosted].slice(0,100)})){setTitle("");setDate("");setVenue("");setPrice("Free");setCapacity("");setDescription("");setTab("my-events");toast.success("Event listing saved on this device.");}}
- function register(item:AtfunEvent){if(item.ownerId==="sample"){toast.info("This is a demonstration event, not a confirmed event.");return;}if(item.ownerId===userId){toast.info("You are the organiser of this listing.");return;}const updated=state.hosted.map(x=>x.id===item.id?{...x,attendees:x.attendees.includes(userId)?x.attendees.filter(a=>a!==userId):[...x.attendees,userId]}:x);persist({...state,hosted:updated});toast.success(item.attendees.includes(userId)?"Registration interest removed.":"Your interest was recorded on this device.");}
- function addPersonal(e:React.FormEvent){e.preventDefault();if(!personalTitle.trim()||!personalDate||Number.isNaN(new Date(personalDate).getTime())){toast.error("Enter a title and valid date.");return;}const item={id:`personal_${crypto.randomUUID()}`,title:personalTitle.trim().slice(0,100),date:personalDate,details:personalDetails.trim().slice(0,240)};if(persist({...state,personal:[item,...state.personal].slice(0,100)})){setPersonalTitle("");setPersonalDate("");setPersonalDetails("");toast.success("Personal event saved.");}}
- function exportCalendar(item:PersonalEvent|AtfunEvent){const dt=new Date(item.date);if(Number.isNaN(dt.getTime())){toast.error("This event does not have a valid date.");return;}const stamp=(d:Date)=>d.toISOString().replace(/[-:]/g,"").replace(/\\.\\d{3}/,"");const clean=(s:string)=>s.replace(/\\\\/g,"\\\\\\\\").replace(/\\n/g,"\\\\n").replace(/,/g,"\\\\,").replace(/;/g,"\\\\;");const end=new Date(dt.getTime()+60*60*1000);const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ATFUN//Events//EN","BEGIN:VEVENT",`UID:${clean(item.id)}@atfun.local`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(dt)}`,`DTEND:${stamp(end)}`,`SUMMARY:${clean(item.title)}`,`DESCRIPTION:${clean("details" in item?item.details:item.description)}`,"END:VEVENT","END:VCALENDAR"];const blob=new Blob([lines.join("\\r\\n")],{type:"text/calendar;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="atfun-event.ics";a.click();URL.revokeObjectURL(url);}
- if(!loaded)return <section className="p-4">Loading Events & Tickets Center…</section>;
- const filtered=events.filter(x=>category==="All"||x.category===category);
- const field="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
- return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-  <div className="rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 p-4 text-white shadow-lg"><div className="flex items-center gap-3"><Link to="/communities" className="rounded-full border border-white/50 px-3 py-2">← Communities</Link><span className="text-2xl">🎟️</span><h1 className="text-xl font-black">ATFUN Events & Tickets Center</h1></div><p className="mt-2 text-sm text-orange-50">Discover event ideas, organise activities and keep your personal calendar.</p><p className="mt-3 rounded-xl border border-white/25 bg-white/10 p-3 text-xs leading-5">Sample listings are demonstrations, not confirmed events. Public event publishing, ticket inventory, payments and QR entry are not connected. Your personal entries and event drafts are saved only on this device.</p></div>
-  <div className="grid grid-cols-3 gap-2">{([["discover","🎫 Discover"],["organise","➕ Organise"],["calendar","🗓️ My calendar"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setTab(id)} aria-pressed={tab===id} className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm ${tab===id?"border-amber-600 bg-amber-600 text-white":"border-border bg-card"}`}>{label}</button>)}</div>
-  {tab==="discover"&&<div className="space-y-3"><h2 className="text-lg font-extrabold">Browse event categories</h2><div className="flex flex-wrap gap-2">{categories.map(x=><button key={x} type="button" onClick={()=>setCategory(x)} className={`rounded-full border px-3 py-2 text-xs font-bold ${category===x?"border-amber-600 bg-amber-600 text-white":"border-border bg-card"}`}>{x}</button>)}</div>{filtered.map(item=><article key={item.id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-amber-700">{item.category} · {item.ownerId==="sample"?"Sample listing":"ATFUN member listing"}</p><h3 className="mt-1 text-lg font-extrabold">{item.title}</h3><p className="mt-1 text-sm text-muted-foreground">{item.date?new Date(item.date).toLocaleString():"Date to be announced"} · {item.venue}</p></div><span className="text-2xl">🎟️</span></div><p className="mt-2 text-sm">{item.description}</p><p className="mt-2 text-xs text-muted-foreground">{item.price}{item.capacity? ` · ${item.attendees.length}/${item.capacity} interested`:""}</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>saveEvent(item.id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">{state.saved.includes(item.id)?"★ Saved":"☆ Save event"}</button>{item.ownerId!=="sample"&&<button type="button" onClick={()=>register(item)} className="rounded-full bg-amber-600 px-3 py-2 text-xs font-bold text-white">{item.attendees.includes(userId)?"Remove interest":"Register interest"}</button>}</div></article>)}{filtered.length===0&&<p className="rounded-xl bg-card p-5 text-center text-sm text-muted-foreground">No events in this category yet.</p>}</div>}
-  {tab==="organise"&&<form onSubmit={createEvent} className="space-y-3 rounded-xl border border-border bg-card p-4"><h2 className="text-lg font-extrabold">Organise an event</h2><label className="block text-sm font-bold">Event name<input className={field+" mt-1"} value={title} onChange={e=>setTitle(e.target.value)} maxLength={90} required placeholder="ATFUN Community Meetup"/></label><label className="block text-sm font-bold">Category<select className={field+" mt-1"} value={eventCategory} onChange={e=>setEventCategory(e.target.value)}>{categories.filter(x=>x!=="All").map(x=><option key={x}>{x}</option>)}</select></label><label className="block text-sm font-bold">Date and time<input className={field+" mt-1"} type="datetime-local" value={date} onChange={e=>setDate(e.target.value)} required min={new Date().toISOString().slice(0,16)}/></label><label className="block text-sm font-bold">Venue or online location<input className={field+" mt-1"} value={venue} onChange={e=>setVenue(e.target.value)} maxLength={120} required placeholder="Venue / online"/></label><label className="block text-sm font-bold">Ticket price label<input className={field+" mt-1"} value={price} onChange={e=>setPrice(e.target.value)} maxLength={40} placeholder="Free or KSh 500"/></label><label className="block text-sm font-bold">Capacity (optional)<input className={field+" mt-1"} type="number" min={1} max={100000} value={capacity} onChange={e=>setCapacity(e.target.value)} placeholder="100"/></label><label className="block text-sm font-bold">Description<textarea className={field+" mt-1"} rows={4} value={description} onChange={e=>setDescription(e.target.value)} maxLength={500} placeholder="What should attendees know?"/></label><button type="submit" className="min-h-11 rounded-xl bg-amber-600 px-4 font-bold text-white">Save event listing</button><p className="text-xs text-muted-foreground">This saves a private listing on this device only; it does not publish it to other users or sell tickets.</p></form>}
-  {tab==="calendar"&&<div className="space-y-3"><h2 className="text-lg font-extrabold">My calendar</h2><form onSubmit={addPersonal} className="space-y-3 rounded-xl border border-border bg-card p-4"><h3 className="font-bold">Create a personal event</h3><input className={field} value={personalTitle} onChange={e=>setPersonalTitle(e.target.value)} maxLength={100} required placeholder="e.g. School meeting"/><input className={field} type="datetime-local" value={personalDate} onChange={e=>setPersonalDate(e.target.value)} required/><input className={field} value={personalDetails} onChange={e=>setPersonalDetails(e.target.value)} maxLength={240} placeholder="Location or reminder notes (optional)"/><button className="min-h-11 rounded-xl bg-amber-600 px-4 font-bold text-white" type="submit">Save to my calendar</button></form><div className="space-y-2">{state.personal.map(item=><article key={item.id} className="rounded-xl border border-border bg-card p-3"><div className="flex flex-wrap items-center justify-between gap-2"><b>{item.title}</b><button type="button" onClick={()=>exportCalendar(item)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Add to phone calendar</button></div><p className="mt-1 text-xs text-muted-foreground">{new Date(item.date).toLocaleString()}</p><p className="mt-1 text-sm">{item.details}</p><button type="button" onClick={()=>persist({...state,personal:state.personal.filter(x=>x.id!==item.id)})} className="mt-2 text-xs font-bold text-destructive underline">Delete</button></article>)}{state.personal.length===0&&<p className="text-sm text-muted-foreground">No personal events yet.</p>}</div></div>}
-  <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Event and ticket safety</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground"><li>Confirm the organiser, date and venue using official sources.</li><li>Ask a parent, guardian or trusted adult before attending or buying tickets.</li><li>Never share passwords or one-time codes with ticket sellers.</li><li>Be cautious of unofficial sellers and pressure to pay quickly.</li><li>Plan safe transport and avoid attending unfamiliar events alone.</li></ul></div>
- </section>;
+function EventsCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_events_v1_${userId}`;
+  const [state, setState] = useState<EventState>(emptyEventState);
+  const [loaded, setLoaded] = useState(false);
+  const [tab, setTab] = useState("discover");
+  const [category, setCategory] = useState("All");
+  const [title, setTitle] = useState("");
+  const [eventCategory, setEventCategory] = useState("Education");
+  const [date, setDate] = useState("");
+  const [venue, setVenue] = useState("");
+  const [price, setPrice] = useState("Free");
+  const [capacity, setCapacity] = useState("");
+  const [description, setDescription] = useState("");
+  const [personalTitle, setPersonalTitle] = useState("");
+  const [personalDate, setPersonalDate] = useState("");
+  const [personalDetails, setPersonalDetails] = useState("");
+  const categories = ["All", "Education", "Arts & Culture", "Technology", "Community", "Sports"];
+  useEffect(() => {
+    try {
+      const parsed = JSON.parse(
+        window.localStorage.getItem(storageKey) || "{}",
+      ) as Partial<EventState>;
+      setState({
+        saved: Array.isArray(parsed.saved) ? parsed.saved : [],
+        personal: Array.isArray(parsed.personal) ? parsed.personal : [],
+        hosted: Array.isArray(parsed.hosted) ? parsed.hosted : [],
+      });
+    } catch {
+      toast.error("Saved event data could not be loaded.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+  function persist(next: EventState) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setState(next);
+      return true;
+    } catch {
+      toast.error("Could not save event data on this device.");
+      return false;
+    }
+  }
+  const events = [...sampleEvents, ...state.hosted];
+  function saveEvent(id: string) {
+    persist({
+      ...state,
+      saved: state.saved.includes(id) ? state.saved.filter((x) => x !== id) : [...state.saved, id],
+    });
+  }
+  function createEvent(e: React.FormEvent) {
+    e.preventDefault();
+    const clean = title.trim();
+    const dt = new Date(date);
+    const cap = capacity ? Number(capacity) : null;
+    if (
+      clean.length < 3 ||
+      !date ||
+      Number.isNaN(dt.getTime()) ||
+      dt.getTime() < Date.now() ||
+      !venue.trim() ||
+      (cap !== null && (!Number.isInteger(cap) || cap < 1 || cap > 100000))
+    ) {
+      toast.error("Check the event name, future date, venue and capacity.");
+      return;
+    }
+    const item: AtfunEvent = {
+      id: `evt_${crypto.randomUUID()}`,
+      title: clean,
+      category: eventCategory,
+      date,
+      venue: venue.trim().slice(0, 120),
+      price: price.trim().slice(0, 40) || "To be announced",
+      capacity: cap,
+      description: description.trim().slice(0, 500),
+      ownerId: userId,
+      attendees: [],
+      createdAt: Date.now(),
+    };
+    if (persist({ ...state, hosted: [item, ...state.hosted].slice(0, 100) })) {
+      setTitle("");
+      setDate("");
+      setVenue("");
+      setPrice("Free");
+      setCapacity("");
+      setDescription("");
+      setTab("my-events");
+      toast.success("Event listing saved on this device.");
+    }
+  }
+  function register(item: AtfunEvent) {
+    if (item.ownerId === "sample") {
+      toast.info("This is a demonstration event, not a confirmed event.");
+      return;
+    }
+    if (item.ownerId === userId) {
+      toast.info("You are the organiser of this listing.");
+      return;
+    }
+    const updated = state.hosted.map((x) =>
+      x.id === item.id
+        ? {
+            ...x,
+            attendees: x.attendees.includes(userId)
+              ? x.attendees.filter((a) => a !== userId)
+              : [...x.attendees, userId],
+          }
+        : x,
+    );
+    persist({ ...state, hosted: updated });
+    toast.success(
+      item.attendees.includes(userId)
+        ? "Registration interest removed."
+        : "Your interest was recorded on this device.",
+    );
+  }
+  function addPersonal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!personalTitle.trim() || !personalDate || Number.isNaN(new Date(personalDate).getTime())) {
+      toast.error("Enter a title and valid date.");
+      return;
+    }
+    const item = {
+      id: `personal_${crypto.randomUUID()}`,
+      title: personalTitle.trim().slice(0, 100),
+      date: personalDate,
+      details: personalDetails.trim().slice(0, 240),
+    };
+    if (persist({ ...state, personal: [item, ...state.personal].slice(0, 100) })) {
+      setPersonalTitle("");
+      setPersonalDate("");
+      setPersonalDetails("");
+      toast.success("Personal event saved.");
+    }
+  }
+  function exportCalendar(item: PersonalEvent | AtfunEvent) {
+    const dt = new Date(item.date);
+    if (Number.isNaN(dt.getTime())) {
+      toast.error("This event does not have a valid date.");
+      return;
+    }
+    const stamp = (d: Date) =>
+      d
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\\.\\d{3}/, "");
+    const clean = (s: string) =>
+      s
+        .replace(/\\\\/g, "\\\\\\\\")
+        .replace(/\\n/g, "\\\\n")
+        .replace(/,/g, "\\\\,")
+        .replace(/;/g, "\\\\;");
+    const end = new Date(dt.getTime() + 60 * 60 * 1000);
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//ATFUN//Events//EN",
+      "BEGIN:VEVENT",
+      `UID:${clean(item.id)}@atfun.local`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(dt)}`,
+      `DTEND:${stamp(end)}`,
+      `SUMMARY:${clean(item.title)}`,
+      `DESCRIPTION:${clean("details" in item ? item.details : item.description)}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ];
+    const blob = new Blob([lines.join("\\r\\n")], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "atfun-event.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  if (!loaded) return <section className="p-4">Loading Events & Tickets Center…</section>;
+  const filtered = events.filter((x) => category === "All" || x.category === category);
+  const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
+  return (
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 p-4 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link to="/communities" className="rounded-full border border-white/50 px-3 py-2">
+            ← Communities
+          </Link>
+          <span className="text-2xl">🎟️</span>
+          <h1 className="text-xl font-black">ATFUN Events & Tickets Center</h1>
+        </div>
+        <p className="mt-2 text-sm text-orange-50">
+          Discover event ideas, organise activities and keep your personal calendar.
+        </p>
+        <p className="mt-3 rounded-xl border border-white/25 bg-white/10 p-3 text-xs leading-5">
+          Sample listings are demonstrations, not confirmed events. Public event publishing, ticket
+          inventory, payments and QR entry are not connected. Your personal entries and event drafts
+          are saved only on this device.
+        </p>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            ["discover", "🎫 Discover"],
+            ["organise", "➕ Organise"],
+            ["calendar", "🗓️ My calendar"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-extrabold sm:text-sm ${tab === id ? "border-amber-600 bg-amber-600 text-white" : "border-border bg-card"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "discover" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Browse event categories</h2>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((x) => (
+              <button
+                key={x}
+                type="button"
+                onClick={() => setCategory(x)}
+                className={`rounded-full border px-3 py-2 text-xs font-bold ${category === x ? "border-amber-600 bg-amber-600 text-white" : "border-border bg-card"}`}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+          {filtered.map((item) => (
+            <article key={item.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-amber-700">
+                    {item.category} ·{" "}
+                    {item.ownerId === "sample" ? "Sample listing" : "ATFUN member listing"}
+                  </p>
+                  <h3 className="mt-1 text-lg font-extrabold">{item.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {item.date ? new Date(item.date).toLocaleString() : "Date to be announced"} ·{" "}
+                    {item.venue}
+                  </p>
+                </div>
+                <span className="text-2xl">🎟️</span>
+              </div>
+              <p className="mt-2 text-sm">{item.description}</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {item.price}
+                {item.capacity ? ` · ${item.attendees.length}/${item.capacity} interested` : ""}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => saveEvent(item.id)}
+                  className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+                >
+                  {state.saved.includes(item.id) ? "★ Saved" : "☆ Save event"}
+                </button>
+                {item.ownerId !== "sample" && (
+                  <button
+                    type="button"
+                    onClick={() => register(item)}
+                    className="rounded-full bg-amber-600 px-3 py-2 text-xs font-bold text-white"
+                  >
+                    {item.attendees.includes(userId) ? "Remove interest" : "Register interest"}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+          {filtered.length === 0 && (
+            <p className="rounded-xl bg-card p-5 text-center text-sm text-muted-foreground">
+              No events in this category yet.
+            </p>
+          )}
+        </div>
+      )}
+      {tab === "organise" && (
+        <form
+          onSubmit={createEvent}
+          className="space-y-3 rounded-xl border border-border bg-card p-4"
+        >
+          <h2 className="text-lg font-extrabold">Organise an event</h2>
+          <label className="block text-sm font-bold">
+            Event name
+            <input
+              className={field + " mt-1"}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={90}
+              required
+              placeholder="ATFUN Community Meetup"
+            />
+          </label>
+          <label className="block text-sm font-bold">
+            Category
+            <select
+              className={field + " mt-1"}
+              value={eventCategory}
+              onChange={(e) => setEventCategory(e.target.value)}
+            >
+              {categories
+                .filter((x) => x !== "All")
+                .map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+            </select>
+          </label>
+          <label className="block text-sm font-bold">
+            Date and time
+            <input
+              className={field + " mt-1"}
+              type="datetime-local"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+              min={new Date().toISOString().slice(0, 16)}
+            />
+          </label>
+          <label className="block text-sm font-bold">
+            Venue or online location
+            <input
+              className={field + " mt-1"}
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              maxLength={120}
+              required
+              placeholder="Venue / online"
+            />
+          </label>
+          <label className="block text-sm font-bold">
+            Ticket price label
+            <input
+              className={field + " mt-1"}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              maxLength={40}
+              placeholder="Free or KSh 500"
+            />
+          </label>
+          <label className="block text-sm font-bold">
+            Capacity (optional)
+            <input
+              className={field + " mt-1"}
+              type="number"
+              min={1}
+              max={100000}
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              placeholder="100"
+            />
+          </label>
+          <label className="block text-sm font-bold">
+            Description
+            <textarea
+              className={field + " mt-1"}
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={500}
+              placeholder="What should attendees know?"
+            />
+          </label>
+          <button
+            type="submit"
+            className="min-h-11 rounded-xl bg-amber-600 px-4 font-bold text-white"
+          >
+            Save event listing
+          </button>
+          <p className="text-xs text-muted-foreground">
+            This saves a private listing on this device only; it does not publish it to other users
+            or sell tickets.
+          </p>
+        </form>
+      )}
+      {tab === "calendar" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">My calendar</h2>
+          <form
+            onSubmit={addPersonal}
+            className="space-y-3 rounded-xl border border-border bg-card p-4"
+          >
+            <h3 className="font-bold">Create a personal event</h3>
+            <input
+              className={field}
+              value={personalTitle}
+              onChange={(e) => setPersonalTitle(e.target.value)}
+              maxLength={100}
+              required
+              placeholder="e.g. School meeting"
+            />
+            <input
+              className={field}
+              type="datetime-local"
+              value={personalDate}
+              onChange={(e) => setPersonalDate(e.target.value)}
+              required
+            />
+            <input
+              className={field}
+              value={personalDetails}
+              onChange={(e) => setPersonalDetails(e.target.value)}
+              maxLength={240}
+              placeholder="Location or reminder notes (optional)"
+            />
+            <button
+              className="min-h-11 rounded-xl bg-amber-600 px-4 font-bold text-white"
+              type="submit"
+            >
+              Save to my calendar
+            </button>
+          </form>
+          <div className="space-y-2">
+            {state.personal.map((item) => (
+              <article key={item.id} className="rounded-xl border border-border bg-card p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <b>{item.title}</b>
+                  <button
+                    type="button"
+                    onClick={() => exportCalendar(item)}
+                    className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+                  >
+                    Add to phone calendar
+                  </button>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {new Date(item.date).toLocaleString()}
+                </p>
+                <p className="mt-1 text-sm">{item.details}</p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    persist({ ...state, personal: state.personal.filter((x) => x.id !== item.id) })
+                  }
+                  className="mt-2 text-xs font-bold text-destructive underline"
+                >
+                  Delete
+                </button>
+              </article>
+            ))}
+            {state.personal.length === 0 && (
+              <p className="text-sm text-muted-foreground">No personal events yet.</p>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="font-extrabold">Event and ticket safety</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          <li>Confirm the organiser, date and venue using official sources.</li>
+          <li>Ask a parent, guardian or trusted adult before attending or buying tickets.</li>
+          <li>Never share passwords or one-time codes with ticket sellers.</li>
+          <li>Be cautious of unofficial sellers and pressure to pay quickly.</li>
+          <li>Plan safe transport and avoid attending unfamiliar events alone.</li>
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 function MenuFeature() {
