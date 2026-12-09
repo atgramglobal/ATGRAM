@@ -33,22 +33,36 @@ export async function publishShare(input: {
   title: string;
   description: string;
 }) {
-  if (
-    !confirm(
-      "Publish this title and description in a public link preview? Your private photo files will not be included.",
+  let url: string;
+  if (input.kind === "profile") {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("username")
+      .eq("id", input.targetId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data?.username) throw new Error("This ATFUN profile is no longer available.");
+    url = `${window.location.origin}/u/${encodeURIComponent(data.username)}`;
+  } else {
+    if (
+      !confirm(
+        "Publish this title and description in a public link preview? Your private photo files will not be included.",
+      )
     )
-  )
-    return;
-  const url = await createPublicShareLink(input);
+      return;
+    url = await createPublicShareLink(input);
+  }
   if (navigator.share) {
     try {
-      await navigator.share({ title: input.title, url });
+      await navigator.share({ title: input.title, text: input.description, url });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) throw e;
     }
-  } else {
+  } else if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(url);
-    toast.success("Public link copied");
+    toast.success("Profile link copied");
+  } else {
+    window.prompt("Copy this ATFUN profile link:", url);
   }
 }
 
