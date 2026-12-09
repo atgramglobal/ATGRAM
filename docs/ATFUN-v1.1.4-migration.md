@@ -281,3 +281,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Story media, caption, and optional sticker records are saved using the existing stories and story_stickers tables. If sticker saving fails after the story itself is created, the user receives a warning rather than losing the published story.
 - [x] Story source formatting and ESLint auto-fixes completed successfully on the latest main-branch source.
 - [ ] Final Verify workflow is being run against the formatted source; Android preview interaction still needs manual confirmation.
+
+### Story viewing and sticker-response parity — December 9, 2026
+- [x] Added tap-to-full-screen viewing for story photos and videos; tapping the media again returns to the normal story controls.
+- [x] Repositioned the story viewer's highlight, delete, pause and close controls so they do not overlap on owner stories.
+- [x] Story owners can now see submitted question-sticker answers and poll/quiz response totals; viewers see their own saved question answer and cannot submit another answer to the same sticker.
+- [x] The story composer now has separate Add photo and Add video controls and includes the prototype's poll, question and quiz guidance text.
+- [ ] Verify the final formatted main-branch source with production build, route registration, automated tests, formatting and lint. Test story creation, full-screen media toggling, sticker voting/answers and owner response visibility with two accounts in Lovable preview.
