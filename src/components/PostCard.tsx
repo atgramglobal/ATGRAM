@@ -1141,7 +1141,17 @@ function PostShareDialog({
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      toast.error((error as Error).message || "Could not share this post.");
+      const fallback = [caption, getShareUrl()].filter(Boolean).join("\\n\\n");
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(fallback);
+          toast.success("Share menu unavailable — post link copied instead.");
+        } else {
+          window.prompt("Copy this ATFUN post link:", fallback);
+        }
+      } catch {
+        window.prompt("Copy this ATFUN post link:", fallback);
+      }
     }
   }
   async function copyLink() {
@@ -1154,8 +1164,11 @@ function PostShareDialog({
       } else {
         window.prompt("Copy this ATFUN post link:", text);
       }
-    } catch (error) {
-      toast.error((error as Error).message || "Could not copy this post link.");
+    } catch {
+      window.prompt(
+        "Copy this ATFUN post link:",
+        [caption, getShareUrl()].filter(Boolean).join("\\n\\n"),
+      );
     }
   }
   function downloadFiles() {
