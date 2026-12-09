@@ -3758,7 +3758,7 @@ function VerifiedBadgeCenter() {
       toast.error("Enter the public name shown on the account.");
       return;
     }
-    if (draft.profileUrl.trim() && !/^https:\\/\\//i.test(draft.profileUrl.trim())) {
+    if (draft.profileUrl.trim() && !/^https:\/\//i.test(draft.profileUrl.trim())) {
       toast.error("Use a public HTTPS profile or website link.");
       return;
     }
