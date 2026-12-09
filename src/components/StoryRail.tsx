@@ -158,6 +158,19 @@ function StoryViewer({
       return data ?? [];
     },
   });
+  const { data: ownerStickerResponses = [] } = useQuery({
+    queryKey: ["story-sticker-owner-responses", story?.id, stickers.map((item) => item.id).join(",")],
+    enabled: !!story?.id && story.user_id === viewerId && stickers.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("story_sticker_responses")
+        .select("sticker_id,user_id,choice_index,answer,created_at")
+        .in("sticker_id", stickers.map((item) => item.id))
+        .order("created_at");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const qc = useQueryClient();
   const [views, setViews] = useState(0);
   const [replies, setReplies] = useState(0);
@@ -668,8 +681,24 @@ function StoryViewer({
                       <p className="mb-2 text-sm font-bold">{sticker.prompt}</p>
                       {sticker.kind === "question" ? (
                         story.user_id === viewerId ? (
-                          <p className="text-xs text-slate-600">
-                            Question sticker · answers are private to you
+                          <div className="space-y-2 text-left">
+                            <p className="text-xs font-semibold text-slate-600">
+                              {ownerStickerResponses.filter((item) => item.sticker_id === sticker.id).length} answers
+                            </p>
+                            {ownerStickerResponses
+                              .filter((item) => item.sticker_id === sticker.id && item.answer)
+                              .map((item) => (
+                                <p key={item.user_id} className="rounded-lg bg-slate-100 p-2 text-sm text-slate-800">
+                                  {item.answer}
+                                </p>
+                              ))}
+                            {ownerStickerResponses.every((item) => item.sticker_id !== sticker.id) && (
+                              <p className="text-xs text-slate-500">No answers yet.</p>
+                            )}
+                          </div>
+                        ) : response?.answer ? (
+                          <p className="rounded-lg bg-slate-100 p-2 text-left text-sm text-slate-800">
+                            Your answer: {response.answer}
                           </p>
                         ) : (
                           <form
@@ -722,6 +751,14 @@ function StoryViewer({
                             </button>
                           ))}
                         </div>
+                      )}
+                      {story.user_id === viewerId && sticker.kind !== "question" && (
+                        <p className="mt-2 text-xs text-slate-600">
+                          {ownerStickerResponses.filter((item) => item.sticker_id === sticker.id).length} votes
+                          {sticker.kind === "quiz" && sticker.correct_option !== null
+                            ? ` · Correct answer: ${sticker.options[sticker.correct_option] ?? ""}`
+                            : ""}
+                        </p>
                       )}
                       {response && (
                         <p className="mt-2 text-xs text-slate-600">
