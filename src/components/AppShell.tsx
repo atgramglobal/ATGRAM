@@ -12,6 +12,7 @@ import { NotificationBell } from "./NotificationBell";
 import { AccountSwitcher } from "./AccountSwitcher";
 import { forgetAccount } from "@/lib/account-vault";
 import { Button } from "./ui/button";
+import { cn } from "@/lib/utils";
 
 const navCls =
   "flex flex-col items-center gap-0.5 rounded-xl p-2 text-muted-foreground transition-colors hover:text-foreground md:flex-row md:gap-3 md:px-4 md:py-3 md:text-base";
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-      <aside className="hidden w-64 shrink-0 flex-col gap-2 border-r-2 border-ink p-6 md:flex md:sticky md:top-0 md:h-screen">
+      <aside className={cn("hidden w-64 shrink-0 flex-col gap-2 border-r-2 border-ink p-6 md:sticky md:top-0 md:h-screen", isReels ? "md:hidden" : "md:flex")}>
         <Link to="/feed" className="mb-6 flex items-center gap-2"><img src={logo} alt="ATFUN" className="h-12 w-auto max-w-[150px] object-contain" width={150} height={84} /></Link>
         <Link to="/feed" className={navCls} activeProps={activeCls}><Home className="h-6 w-6" /> Home</Link>
         <Link to="/explore" className={navCls} activeProps={activeCls}><Search className="h-6 w-6" /> Explore</Link>
@@ -148,8 +149,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className={`${isReels ? "h-[calc(100dvh-58px-env(safe-area-inset-bottom))] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-122px)] pb-24"} w-full max-w-none flex-1 px-0 pt-0 md:min-h-screen md:overflow-visible md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
-        {!isHome && <div className={`sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] ${destinationHeaderClass} px-6 text-white md:flex`}>
+      <main className={`${isReels ? "h-[100dvh] min-h-0 overflow-hidden pb-0" : "min-h-[calc(100dvh-122px)] pb-24"} w-full max-w-none flex-1 px-0 pt-0 md:min-h-screen md:overflow-visible md:px-0 md:pb-10 md:pt-0 ${destinationBackground}`} style={aiBackgroundStyle}>
+        {!isHome && !isReels && <div className={`sticky top-0 z-20 hidden min-h-[64px] items-center justify-between border-b-2 border-[#22C55E] ${destinationHeaderClass} px-6 text-white md:flex`}>
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-white/10"><span className="text-3xl font-black leading-none">←</span></button>
             <h1 className="truncate text-xl font-extrabold">{pageTitle}</h1>
@@ -165,7 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-30 grid min-h-[58px] grid-cols-7 items-stretch border-t-2 border-[#22C55E] bg-[#061936] pb-[env(safe-area-inset-bottom)] md:hidden">
+      {!isReels && <nav aria-label="Main navigation" className="bottom-navigation fixed inset-x-0 bottom-0 z-30 grid min-h-[58px] grid-cols-7 items-stretch border-t-2 border-[#22C55E] bg-[#061936] pb-[env(safe-area-inset-bottom)] md:hidden">
         <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home"><Home className="h-6 w-6" /><span>Home</span></Link>
         <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels"><Clapperboard className="h-6 w-6" /><span>Reels</span></Link>
         <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create"><PlusSquare className="h-6 w-6" /><span>Create</span></Link>
