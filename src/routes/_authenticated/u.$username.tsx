@@ -527,7 +527,6 @@ function ProfilePage() {
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [interestsSaving, setInterestsSaving] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
-  const { data: avatarPreviewUrl } = useMediaUrl(data?.profile.avatar_url);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
 
@@ -580,6 +579,7 @@ function ProfilePage() {
       };
     },
   });
+  const { data: avatarPreviewUrl } = useMediaUrl(data?.profile.avatar_url);
 
   useEffect(() => {
     if (!data?.profile.id || data.profile.id !== userId) return;
