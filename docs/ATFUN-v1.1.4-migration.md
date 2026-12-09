@@ -223,3 +223,4 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added migration `0041_channel_profiles_realtime.sql` and updated generated channel types.
 - [ ] Apply migration `0041_channel_profiles_realtime.sql` after `0040_channel_media_broadcasts.sql`; confirm the four channel tables are included in the Supabase Realtime publication.
 - [ ] Verify photo upload/replacement and realtime changes across owner, follower and unrelated signed-in accounts, then test Android and desktop preview.
+- [x] Prettier/ESLint formatter completed for the channel profile and realtime source changes; final CI verification is running on the formatted main branch.
