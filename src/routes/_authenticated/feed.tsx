@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
-import { RefreshCw } from "lucide-react";
 import { Fragment } from "react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
@@ -33,7 +32,6 @@ function Feed() {
   const {
     data,
     isLoading,
-    isRefetching,
     isError,
     refetch,
     fetchNextPage,
@@ -153,27 +151,13 @@ function Feed() {
 
   return (
     <div className="space-y-0 md:space-y-6">
-      <div className="flex items-center justify-between px-3 py-2 md:px-0">
-        <h1 className="text-xl font-extrabold">Home</h1>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void refetch()}
-          disabled={isRefetching}
-          aria-label="Refresh home feed"
-        >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />
-          {isRefetching ? "Refreshing…" : "Refresh"}
-        </Button>
-      </div>
       <StoryRail userId={userId} />
       <section
         aria-label="Feed search and filters"
-        className="mx-4 mb-4 mt-3 space-y-3 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-3.5 text-[#241b00]"
+        className="atfun-feed-discovery mx-4 mb-4 mt-3 space-y-3 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-3.5 text-[#241b00]"
       >
         <form
-          className="flex gap-2"
+          className="atfun-feed-search flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             setSearch((value) => value.trim());
@@ -203,7 +187,7 @@ function Feed() {
             </Button>
           )}
         </form>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter feed">
+        <div className="atfun-feed-filters flex flex-wrap gap-2" role="group" aria-label="Filter feed">
           {(["all", "following", "videos", "photos", "text"] as const).map((value) => (
             <button
               key={value}
@@ -221,7 +205,7 @@ function Feed() {
           ))}
         </div>
         <div
-          className="flex items-center gap-2 text-xs font-semibold"
+          className="atfun-feed-sort flex items-center gap-2 text-xs font-semibold"
           role="group"
           aria-label="Feed ranking"
         >
