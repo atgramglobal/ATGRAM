@@ -154,6 +154,12 @@ const menuItems = [
 
 const menuTools = [
   {
+    key: "atfun-live",
+    icon: "🔴",
+    label: "ATFUN Live",
+    search: "live streaming broadcast camera microphone creator video sessions recording",
+  },
+  {
     key: "service-center",
     icon: "🧰",
     label: "Service Center",
