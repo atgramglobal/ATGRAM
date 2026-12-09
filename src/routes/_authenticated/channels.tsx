@@ -553,6 +553,27 @@ function PublicChannels() {
     toast.success("Broadcast deleted.");
   }
 
+  async function deleteComment(comment: ChannelComment) {
+    if (busy || (comment.user_id !== userId && activeChannel?.owner_id !== userId)) return;
+    const confirmed = window.confirm("Delete this channel comment?");
+    if (!confirmed) return;
+    setBusy(true);
+    const { error } = await supabase
+      .from("channel_post_comments")
+      .delete()
+      .eq("id", comment.id)
+      .eq("channel_id", comment.channel_id);
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({
+      queryKey: ["channel-comments", comment.channel_id],
+    });
+    toast.success("Comment deleted.");
+  }
+
   async function publishComment(event: React.FormEvent<HTMLFormElement>, postId: string) {
     event.preventDefault();
     const body = (commentDrafts[postId] ?? "").trim();
@@ -879,9 +900,27 @@ function PublicChannels() {
                 {postComments.map((comment) => {
                   const profile = profiles.find((item) => item.id === comment.user_id);
                   return (
-                    <div key={comment.id} className="border-t border-border pt-2 text-sm">
-                      <span className="font-semibold">@{profile?.username ?? "member"}</span>
-                      <span className="ml-2 whitespace-pre-wrap break-words">{comment.body}</span>
+                    <div
+                      key={comment.id}
+                      className="flex items-start gap-2 border-t border-border pt-2 text-sm"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="font-semibold">@{profile?.username ?? "member"}</span>
+                        <span className="ml-2 whitespace-pre-wrap break-words">{comment.body}</span>
+                      </div>
+                      {(comment.user_id === userId || activeChannel.owner_id === userId) && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0"
+                          aria-label="Delete comment"
+                          disabled={busy}
+                          onClick={() => void deleteComment(comment)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </div>
                   );
                 })}
