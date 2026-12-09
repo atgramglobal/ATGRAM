@@ -2011,6 +2011,7 @@ function MenuFeature() {
   if (feature === "constitution") return <ConstitutionCenter />;
   if (feature === "support") return <SupportCenter />;
   if (feature === "dictionary") return <DictionaryCenter />;
+  if (feature === "language") return <LanguageTranslationCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2142,6 +2143,268 @@ const supportFaqs = [
       "Never send PINs, passwords or one-time codes to anyone. Payment support and transaction verification must be handled through an official connected payment provider.",
   },
 ];
+
+
+const languagePhrasebook: Record<"en" | "sw", Record<string, string>> = {
+  en: {
+    hello: "Habari",
+    "good morning": "Habari za asubuhi",
+    "good evening": "Habari za jioni",
+    "thank you": "Asante",
+    please: "Tafadhali",
+    "how are you?": "Hujambo?",
+    "i am fine": "Sijambo",
+    welcome: "Karibu",
+    goodbye: "Kwaheri",
+    yes: "Ndiyo",
+    no: "Hapana",
+    help: "Msaada",
+    friend: "Rafiki",
+    water: "Maji",
+    school: "Shule",
+    "good night": "Usiku mwema",
+    sorry: "Samahani",
+    congratulations: "Hongera",
+  },
+  sw: {
+    habari: "Hello",
+    "habari za asubuhi": "Good morning",
+    "habari za jioni": "Good evening",
+    asante: "Thank you",
+    tafadhali: "Please",
+    "hujambo?": "How are you?",
+    sijambo: "I am fine",
+    karibu: "Welcome",
+    kwaheri: "Goodbye",
+    ndiyo: "Yes",
+    hapana: "No",
+    msaada: "Help",
+    rafiki: "Friend",
+    maji: "Water",
+    shule: "School",
+    "usiku mwema": "Good night",
+    samahani: "Sorry",
+    hongera: "Congratulations",
+  },
+};
+
+type LanguagePreferences = {
+  ui: "en" | "sw" | "fr" | "ar" | "es";
+  source: "en" | "sw";
+  target: "en" | "sw";
+};
+
+function LanguageTranslationCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_language_${userId}`;
+  const [preferences, setPreferences] = useState<LanguagePreferences>({
+    ui: "en",
+    source: "en",
+    target: "sw",
+  });
+  const [phrase, setPhrase] = useState("");
+  const [result, setResult] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<LanguagePreferences>;
+      setPreferences({
+        ui: ["en", "sw", "fr", "ar", "es"].includes(saved.ui || "")
+          ? (saved.ui as LanguagePreferences["ui"])
+          : "en",
+        source: saved.source === "sw" ? "sw" : "en",
+        target: saved.target === "en" ? "en" : "sw",
+      });
+    } catch {
+      toast.error("Language preferences could not be read on this device.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+
+  function persist(next: LanguagePreferences) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setPreferences(next);
+      return true;
+    } catch {
+      toast.error("Could not save your language preference on this device.");
+      return false;
+    }
+  }
+
+  function savePreferredLanguage() {
+    if (persist(preferences)) {
+      toast.success("Language preference saved. Full interface translation is not yet enabled.");
+    }
+  }
+
+  function translatePhrase() {
+    const clean = phrase.trim().toLocaleLowerCase();
+    if (!clean) {
+      toast.error("Enter a phrase first.");
+      return;
+    }
+    const next = { ...preferences };
+    persist(next);
+    if (next.source === next.target) {
+      setResult(phrase.trim());
+      return;
+    }
+    setResult(
+      languagePhrasebook[next.source][clean] ||
+        "This phrase is not in the offline phrasebook yet.",
+    );
+  }
+
+  const commonPhrases = [
+    ["Hello", "Habari"],
+    ["Thank you", "Asante"],
+    ["Please", "Tafadhali"],
+    ["Welcome", "Karibu"],
+    ["Goodbye", "Kwaheri"],
+    ["Help", "Msaada"],
+    ["Friend", "Rafiki"],
+    ["Water", "Maji"],
+  ];
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <div className="flex items-center gap-2">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
+        <h1 className="text-xl font-extrabold">Language &amp; Translation Center</h1>
+      </div>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Choose your preferred language and use the small offline English–Kiswahili phrasebook.
+      </p>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Preferred app language</h2>
+        <p className="text-sm text-muted-foreground">
+          This saves your preference. Most of ATFUN’s interface is currently available in English.
+        </p>
+        <label htmlFor="atfun-ui-language" className="sr-only">Preferred app language</label>
+        <select
+          id="atfun-ui-language"
+          value={preferences.ui}
+          disabled={!loaded}
+          onChange={(event) =>
+            setPreferences((current) => ({
+              ...current,
+              ui: event.target.value as LanguagePreferences["ui"],
+            }))
+          }
+          className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm"
+        >
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+          <option value="fr">Français</option>
+          <option value="ar">العربية</option>
+          <option value="es">Español</option>
+        </select>
+        <button
+          type="button"
+          onClick={savePreferredLanguage}
+          disabled={!loaded}
+          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground disabled:opacity-50"
+        >
+          Save language preference
+        </button>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Quick phrase translator</h2>
+        <div className="flex items-center gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="mb-1 block text-xs text-muted-foreground">From</span>
+            <select
+              value={preferences.source}
+              onChange={(event) => {
+                setPreferences((current) => ({
+                  ...current,
+                  source: event.target.value as "en" | "sw",
+                }));
+                setResult(null);
+              }}
+              className="w-full rounded-xl border border-border bg-background px-2 py-3 text-sm"
+            >
+              <option value="en">English</option>
+              <option value="sw">Kiswahili</option>
+            </select>
+          </label>
+          <span aria-hidden="true" className="pt-5">→</span>
+          <label className="min-w-0 flex-1">
+            <span className="mb-1 block text-xs text-muted-foreground">To</span>
+            <select
+              value={preferences.target}
+              onChange={(event) => {
+                setPreferences((current) => ({
+                  ...current,
+                  target: event.target.value as "en" | "sw",
+                }));
+                setResult(null);
+              }}
+              className="w-full rounded-xl border border-border bg-background px-2 py-3 text-sm"
+            >
+              <option value="sw">Kiswahili</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+        </div>
+        <label htmlFor="atfun-language-phrase" className="sr-only">Phrase to translate</label>
+        <textarea
+          id="atfun-language-phrase"
+          rows={3}
+          maxLength={300}
+          value={phrase}
+          onChange={(event) => setPhrase(event.target.value)}
+          placeholder="Type a short phrase…"
+          className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm"
+        />
+        <button
+          type="button"
+          onClick={translatePhrase}
+          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
+        >
+          Translate offline
+        </button>
+        <div
+          className="min-h-12 rounded-xl border border-border bg-muted/40 p-3 text-sm"
+          aria-live="polite"
+        >
+          {result ?? "Your translation will appear here."}
+        </div>
+        <p className="text-xs leading-5 text-muted-foreground">
+          This built-in phrasebook recognises common phrases only. Full or other-language
+          translation requires a connected translation service and internet access.
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Common phrases</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {commonPhrases.map(([english, kiswahili]) => (
+            <div key={english} className="rounded-lg bg-muted/50 p-3">
+              <p className="font-semibold">{english}</p>
+              <p className="text-sm text-muted-foreground">{kiswahili}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">
+        Language preferences are saved locally for this account on this device. Saving a language
+        does not yet translate every ATFUN screen.
+      </p>
+    </section>
+  );
+}
 
 function SupportCenter() {
   const { userId } = Route.useRouteContext();
