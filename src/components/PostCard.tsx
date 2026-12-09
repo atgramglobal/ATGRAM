@@ -25,7 +25,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
-import { downloadMedia } from "@/lib/sharing";
+
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
@@ -341,14 +341,6 @@ export function PostCard({
     }
     await qc.invalidateQueries({ queryKey: ["posts"] });
     toast.success("Post hidden from your feed");
-  }
-
-  async function onDownload() {
-    if (!img) {
-      toast.error("Photo is still loading — try again in a moment.");
-      return;
-    }
-    await downloadMedia(img, `atfun-${post.id.slice(0, 8)}`);
   }
 
   if (immersive) {
@@ -843,15 +835,6 @@ export function PostCard({
           >
             <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
           </button>
-          {post.post_type !== "text" && (
-            <button
-              onClick={onDownload}
-              aria-label="Download media"
-              className="transition-transform active:scale-110"
-            >
-              <Download className="h-6 w-6 text-white" />
-            </button>
-          )}
           {post.user_id !== meId && (
             <button
               onClick={() => void hidePost()}
