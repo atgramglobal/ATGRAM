@@ -826,7 +826,12 @@ export function PostCard({
           <button
             onClick={onShare}
             aria-label="Share post"
-            className="transition-transform active:scale-110"
+            className={cn(
+              "transition-transform active:scale-110",
+              immersive
+                ? "text-white"
+                : "rounded-xl border border-[#a78bfa] bg-[#7c3aed] p-2 text-white",
+            )}
           >
             <Share2 className="h-6 w-6 text-white" />
           </button>
@@ -1229,18 +1234,18 @@ function PostShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-border bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
+      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-purple-200/60 bg-gradient-to-br from-[#6d28d9] via-[#581cba] to-[#4c1d95] p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-white shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
         <div className="flex items-center justify-between gap-3">
           <DialogTitle className="text-lg font-extrabold">
             {isReel ? "Share this reel" : "Share this post"}
           </DialogTitle>
         </div>
-        <p className="my-3 text-sm text-muted-foreground" role="status" aria-live="polite">
+        <p className="my-3 text-sm text-[#f0e7ff]" role="status" aria-live="polite">
           {preparing ? "Preparing post media…" : status}
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-purple-200/25 bg-[#300c69]/40 p-2.5">
           <Button
-            className="col-span-2 min-h-11"
+            className="col-span-2 min-h-11 border-2 border-[#e9d5ff] bg-white font-extrabold text-[#581cba] shadow-md hover:bg-white/90"
             disabled={preparing}
             onClick={() => void shareToApps()}
           >
@@ -1249,7 +1254,7 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
             disabled={preparing || files.length === 0}
             onClick={downloadFiles}
           >
@@ -1258,7 +1263,7 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
             onClick={() => void copyLink()}
           >
             Copy post link
@@ -1266,14 +1271,14 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="col-span-2 min-h-11"
+            className="col-span-2 min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
             onClick={() => setFriendsOpen((value) => !value)}
           >
             Send in ATFUN
           </Button>
         </div>
         {friendsOpen && (
-          <section className="mt-4 border-t border-border pt-3">
+          <section className="mt-4 max-h-[260px] overflow-y-auto rounded-xl border border-purple-200/45 bg-[#24084f]/40 p-3 text-white">
             <h3 className="text-sm font-bold">Send this post to an ATFUN account</h3>
             <input
               type="search"
@@ -1281,7 +1286,7 @@ function PostShareDialog({
               onChange={(event) => setFriendSearch(event.target.value)}
               placeholder="Search members"
               aria-label="Search members to share with"
-              className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-2 h-10 w-full rounded-xl border border-purple-200/60 bg-[#4c1d95] px-3 text-sm text-white outline-none placeholder:text-purple-100/70 focus-visible:ring-2 focus-visible:ring-purple-200"
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {friendsLoading && (
@@ -1298,18 +1303,18 @@ function PostShareDialog({
                   type="button"
                   disabled={!!sendingTo}
                   onClick={() => void sendToFriend(friend)}
-                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-accent disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-xl border border-[#e9d5ff] bg-white px-2 py-2 text-left text-[#241044] hover:bg-[#f5f3ff] disabled:opacity-50"
                 >
                   <UserAvatar profile={friend} size={38} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">
                       {friend.display_name || friend.username}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block truncate text-xs text-[#5b4778]">
                       @{friend.username}
                     </span>
                   </span>
-                  <span className="text-xs font-bold text-primary">
+                  <span className="text-xs font-extrabold text-[#6d28d9]">
                     {sendingTo === friend.id ? "Sending…" : "Send"}
                   </span>
                 </button>
@@ -1317,7 +1322,7 @@ function PostShareDialog({
             </div>
           </section>
         )}
-        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-xs leading-relaxed text-[#f0e7ff]">
           Share to apps opens your phone’s share menu. Available apps and media attachments depend
           on your device and browser. The copied link opens this post or Reel in ATFUN.
         </p>
