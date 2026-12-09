@@ -140,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   { to: "/channels", label: "Public Channels", icon: <MessageCircle className="h-6 w-6" /> },
                   { to: "/calls", label: "Call", icon: <MessageCircle className="h-6 w-6" /> },
                   { to: "/settings", label: "Settings", icon: <Settings className="h-6 w-6" /> },
-                ].map((item) => (
+                ] as const).map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
@@ -254,9 +254,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </nav>
       )}
-    </div>
-  );
-}
     </div>
   );
 }
