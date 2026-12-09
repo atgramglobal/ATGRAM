@@ -289,7 +289,6 @@ function ProfilePage() {
     scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
   }, [openPost, visiblePosts]);
 
-
   const { data: mutualFollowers = [] } = useQuery({
     queryKey: ["profile-mutual-followers", userId, data?.profile.id],
     enabled: !!data?.profile.id && data.profile.id !== userId,
