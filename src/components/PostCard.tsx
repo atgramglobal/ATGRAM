@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff } from "lucide-react";
+import { Download, Flag, Heart, MessageCircle, Pin, Trash2, Share2, Repeat2, Undo2, MapPin, Bookmark, Pencil, EyeOff, Eye, MoreVertical, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +43,9 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   const [savingEdit, setSavingEdit] = useState(false);
   const [editMentionTerm, setEditMentionTerm] = useState<string | null>(null);
   const [editMentionMatches, setEditMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
+  const [reelMuted, setReelMuted] = useState(true);
+  const [reelProgress, setReelProgress] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!editOpen || editMentionTerm === null || editMentionTerm.length > 20) {
@@ -178,6 +181,42 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   async function onDownload() {
     if (!img) { toast.error("Photo is still loading — try again in a moment."); return; }
     await downloadMedia(img, `atfun-${post.id.slice(0, 8)}`);
+  }
+
+  if (immersive) {
+    const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
+    return (
+      <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+          {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video src={img ?? undefined} muted={reelMuted} playsInline autoPlay loop preload="metadata" onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className="absolute inset-0 h-full w-full bg-black object-contain" /> : img ? <img src={img} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className="absolute inset-0 h-full w-full bg-black object-contain" loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
+          <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">ATFUN</span>
+          {post.profiles && <Link to="/u/$username" params={{ username: post.profiles.username }} className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+            <UserAvatar profile={post.profiles} size={58} ring />
+            <span className="min-w-0 leading-tight">
+              <span className="flex items-center gap-1 truncate text-lg font-black uppercase">{post.profiles.display_name || post.profiles.username}<VerifiedBadge verified={post.profiles.is_verified} size={21} /></span>
+              <span className="mt-1 block truncate text-base font-extrabold text-[#8fc5ff]">@{post.profiles.username}</span>
+            </span>
+          </Link>}
+          <button type="button" onClick={() => setReelMuted((value) => !value)} aria-label={reelMuted ? "Unmute Reel" : "Mute Reel"} className="absolute bottom-8 right-4 flex h-[76px] w-[76px] items-center justify-center rounded-[22px] border border-white/70 bg-black/45 text-white shadow-lg">{reelMuted ? <VolumeX className="h-8 w-8" /> : <Volume2 className="h-8 w-8" />}</button>
+          <div className="absolute inset-x-3 bottom-1 h-[5px] overflow-hidden rounded-full bg-white/45"><div className="h-full rounded-full bg-[#20cf79] transition-[width] duration-200" style={{ width: `${reelProgress}%` }} /></div>
+        </div>
+        <div className="grid h-[104px] shrink-0 grid-cols-7 items-center border-t-2 border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
+          <button type="button" onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike Reel" : "Like Reel"} className="flex min-w-0 flex-col items-center justify-center gap-1"><Heart className={cn("h-9 w-9", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")} /><span className="text-sm font-bold">{likeCount}</span></button>
+          <div className="flex min-w-0 flex-col items-center justify-center gap-1" aria-label="Views"><Eye className="h-9 w-9" /><span className="text-sm font-bold">0</span></div>
+          <button type="button" onClick={() => setShowComments((value) => !value)} aria-label="Comments" className="flex min-w-0 flex-col items-center justify-center gap-1"><MessageCircle className="h-9 w-9" /><span className="text-sm font-bold">{commentCount}</span></button>
+          <button type="button" onClick={() => toast.info("Repost publishing is being added to ATFUN.")} aria-label="Repost" className="flex min-w-0 flex-col items-center justify-center gap-1"><Repeat2 className="h-9 w-9" /><span className="text-sm font-black">Repost</span></button>
+          <button type="button" onClick={onShare} aria-label="Share Reel" className="flex min-w-0 flex-col items-center justify-center gap-1"><Share2 className="h-9 w-9" /><span className="text-sm font-black">Share</span></button>
+          <button type="button" onClick={toggleSaved} aria-label={isSaved ? "Remove saved Reel" : "Save Reel"} aria-pressed={isSaved} className="flex min-w-0 flex-col items-center justify-center gap-1"><Bookmark className={cn("h-9 w-9", isSaved && "fill-amber-400 text-amber-400")} /><span className="text-sm font-black">Save</span></button>
+          <div className="relative flex min-w-0 flex-col items-center justify-center gap-1">
+            <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-label="More Reel options" aria-expanded={moreOpen}><MoreVertical className="h-9 w-9" /></button><span className="text-sm font-black">More</span>
+            {moreOpen && <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">{post.user_id === meId ? <><button type="button" onClick={() => { setEditCaption(post.caption ?? ""); setEditOpen(true); setMoreOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Edit post</button><button type="button" onClick={() => { setMoreOpen(false); void remove(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Delete post</button></> : <><button type="button" onClick={() => { setMoreOpen(false); void hidePost(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Hide post</button><button type="button" onClick={() => { setMoreOpen(false); setReporting(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold">Report post</button></>}</div>}
+          </div>
+        </div>
+        {showComments && <div className="absolute inset-x-0 bottom-[104px] z-20 max-h-[55%] overflow-y-auto rounded-t-2xl border-t-2 border-[#1c4777] bg-[#0b1f3a] p-3 shadow-2xl"><div className="mb-2 flex items-center justify-between font-bold"><span>Comments</span><button type="button" onClick={() => setShowComments(false)} aria-label="Close comments">✕</button></div><Comments postId={post.id} postOwnerId={post.user_id} pinnedId={post.pinned_comment_id ?? null} meId={meId} /></div>}
+        {post.user_id !== meId && <ReportDialog open={reporting} onOpenChange={setReporting} meId={meId} target={{ kind: "post", postId: post.id }} />}
+        {post.user_id === meId && <Dialog open={editOpen} onOpenChange={setEditOpen}><DialogContent className="max-w-md"><DialogTitle>Edit post</DialogTitle><textarea value={editCaption} onChange={(event) => updateEditCaption(event.target.value)} maxLength={2200} rows={5} className="mt-3 w-full rounded-xl border-2 border-ink bg-background p-3" /><div className="mt-3 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button><Button type="button" disabled={savingEdit} onClick={() => void saveEdit()}>{savingEdit ? "Saving…" : "Save changes"}</Button></div></DialogContent></Dialog>}
+      </article>
+    );
   }
 
   return (
