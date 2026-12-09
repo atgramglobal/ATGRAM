@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { Bell, Check, CheckCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
@@ -39,11 +40,20 @@ const descriptions: Record<string, string> = {
   mention: "mentioned you in a post",
 };
 
+type NotificationFilter = "all" | "unread" | "mentions" | "follows";
+
 function Notifications() {
   const { userId } = Route.useRouteContext();
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   const qc = useQueryClient();
   const { data, refetch, isFetching } = useSuspenseQuery(notificationQuery(userId));
   const unread = data.filter((event) => !event.is_read);
+  const filtered = useMemo(() => {
+    if (filter === "unread") return data.filter((event) => !event.is_read);
+    if (filter === "mentions") return data.filter((event) => event.kind === "mention");
+    if (filter === "follows") return data.filter((event) => event.kind === "follow" || event.kind === "request");
+    return data;
+  }, [data, filter]);
   const read = useMutation({
     mutationFn: (events: Activity[]) => markActivityRead(userId, events),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", userId] }),
@@ -76,6 +86,25 @@ function Notifications() {
         </div>
       </div>
       <FollowRequests meId={userId} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
+        {([
+          { value: "all", label: "All " + data.length },
+          { value: "unread", label: "Unread " + unread.length },
+          { value: "mentions", label: "Mentions" },
+          { value: "follows", label: "Follows" },
+        ] as const).map((item) => (
+          <Button
+            key={item.value}
+            type="button"
+            size="sm"
+            variant={filter === item.value ? "default" : "outline"}
+            aria-pressed={filter === item.value}
+            onClick={() => setFilter(item.value)}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </div>
       {!data.length && (
         <div className="border-y border-ink py-12 text-center">
           <Bell className="mx-auto mb-4 h-10 w-10 text-notification" />
@@ -83,7 +112,7 @@ function Notifications() {
         </div>
       )}
       <div className="divide-y divide-ink">
-        {data.map((event) => (
+        {filtered.map((event) => (
           <div
             key={event.event_id}
             className={`flex items-center gap-3 py-4 ${event.is_read ? "" : "bg-accent/40"}`}
@@ -121,6 +150,15 @@ function Notifications() {
           </div>
         ))}
       </div>
+      {data.length > 0 && filtered.length === 0 && (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          {filter === "unread"
+            ? "You’re all caught up."
+            : filter === "mentions"
+              ? "No mentions yet."
+              : "No follow activity yet."}
+        </p>
+      )}
     </div>
   );
 }
