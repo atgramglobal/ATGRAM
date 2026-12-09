@@ -175,16 +175,29 @@ function Feed() {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             {search && (
-              <button type="button" onClick={() => setSearch("")} className="shrink-0 text-xs font-semibold text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="shrink-0 text-xs font-semibold text-muted-foreground"
+              >
                 Clear
               </button>
             )}
           </label>
-          <Button type="submit" size="icon" aria-label="Search feed" className="h-10 w-10 shrink-0 rounded-full">
+          <Button
+            type="submit"
+            size="icon"
+            aria-label="Search feed"
+            className="h-10 w-10 shrink-0 rounded-full"
+          >
             <Search className="h-4 w-4" />
           </Button>
         </form>
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter feed">
+        <div
+          className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="group"
+          aria-label="Filter feed"
+        >
           <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
             <SlidersHorizontal className="h-3.5 w-3.5" /> Feed
           </span>
@@ -194,9 +207,11 @@ function Feed() {
               type="button"
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={filter === value
-                ? "min-h-8 shrink-0 rounded-full bg-foreground px-3.5 text-xs font-bold capitalize text-background"
-                : "min-h-8 shrink-0 rounded-full border border-border bg-background px-3.5 text-xs font-semibold capitalize text-foreground"}
+              className={
+                filter === value
+                  ? "min-h-8 shrink-0 rounded-full bg-foreground px-3.5 text-xs font-bold capitalize text-background"
+                  : "min-h-8 shrink-0 rounded-full border border-border bg-background px-3.5 text-xs font-semibold capitalize text-foreground"
+              }
             >
               {value === "all" ? "For you" : value === "text" ? "Text" : value}
             </button>
@@ -208,9 +223,11 @@ function Feed() {
               type="button"
               onClick={() => setSort(value)}
               aria-pressed={sort === value}
-              className={sort === value
-                ? "min-h-8 shrink-0 rounded-full bg-primary/10 px-3 text-xs font-bold text-primary"
-                : "min-h-8 shrink-0 rounded-full px-3 text-xs font-medium text-muted-foreground"}
+              className={
+                sort === value
+                  ? "min-h-8 shrink-0 rounded-full bg-primary/10 px-3 text-xs font-bold text-primary"
+                  : "min-h-8 shrink-0 rounded-full px-3 text-xs font-medium text-muted-foreground"
+              }
             >
               {value === "latest" ? "Recent" : "Popular"}
             </button>
@@ -239,7 +256,9 @@ function Feed() {
       )}
       {visiblePosts.map((p, index) => (
         <Fragment key={p.id}>
-          <div className="border-b border-border/70 bg-card"><PostCard post={p} meId={userId} /></div>
+          <div className="border-b border-border/70 bg-card">
+            <PostCard post={p} meId={userId} />
+          </div>
           {(index + 1) % 5 === 0 && filter === "all" && !normalizedSearch && (
             <SuggestedPeople userId={userId} />
           )}
