@@ -55,7 +55,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     const touch = event.touches[0];
     if (touch) mediaTouchStart.current = { x: touch.clientX, y: touch.clientY };
   }
-  function handleMediaTouchEnd(event: React.TouchEvent<HTMLElement>) {
+  function handleMediaTouchEnd(event: TouchEvent<HTMLElement>) {
     const start = mediaTouchStart.current;
     mediaTouchStart.current = null;
     const touch = event.changedTouches[0];
