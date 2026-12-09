@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,11 @@ function GroupChat() {
   const navigate = useNavigate();
   const [body, setBody] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordingStream = useRef<MediaStream | null>(null);
+  const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [replyingTo, setReplyingTo] = useState<any>(null);
   const [sending, setSending] = useState(false);
@@ -132,6 +137,11 @@ function GroupChat() {
       .then(({ error }: { error: any }) => { if (!error) void qc.invalidateQueries({ queryKey: ["group-message-reads", groupId] }); });
   }, [messages.data, reads.data, userId, groupId, db, qc]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.data?.length]);
+  useEffect(() => () => {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recorder.current?.stream.getTracks().forEach((track) => track.stop());
+    recordingStream.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   function publishTyping(isTyping: boolean) {
     const channel = typingChannel.current;
@@ -154,6 +164,54 @@ function GroupChat() {
     }
   }
 
+  async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Voice recording is not supported by this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStream.current = stream;
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+      const activeRecorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const chunks: BlobPart[] = [];
+      activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      activeRecorder.onerror = () => {
+        toast.error("Voice recording failed.");
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStream.current = null;
+        recorder.current = null;
+        setRecording(false);
+      };
+      activeRecorder.onstop = () => {
+        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0];
+        const blob = new Blob(chunks, { type: mime });
+        if (blob.size) {
+          const extension = mime === "audio/mp4" ? "m4a" : "webm";
+          setSelectedFile(new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }));
+          toast.success("Voice note ready to send.");
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStream.current = null;
+        recorder.current = null;
+      };
+      recorder.current = activeRecorder;
+      activeRecorder.start(250);
+      setRecordingSeconds(0);
+      setRecording(true);
+      recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
+    } catch (error) {
+      toast.error(error instanceof Error && error.name === "NotAllowedError" ? "Allow microphone access to record a voice note." : "Could not start voice recording.");
+    }
+  }
+
+  function stopVoiceRecording() {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recordingTimer.current = null;
+    setRecording(false);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  }
+
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const text = body.trim();
@@ -164,8 +222,9 @@ function GroupChat() {
     let createdMessageId: string | null = null;
     try {
       if (file) {
-        const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "application/pdf"]);
-        if (!allowed.has(file.type)) throw new Error("Choose an image, video, audio file or PDF.");
+        const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4", "application/pdf"]);
+        const normalizedMime = file.type.split(";")[0];
+        if (!allowed.has(normalizedMime)) throw new Error("Choose an image, video, audio file or PDF.");
         if (file.size > 20 * 1024 * 1024) throw new Error("Group attachments must be 20 MB or smaller.");
       }
       const messageBody = text || (file ? "Shared an attachment" : "");
@@ -177,7 +236,7 @@ function GroupChat() {
         uploadedPath = `${userId}/${groupId}/${crypto.randomUUID()}-${safeName}`;
         const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
-        const { error: attachmentError } = await db.from("group_message_attachments").insert({ conversation_id: groupId, message_id: data.id, sender_id: userId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type, file_size: file.size });
+        const { error: attachmentError } = await db.from("group_message_attachments").insert({ conversation_id: groupId, message_id: data.id, sender_id: userId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type.split(";")[0], file_size: file.size });
         if (attachmentError) throw attachmentError;
       }
       setBody("");
@@ -317,11 +376,13 @@ function GroupChat() {
     </div>
     {replyingTo && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs"><div className="min-w-0 flex-1"><span className="font-semibold">Replying to message</span><p className="truncate text-muted-foreground">{replyingTo.body}</p></div><button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply"><X className="h-4 w-4"/></button></div>}
     {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
+    {recording && <div className="mb-2 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs"><span className="h-2 w-2 animate-pulse rounded-full bg-destructive"/><span className="flex-1 font-medium">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")}</span><Button type="button" size="sm" variant="destructive" onClick={stopVoiceRecording}><Square className="mr-1 h-3 w-3"/>Stop</Button></div>}
     <form onSubmit={send} className="flex items-center gap-2">
       <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
-      <button type="button" aria-label="Attach a file" onClick={() => attachmentInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card"><Paperclip className="h-4 w-4"/></button>
+      <button type="button" aria-label="Attach a file" disabled={recording || sending} onClick={() => attachmentInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"><Paperclip className="h-4 w-4"/></button>
+      <button type="button" aria-label="Record voice note" disabled={recording || sending || !!selectedFile} onClick={() => void startVoiceRecording()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"><Mic className="h-4 w-4"/></button>
       <input value={body} onChange={(e) => handleBodyChange(e.target.value)} maxLength={4000} placeholder="Message the group…" className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"/>
-      <button disabled={(!body.trim() && !selectedFile) || sending} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button>
+      <button disabled={(!body.trim() && !selectedFile) || sending || recording} aria-label="Send group message" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"><Send className="h-5 w-5"/></button>
     </form>
   </div>;
 }
