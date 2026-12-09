@@ -1186,7 +1186,9 @@ function Comments({
   const all = data ?? [];
   const roots = all.filter((comment) => !comment.parent_id);
   const repliesOf = (id: string) => all.filter((comment) => comment.parent_id === id);
-  const pinned = pinnedId ? all.find((comment) => comment.id === pinnedId && !comment.deleted_at) : undefined;
+  const pinned = pinnedId
+    ? all.find((comment) => comment.id === pinnedId && !comment.deleted_at)
+    : undefined;
   const orderedRoots = [...roots].sort((a, b) =>
     sort === "newest"
       ? new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -1202,10 +1204,12 @@ function Comments({
     const isPinned = comment.id === pinnedId && !comment.deleted_at;
     const profile = comment.profiles as unknown as Profile | null;
     return (
-      <article className={cn(
-        "border-b border-emerald-100/15 px-0 py-4 text-emerald-50",
-        depth > 0 && "ml-9 border-l-2 border-l-emerald-300/70 bg-emerald-950/30 pl-3",
-      )}>
+      <article
+        className={cn(
+          "border-b border-emerald-100/15 px-0 py-4 text-emerald-50",
+          depth > 0 && "ml-9 border-l-2 border-l-emerald-300/70 bg-emerald-950/30 pl-3",
+        )}
+      >
         <div className="flex min-h-9 items-center gap-2">
           <UserAvatar profile={profile} size={38} />
           <span className="max-w-[52%] truncate text-sm font-extrabold text-emerald-100">
@@ -1221,7 +1225,11 @@ function Comments({
           )}
         </div>
         <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-medium leading-relaxed text-emerald-50">
-          {comment.deleted_at ? <span className="italic text-emerald-200/60">Comment deleted</span> : comment.body}
+          {comment.deleted_at ? (
+            <span className="italic text-emerald-200/60">Comment deleted</span>
+          ) : (
+            comment.body
+          )}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-emerald-200/80">
           {!comment.deleted_at && (
@@ -1236,21 +1244,41 @@ function Comments({
                 <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} />
                 {comment.comment_likes.length > 0 && comment.comment_likes.length}
               </button>
-              <button type="button" onClick={() => setReplyTo(comment)} className="hover:text-white">Reply</button>
+              <button
+                type="button"
+                onClick={() => setReplyTo(comment)}
+                className="hover:text-white"
+              >
+                Reply
+              </button>
               {isOwner && (
-                <button type="button" onClick={() => pin.mutate(isPinned ? null : comment.id)} className="hover:text-white">
+                <button
+                  type="button"
+                  onClick={() => pin.mutate(isPinned ? null : comment.id)}
+                  className="hover:text-white"
+                >
                   {isPinned ? "Unpin" : "Pin"}
                 </button>
               )}
             </>
           )}
           {comment.deleted_at && canDelete && (
-            <button type="button" onClick={() => restore.mutate(comment.id)} className="inline-flex items-center gap-1 text-emerald-200">
+            <button
+              type="button"
+              onClick={() => restore.mutate(comment.id)}
+              className="inline-flex items-center gap-1 text-emerald-200"
+            >
               <Undo2 className="h-3.5 w-3.5" /> Restore
             </button>
           )}
           {!comment.deleted_at && canDelete && (
-            <button type="button" onClick={() => softDelete.mutate(comment.id)} className="hover:text-rose-300">Delete</button>
+            <button
+              type="button"
+              onClick={() => softDelete.mutate(comment.id)}
+              className="hover:text-rose-300"
+            >
+              Delete
+            </button>
           )}
         </div>
         {repliesOf(comment.id).map((reply) => (
@@ -1283,18 +1311,36 @@ function Comments({
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
-        {isLoading && <p className="py-8 text-center text-sm text-emerald-100/70">Loading comments…</p>}
-        {isError && <p role="alert" className="py-8 text-center text-sm text-emerald-100">Comments couldn’t load. Close and try again.</p>}
-        {!isLoading && !isError && ordered.length === 0 && (
-          <p className="py-10 text-center text-sm text-emerald-100/75">No comments yet. Start the conversation.</p>
+        {isLoading && (
+          <p className="py-8 text-center text-sm text-emerald-100/70">Loading comments…</p>
         )}
-        {ordered.map((comment) => <CommentItem key={comment.id} comment={comment} />)}
+        {isError && (
+          <p role="alert" className="py-8 text-center text-sm text-emerald-100">
+            Comments couldn’t load. Close and try again.
+          </p>
+        )}
+        {!isLoading && !isError && ordered.length === 0 && (
+          <p className="py-10 text-center text-sm text-emerald-100/75">
+            No comments yet. Start the conversation.
+          </p>
+        )}
+        {ordered.map((comment) => (
+          <CommentItem key={comment.id} comment={comment} />
+        ))}
       </div>
       <footer className="shrink-0 border-t border-emerald-100/20 bg-[#064e3b] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
         {replyTo && (
           <div className="mb-2 flex items-center justify-between rounded-xl bg-[#145c43] px-3 py-2 text-xs text-emerald-50">
-            <span>Replying to <b>@{replyTo.profiles?.username ?? "member"}</b></span>
-            <button type="button" onClick={() => setReplyTo(null)} className="font-bold text-emerald-200">Cancel</button>
+            <span>
+              Replying to <b>@{replyTo.profiles?.username ?? "member"}</b>
+            </span>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              className="font-bold text-emerald-200"
+            >
+              Cancel
+            </button>
           </div>
         )}
         <form
