@@ -75,8 +75,30 @@ function Settings() {
   const navigate = useNavigate();
   const { data: blockedIds = new Set<string>(), isLoading: blocksLoading } = useBlockedIds(userId);
   const { data: mutedIds = new Set<string>(), isLoading: mutesLoading } = useMutedIds(userId);
-  const blockedList = useQuery({ queryKey: ["settings-blocked-profiles", userId, [...blockedIds]], enabled: blockedIds.size > 0, queryFn: async () => { const { data, error } = await supabase.from("profiles").select("id, username, display_name").in("id", [...blockedIds]); if (error) throw error; return data ?? []; } });
-  const mutedList = useQuery({ queryKey: ["settings-muted-profiles", userId, [...mutedIds]], enabled: mutedIds.size > 0, queryFn: async () => { const { data, error } = await supabase.from("profiles").select("id, username, display_name").in("id", [...mutedIds]); if (error) throw error; return data ?? []; } });
+  const blockedList = useQuery({
+    queryKey: ["settings-blocked-profiles", userId, [...blockedIds]],
+    enabled: blockedIds.size > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, username, display_name")
+        .in("id", [...blockedIds]);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const mutedList = useQuery({
+    queryKey: ["settings-muted-profiles", userId, [...mutedIds]],
+    enabled: mutedIds.size > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, username, display_name")
+        .in("id", [...mutedIds]);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const [category, setCategory] = useState<Category>(null);
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences);
   const [theme, setTheme] = useState<Theme>("dark");
@@ -131,30 +153,60 @@ function Settings() {
     setMentionPrivacy(me.mention_privacy ?? "everyone");
   }, [me]);
 
-
   function updateSecurityPrefs(patch: Partial<typeof securityPrefs>) {
-    setSecurityPrefs((current) => { const next = { ...current, ...patch }; try { localStorage.setItem("atfun_privacy_controls_" + userId, JSON.stringify(next)); } catch { toast.error("Could not save privacy preferences on this device."); } return next; });
+    setSecurityPrefs((current) => {
+      const next = { ...current, ...patch };
+      try {
+        localStorage.setItem("atfun_privacy_controls_" + userId, JSON.stringify(next));
+      } catch {
+        toast.error("Could not save privacy preferences on this device.");
+      }
+      return next;
+    });
   }
 
   function updateYouthCheck(key: string, checked: boolean) {
-    setYouthChecks((current) => { const next = { ...current, [key]: checked }; try { localStorage.setItem("atfun_youth_safety_checklist_" + userId, JSON.stringify(next)); } catch { toast.error("Could not save your safety checklist."); } return next; });
+    setYouthChecks((current) => {
+      const next = { ...current, [key]: checked };
+      try {
+        localStorage.setItem("atfun_youth_safety_checklist_" + userId, JSON.stringify(next));
+      } catch {
+        toast.error("Could not save your safety checklist.");
+      }
+      return next;
+    });
   }
 
   async function changePassword() {
-    if (newPassword.length < 8) { toast.error("Use at least 8 characters for your new password."); return; }
-    if (newPassword !== confirmPassword) { toast.error("The new passwords do not match."); return; }
+    if (newPassword.length < 8) {
+      toast.error("Use at least 8 characters for your new password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("The new passwords do not match.");
+      return;
+    }
     setPasswordBusy(true);
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user?.email) throw new Error("Could not verify the signed-in account.");
-      const { error: verifyError } = await supabase.auth.signInWithPassword({ email: authData.user.email, password: currentPassword });
+      if (authError || !authData.user?.email)
+        throw new Error("Could not verify the signed-in account.");
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: authData.user.email,
+        password: currentPassword,
+      });
       if (verifyError) throw new Error("Current password is incorrect.");
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
       toast.success("Password updated successfully.");
-    } catch (error) { toast.error((error as Error).message || "Could not update your password."); }
-    finally { setPasswordBusy(false); }
+    } catch (error) {
+      toast.error((error as Error).message || "Could not update your password.");
+    } finally {
+      setPasswordBusy(false);
+    }
   }
 
   async function removeRelationship(table: "blocks" | "mutes", id: string) {
@@ -162,8 +214,16 @@ function Settings() {
     const { error } = isBlock
       ? await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", id)
       : await supabase.from("mutes").delete().eq("muter_id", userId).eq("muted_id", id);
-    if (error) { toast.error(error.message); return; }
-    await Promise.all([qc.invalidateQueries({ queryKey: [isBlock ? "blocks" : "mutes", userId] }), qc.invalidateQueries({ queryKey: ["settings-blocked-profiles", userId] }), qc.invalidateQueries({ queryKey: ["settings-muted-profiles", userId] }), qc.invalidateQueries({ queryKey: ["posts"] })]);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: [isBlock ? "blocks" : "mutes", userId] }),
+      qc.invalidateQueries({ queryKey: ["settings-blocked-profiles", userId] }),
+      qc.invalidateQueries({ queryKey: ["settings-muted-profiles", userId] }),
+      qc.invalidateQueries({ queryKey: ["posts"] }),
+    ]);
     toast.success(isBlock ? "Account unblocked." : "Account unmuted.");
   }
 
@@ -654,40 +714,158 @@ function Settings() {
 
       {category === "privacy" && (
         <section className={cardClass}>
-          <p className="mb-3 text-sm text-muted-foreground">Manage account security, privacy preferences and the people you have blocked or muted.</p>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Manage account security, privacy preferences and the people you have blocked or muted.
+          </p>
           <div className="rounded-xl border border-ink/10 p-3">
             <h2 className="font-extrabold">Security checkup</h2>
-            <p className="text-sm text-muted-foreground">Confirm your current password before choosing a new one.</p>
+            <p className="text-sm text-muted-foreground">
+              Confirm your current password before choosing a new one.
+            </p>
             <div className="mt-3 space-y-2">
-              <input className={inputCls} type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Current password" />
-              <input className={inputCls} type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password (at least 8 characters)" />
-              <input className={inputCls} type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm new password" />
-              <Button className="w-full" type="button" disabled={passwordBusy || !currentPassword || !newPassword || !confirmPassword} onClick={() => void changePassword()}>{passwordBusy ? "Updating…" : "Update password"}</Button>
+              <input
+                className={inputCls}
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Current password"
+              />
+              <input
+                className={inputCls}
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="New password (at least 8 characters)"
+              />
+              <input
+                className={inputCls}
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm new password"
+              />
+              <Button
+                className="w-full"
+                type="button"
+                disabled={passwordBusy || !currentPassword || !newPassword || !confirmPassword}
+                onClick={() => void changePassword()}
+              >
+                {passwordBusy ? "Updating…" : "Update password"}
+              </Button>
             </div>
-            <div className="mt-4 border-t border-ink/10 pt-3"><b>Current sign-in</b><p className="text-sm text-muted-foreground">Remote session revocation and suspicious-login alerts require additional server-side session controls.</p></div>
+            <div className="mt-4 border-t border-ink/10 pt-3">
+              <b>Current sign-in</b>
+              <p className="text-sm text-muted-foreground">
+                Remote session revocation and suspicious-login alerts require additional server-side
+                session controls.
+              </p>
+            </div>
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
             <h2 className="font-extrabold">Privacy preferences</h2>
-            <p className="text-sm text-muted-foreground">These additional preferences are saved privately on this device; server-side enforcement is not connected yet.</p>
-            {toggle("Show activity status", "Your profile-level activity status setting.", showActivity, (v) => setShowActivity(v))}
-            {toggle("Read receipts", "Your preference for message read confirmations.", securityPrefs.readReceipts, (v) => updateSecurityPrefs({ readReceipts: v }))}
-            {toggle("Allow message requests", "Your preference for requests from new people.", securityPrefs.messageRequests, (v) => updateSecurityPrefs({ messageRequests: v }))}
-            {toggle("Profile discovery", "Your preference for appearing in search and discovery.", securityPrefs.profileDiscovery, (v) => updateSecurityPrefs({ profileDiscovery: v }))}
-            <Button type="button" className="mt-3 w-full" onClick={() => setCategory("profile")}>Manage account privacy</Button>
+            <p className="text-sm text-muted-foreground">
+              These additional preferences are saved privately on this device; server-side
+              enforcement is not connected yet.
+            </p>
+            {toggle(
+              "Show activity status",
+              "Your profile-level activity status setting.",
+              showActivity,
+              (v) => setShowActivity(v),
+            )}
+            {toggle(
+              "Read receipts",
+              "Your preference for message read confirmations.",
+              securityPrefs.readReceipts,
+              (v) => updateSecurityPrefs({ readReceipts: v }),
+            )}
+            {toggle(
+              "Allow message requests",
+              "Your preference for requests from new people.",
+              securityPrefs.messageRequests,
+              (v) => updateSecurityPrefs({ messageRequests: v }),
+            )}
+            {toggle(
+              "Profile discovery",
+              "Your preference for appearing in search and discovery.",
+              securityPrefs.profileDiscovery,
+              (v) => updateSecurityPrefs({ profileDiscovery: v }),
+            )}
+            <Button type="button" className="mt-3 w-full" onClick={() => setCategory("profile")}>
+              Manage account privacy
+            </Button>
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
             <h2 className="font-extrabold">Blocked accounts ({blockedIds.size})</h2>
-            <p className="text-sm text-muted-foreground">Unblock an account to allow its content to appear where permitted again.</p>
-            {blocksLoading || blockedList.isLoading ? <p className="text-sm text-muted-foreground">Loading blocked accounts…</p> : blockedIds.size === 0 ? <p className="text-sm text-muted-foreground">You have not blocked any accounts.</p> : blockedList.data?.map((profile) => <div key={profile.id} className="flex items-center justify-between gap-3 border-t border-ink/10 py-3"><div className="min-w-0"><b className="block truncate">{profile.display_name || profile.username}</b><span className="text-sm text-muted-foreground">@{profile.username}</span></div><Button type="button" size="sm" variant="outline" onClick={() => void removeRelationship("blocks", profile.id)}>Unblock</Button></div>)}
+            <p className="text-sm text-muted-foreground">
+              Unblock an account to allow its content to appear where permitted again.
+            </p>
+            {blocksLoading || blockedList.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading blocked accounts…</p>
+            ) : blockedIds.size === 0 ? (
+              <p className="text-sm text-muted-foreground">You have not blocked any accounts.</p>
+            ) : (
+              blockedList.data?.map((profile) => (
+                <div
+                  key={profile.id}
+                  className="flex items-center justify-between gap-3 border-t border-ink/10 py-3"
+                >
+                  <div className="min-w-0">
+                    <b className="block truncate">{profile.display_name || profile.username}</b>
+                    <span className="text-sm text-muted-foreground">@{profile.username}</span>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void removeRelationship("blocks", profile.id)}
+                  >
+                    Unblock
+                  </Button>
+                </div>
+              ))
+            )}
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
             <h2 className="font-extrabold">Muted accounts ({mutedIds.size})</h2>
-            <p className="text-sm text-muted-foreground">Unmute accounts to show their posts in your Home feed again.</p>
-            {mutesLoading || mutedList.isLoading ? <p className="text-sm text-muted-foreground">Loading muted accounts…</p> : mutedIds.size === 0 ? <p className="text-sm text-muted-foreground">You have not muted any accounts.</p> : mutedList.data?.map((profile) => <div key={profile.id} className="flex items-center justify-between gap-3 border-t border-ink/10 py-3"><div className="min-w-0"><b className="block truncate">{profile.display_name || profile.username}</b><span className="text-sm text-muted-foreground">@{profile.username}</span></div><Button type="button" size="sm" variant="outline" onClick={() => void removeRelationship("mutes", profile.id)}>Unmute</Button></div>)}
+            <p className="text-sm text-muted-foreground">
+              Unmute accounts to show their posts in your Home feed again.
+            </p>
+            {mutesLoading || mutedList.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading muted accounts…</p>
+            ) : mutedIds.size === 0 ? (
+              <p className="text-sm text-muted-foreground">You have not muted any accounts.</p>
+            ) : (
+              mutedList.data?.map((profile) => (
+                <div
+                  key={profile.id}
+                  className="flex items-center justify-between gap-3 border-t border-ink/10 py-3"
+                >
+                  <div className="min-w-0">
+                    <b className="block truncate">{profile.display_name || profile.username}</b>
+                    <span className="text-sm text-muted-foreground">@{profile.username}</span>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void removeRelationship("mutes", profile.id)}
+                  >
+                    Unmute
+                  </Button>
+                </div>
+              ))
+            )}
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
             <h2 className="font-extrabold">Family & youth safety checklist</h2>
-            <p className="mb-2 text-sm text-muted-foreground">A private checklist to help you make safer choices online. Your progress is saved on this device.</p>
+            <p className="mb-2 text-sm text-muted-foreground">
+              A private checklist to help you make safer choices online. Your progress is saved on
+              this device.
+            </p>
             {[
               ["privacy", "Review who can see your profile and posts."],
               ["requests", "Only accept message and follow requests from people you know."],
@@ -695,12 +873,47 @@ function Settings() {
               ["trusted", "Know how to contact a trusted person if something online feels unsafe."],
               ["report", "Block and report bullying, impersonation or inappropriate content."],
               ["breaks", "Take regular breaks and use quiet time when needed."],
-            ].map(([key, label]) => <label key={key} className="flex items-start gap-3 border-t border-ink/10 py-3 text-sm"><input type="checkbox" className="mt-1" checked={!!youthChecks[key]} onChange={(e) => updateYouthCheck(key, e.target.checked)} /><span>{label}</span></label>)}
-            <p className="mt-2 text-xs text-muted-foreground">{Object.values(youthChecks).filter(Boolean).length} of 6 safety steps reviewed. This is guidance, not parental monitoring or emergency support.</p>
+            ].map(([key, label]) => (
+              <label
+                key={key}
+                className="flex items-start gap-3 border-t border-ink/10 py-3 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={!!youthChecks[key]}
+                  onChange={(e) => updateYouthCheck(key, e.target.checked)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+            <p className="mt-2 text-xs text-muted-foreground">
+              {Object.values(youthChecks).filter(Boolean).length} of 6 safety steps reviewed. This
+              is guidance, not parental monitoring or emergency support.
+            </p>
           </div>
           <div className="mt-3 rounded-xl border border-ink/10 p-3">
-            <h2 className="font-extrabold">Reports and support</h2><p className="text-sm text-muted-foreground">Find help and follow up on safety concerns.</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={() => navigate({ to: "/menu/$feature" as never, params: { feature: "support" } as never })}>Customer Support</Button><Button type="button" variant="outline" onClick={() => navigate({ to: "/hidden" })}>Hidden posts</Button></div>
+            <h2 className="font-extrabold">Reports and support</h2>
+            <p className="text-sm text-muted-foreground">
+              Find help and follow up on safety concerns.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  navigate({
+                    to: "/menu/$feature" as never,
+                    params: { feature: "support" } as never,
+                  })
+                }
+              >
+                Customer Support
+              </Button>
+              <Button type="button" variant="outline" onClick={() => navigate({ to: "/hidden" })}>
+                Hidden posts
+              </Button>
+            </div>
           </div>
         </section>
       )}
