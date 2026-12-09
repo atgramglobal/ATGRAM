@@ -9,7 +9,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
-import { Search, SlidersHorizontal, PlusSquare } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
