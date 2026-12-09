@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText, Image as ImageIcon } from "lucide-react";
+import { Send, Users, UserPlus, Pencil, Trash2, LogOut, Check, X, Search, Paperclip, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +49,7 @@ function GroupChat() {
     if (error) throw error; return data ?? [];
   }});
   const attachments = useQuery({ queryKey: ["group-message-attachments", groupId], queryFn: async () => {
-    const { data, error } = await db.from("group_message_attachments").select("id,message_id,storage_path,file_name,mime_type,file_size").eq("conversation_id", groupId);
+    const { data, error } = await db.from("group_message_attachments").select("id,message_id,sender_id,storage_path,file_name,mime_type,file_size").eq("conversation_id", groupId);
     if (error) throw error;
     const rows = data ?? [];
     if (!rows.length) return [];
