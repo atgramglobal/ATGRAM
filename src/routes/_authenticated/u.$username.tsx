@@ -273,7 +273,11 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
   const [list, setList] = useState<"followers" | "following" | null>(null);
-  const { data: repostedPosts = [], isLoading: repostsLoading, error: repostsError } = useQuery({
+  const {
+    data: repostedPosts = [],
+    isLoading: repostsLoading,
+    error: repostsError,
+  } = useQuery({
     queryKey: ["profile-reposts", data?.profile.id],
     enabled: !!data?.profile.id && profileTab === "reposts",
     queryFn: async () => {
