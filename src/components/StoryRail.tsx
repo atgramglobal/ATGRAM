@@ -41,9 +41,9 @@ type Story = {
 };
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
 
-function StoryItem({ story, count, onOpen }: { story: Story; count: number; onOpen: () => void }) {
+function StoryItem({ story, count, isMine, onOpen }: { story: Story; count: number; isMine: boolean; onOpen: () => void }) {
   const { data: media } = useMediaUrl(story.media_path);
-  const label = story.profiles?.display_name || story.profiles?.username || "member";
+  const label = isMine ? "Your story" : story.profiles?.display_name || story.profiles?.username || "member";
 
   return (
     <button
@@ -872,8 +872,7 @@ export function StoryRail({ userId }: { userId: string }) {
           aria-label="Create story"
         >
           <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-border bg-card">
-            <Plus className="h-7 w-7 text-[#1877f2]" />
-            <span className="absolute bottom-0 right-0 flex h-[25px] w-[25px] items-center justify-center rounded-full border-2 border-background bg-[#1877f2] text-lg font-bold leading-none text-white">
+            <span className="absolute left-1/2 top-1/2 flex h-[27px] w-[27px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background bg-[#1877f2] text-lg font-bold leading-none text-white">
               +
             </span>
           </span>
@@ -898,6 +897,7 @@ export function StoryRail({ userId }: { userId: string }) {
             key={story.user_id}
             story={story}
             count={stories.filter((item) => item.user_id === story.user_id).length}
+            isMine={story.user_id === userId}
             onOpen={() =>
               setSelectedIndex(stories.findIndex((item) => item.user_id === story.user_id))
             }
