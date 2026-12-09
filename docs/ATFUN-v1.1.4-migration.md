@@ -177,3 +177,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Attachment metadata is tied to the existing message and its sender/recipient; RLS restricts reads to conversation participants and inserts/deletes to the sender.
 - [x] Signed media URLs, realtime metadata refresh and cleanup on failed sends are included.
 - [ ] Apply `0037_direct_message_attachments.sql` after the group messaging migrations; verify two-account privacy and upload/download/delete behavior on Android and desktop. Build, lint and device verification remain pending.
+
+
+### Direct-message voice notes and private media hardening — December 9, 2026
+- [x] Added browser MediaRecorder voice-note capture to one-to-one chats, including microphone permission handling, elapsed-time display, stop control, and attachment handoff through the existing message send flow.
+- [x] Enforced the same 20 MB attachment limit for recorded voice notes; WebM/Opus and MP4 recordings use the existing audio MIME allowlist.
+- [x] Added migration `0038_private_dm_media.sql` to exclude the `dm` storage folder from the broad authenticated-media read policy and permit reads only when the requester is a sender or recipient in the matching attachment row.
+- [ ] Apply migrations `0037_direct_message_attachments.sql` and `0038_private_dm_media.sql` after prior group migrations; verify storage access with sender, recipient, unrelated signed-in account, and signed-out visitor.
+- [ ] Confirm the latest build and automated tests, then test microphone permission, recording, playback and attachment privacy on Android and desktop. Formatting/lint currently reports repository-wide Prettier violations and remains outstanding.
