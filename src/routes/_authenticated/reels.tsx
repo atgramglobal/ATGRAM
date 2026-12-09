@@ -44,8 +44,6 @@ function ReelsPage() {
     return () => window.clearInterval(timer);
   }, [autoScroll, ordered.length]);
   const retry = () => { void refetch(); void retryBlocks(); void retryMutes(); };
-  if (isError || blocksError || mutesError) return <div role="alert" className="space-y-3 py-10 text-center"><p>Reels couldn’t load.</p><Button variant="outline" onClick={retry}>Try again</Button></div>;
-  if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
   return <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
     <header className="z-20 flex h-[76px] shrink-0 items-center justify-between gap-1 border-b-2 border-[#1d4776] bg-[#0b2d59] px-2 text-white sm:px-4">
       <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to Home" className="flex h-10 w-9 shrink-0 items-center justify-center"><ArrowLeft className="h-8 w-8 stroke-[3]" /></button>
