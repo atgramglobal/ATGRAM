@@ -154,6 +154,12 @@ const menuItems = [
 
 const menuTools = [
   {
+    key: "weather",
+    icon: "🌦️",
+    label: "Weather Forecast",
+    search: "weather forecast temperature rain wind worldwide locations",
+  },
+  {
     key: "offline",
     icon: "📥",
     label: "ATFUN Offline Center",
