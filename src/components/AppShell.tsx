@@ -358,7 +358,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </Link>
                     ))}
                   </section>
-                )}      </section>
+                )}
               </div>
             </aside>
           </div>
