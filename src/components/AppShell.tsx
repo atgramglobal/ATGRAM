@@ -154,6 +154,12 @@ const menuItems = [
 
 const menuTools = [
   {
+    key: "at-games",
+    icon: "🎮",
+    label: "AT Games",
+    search: "casual games arcade tic tac toe memory match number challenge",
+  },
+  {
     key: "at-dj",
     icon: "🎧",
     label: "AT DJ",
