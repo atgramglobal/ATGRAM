@@ -25,6 +25,7 @@ import {
   Lock,
   MapPin,
   MoreHorizontal,
+  Repeat2,
   Share2,
   BookmarkPlus,
   Trash2,
@@ -185,7 +186,7 @@ function ProfilePage() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
-  const [profileTab, setProfileTab] = useState<"posts" | "reels">("posts");
+  const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
   const viewerScroller = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -272,14 +273,37 @@ function ProfilePage() {
     onError: (e: Error) => toast.error(e.message),
   });
   const [list, setList] = useState<"followers" | "following" | null>(null);
+  const { data: repostedPosts = [], isLoading: repostsLoading, error: repostsError } = useQuery({
+    queryKey: ["profile-reposts", data?.profile.id],
+    enabled: !!data?.profile.id && profileTab === "reposts",
+    queryFn: async () => {
+      const { data: repostRows, error: repostError } = await supabase
+        .from("post_reposts")
+        .select("post_id,created_at")
+        .eq("user_id", data!.profile.id)
+        .order("created_at", { ascending: false });
+      if (repostError) throw repostError;
+      const ids = (repostRows ?? []).map((row) => row.post_id);
+      if (!ids.length) return [];
+      const { data: posts, error: postsError } = await supabase
+        .from("posts")
+        .select(POST_SELECT)
+        .in("id", ids);
+      if (postsError) throw postsError;
+      const byId = new Map((posts ?? []).map((post) => [post.id, post as unknown as PostRow]));
+      return ids.map((id) => byId.get(id)).filter((post): post is PostRow => !!post);
+    },
+  });
   const visiblePosts = useMemo(
     () =>
       profileTab === "reels"
         ? (data?.posts ?? []).filter((post) =>
             /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""),
           )
-        : (data?.posts ?? []),
-    [data?.posts, profileTab],
+        : profileTab === "reposts"
+          ? repostedPosts
+          : (data?.posts ?? []),
+    [data?.posts, profileTab, repostedPosts],
   );
   useEffect(() => {
     if (!openPost) return;
@@ -601,7 +625,7 @@ function ProfilePage() {
       )}
 
       {!isBlocked && !locked && (
-        <nav aria-label="Profile content" className="grid grid-cols-2 border-y border-border">
+        <nav aria-label="Profile content" className="grid grid-cols-3 border-y border-border">
           <button
             type="button"
             aria-label="Posts"
@@ -620,6 +644,15 @@ function ProfilePage() {
           >
             <Clapperboard className="h-6 w-6" />
           </button>
+          <button
+            type="button"
+            aria-label="Reposts"
+            aria-pressed={profileTab === "reposts"}
+            onClick={() => setProfileTab("reposts")}
+            className={`flex justify-center border-b-2 py-3 ${profileTab === "reposts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
+          >
+            <Repeat2 className="h-6 w-6" />
+          </button>
         </nav>
       )}
 
@@ -631,9 +664,22 @@ function ProfilePage() {
         </div>
       ) : isBlocked ? (
         <p className="py-10 text-center text-muted-foreground">You blocked this account.</p>
+      ) : profileTab === "reposts" && repostsLoading ? (
+        <p className="py-10 text-center text-muted-foreground">Loading reposts…</p>
+      ) : profileTab === "reposts" && repostsError ? (
+        <p role="alert" className="py-10 text-center text-muted-foreground">
+          {(repostsError as Error).message.includes("post_reposts") ||
+          (repostsError as Error).message.includes("does not exist")
+            ? "Reposts are not available yet. Apply database migration 0034."
+            : "Couldn’t load reposts. Please try again later."}
+        </p>
       ) : visiblePosts.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">
-          {profileTab === "reels" ? "No Reels yet." : "No posts yet."}
+          {profileTab === "reels"
+            ? "No Reels yet."
+            : profileTab === "reposts"
+              ? "No reposts yet."
+              : "No posts yet."}
         </p>
       ) : (
         <div className="grid grid-cols-3 gap-0.5">
