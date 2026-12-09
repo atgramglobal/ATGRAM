@@ -293,3 +293,9 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Native Reels feed tabs: For You (engagement/recency), Following (own + followed accounts), Popular (likes), Latest (chronological).
 - [x] Video tap-to-pause/resume affordance added without removing double-tap like or the FULL SCREEN/FIT SCREEN media framing control.
 - [ ] Lovable preview, Android and multi-account privacy checks pending. The latest commits have no associated GitHub Actions run yet.
+
+ 
+## Multi-photo publishing batch — December 9, 2026
+- [x] Native multi-photo post composer supports up to 10 photos; one video remains supported separately.
+- [x] Added post attachment metadata table with RLS and cascading deletion, plus carousel display in feed and Reels.
+- [ ] Apply `0033_post_media.sql` and verify upload cleanup, RLS, carousel interactions, Lovable preview and Android/desktop layouts. No successful build/test run yet.
