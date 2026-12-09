@@ -52,8 +52,11 @@ export type PostRow = {
   post_media?: { media_path: string; position: number }[];
 };
 
+// Keep the core post query independent of optional multi-photo schema.
+ // Post media is fetched separately in PostCard so an unapplied migration
+ // cannot make Home, Explore, Reels, Saved, Hidden, or profile feeds fail.
 export const POST_SELECT =
-  "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count), post_media(media_path, position)";
+  "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
 export function PostCard({
   post,
@@ -67,15 +70,34 @@ export function PostCard({
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
   const [mediaIndex, setMediaIndex] = useState(0);
+  const { data: postMedia = [] } = useQuery({
+    queryKey: ["post-media", post.id],
+    enabled: !!post.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("post_media")
+        .select("media_path, position")
+        .eq("post_id", post.id)
+        .order("position", { ascending: true });
+      // Migration 0033 may not yet be applied to the connected Supabase
+      // project. In that case show the primary post media, not a broken feed.
+      if (error?.code === "42P01" || error?.code === "PGRST200" || error?.code === "PGRST205") {
+        return [];
+      }
+      if (error) throw error;
+      return data ?? [];
+    },
+    retry: false,
+  });
   const { data: galleryUrls = [] } = useQuery({
     queryKey: [
       "post-media-urls",
       post.id,
-      post.post_media?.map((item) => item.media_path).join("|"),
+      postMedia.map((item) => item.media_path).join("|"),
     ],
-    enabled: !!post.post_media?.length,
+    enabled: postMedia.length > 0,
     queryFn: async () => {
-      const paths = [...(post.post_media ?? [])]
+      const paths = [...postMedia]
         .sort((a, b) => a.position - b.position)
         .map((item) => item.media_path);
       const { data, error } = await supabase.storage.from("media").createSignedUrls(paths, 3600);
