@@ -63,13 +63,13 @@ function StoryItem({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-[78px] shrink-0 flex-col items-center gap-1 text-center"
+      className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
       aria-label={`View ${count} stories by ${label}`}
     >
       <span
         className={`block h-[68px] w-[68px] rounded-full p-[3px] ${isSeen ? "bg-[#8a8aa8]" : "bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600"}`}
       >
-        <span className="relative block h-full w-full overflow-hidden rounded-full bg-background p-[2px]">
+        <span className="relative block h-full w-full overflow-hidden rounded-full bg-background">
           {media ? (
             story.media_type === "video" ? (
               <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-900">
@@ -889,13 +889,13 @@ export function StoryRail({ userId }: { userId: string }) {
     }
   }
   return (
-    <section aria-label="Stories" className="mb-3">
-      <div className="flex items-start gap-[9px] overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section aria-label="Stories" className="mb-0">
+      <div className="flex items-start gap-[9px] overflow-x-auto px-3 pb-[14px] pt-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => input.current?.click()}
           disabled={uploading}
-          className="flex w-[72px] shrink-0 flex-col items-center gap-1 text-center"
+          className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
           aria-label="Create story"
         >
           <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-border bg-card">
