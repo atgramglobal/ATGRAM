@@ -25,7 +25,7 @@ import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
-import { downloadMedia, publishShare, shareMedia } from "@/lib/sharing";
+import { createPublicShareLink, downloadMedia, publishShare } from "@/lib/sharing";
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
 import { ReportDialog } from "./ReportDialog";
@@ -1052,6 +1052,254 @@ export function PostCard({
         />
       )}
     </article>
+  );
+}
+
+function PostShareDialog({
+  open,
+  onOpenChange,
+  post,
+  meId,
+  mediaUrls,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  post: PostRow;
+  meId: string;
+  mediaUrls: string[];
+}) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [status, setStatus] = useState("");
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [friendSearch, setFriendSearch] = useState("");
+  const [sendingTo, setSendingTo] = useState<string | null>(null);
+  const { data: friends = [], isLoading: friendsLoading } = useQuery({
+    queryKey: ["share-friends", meId],
+    enabled: open && friendsOpen,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .neq("id", meId)
+        .order("username")
+        .limit(60);
+      if (error) throw error;
+      return (data ?? []) as Profile[];
+    },
+  });
+
+  useEffect(() => {
+    if (!open) {
+      setFriendsOpen(false);
+      setFriendSearch("");
+      return;
+    }
+    let active = true;
+    setFiles([]);
+    setPreparing(true);
+    setStatus("Preparing post media…");
+    void (async () => {
+      const ready: File[] = [];
+      for (const [index, url] of mediaUrls.slice(0, 10).entries()) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          const blob = await response.blob();
+          const mime = blob.type || "image/jpeg";
+          const extension = (mime.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg");
+          ready.push(
+            new File([blob], `ATFUN-post-${post.id.slice(0, 8)}-${index + 1}.${extension}`, {
+              type: mime,
+              lastModified: Date.now(),
+            }),
+          );
+        } catch {
+          // A media URL can expire while the share panel is open; the link remains shareable.
+        }
+      }
+      if (!active) return;
+      setFiles(ready);
+      setPreparing(false);
+      setStatus(
+        ready.length
+          ? `${ready.length} media file(s) ready to share or download.`
+          : "No local media file was available; you can still share the post text and link.",
+      );
+    })();
+    return () => {
+      active = false;
+    };
+  }, [open, post.id, mediaUrls]);
+
+  const title = `Post by @${post.profiles?.username ?? "member"} — ATFUN`;
+  const caption = [post.caption ?? "", post.location ? `📍 ${post.location}` : ""]
+    .filter(Boolean)
+    .join("\n");
+  async function getShareUrl() {
+    return createPublicShareLink({
+      ownerId: post.user_id,
+      kind: "post",
+      targetId: post.id,
+      title,
+      description: caption || post.alt_text || "A post shared on ATFUN.",
+    });
+  }
+  async function shareToApps() {
+    try {
+      const url = await getShareUrl();
+      const text = [caption, url].filter(Boolean).join("\n\n");
+      const payload: ShareData = { title, text, url };
+      try {
+        if (files.length && navigator.canShare?.({ files })) payload.files = files;
+      } catch {
+        // Some browsers expose canShare but reject file checks.
+      }
+      if (navigator.share) {
+        await navigator.share(payload);
+      } else {
+        await navigator.clipboard.writeText(text);
+        toast.success("Post link copied — paste it into any app.");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast.error((error as Error).message || "Could not share this post.");
+    }
+  }
+  async function copyLink() {
+    try {
+      const url = await getShareUrl();
+      await navigator.clipboard.writeText([caption, url].filter(Boolean).join("\n\n"));
+      toast.success("Post link and caption copied.");
+    } catch (error) {
+      toast.error((error as Error).message || "Could not copy this post link.");
+    }
+  }
+  function downloadFiles() {
+    if (!files.length) return;
+    files.forEach((file) => {
+      const url = URL.createObjectURL(file);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = file.name;
+      anchor.style.display = "none";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    });
+    toast.success(`${files.length} file(s) sent to your device downloads.`);
+  }
+  async function sendToFriend(friend: Profile) {
+    if (sendingTo) return;
+    setSendingTo(friend.id);
+    try {
+      const url = await getShareUrl();
+      const message = `${caption ? `${caption}\n\n` : ""}View this post on ATFUN: ${url}`.slice(0, 1000);
+      const { error } = await supabase.from("messages").insert({
+        sender_id: meId,
+        recipient_id: friend.id,
+        body: message,
+      });
+      if (error) throw error;
+      toast.success(`Post link sent to @${friend.username}.`);
+      onOpenChange(false);
+    } catch (error) {
+      const e = error as { code?: string; message?: string };
+      toast.error(
+        e.code === "42501"
+          ? "You can't message this person."
+          : e.message || "Could not send this post.",
+      );
+    } finally {
+      setSendingTo(null);
+    }
+  }
+  const normalizedSearch = friendSearch.trim().toLocaleLowerCase();
+  const visibleFriends = friends.filter((friend) =>
+    [friend.username, friend.display_name ?? ""].some((value) =>
+      value.toLocaleLowerCase().includes(normalizedSearch),
+    ),
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-line bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
+        <div className="flex items-center justify-between gap-3">
+          <DialogTitle className="text-lg font-extrabold">
+            {post.post_type === "text" ? "Share this post" : "Share this post"}
+          </DialogTitle>
+        </div>
+        <p className="my-3 text-sm text-muted-foreground" role="status" aria-live="polite">
+          {preparing ? "Preparing post media…" : status}
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button className="col-span-2 min-h-11" disabled={preparing} onClick={() => void shareToApps()}>
+            Share to apps
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={preparing || files.length === 0}
+            onClick={downloadFiles}
+          >
+            <Download className="mr-2 h-4 w-4" /> Download media
+          </Button>
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => void copyLink()}>
+            Copy post link
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="col-span-2 min-h-11"
+            onClick={() => setFriendsOpen((value) => !value)}
+          >
+            Send in ATFUN
+          </Button>
+        </div>
+        {friendsOpen && (
+          <section className="mt-4 border-t border-border pt-3">
+            <h3 className="text-sm font-bold">Send this post to an ATFUN account</h3>
+            <input
+              type="search"
+              value={friendSearch}
+              onChange={(event) => setFriendSearch(event.target.value)}
+              placeholder="Search members"
+              aria-label="Search members to share with"
+              className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
+              {friendsLoading && <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>}
+              {!friendsLoading && visibleFriends.length === 0 && (
+                <p className="p-3 text-sm text-muted-foreground">No matching ATFUN accounts found.</p>
+              )}
+              {visibleFriends.map((friend) => (
+                <button
+                  key={friend.id}
+                  type="button"
+                  disabled={!!sendingTo}
+                  onClick={() => void sendToFriend(friend)}
+                  className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-accent disabled:opacity-50"
+                >
+                  <UserAvatar profile={friend} size={38} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold">{friend.display_name || friend.username}</span>
+                    <span className="block truncate text-xs text-muted-foreground">@{friend.username}</span>
+                  </span>
+                  <span className="text-xs font-bold text-primary">
+                    {sendingTo === friend.id ? "Sending…" : "Send"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+          Share to apps opens your phone’s share menu. Available apps and media attachments depend on your device and browser. Public links show the post title and description; private media files are not included in the public preview.
+        </p>
+      </DialogContent>
+    </Dialog>
   );
 }
 
