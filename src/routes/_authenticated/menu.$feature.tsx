@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
@@ -88,6 +88,7 @@ const features: Record<
   },
   weather: { title: "WEATHER FORECAST", description: "Current conditions and worldwide weather forecasts." },
   "service-center": { title: "SERVICE CENTER", description: "Organise service-provider contacts and local service information." },
+  "atfun-live": { title: "ATFUN LIVE", description: "Prepare live sessions and record video locally." },
   offline: {
     title: "ATFUN Offline Center",
     description:
@@ -4256,6 +4257,122 @@ function ServiceCenter() {
 }
 
 
+
+type LiveSessionRecord = { id: string; title: string; description: string; createdAt: number; duration: number; size: number };
+function ATFUNLiveCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_live_studio_v1_" + userId;
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const startedAtRef = useRef(0);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [cameraEnabled, setCameraEnabled] = useState(true);
+  const [microphoneEnabled, setMicrophoneEnabled] = useState(true);
+  const [streamReady, setStreamReady] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [recordingUrl, setRecordingUrl] = useState("");
+  const [recordingName, setRecordingName] = useState("");
+  const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(parsed)) setSessions(parsed.filter((x) => x && typeof x.id === "string" && typeof x.title === "string").slice(0,30));
+    } catch { toast.error("Saved live-session history could not be loaded."); }
+  }, [storageKey]);
+  useEffect(() => {
+    if (!recording) return;
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+  useEffect(() => () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+  }, [recordingUrl]);
+  const formatDuration = (seconds: number) => Math.floor(seconds/60).toString().padStart(2,"0") + ":" + (seconds%60).toString().padStart(2,"0");
+  const openStudio = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) { setError("Camera and microphone access is unavailable in this browser or connection. Use a secure HTTPS page on a supported device."); return; }
+    setBusy(true); setError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: cameraEnabled ? { facingMode: "user" } : false, audio: microphoneEnabled });
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = stream;
+      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => undefined); }
+      setStreamReady(true);
+      toast.success("Studio preview is ready.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Camera or microphone permission was denied.");
+    } finally { setBusy(false); }
+  };
+  const closeStudio = () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setStreamReady(false);
+  };
+  const startRecording = () => {
+    const stream = streamRef.current;
+    if (!stream) { setError("Open the studio preview before recording."); return; }
+    if (typeof MediaRecorder === "undefined") { setError("This browser does not support local recording."); return; }
+    try {
+      const mimeType = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => { if (event.data.size > 0) chunksRef.current.push(event.data); };
+      recorder.onerror = () => { setError("The browser could not complete this recording."); setRecording(false); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
+        if (!blob.size) { setError("No recording data was captured. Check camera and microphone permissions."); return; }
+        const url = URL.createObjectURL(blob);
+        setRecordingUrl((old) => { if (old) URL.revokeObjectURL(old); return url; });
+        const safeTitle = (title.trim() || "ATFUN-live-session").replace(/[^a-z0-9-_]+/gi,"-").slice(0,60);
+        setRecordingName(safeTitle + ".webm");
+        const record: LiveSessionRecord = { id: crypto.randomUUID(), title: title.trim() || "Untitled live session", description: description.trim(), createdAt: Date.now(), duration: Math.floor((Date.now()-startedAtRef.current)/1000), size: blob.size };
+        setSessions((old) => {
+          const next = [record,...old].slice(0,30);
+          try { window.localStorage.setItem(storageKey,JSON.stringify(next)); } catch { toast.error("Recording history could not be saved; download your video to keep it."); }
+          return next;
+        });
+        setRecording(false);
+        toast.success("Local recording is ready to download.");
+      };
+      recorderRef.current = recorder;
+      startedAtRef.current = Date.now();
+      setElapsed(0);
+      recorder.start(1000);
+      setRecording(true);
+      setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not start recording."); }
+  };
+  const stopRecording = () => { if (recorderRef.current?.state === "recording") recorderRef.current.stop(); };
+  const deleteSession = (id: string) => {
+    const next = sessions.filter((x) => x.id !== id);
+    setSessions(next);
+    try { window.localStorage.setItem(storageKey,JSON.stringify(next)); } catch { toast.error("Could not update session history."); }
+  };
+  return <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <div className="rounded-2xl bg-gradient-to-br from-red-950 via-rose-800 to-orange-500 p-5 text-white shadow-lg">
+      <div className="flex items-center gap-3"><Link to="/feed" className="rounded-full border border-white/40 px-3 py-2" aria-label="Back to ATFUN">←</Link><span className="text-3xl">🔴</span><h1 className="text-xl font-black">ATFUN LIVE STUDIO</h1></div>
+      <p className="mt-2 text-sm text-rose-100">Prepare a live session, preview your camera and microphone, and record a video locally on your device.</p>
+      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-xs font-extrabold"><span className={"h-2 w-2 rounded-full "+(recording?"bg-red-300 animate-pulse":streamReady?"bg-green-300":"bg-white/70")}></span>{recording?"RECORDING LOCALLY":streamReady?"STUDIO READY":"STUDIO OFFLINE"}</div>
+    </div>
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Session details</h2><label className="block text-sm font-semibold">Session title<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="What is this session about?" className="mt-1 w-full rounded-xl border border-border bg-background p-3"/></label><label className="block text-sm font-semibold">Description<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Add a short introduction or run sheet…" className="mt-1 w-full rounded-xl border border-border bg-background p-3"/></label><div className="flex flex-wrap gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={cameraEnabled} onChange={e=>setCameraEnabled(e.target.checked)} disabled={streamReady||recording}/> Camera</label><label className="flex items-center gap-2"><input type="checkbox" checked={microphoneEnabled} onChange={e=>setMicrophoneEnabled(e.target.checked)} disabled={streamReady||recording}/> Microphone</label></div></div>
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-3"><div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Camera preview</h2><span className="text-xs text-muted-foreground">{streamReady?"Connected":"Not connected"}</span></div><video ref={videoRef} autoPlay muted playsInline className="aspect-video w-full rounded-xl bg-slate-950 object-contain"/><div className="flex flex-wrap gap-2">{!streamReady?<button type="button" onClick={openStudio} disabled={busy||recording} className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">{busy?"Opening…":"Enable camera & microphone"}</button>:<button type="button" onClick={closeStudio} disabled={recording} className="rounded-full border border-border px-4 py-2 font-bold disabled:opacity-50">Close studio</button>}{streamReady&&!recording?<button type="button" onClick={startRecording} className="rounded-full bg-red-600 px-4 py-2 font-bold text-white">● Start local recording</button>:null}{recording?<button type="button" onClick={stopRecording} className="rounded-full bg-red-700 px-4 py-2 font-bold text-white">■ Stop recording · {formatDuration(elapsed)}</button>:null}</div>{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</p>}</div>
+    {recordingUrl&&<div className="space-y-2 rounded-2xl border border-border bg-card p-4"><h2 className="font-extrabold">Your latest recording</h2><video src={recordingUrl} controls playsInline className="aspect-video w-full rounded-xl bg-black"/><a href={recordingUrl} download={recordingName} className="inline-flex rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground">Download {recordingName}</a><p className="text-xs text-muted-foreground">The recording is held temporarily in this browser. Download it before closing the page.</p></div>}
+    <div className="space-y-2 rounded-2xl border border-border bg-card p-4"><div className="flex items-center justify-between"><h2 className="font-extrabold">Session history</h2><span className="text-xs text-muted-foreground">{sessions.length} saved</span></div>{sessions.length?sessions.map(x=><article key={x.id} className="flex items-start justify-between gap-3 border-b border-border py-3 last:border-0"><div className="min-w-0"><p className="break-words font-bold">{x.title}</p><p className="text-xs text-muted-foreground">{new Date(x.createdAt).toLocaleString()} · {formatDuration(x.duration)} · {(x.size/1048576).toFixed(1)} MB</p>{x.description&&<p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{x.description}</p>}</div><button type="button" onClick={()=>deleteSession(x.id)} className="shrink-0 text-sm font-semibold text-destructive underline">Remove</button></article>):<p className="text-sm text-muted-foreground">No recorded sessions yet.</p>}</div>
+    <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-5 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"><b>Broadcasting status</b><p className="mt-1">This studio currently provides camera preview and local video recording only. It does not broadcast to followers, create public live rooms, send invitations, store replays in ATFUN cloud storage or provide live comments/reactions. Those functions require a secure streaming service, server-side session controls and moderation. Ask permission before recording anyone, and use HTTPS.</p></div>
+  </section>;
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -4290,6 +4407,7 @@ function MenuFeature() {
   if (feature === "world-data") return <WorldDataCenter />;
   if (feature === "weather") return <WeatherForecastCenter />;
   if (feature === "service-center") return <ServiceCenter />;
+  if (feature === "atfun-live") return <ATFUNLiveCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
