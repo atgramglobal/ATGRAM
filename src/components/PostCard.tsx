@@ -354,7 +354,10 @@ export function PostCard({
   if (immersive) {
     const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
     return (
-      <article id={`post-${encodeURIComponent(post.id)}`} className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
+      <article
+        id={`post-${encodeURIComponent(post.id)}`}
+        className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white"
+      >
         <div
           className="relative min-h-0 flex-1 overflow-hidden bg-black"
           onTouchStart={handleMediaTouchStart}
