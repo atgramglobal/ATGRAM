@@ -50,6 +50,21 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
   });
   const mediaItems = galleryUrls.length ? galleryUrls : img ? [img] : [];
   const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
+  const mediaTouchStart = useRef<{ x: number; y: number } | null>(null);
+  function handleMediaTouchStart(event: React.TouchEvent<HTMLElement>) {
+    const touch = event.touches[0];
+    if (touch) mediaTouchStart.current = { x: touch.clientX, y: touch.clientY };
+  }
+  function handleMediaTouchEnd(event: React.TouchEvent<HTMLElement>) {
+    const start = mediaTouchStart.current;
+    mediaTouchStart.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch || mediaItems.length < 2) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    setMediaIndex((index) => (index + (dx < 0 ? 1 : -1) + mediaItems.length) % mediaItems.length);
+  }
   const [showComments, setShowComments] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -232,7 +247,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
     const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
     return (
       <article className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
-        <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-black" onTouchStart={handleMediaTouchStart} onTouchEnd={handleMediaTouchEnd} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
           {post.post_type === "text" ? <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10"><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : videoPost ? <video ref={reelVideo} src={img ?? undefined} muted={reelMuted} playsInline autoPlay={!reelPaused} loop preload="metadata" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} onTimeUpdate={(event) => { const duration = event.currentTarget.duration; if (duration > 0) setReelProgress(event.currentTarget.currentTime / duration * 100); }} onEnded={() => setReelProgress(100)} aria-label={post.alt_text || post.caption || "Reel video"} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} /> : activeMedia ? <img src={activeMedia} alt={post.alt_text || post.caption || "Reel"} onLoad={() => setReelProgress(100)} className={cn("absolute inset-0 h-full w-full bg-black", reelFullScreen ? "object-cover" : "object-contain")} loading="eager" decoding="async" /> : <div className="absolute inset-0 flex items-center justify-center text-white/60">Loading media…</div>}
           {videoPost && <button type="button" onClick={() => { const video = reelVideo.current; if (!video) return; if (video.paused) { void video.play(); setReelPaused(false); } else { video.pause(); setReelPaused(true); } }} aria-label={reelPaused ? "Play Reel" : "Pause Reel"} className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"><span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>{reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}</button>}
           <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">ATFUN</span>
@@ -273,7 +288,7 @@ export function PostCard({ post, meId, immersive = false }: { post: PostRow; meI
       {post.post_type === "text" ? <div className={cn(immersive && "flex min-h-0 flex-1 items-center justify-center overflow-y-auto border-y-2 border-ink bg-black px-5 py-8")}><TextPost text={post.caption ?? ""} background={post.bg_gradient} /></div> : <div className={cn("w-full border-y-2 border-ink bg-black", immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square")} onDoubleClick={() => !isLiked && toggleLike.mutate(true)}>
         {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
           <video src={img} controls muted playsInline autoPlay={immersive} preload="metadata" aria-label={post.alt_text || post.caption || "Video post"} className="h-full w-full bg-muted object-contain" />
-        ) : activeMedia && <div className="relative h-full w-full"><img src={activeMedia} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />{mediaItems.length > 1 && <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)}>‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}>›</button></div>}</div>}
+        ) : activeMedia && <div className="relative h-full w-full" onTouchStart={handleMediaTouchStart} onTouchEnd={handleMediaTouchEnd}><img src={activeMedia} alt={post.alt_text || post.caption || "Post"} className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")} loading="lazy" decoding="async" />{mediaItems.length > 1 && <div className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white">{mediaIndex + 1}/{mediaItems.length}<button type="button" aria-label="Previous photo" onClick={() => setMediaIndex((index) => (index - 1 + mediaItems.length) % mediaItems.length)}>‹</button><button type="button" aria-label="Next photo" onClick={() => setMediaIndex((index) => (index + 1) % mediaItems.length)}>›</button></div>}</div>}
       </div>}
       <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
         <div className="flex items-center justify-between gap-3">
