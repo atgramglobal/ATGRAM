@@ -215,3 +215,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [ ] Apply `0040_channel_media_broadcasts.sql` after `0039_public_channels.sql`; verify image upload, microphone permissions, audio playback, media deletion and authorization with owner/follower/unrelated accounts.
 - [ ] Confirm GitHub Actions build, tests, formatting/lint and Lovable Android/desktop preview before release.
 - [x] Formatter workflow normalized the channel route after the initial verification caught formatting-only lint errors; a fresh verification run is required against the formatted commit.
+
+### Channel profile photos and live updates — December 9, 2026
+- [x] Channel owners can upload a JPG, PNG or WebP profile photo (maximum 5 MB); old photo objects are cleaned up after replacement.
+- [x] Channel photos display in the channel directory and channel profile using expiring signed URLs.
+- [x] Added Supabase Realtime subscriptions for channel metadata, follower changes, broadcasts and comments; query caches refresh when changes arrive.
+- [x] Added migration `0041_channel_profiles_realtime.sql` and updated generated channel types.
+- [ ] Apply migration `0041_channel_profiles_realtime.sql` after `0040_channel_media_broadcasts.sql`; confirm the four channel tables are included in the Supabase Realtime publication.
+- [ ] Verify photo upload/replacement and realtime changes across owner, follower and unrelated signed-in accounts, then test Android and desktop preview.
