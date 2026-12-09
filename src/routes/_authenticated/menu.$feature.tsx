@@ -2013,6 +2013,7 @@ function MenuFeature() {
   if (feature === "dictionary") return <DictionaryCenter />;
   if (feature === "language") return <LanguageTranslationCenter />;
   if (feature === "radio") return <RadioCenter />;
+  if (feature === "tv") return <LiveTVCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -2251,6 +2252,156 @@ const radioStations: RadioStation[] = [
     streamUrl: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3",
   },
 ];
+
+
+type TVChannel = { name: string; region: string; flag: string; url: string; };
+
+const tvChannels: TVChannel[] = [
+  { name: "Al Jazeera English", region: "World", flag: "🌍", url: "https://www.youtube.com/@aljazeeraenglish/live" },
+  { name: "ABC News Australia", region: "World", flag: "🇦🇺", url: "https://www.youtube.com/@abcnewsaustralia/live" },
+  { name: "Africanews", region: "Africa", flag: "🌍", url: "https://www.youtube.com/@africanews/live" },
+  { name: "ARISE News", region: "Africa", flag: "🇳🇬", url: "https://www.youtube.com/@ARISENewsChannel/live" },
+  { name: "CGTN", region: "World", flag: "🇨🇳", url: "https://www.youtube.com/@CGTNOfficial/live" },
+  { name: "Channels TV", region: "Africa", flag: "🇳🇬", url: "https://www.youtube.com/@channelstv/live" },
+  { name: "Citizen TV", region: "Kenya", flag: "🇰🇪", url: "https://www.youtube.com/@CitizenTVKenya/live" },
+  { name: "CNA (Channel NewsAsia)", region: "World", flag: "🇸🇬", url: "https://www.youtube.com/@channelnewsasia/live" },
+  { name: "DW News", region: "World", flag: "🇩🇪", url: "https://www.youtube.com/@dwnews/live" },
+  { name: "eNCA", region: "Africa", flag: "🇿🇦", url: "https://www.youtube.com/@eNCA/live" },
+  { name: "Euronews English", region: "World", flag: "🇪🇺", url: "https://www.youtube.com/@euronews/live" },
+  { name: "France 24 English", region: "World", flag: "🇫🇷", url: "https://www.youtube.com/@FRANCE24/live" },
+  { name: "K24 TV", region: "Kenya", flag: "🇰🇪", url: "https://www.youtube.com/@K24TV/live" },
+  { name: "KBC Channel 1", region: "Kenya", flag: "🇰🇪", url: "https://www.youtube.com/@KBCChannel1/live" },
+  { name: "NASA", region: "World", flag: "🇺🇸", url: "https://www.youtube.com/@NASA/live" },
+  { name: "NHK World-Japan", region: "World", flag: "🇯🇵", url: "https://www.youtube.com/@NHKWORLDJAPAN/live" },
+  { name: "NTV Kenya", region: "Kenya", flag: "🇰🇪", url: "https://www.youtube.com/@NTVKenya/live" },
+  { name: "SABC News", region: "Africa", flag: "🇿🇦", url: "https://www.youtube.com/@SABCNews/live" },
+];
+
+function LiveTVCenter() {
+  const [region, setRegion] = useState("All");
+  const [selected, setSelected] = useState<TVChannel | null>(null);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [embedUrl, setEmbedUrl] = useState("");
+  const [error, setError] = useState("");
+
+  function selectChannel(channel: TVChannel) {
+    setSelected(channel);
+    setEmbedUrl("");
+    setError("");
+  }
+
+  function loadVideo() {
+    let parsed: URL;
+    try {
+      parsed = new URL(videoUrl.trim());
+    } catch {
+      setError("Enter a valid YouTube video URL or direct MP4/WebM stream URL.");
+      return;
+    }
+    if (parsed.protocol !== "https:") {
+      setError("For safety, use an HTTPS video URL.");
+      return;
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    let next = "";
+    if (host === "youtu.be") {
+      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      if (id && /^[\w-]{11}$/.test(id)) next = `https://www.youtube-nocookie.com/embed/${id}`;
+    } else if (host === "youtube.com" || host === "m.youtube.com" || host === "www.youtube.com") {
+      const id = parsed.searchParams.get("v");
+      const shorts = parsed.pathname.match(/^\/shorts\/([\w-]{11})/);
+      if (id && /^[\w-]{11}$/.test(id)) next = `https://www.youtube-nocookie.com/embed/${id}`;
+      else if (shorts) next = `https://www.youtube-nocookie.com/embed/${shorts[1]}`;
+    }
+    if (next) {
+      setSelected(null);
+      setEmbedUrl(next);
+      setError("");
+      return;
+    }
+    if (!/\.(mp4|webm|m3u8)(?:$|[?#])/i.test(parsed.pathname + parsed.search)) {
+      setError("Use a YouTube video link or a direct MP4, WebM or HLS stream URL.");
+      return;
+    }
+    setSelected(null);
+    setEmbedUrl(parsed.toString());
+    setError("");
+  }
+
+  const channels = region === "All" ? tvChannels : tvChannels.filter((channel) => channel.region === region);
+
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <div className="flex items-center gap-2">
+        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
+        <h1 className="text-xl font-extrabold">Live TV</h1>
+      </div>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Browse broadcaster channels and watch streams where the publisher permits playback. A channel page may not have a live programme at all times.
+      </p>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="aspect-video bg-black">
+          {embedUrl ? (
+            embedUrl.includes("youtube-nocookie.com") ? (
+              <iframe title="ATFUN video player" src={embedUrl} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+            ) : (
+              <video key={embedUrl} src={embedUrl} controls playsInline preload="none" className="h-full w-full" />
+            )
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-5 text-center text-white">
+              <span className="text-4xl">📺</span>
+              <p className="font-bold">{selected ? selected.name : "Choose a TV channel"}</p>
+              <p className="text-xs text-white/70">The selected broadcaster opens on its official channel page.</p>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <span className="text-sm font-semibold">{selected ? `${selected.flag} ${selected.name}` : embedUrl ? "Custom video" : "ATFUN TV player"}</span>
+          {selected ? (
+            <a href={selected.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-border px-4 py-2 text-sm font-bold">Open official channel ↗</a>
+          ) : null}
+        </div>
+      </div>
+
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-bold">Watch a video or stream</h2>
+        <label htmlFor="atfun-tv-url" className="text-sm font-medium">YouTube video or direct video URL</label>
+        <input id="atfun-tv-url" type="url" inputMode="url" value={videoUrl} onChange={(event) => setVideoUrl(event.target.value)} placeholder="https://youtu.be/…" className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm" />
+        <button type="button" onClick={loadVideo} className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground">Play in ATFUN</button>
+        <p className="text-xs leading-5 text-muted-foreground">Only use streams you are authorised to access. Some providers disable embedding or require their own app.</p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">TV Channels</h2>
+          <div className="flex flex-wrap gap-1">
+            {["All", "Kenya", "Africa", "World"].map((item) => (
+              <button key={item} type="button" onClick={() => setRegion(item)} aria-pressed={region === item} className={`rounded-full border px-3 py-2 text-xs font-bold ${region === item ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+        {channels.map((channel) => (
+          <div key={channel.name} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xl">{channel.flag}</span>
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{channel.name}</p>
+                <p className="text-sm text-muted-foreground">{channel.region}</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => selectChannel(channel)} className="min-h-10 shrink-0 rounded-full border border-border px-4 text-sm font-bold">Select</button>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs leading-5 text-muted-foreground">ATFUN does not own these broadcasters or guarantee their schedules, availability, regional access or stream permissions.</p>
+    </section>
+  );
+}
 
 function RadioCenter() {
   const [customUrl, setCustomUrl] = useState("");
