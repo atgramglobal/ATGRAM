@@ -3888,6 +3888,9 @@ const worldIndicators: WorldIndicator[] = [
   { id: "FP.CPI.TOTL.ZG", label: "Inflation", unit: "% annual", format: "percent", description: "Consumer price inflation" },
   { id: "SP.DYN.LE00.IN", label: "Life expectancy", unit: "years", format: "years", description: "Life expectancy at birth" },
   { id: "SL.UEM.TOTL.ZS", label: "Unemployment", unit: "% of labour force", format: "percent", description: "Modelled ILO estimate" },
+  { id: "SP.POP.GROW", label: "Population growth", unit: "% annual", format: "percent", description: "Annual population growth rate" },
+  { id: "SP.URB.TOTL.IN.ZS", label: "Urban population", unit: "% of total", format: "percent", description: "Share of population living in urban areas" },
+  { id: "SP.DYN.TFRT.IN", label: "Fertility rate", unit: "births per woman", format: "years", description: "Total fertility rate" },
 ];
 const worldNumber = (value: number | null | undefined, format: WorldIndicator["format"]) => {
   if (value === null || value === undefined || !Number.isFinite(value)) return "Not available";
@@ -3909,6 +3912,11 @@ function WorldDataCenter() {
   const [search, setSearch] = useState("");
   const [yearRange, setYearRange] = useState("2015:2024");
   const [tab, setTab] = useState("overview");
+  const [sportsEntries, setSportsEntries] = useState<{id:string;match:string;competition:string;date:string;note:string;createdAt:number}[]>([]);
+  const [sportsMatch, setSportsMatch] = useState("");
+  const [sportsCompetition, setSportsCompetition] = useState("");
+  const [sportsDate, setSportsDate] = useState("");
+  const [sportsNote, setSportsNote] = useState("");
   const [loadingCountries, setLoadingCountries] = useState(true);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState("");
@@ -3918,6 +3926,7 @@ function WorldDataCenter() {
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
       setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string") : []);
+      setSportsEntries(Array.isArray(saved.sportsEntries) ? saved.sportsEntries : []);
     } catch {
       toast.error("Saved country list could not be loaded.");
     }
@@ -3977,8 +3986,21 @@ function WorldDataCenter() {
   function toggleFavorite(code: string) {
     const next = favorites.includes(code) ? favorites.filter((x) => x !== code) : [...favorites, code];
     setFavorites(next);
-    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites: next })); }
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites: next, sportsEntries })); }
     catch { toast.error("Could not save your country favourites."); }
+  }
+  function saveSportsEntry() {
+    if (!sportsMatch.trim() || !sportsCompetition.trim() || !sportsDate) { toast.error("Enter a match, competition and date."); return; }
+    const next = [{ id: crypto.randomUUID(), match: sportsMatch.trim(), competition: sportsCompetition.trim(), date: sportsDate, note: sportsNote.trim(), createdAt: Date.now() }, ...sportsEntries].slice(0, 100);
+    setSportsEntries(next);
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next })); }
+    catch { toast.error("Could not save your sports tracker."); return; }
+    setSportsMatch(""); setSportsCompetition(""); setSportsDate(""); setSportsNote(""); toast.success("Match added to your personal tracker.");
+  }
+  function removeSportsEntry(id: string) {
+    const next = sportsEntries.filter((entry) => entry.id !== id); setSportsEntries(next);
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites, sportsEntries: next })); }
+    catch { toast.error("Could not update your saved tracker."); }
   }
   function exportCsv() {
     const rows = [["Country", "Indicator", "Year", "Value", "Unit", "Source"]];
@@ -4019,7 +4041,7 @@ function WorldDataCenter() {
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        {([["overview", "Overview"], ["trends", "Trends"], ["saved", "Saved"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} className={"min-h-10 rounded-xl border px-2 py-2 text-sm font-extrabold " + (tab === id ? "border-green-800 bg-green-800 text-white" : "border-border bg-card")}>{label}</button>)}
+        {([["overview", "Overview"], ["trends", "Trends"], ["population", "Population"], ["sports", "Sports"], ["saved", "Saved"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} className={"min-h-10 rounded-xl border px-2 py-2 text-sm font-extrabold " + (tab === id ? "border-green-800 bg-green-800 text-white" : "border-border bg-card")}>{label}</button>)}
       </div>
 
       {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error} <button type="button" onClick={() => setYearRange((v) => v === "2015:2024" ? "2010:2024" : "2015:2024")} className="font-bold underline">Retry</button></div>}
@@ -4045,6 +4067,18 @@ function WorldDataCenter() {
         const max = Math.max(...values.map((point) => point.value || 0), 1);
         return <article key={indicator.id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-extrabold">{indicator.label}</h3><p className="text-xs text-muted-foreground">{indicator.description}</p></div><span className="text-xs text-muted-foreground">{indicator.unit}</span></div><div className="mt-3 flex h-36 items-end gap-1 border-b border-border pb-1">{values.map((point) => <div key={point.date} className="group relative flex h-full min-w-0 flex-1 items-end justify-center" title={point.date + ": " + point.value}><div className="w-full max-w-8 rounded-t bg-green-600/80" style={{ height: Math.max(3, ((point.value || 0) / max) * 100) + "%" }} /><span className="absolute -bottom-5 text-[9px] text-muted-foreground">{point.date.slice(2)}</span></div>)}</div><p className="mt-6 text-xs text-muted-foreground">{values.length} annual observations</p></article>;
       })}</div>}
+
+      {tab === "population" && <div className="space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4"><h2 className="text-lg font-black">👥 Population Growth & Demographics</h2><p className="mt-1 text-sm text-muted-foreground">Explore population change, urbanisation and fertility using World Bank indicators. These are historical reported observations, not real-time population counts.</p></div>
+        {(["SP.POP.TOTL", "SP.POP.GROW", "SP.URB.TOTL.IN.ZS", "SP.DYN.TFRT.IN", "SP.DYN.LE00.IN"] as const).map((id) => { const indicator = worldIndicators.find((item) => item.id === id)!; const values = points[id] || []; const latest = values[values.length - 1]; const comparison = comparePoints[id] || []; const other = comparison[comparison.length - 1]; return <article key={id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-extrabold">{indicator.label}</h3><p className="text-xs text-muted-foreground">{indicator.description}</p></div><span className="text-right text-[10px] text-muted-foreground">{indicator.unit}</span></div><p className="mt-2 text-2xl font-black">{worldNumber(latest?.value, indicator.format)}</p><p className="text-xs text-muted-foreground">{latest ? "Latest available year: " + latest.date : "No reported value in this period"}</p>{compareCountry && <p className="mt-2 border-t border-border pt-2 text-xs">{selectedComparison?.name}: <b>{worldNumber(other?.value, indicator.format)}</b>{other ? " (" + other.date + ")" : ""}</p>}<div className="mt-3 flex h-20 items-end gap-1">{values.map((point) => { const max = Math.max(...values.map((x) => x.value || 0), 1); return <div key={point.date} title={point.date + ": " + point.value} className="min-w-0 flex-1 rounded-t bg-green-600/75" style={{height: Math.max(3, ((point.value || 0) / max) * 100) + "%"}} />; })}</div></article>; })}
+        <p className="text-xs text-muted-foreground">Population definitions, census schedules and estimates differ by country. Check the source metadata before comparing figures.</p>
+      </div>}
+
+      {tab === "sports" && <div className="space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4"><h2 className="text-lg font-black">🏆 World Sports Updates</h2><p className="mt-1 text-sm text-muted-foreground">Keep a personal fixture and result notebook. No live score feed or licensed sports-data connection is currently enabled, so entries you add are clearly personal notes—not verified live scores.</p><div className="mt-3 flex flex-wrap gap-2"><a href="https://www.fifa.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">FIFA</a><a href="https://www.espn.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">ESPN</a><a href="https://www.cafonline.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">CAF</a><a href="https://www.premierleague.com/" target="_blank" rel="noreferrer" className="rounded-full border border-border px-3 py-2 text-xs font-bold underline">Premier League</a></div></div>
+        <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Add a fixture or result note</h3><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="text-sm font-semibold">Match / teams<input value={sportsMatch} onChange={(e) => setSportsMatch(e.target.value)} maxLength={100} placeholder="e.g. Kenya vs Uganda" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Competition<input value={sportsCompetition} onChange={(e) => setSportsCompetition(e.target.value)} maxLength={80} placeholder="e.g. AFCON qualifiers" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Fixture / result date<input type="date" value={sportsDate} onChange={(e) => setSportsDate(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label><label className="text-sm font-semibold">Score or personal note<input value={sportsNote} onChange={(e) => setSportsNote(e.target.value)} maxLength={180} placeholder="Optional note; verify scores with source" className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"/></label></div><button type="button" onClick={saveSportsEntry} className="mt-3 rounded-xl bg-green-800 px-4 py-3 font-bold text-white">Save match note</button></div>
+        <div className="space-y-2"><h3 className="font-extrabold">Your saved matches ({sportsEntries.length})</h3>{sportsEntries.length ? sportsEntries.map((entry) => <article key={entry.id} className="rounded-xl border border-border bg-card p-3"><div className="flex items-start justify-between gap-2"><div><p className="font-bold">{entry.match}</p><p className="text-xs text-muted-foreground">{entry.competition} · {entry.date}</p>{entry.note && <p className="mt-2 text-sm">{entry.note}</p>}</div><button type="button" onClick={() => removeSportsEntry(entry.id)} className="text-xs font-bold text-destructive underline">Delete</button></div></article>) : <p className="text-sm text-muted-foreground">No saved match notes yet.</p>}</div>
+      </div>}
 
       {tab === "saved" && <div className="space-y-2"><h2 className="font-extrabold">Saved countries</h2>{favorites.length ? favorites.map((code) => { const item = countries.find((x) => x.id === code); return <div key={code} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => { setCountry(code); setTab("overview"); }} className="text-left font-bold">{item?.name || code}</button><button type="button" onClick={() => toggleFavorite(code)} className="text-sm text-destructive underline">Remove</button></div>; }) : <p className="text-sm text-muted-foreground">No saved countries yet. Save a country from its profile.</p>}</div>}
 
