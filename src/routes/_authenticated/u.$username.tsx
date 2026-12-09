@@ -636,10 +636,14 @@ function ProfilePage() {
 
   const avatarUpload = useMutation({
     mutationFn: async (file: File) => {
-      if (!file.type.startsWith("image/")) throw new Error("Choose an image for your profile photo.");
+      if (!file.type.startsWith("image/"))
+        throw new Error("Choose an image for your profile photo.");
       if (file.size > 10 * 1024 * 1024) throw new Error("Profile photos must be 10 MB or smaller.");
       const path = await uploadMedia(userId, file);
-      const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ avatar_url: path })
+        .eq("id", userId);
       if (error) {
         await supabase.storage.from("media").remove([path]);
         throw error;
@@ -678,7 +682,14 @@ function ProfilePage() {
     const current = (data.profile.interests ?? []).join(", ");
     const value = window.prompt("Add up to 10 interests, separated by commas.", current);
     if (value === null) return;
-    const interests = [...new Set(value.split(",").map((item) => item.trim().replace(/^#/, "").slice(0, 30)).filter(Boolean))].slice(0, 10);
+    const interests = [
+      ...new Set(
+        value
+          .split(",")
+          .map((item) => item.trim().replace(/^#/, "").slice(0, 30))
+          .filter(Boolean),
+      ),
+    ].slice(0, 10);
     setInterestsSaving(true);
     const { error } = await supabase.from("profiles").update({ interests }).eq("id", userId);
     setInterestsSaving(false);
@@ -1121,7 +1132,10 @@ function ProfilePage() {
             {!!profile.interests?.length && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {profile.interests.map((i) => (
-                  <span key={i} className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white">
+                  <span
+                    key={i}
+                    className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white"
+                  >
                     #{i}
                   </span>
                 ))}
@@ -1134,7 +1148,11 @@ function ProfilePage() {
                 onClick={() => void editProfileInterests()}
                 className="mt-1 rounded-full border border-white/55 bg-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
               >
-                {interestsSaving ? "Saving interests…" : profile.interests?.length ? "Edit interests" : "Add interests"}
+                {interestsSaving
+                  ? "Saving interests…"
+                  : profile.interests?.length
+                    ? "Edit interests"
+                    : "Add interests"}
               </button>
             )}
           </div>
