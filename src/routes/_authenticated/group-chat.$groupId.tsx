@@ -177,6 +177,8 @@ function GroupChat() {
       const chunks: BlobPart[] = [];
       activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       activeRecorder.onerror = () => {
+        if (recordingTimer.current) clearInterval(recordingTimer.current);
+        recordingTimer.current = null;
         toast.error("Voice recording failed.");
         stream.getTracks().forEach((track) => track.stop());
         recordingStream.current = null;
@@ -186,7 +188,9 @@ function GroupChat() {
       activeRecorder.onstop = () => {
         const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0];
         const blob = new Blob(chunks, { type: mime });
-        if (blob.size) {
+        if (blob.size > 20 * 1024 * 1024) {
+          toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");
+        } else if (blob.size) {
           const extension = mime === "audio/mp4" ? "m4a" : "webm";
           setSelectedFile(new File([blob], `voice-note-${Date.now()}.${extension}`, { type: mime }));
           toast.success("Voice note ready to send.");
