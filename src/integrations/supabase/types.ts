@@ -659,6 +659,14 @@ export type Database = {
           },
         ]
       }
+      post_media: {
+        Row: { id: string; post_id: string; media_path: string; position: number; created_at: string }
+        Insert: { id?: string; post_id: string; media_path: string; position?: number; created_at?: string }
+        Update: { id?: string; post_id?: string; media_path?: string; position?: number; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "post_media_post_id_fkey"; columns: ["post_id"]; isOneToOne: false; referencedRelation: "posts"; referencedColumns: ["id"] }
+        ]
+      }
       posts: {
         Row: {
           alt_text: string | null
