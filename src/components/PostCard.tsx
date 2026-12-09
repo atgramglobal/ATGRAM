@@ -1082,6 +1082,7 @@ function Comments({
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
   const [sort, setSort] = useState<"newest" | "oldest" | "top">("newest");
+  const [commentSearch, setCommentSearch] = useState("");
   const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
   const [collapsedReplies, setCollapsedReplies] = useState<string[]>([]);
   const [mentionTerm, setMentionTerm] = useState<string | null>(null);
@@ -1264,6 +1265,17 @@ function Comments({
   const ordered = pinned
     ? [pinned, ...orderedRoots.filter((comment) => comment.id !== pinned.id)]
     : orderedRoots;
+  const normalizedSearch = commentSearch.trim().toLocaleLowerCase();
+  const matchesComment = (comment: CommentRow) =>
+    !normalizedSearch ||
+    comment.body.toLocaleLowerCase().includes(normalizedSearch) ||
+    (comment.profiles?.username ?? "").toLocaleLowerCase().includes(normalizedSearch);
+  const visibleOrdered = normalizedSearch
+    ? ordered.filter(
+        (comment) =>
+          matchesComment(comment) || repliesOf(comment.id).some(matchesComment),
+      )
+    : ordered;
 
   function CommentItem({ comment, depth = 0 }: { comment: CommentRow; depth?: number }) {
     const liked = comment.comment_likes.some((like) => like.user_id === meId);
@@ -1412,7 +1424,10 @@ function Comments({
             </button>
           )}
         </div>
-        {repliesOf(comment.id).length > 0 && (
+        {(normalizedSearch
+          ? repliesOf(comment.id).filter(matchesComment)
+          : repliesOf(comment.id)
+        ).length > 0 && (
           <>
             <button
               type="button"
@@ -1427,11 +1442,20 @@ function Comments({
               className="ml-[46px] mt-2 rounded-full border border-emerald-300/40 px-3 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-800/60"
             >
               {collapsedReplies.includes(comment.id) ? "Show" : "Hide"}{" "}
-              {repliesOf(comment.id).length}{" "}
-              {repliesOf(comment.id).length === 1 ? "reply" : "replies"}
+              {(normalizedSearch
+                ? repliesOf(comment.id).filter(matchesComment)
+                : repliesOf(comment.id)
+              ).length}{" "}
+              {(normalizedSearch
+                ? repliesOf(comment.id).filter(matchesComment)
+                : repliesOf(comment.id)
+              ).length === 1 ? "reply" : "replies"}
             </button>
             {!collapsedReplies.includes(comment.id) &&
-              repliesOf(comment.id).map((reply) => (
+              (normalizedSearch
+                ? repliesOf(comment.id).filter(matchesComment)
+                : repliesOf(comment.id)
+              ).map((reply) => (
                 <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
               ))}
           </>
@@ -1462,6 +1486,14 @@ function Comments({
             </select>
           </label>
         </div>
+        <input
+          type="search"
+          value={commentSearch}
+          onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
+          placeholder="Search comments or members…"
+          aria-label="Search comments"
+          className="mt-3 h-10 w-full rounded-xl border border-emerald-300/50 bg-[#145c43] px-3 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:border-emerald-200"
+        />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
         {isLoading && (
@@ -1477,7 +1509,12 @@ function Comments({
             No comments yet. Start the conversation.
           </p>
         )}
-        {ordered.map((comment) => (
+        {!isLoading && !isError && ordered.length > 0 && visibleOrdered.length === 0 && (
+          <p className="py-10 text-center text-sm text-emerald-100/75">
+            No comments match “{commentSearch}”.
+          </p>
+        )}
+        {visibleOrdered.map((comment) => (
           <CommentItem key={comment.id} comment={comment} />
         ))}
       </div>
