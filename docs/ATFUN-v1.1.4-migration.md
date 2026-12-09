@@ -156,3 +156,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Use the imported React touch-event type explicitly for carousel swipe handlers.
 - [ ] Validate mention notification behavior after caption edits; caption editing currently updates the post text and does not itself guarantee a notification is sent for newly added mentions.
 - [ ] Verify swipe behavior and compile in CI; workflow results are pending/not yet available.
+
+
+### Group-chat attachment parity — December 9, 2026
+- [x] Added a group composer attachment control for supported photos, videos, audio files and PDFs (20 MB per file).
+- [x] Attachments upload into the existing private media bucket under the authenticated sender's folder; metadata is tied to the group and message with membership-checked RLS.
+- [x] Group members receive expiring signed media URLs; attachment metadata updates through Supabase Realtime.
+- [x] Message-send failures clean up uploaded objects and the just-created message; senders and group owners can remove attachment objects when deleting messages.
+- [ ] Apply `0035_group_message_attachments.sql` after migrations `0033` and `0034`; validate upload, download, deletion and membership changes with multiple accounts. Build/lint and Android/desktop preview verification are pending.
