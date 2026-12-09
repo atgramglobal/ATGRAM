@@ -214,3 +214,4 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Added migration `0040_channel_media_broadcasts.sql` and generated Supabase types for optional channel post media.
 - [ ] Apply `0040_channel_media_broadcasts.sql` after `0039_public_channels.sql`; verify image upload, microphone permissions, audio playback, media deletion and authorization with owner/follower/unrelated accounts.
 - [ ] Confirm GitHub Actions build, tests, formatting/lint and Lovable Android/desktop preview before release.
+- [x] Formatter workflow normalized the channel route after the initial verification caught formatting-only lint errors; a fresh verification run is required against the formatted commit.
