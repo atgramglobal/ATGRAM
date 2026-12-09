@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { supabase } from "@/integrations/supabase/client";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
@@ -26,6 +27,9 @@ export const Route = createFileRoute("/_authenticated/feed")({
 
 function Feed() {
   const { userId } = Route.useRouteContext();
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "following" | "videos" | "photos" | "text">("all");
+  const [sort, setSort] = useState<"latest" | "popular">("latest");
   const {
     data,
     isLoading,
@@ -75,6 +79,7 @@ function Feed() {
       const posts = source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[];
       return {
         posts,
+        followingIds: (follows.data ?? []).map((row) => row.following_id),
         discover: discover === true,
         nextPage:
           source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
@@ -99,6 +104,36 @@ function Feed() {
     .flatMap((page) => page.posts)
     .filter((p) => !blocked?.has(p.user_id) && !muted?.has(p.user_id));
   const discover = pages[0]?.discover ?? false;
+  const followingIds = new Set(pages[0]?.followingIds ?? []);
+  const normalizedSearch = search.trim().toLowerCase();
+  const visiblePosts = posts
+    .filter((post) => {
+      const video = /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
+      if (filter === "following" && post.user_id !== userId && !followingIds.has(post.user_id))
+        return false;
+      if (filter === "videos" && !video) return false;
+      if (filter === "photos" && (video || post.post_type === "text")) return false;
+      if (filter === "text" && post.post_type !== "text") return false;
+      if (!normalizedSearch) return true;
+      const haystack = [
+        post.caption,
+        post.location,
+        post.alt_text,
+        post.profiles?.username,
+        post.profiles?.display_name,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedSearch);
+    })
+    .sort((a, b) => {
+      const latest = new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      if (sort === "latest") return latest;
+      const scoreA = (a.likes?.length ?? 0) + (a.comments?.[0]?.count ?? 0) * 2;
+      const scoreB = (b.likes?.length ?? 0) + (b.comments?.[0]?.count ?? 0) * 2;
+      return scoreB - scoreA || latest;
+    });
 
   const retry = () => {
     void refetch();
@@ -133,7 +168,70 @@ function Feed() {
         </Button>
       </div>
       <StoryRail userId={userId} />
-      {discover && posts.length > 0 && (
+      <section
+        aria-label="Feed search and filters"
+        className="mx-4 mb-4 mt-3 space-y-3 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-3.5 text-[#241b00]"
+      >
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSearch((value) => value.trim());
+          }}
+        >
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value.slice(0, 100))}
+            type="search"
+            maxLength={100}
+            placeholder="Search posts, people or hashtags"
+            aria-label="Search posts, people or hashtags"
+            className="min-w-0 flex-1 rounded-lg border border-[#8a6b00] bg-white px-3 py-2 text-sm text-[#171717] outline-none focus:ring-2 focus:ring-[#1877f2]"
+          />
+          <Button type="submit" size="sm" className="bg-[#0b315c] text-white hover:bg-[#164879]">
+            Search
+          </Button>
+          {search && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="border-[#8a6b00] bg-white text-[#241b00]"
+              onClick={() => setSearch("")}
+            >
+              Clear
+            </Button>
+          )}
+        </form>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter feed">
+          {(["all", "following", "videos", "photos", "text"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFilter(value)}
+              aria-pressed={filter === value}
+              className={filter === value ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-xs font-bold capitalize text-[#171717]" : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-xs font-bold capitalize text-[#2b2100]"}
+            >
+              {value === "all" ? "All" : value === "text" ? "Text" : value}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 text-xs font-semibold" role="group" aria-label="Feed ranking">
+          <span>Sort:</span>
+          {(["latest", "popular"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSort(value)}
+              aria-pressed={sort === value}
+              className={sort === value ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-[#171717]" : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-[#2b2100]"}
+            >
+              {value === "latest" ? "Latest" : "Popular"}
+            </button>
+          ))}
+        </div>
+      </section>
+      {discover && visiblePosts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
           Follow people to fill your feed — here's what's new on ATFUN.
         </p>
@@ -147,10 +245,18 @@ function Feed() {
           </Button>
         </div>
       )}
-      {posts.map((p, index) => (
+      {posts.length > 0 && visiblePosts.length === 0 && (
+        <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+          <p className="font-bold text-foreground">No matching posts</p>
+          Try another search or feed filter.
+        </div>
+      )}
+      {visiblePosts.map((p, index) => (
         <Fragment key={p.id}>
           <PostCard post={p} meId={userId} />
-          {(index + 1) % 5 === 0 && <SuggestedPeople userId={userId} />}
+          {(index + 1) % 5 === 0 && filter === "all" && !normalizedSearch && (
+            <SuggestedPeople userId={userId} />
+          )}
         </Fragment>
       ))}
       {hasNextPage && (
