@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Send, Paperclip, FileText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,9 @@ function Chat() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const [body, setBody] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const attachmentInput = useRef<HTMLInputElement>(null);
+  const db = supabase as any;
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["chat", userId, otherId];
@@ -32,6 +35,20 @@ function Chat() {
       const { data, error } = await supabase.from("profiles").select("*").eq("id", otherId).maybeSingle();
       if (error) throw error;
       return data as Profile | null;
+    },
+  });
+  const attachments = useQuery({
+    queryKey: ["direct-message-attachments", userId, otherId],
+    enabled: otherId !== userId,
+    queryFn: async () => {
+      const { data, error } = await db.from("direct_message_attachments").select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
+        .or(`and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`);
+      if (error) throw error;
+      const rows = data ?? [];
+      if (!rows.length) return [];
+      const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row: any) => row.storage_path), 60 * 60);
+      if (signedError) throw signedError;
+      return rows.map((row: any, index: number) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
     },
   });
   const msgs = useQuery({
@@ -50,6 +67,7 @@ function Chat() {
   useEffect(() => {
     const channel = supabase
       .channel(`chat-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_attachments" }, () => { void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] }); })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const m = payload.new as Msg;
         const relevant =
@@ -71,15 +89,35 @@ function Chat() {
   async function send(e: React.FormEvent) {
     e.preventDefault();
     const text = body.trim();
-    if (!text || sending || otherId === userId) return;
+    const file = selectedFile;
+    if ((!text && !file) || sending || otherId === userId) return;
     setSending(true);
+    let uploadedPath: string | null = null;
+    let createdMessageId: string | null = null;
     try {
-      const { data, error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: otherId, body: text }).select().single();
+      const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4", "application/pdf"]);
+      if (file && !allowed.has(file.type.split(";")[0])) throw new Error("Choose an image, video, audio file or PDF.");
+      if (file && file.size > 20 * 1024 * 1024) throw new Error("Attachments must be 20 MB or smaller.");
+      const { data, error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: otherId, body: text || (file ? "Shared an attachment" : "") }).select().single();
       if (error) throw error;
+      createdMessageId = data.id;
+      if (file) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
+        uploadedPath = `${userId}/dm/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        const { error: attachmentError } = await db.from("direct_message_attachments").insert({ message_id: data.id, sender_id: userId, recipient_id: otherId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type.split(";")[0], file_size: file.size });
+        if (attachmentError) throw attachmentError;
+      }
       setBody("");
+      setSelectedFile(null);
+      if (attachmentInput.current) attachmentInput.current.value = "";
       qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === data.id) ? old : [...old, data as Msg]));
       void qc.invalidateQueries({ queryKey: ["inbox"] });
+      void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] });
     } catch (error) {
+      if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      if (createdMessageId) await supabase.from("messages").delete().eq("id", createdMessageId).eq("sender_id", userId);
       const e = error as { code?: string; message?: string };
       toast.error(e.code === "42501" ? "You can't message this person." : e.message || "Message could not be sent.");
     } finally { setSending(false); }
@@ -110,22 +148,21 @@ function Chat() {
               )}
             >
               {m.body}
+              {(attachments.data ?? []).filter((item: any) => item.message_id === m.id).map((item: any) => <a key={item.id} href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline">
+                {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="h-20 max-w-28 rounded object-cover"/> : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded"/> : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-48"/> : <FileText className="h-5 w-5 shrink-0"/>}
+                <span className="min-w-0 break-all">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
+              </a>)}
             </p>
           </div>
         ))}
         <div ref={bottom} />
       </div>
+      {selectedFile && <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4"/></button></div>}
       <form onSubmit={send} className="flex gap-2">
-        <input
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Message…"
-          maxLength={2000}
-          className="flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
-        />
-        <button disabled={!body.trim() || sending || otherId === userId} className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send">
-          <Send className="h-5 w-5" />
-        </button>
+        <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
+        <button type="button" aria-label="Attach a file" disabled={sending || otherId === userId} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"><Paperclip className="h-4 w-4"/></button>
+        <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
+        <button disabled={(!body.trim() && !selectedFile) || sending || otherId === userId} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send"><Send className="h-5 w-5"/></button>
       </form>
     </div>
   );
