@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadMedia, useMe } from "@/lib/atfun";
@@ -231,7 +231,7 @@ function Settings() {
 
       {category === "account" && <section className={cardClass}>
         <div className="mb-4 flex items-center gap-3"><UserAvatar profile={me} size={56} ring /><div><b className="block">{me.display_name || me.username}</b><span className="text-sm text-muted-foreground">@{me.username}</span></div></div>
-        <div className="grid grid-cols-2 gap-2"><Button type="button" onClick={() => setCategory("profile")}>Edit profile</Button><Button type="button" variant="outline" onClick={() => navigate({ to: "/profile" as never })}>View profile</Button></div>
+        <div className="grid grid-cols-2 gap-2"><Button type="button" onClick={() => setCategory("profile")}>Edit profile</Button><Button type="button" variant="outline" onClick={() => navigate({ to: "/u/$username", params: { username: me.username } })}>View profile</Button></div>
         <div className="mt-4"><SubProfilesManager userId={userId} /></div>
       </section>}
 
