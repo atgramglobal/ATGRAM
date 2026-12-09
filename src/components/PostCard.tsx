@@ -636,26 +636,17 @@ export function PostCard({
             )}
           </div>
         </div>
-        {showComments && (
-          <div className="absolute inset-x-0 bottom-[calc(54px+env(safe-area-inset-bottom))] z-20 max-h-[55%] overflow-y-auto rounded-t-2xl border-t-2 border-[#1c4777] bg-[#0b1f3a] p-3 shadow-2xl">
-            <div className="mb-2 flex items-center justify-between font-bold">
-              <span>Comments</span>
-              <button
-                type="button"
-                onClick={() => setShowComments(false)}
-                aria-label="Close comments"
-              >
-                ✕
-              </button>
-            </div>
+        <Dialog open={showComments} onOpenChange={setShowComments}>
+          <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
+            <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
               postId={post.id}
               postOwnerId={post.user_id}
               pinnedId={post.pinned_comment_id ?? null}
               meId={meId}
             />
-          </div>
-        )}
+          </DialogContent>
+        </Dialog>
         {post.user_id !== meId && (
           <ReportDialog
             open={reporting}
@@ -930,14 +921,17 @@ export function PostCard({
               ? `View all ${commentCount} comments`
               : "Add a comment"}
         </button>
-        {showComments && (
-          <Comments
-            postId={post.id}
-            postOwnerId={post.user_id}
-            pinnedId={post.pinned_comment_id ?? null}
-            meId={meId}
-          />
-        )}
+        <Dialog open={showComments} onOpenChange={setShowComments}>
+          <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
+            <DialogTitle className="sr-only">Comments</DialogTitle>
+            <Comments
+              postId={post.id}
+              postOwnerId={post.user_id}
+              pinnedId={post.pinned_comment_id ?? null}
+              meId={meId}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
       <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
         {post.profiles && (
