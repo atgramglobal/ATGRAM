@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useMe, useMyRestriction } from "@/lib/atfun";
+import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
@@ -51,10 +51,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: me } = useMe();
   useSyncedTheme(me?.theme_preference);
+  const { data: isStaff } = useIsStaff(userId);
   const { data: restriction } = useMyRestriction(userId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
   const isReels = pathname === "/reels";
+  const visibleMenuItems = menuItems.filter((item) => item.key !== "founder" || isStaff === true);
+  const normalizedMenuQuery = menuSearch.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+  const matchesMenuSearch = (label: string, terms: string) => {
+    const haystack = `${label} ${terms}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    return normalizedMenuQuery.split(/\\s+/).filter(Boolean).every((token) => haystack.includes(token));
+  };
 
 
   return (
@@ -146,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                   />
                   <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
-                    {menuItems.filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())).length} menu features · 2 app tools
+                    {visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)).length} menu features · 2 app tools
                   </p>
                 </div>
                 <nav aria-label="Menu destinations" className="grid grid-cols-3 items-start gap-x-2 gap-y-3 px-2.5 py-3">
@@ -175,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </Link>
                     ))}
                 </nav>
-                {menuItems.every((item) => !`${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())) && menuSearch.trim() && (
+                {visibleMenuItems.every((item) => !matchesMenuSearch(item.label, item.search)) && menuSearch.trim() && (
                   <p className="px-4 py-5 text-center text-sm text-white/85">No matching features. Try another search.</p>
                 )}
                 <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
@@ -183,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {[
                     { key: "offline", icon: "📥", label: "ATFUN Offline Center", search: "offline no internet saved local downloads connection" },
                     { key: "language", icon: "🌍", label: "Language & Translation Center", search: "language translation multilingual words" },
-                  ].filter((item) => `${item.label} ${item.search}`.toLowerCase().includes(menuSearch.trim().toLowerCase())).map((item) => (
+                  ].filter((item) => matchesMenuSearch(item.label, item.search)).map((item) => (
                     <Link
                       key={item.key}
                       to="/menu/$feature"
