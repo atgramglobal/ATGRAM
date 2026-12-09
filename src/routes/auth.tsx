@@ -86,7 +86,7 @@ function AuthPage() {
           alt="ATFUN logo"
           width={220}
           height={123}
-          className="mx-auto h-auto w-full max-w-[220px] object-contain"
+          className="atfun-logo-badge mx-auto h-[220px] w-[220px] max-w-full rounded-full object-contain"
         />
         <h1 className="text-center font-display text-4xl font-extrabold text-brand">ATFUN</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
