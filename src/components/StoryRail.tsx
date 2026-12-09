@@ -788,6 +788,18 @@ export function StoryRail({ userId }: { userId: string }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptionOne, setPollOptionOne] = useState("");
+  const [pollOptionTwo, setPollOptionTwo] = useState("");
+  const [questionPrompt, setQuestionPrompt] = useState("");
+  const [quizQuestion, setQuizQuestion] = useState("");
+  const [quizOptionOne, setQuizOptionOne] = useState("");
+  const [quizOptionTwo, setQuizOptionTwo] = useState("");
+  const [quizOptionThree, setQuizOptionThree] = useState("");
+  const [quizCorrect, setQuizCorrect] = useState("0");
   const {
     data: stories = [],
     isLoading,
@@ -842,6 +854,16 @@ export function StoryRail({ userId }: { userId: string }) {
         ? 1
         : new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(selectedFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
+
   async function addStory(file: File) {
     if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
       toast.error("Choose an image or video.");
@@ -870,16 +892,48 @@ export function StoryRail({ userId }: { userId: string }) {
         .from("media")
         .upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
-      const { error } = await supabase.from("stories").insert({
-        user_id: userId,
-        media_path: path,
-        media_type: file.type.startsWith("video/") ? "video" : "image",
-        caption: caption.trim() || null,
-      });
+      const pollOptions = [pollOptionOne.trim(), pollOptionTwo.trim()].filter(Boolean);
+      const quizOptions = [quizOptionOne.trim(), quizOptionTwo.trim(), quizOptionThree.trim()].filter(Boolean);
+      if (pollQuestion.trim() && pollOptions.length !== 2) throw new Error("Add both poll options or clear the poll question.");
+      if (quizQuestion.trim() && quizOptions.length !== 3) throw new Error("Add all three quiz choices or clear the quiz question.");
+      const { data: storyRow, error } = await supabase
+        .from("stories")
+        .insert({
+          user_id: userId,
+          media_path: path,
+          media_type: file.type.startsWith("video/") ? "video" : "image",
+          caption: caption.trim() || null,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+      const stickers = [
+        ...(pollQuestion.trim() ? [{ kind: "poll" as const, prompt: pollQuestion.trim(), options: pollOptions, correct_option: null }] : []),
+        ...(questionPrompt.trim() ? [{ kind: "question" as const, prompt: questionPrompt.trim(), options: [], correct_option: null }] : []),
+        ...(quizQuestion.trim() ? [{ kind: "quiz" as const, prompt: quizQuestion.trim(), options: quizOptions, correct_option: Number(quizCorrect) }] : []),
+      ];
+      let stickerSaveFailed = false;
+      if (stickers.length > 0) {
+        const { error: stickerError } = await supabase.from("story_stickers").insert(
+          stickers.map((sticker) => ({ story_id: storyRow.id, owner_id: userId, ...sticker })),
+        );
+        stickerSaveFailed = !!stickerError;
+      }
       setCaption("");
+      setPollQuestion("");
+      setPollOptionOne("");
+      setPollOptionTwo("");
+      setQuestionPrompt("");
+      setQuizQuestion("");
+      setQuizOptionOne("");
+      setQuizOptionTwo("");
+      setQuizOptionThree("");
+      setQuizCorrect("0");
+      setSelectedFile(null);
+      setComposerOpen(false);
       await qc.invalidateQueries({ queryKey: ["stories", userId] });
-      toast.success("Story shared for 24 hours.");
+      if (stickerSaveFailed) toast.warning("Story shared, but one or more stickers could not be saved.");
+      else toast.success("Story shared for 24 hours.");
     } catch (error) {
       if (path) await supabase.storage.from("media").remove([path]);
       toast.error((error as Error).message || "Could not share story.");
@@ -893,7 +947,7 @@ export function StoryRail({ userId }: { userId: string }) {
       <div className="flex items-start gap-[9px] overflow-x-auto px-3 pb-[14px] pt-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
-          onClick={() => input.current?.click()}
+          onClick={() => setComposerOpen(true)}
           disabled={uploading}
           className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
           aria-label="Create story"
@@ -915,8 +969,7 @@ export function StoryRail({ userId }: { userId: string }) {
           aria-label="Choose story media"
           disabled={uploading}
           onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void addStory(file);
+            setSelectedFile(e.target.files?.[0] ?? null);
           }}
         />
         {owners.map((story) => (
@@ -956,6 +1009,51 @@ export function StoryRail({ userId }: { userId: string }) {
           </div>
         )}
       </div>
+      <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
+        <DialogContent className="max-h-[90dvh] w-[calc(100vw-24px)] max-w-lg overflow-y-auto">
+          <DialogTitle>Create story</DialogTitle>
+          <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); if (selectedFile) void addStory(selectedFile); }}>
+            <p className="text-sm text-muted-foreground">Photos play for 5 seconds; videos play for their available duration. Stories disappear after 24 hours.</p>
+            {previewUrl && (selectedFile?.type.startsWith("video/") ? <video src={previewUrl} controls muted playsInline className="max-h-64 w-full rounded-xl object-contain" /> : <img src={previewUrl} alt="Story preview" className="max-h-64 w-full rounded-xl object-contain" />)}
+            <Button type="button" variant="outline" className="w-full" onClick={() => input.current?.click()}>{selectedFile ? "Change photo or video" : "Add photo or video"}</Button>
+            <label className="block space-y-1 text-sm font-semibold">
+              Story caption (optional)
+              <textarea value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 220))} maxLength={220} rows={2} placeholder="Add a thought to your story…" className="w-full rounded-xl border border-input bg-background px-3 py-2 font-normal" />
+            </label>
+            <section className="space-y-2 rounded-xl border border-border p-3">
+              <b>📊 Add a poll (optional)</b>
+              <input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))} maxLength={100} placeholder="Ask your followers…" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+              <div className="grid grid-cols-2 gap-2">
+                <input value={pollOptionOne} onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))} maxLength={40} placeholder="Option 1" className="min-w-0 rounded-lg border border-input bg-background px-3 py-2" />
+                <input value={pollOptionTwo} onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))} maxLength={40} placeholder="Option 2" className="min-w-0 rounded-lg border border-input bg-background px-3 py-2" />
+              </div>
+            </section>
+            <section className="space-y-2 rounded-xl border border-border p-3">
+              <b>💬 Add a question sticker (optional)</b>
+              <input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value.slice(0, 120))} maxLength={120} placeholder="Ask me anything…" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+            </section>
+            <section className="space-y-2 rounded-xl border border-border p-3">
+              <b>🧠 Add a quiz (optional)</b>
+              <input value={quizQuestion} onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))} maxLength={120} placeholder="Ask a quiz question…" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+              <div className="grid gap-2">
+                <input value={quizOptionOne} onChange={(event) => setQuizOptionOne(event.target.value.slice(0, 60))} maxLength={60} placeholder="Choice 1" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+                <input value={quizOptionTwo} onChange={(event) => setQuizOptionTwo(event.target.value.slice(0, 60))} maxLength={60} placeholder="Choice 2" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+                <input value={quizOptionThree} onChange={(event) => setQuizOptionThree(event.target.value.slice(0, 60))} maxLength={60} placeholder="Choice 3" className="w-full rounded-lg border border-input bg-background px-3 py-2" />
+              </div>
+              <label className="block space-y-1 text-sm font-semibold">
+                Correct answer
+                <select value={quizCorrect} onChange={(event) => setQuizCorrect(event.target.value)} className="w-full rounded-lg border border-input bg-background px-3 py-2 font-normal">
+                  <option value="0">Choice 1</option><option value="1">Choice 2</option><option value="2">Choice 3</option>
+                </select>
+              </label>
+            </section>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" className="flex-1" onClick={() => setComposerOpen(false)} disabled={uploading}>Cancel</Button>
+              <Button type="submit" className="flex-1" disabled={!selectedFile || uploading}>{uploading ? "Sharing…" : "Share story"}</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
       <StoryViewer
         stories={stories}
         index={selectedIndex ?? 0}
