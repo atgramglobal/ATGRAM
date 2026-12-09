@@ -188,7 +188,7 @@ function ProfileShareDialog({
           </Button>
           <Button
             variant="outline"
-            className="col-span-2 min-h-11"
+            className="col-span-2 min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
             onClick={() => setFriendsOpen((value) => !value)}
           >
             Send in ATFUN
