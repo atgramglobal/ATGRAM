@@ -951,9 +951,14 @@ function EducationCenter() {
   );
 }
 
-
 type OfficeDocument = { id: string; title: string; body: string; updatedAt: number };
-type OfficeProject = { id: string; title: string; due: string; priority: string; status: "Planned" | "In progress" | "Completed" };
+type OfficeProject = {
+  id: string;
+  title: string;
+  due: string;
+  priority: string;
+  status: "Planned" | "In progress" | "Completed";
+};
 type OfficeRecord = { id: string; value: string; createdAt: number };
 type OfficeState = {
   documents: OfficeDocument[];
@@ -971,7 +976,10 @@ const emptyOfficeState: OfficeState = {
   tableName: "My table",
   records: [],
   publication: { title: "My publication", body: "", footer: "" },
-  presentation: { title: "My presentation", slides: "Title slide\nAdd your content here\n---\nSecond slide\nAdd more points" },
+  presentation: {
+    title: "My presentation",
+    slides: "Title slide\nAdd your content here\n---\nSecond slide\nAdd more points",
+  },
 };
 function OfficeCenter() {
   const { userId } = Route.useRouteContext();
@@ -992,7 +1000,9 @@ function OfficeCenter() {
 
   useEffect(() => {
     try {
-      const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<OfficeState>;
+      const parsed = JSON.parse(
+        window.localStorage.getItem(storageKey) || "{}",
+      ) as Partial<OfficeState>;
       const next = { ...emptyOfficeState, ...parsed };
       next.documents = Array.isArray(parsed.documents) ? parsed.documents : [];
       next.projects = Array.isArray(parsed.projects) ? parsed.projects : [];
@@ -1044,13 +1054,16 @@ function OfficeCenter() {
     if (!projectTitle.trim()) return toast.error("Enter a project or task name.");
     const next = {
       ...state,
-      projects: [{
-        id: crypto.randomUUID(),
-        title: projectTitle.trim().slice(0, 140),
-        due: projectDue,
-        priority: projectPriority,
-        status: "Planned" as const,
-      }, ...state.projects].slice(0, 150),
+      projects: [
+        {
+          id: crypto.randomUUID(),
+          title: projectTitle.trim().slice(0, 140),
+          due: projectDue,
+          priority: projectPriority,
+          status: "Planned" as const,
+        },
+        ...state.projects,
+      ].slice(0, 150),
     };
     if (persist(next)) {
       setProjectTitle("");
@@ -1060,17 +1073,30 @@ function OfficeCenter() {
   }
   function changeProject(id: string) {
     const order = ["Planned", "In progress", "Completed"] as const;
-    persist({ ...state, projects: state.projects.map((p) => p.id === id
-      ? { ...p, status: order[(order.indexOf(p.status) + 1) % order.length] }
-      : p) });
+    persist({
+      ...state,
+      projects: state.projects.map((p) =>
+        p.id === id ? { ...p, status: order[(order.indexOf(p.status) + 1) % order.length] } : p,
+      ),
+    });
   }
   function saveSpreadsheet() {
     if (persist({ ...state, spreadsheet: csvDraft })) toast.success("Spreadsheet saved.");
   }
   function addRecord() {
     if (!recordDraft.trim()) return toast.error("Enter at least one record.");
-    const next = { ...state, tableName: tableDraft.trim().slice(0, 80) || "My table",
-      records: [{ id: crypto.randomUUID(), value: recordDraft.trim().slice(0, 1000), createdAt: Date.now() }, ...state.records].slice(0, 500) };
+    const next = {
+      ...state,
+      tableName: tableDraft.trim().slice(0, 80) || "My table",
+      records: [
+        {
+          id: crypto.randomUUID(),
+          value: recordDraft.trim().slice(0, 1000),
+          createdAt: Date.now(),
+        },
+        ...state.records,
+      ].slice(0, 500),
+    };
     if (persist(next)) setRecordDraft("");
   }
   function savePublication() {
@@ -1083,94 +1109,437 @@ function OfficeCenter() {
   const label = "mb-1 block text-sm font-semibold";
   if (!loaded) return <section className="p-4">Loading ATFUN Office…</section>;
   const tabs = [
-    ["word", "📝 Word"], ["excel", "📊 Excel"], ["planner", "🗓️ Project Planner"],
-    ["access", "🗃️ Access"], ["publisher", "📰 Publisher"], ["powerpoint", "📽️ PowerPoint"],
+    ["word", "📝 Word"],
+    ["excel", "📊 Excel"],
+    ["planner", "🗓️ Project Planner"],
+    ["access", "🗃️ Access"],
+    ["publisher", "📰 Publisher"],
+    ["powerpoint", "📽️ PowerPoint"],
   ];
-  const csvRows = csvDraft.split(/\r?\n/).filter((line) => line.trim()).map((line) => line.split(","));
+  const csvRows = csvDraft
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => line.split(","));
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 p-4">
       <div className="flex items-center gap-2">
-        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
         <h1 className="text-xl font-extrabold">ATFUN Office</h1>
       </div>
-      <p className="text-sm leading-6 text-muted-foreground">Six practical workspaces for documents, spreadsheets, projects, records, publications and presentations.</p>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Six practical workspaces for documents, spreadsheets, projects, records, publications and
+        presentations.
+      </p>
       <div className="rounded-xl border border-border border-l-4 border-l-primary bg-card p-4 text-sm leading-5 text-muted-foreground">
-        Your work is stored locally on this device for your signed-in account. Export important files and keep a backup. These lightweight tools are not full Microsoft Office applications and do not sync or collaborate with other accounts.
+        Your work is stored locally on this device for your signed-in account. Export important
+        files and keep a backup. These lightweight tools are not full Microsoft Office applications
+        and do not sync or collaborate with other accounts.
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {tabs.map(([id, title]) => <button key={id} type="button" onClick={() => setActive(id)}
-          aria-pressed={active === id}
-          className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${active === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>{title}</button>)}
+        {tabs.map(([id, title]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setActive(id)}
+            aria-pressed={active === id}
+            className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-bold ${active === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+          >
+            {title}
+          </button>
+        ))}
       </div>
-      {active === "word" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">Word — documents</h2>
-        <label className={label} htmlFor="office-doc-title">Document title</label>
-        <input id="office-doc-title" className={field} maxLength={100} value={docTitle} onChange={(e) => setDocTitle(e.target.value)} />
-        <label className={label} htmlFor="office-doc-body">Document content</label>
-        <textarea id="office-doc-body" className={field} rows={12} placeholder="Start writing…" value={docBody} onChange={(e) => setDocBody(e.target.value)} />
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={saveDocument} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save document</button>
-          <button type="button" onClick={() => downloadFile(`${(docTitle || "ATFUN-document").replace(/[^a-z0-9_-]+/gi, "_")}.txt`, docBody, "text/plain;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export .txt</button>
-          <button type="button" onClick={() => { setDocTitle("My document"); setDocBody(""); }} className="min-h-11 rounded-xl border border-border px-4 font-bold">New document</button>
+      {active === "word" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Word — documents</h2>
+          <label className={label} htmlFor="office-doc-title">
+            Document title
+          </label>
+          <input
+            id="office-doc-title"
+            className={field}
+            maxLength={100}
+            value={docTitle}
+            onChange={(e) => setDocTitle(e.target.value)}
+          />
+          <label className={label} htmlFor="office-doc-body">
+            Document content
+          </label>
+          <textarea
+            id="office-doc-body"
+            className={field}
+            rows={12}
+            placeholder="Start writing…"
+            value={docBody}
+            onChange={(e) => setDocBody(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={saveDocument}
+              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+            >
+              Save document
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadFile(
+                  `${(docTitle || "ATFUN-document").replace(/[^a-z0-9_-]+/gi, "_")}.txt`,
+                  docBody,
+                  "text/plain;charset=utf-8",
+                )
+              }
+              className="min-h-11 rounded-xl border border-border px-4 font-bold"
+            >
+              Export .txt
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDocTitle("My document");
+                setDocBody("");
+              }}
+              className="min-h-11 rounded-xl border border-border px-4 font-bold"
+            >
+              New document
+            </button>
+          </div>
+          <h3 className="font-extrabold">Saved documents ({state.documents.length})</h3>
+          {state.documents.map((doc) => (
+            <article
+              key={doc.id}
+              className="flex items-center gap-2 rounded-xl border border-border bg-card p-3"
+            >
+              <button
+                type="button"
+                onClick={() => openDocument(doc)}
+                className="min-w-0 flex-1 text-left"
+              >
+                <b className="block truncate">{doc.title}</b>
+                <span className="text-xs text-muted-foreground">
+                  {new Date(doc.updatedAt).toLocaleString()}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  persist({ ...state, documents: state.documents.filter((d) => d.id !== doc.id) })
+                }
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+              >
+                Delete
+              </button>
+            </article>
+          ))}
         </div>
-        <h3 className="font-extrabold">Saved documents ({state.documents.length})</h3>
-        {state.documents.map((doc) => <article key={doc.id} className="flex items-center gap-2 rounded-xl border border-border bg-card p-3">
-          <button type="button" onClick={() => openDocument(doc)} className="min-w-0 flex-1 text-left"><b className="block truncate">{doc.title}</b><span className="text-xs text-muted-foreground">{new Date(doc.updatedAt).toLocaleString()}</span></button>
-          <button type="button" onClick={() => persist({ ...state, documents: state.documents.filter((d) => d.id !== doc.id) })} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button>
-        </article>)}
-      </div>}
-      {active === "excel" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">Excel — spreadsheet</h2>
-        <p className="text-sm text-muted-foreground">Enter comma-separated rows. For values containing commas, surround the value with quotation marks before exporting.</p>
-        <textarea className={field} rows={9} aria-label="Spreadsheet CSV data" value={csvDraft} onChange={(e) => setCsvDraft(e.target.value)} />
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={saveSpreadsheet} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save sheet</button>
-          <button type="button" onClick={() => downloadFile("ATFUN-sheet.csv", csvDraft, "text/csv;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export CSV</button>
+      )}
+      {active === "excel" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Excel — spreadsheet</h2>
+          <p className="text-sm text-muted-foreground">
+            Enter comma-separated rows. For values containing commas, surround the value with
+            quotation marks before exporting.
+          </p>
+          <textarea
+            className={field}
+            rows={9}
+            aria-label="Spreadsheet CSV data"
+            value={csvDraft}
+            onChange={(e) => setCsvDraft(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={saveSpreadsheet}
+              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+            >
+              Save sheet
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadFile("ATFUN-sheet.csv", csvDraft, "text/csv;charset=utf-8")}
+              className="min-h-11 rounded-xl border border-border px-4 font-bold"
+            >
+              Export CSV
+            </button>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-sm">
+              <tbody>
+                {csvRows.map((row, i) => (
+                  <tr key={i} className="border-b border-border">
+                    {row.map((cell, j) => (
+                      <td key={j} className="min-w-20 p-2">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full text-left text-sm"><tbody>{csvRows.map((row, i) => <tr key={i} className="border-b border-border">{row.map((cell, j) => <td key={j} className="min-w-20 p-2">{cell}</td>)}</tr>)}</tbody></table></div>
-      </div>}
-      {active === "planner" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">Project Planner</h2>
-        <label className={label} htmlFor="office-project-title">Project or task</label>
-        <input id="office-project-title" className={field} maxLength={140} value={projectTitle} onChange={(e) => setProjectTitle(e.target.value)} placeholder="e.g. Prepare ATFUN launch plan" />
-        <label className={label} htmlFor="office-project-due">Target date</label>
-        <input id="office-project-due" type="date" className={field} value={projectDue} onChange={(e) => setProjectDue(e.target.value)} />
-        <label className={label} htmlFor="office-project-priority">Priority</label>
-        <select id="office-project-priority" className={field} value={projectPriority} onChange={(e) => setProjectPriority(e.target.value)}><option>Normal</option><option>High</option><option>Low</option></select>
-        <button type="button" onClick={addProject} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Add to project plan</button>
-        <h3 className="font-extrabold">My project plan ({state.projects.length})</h3>
-        {state.projects.map((project) => <article key={project.id} className="space-y-2 rounded-xl border border-border bg-card p-3">
-          <div className="flex items-center justify-between gap-2"><b>{project.title}</b><span className="rounded-full border border-border px-2 py-1 text-xs">{project.status}</span></div>
-          <p className="text-xs text-muted-foreground">{project.priority} priority{project.due ? ` · Due ${project.due}` : ""}</p>
-          <div className="flex gap-2"><button type="button" onClick={() => changeProject(project.id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Update status</button><button type="button" onClick={() => persist({ ...state, projects: state.projects.filter((p) => p.id !== project.id) })} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button></div>
-        </article>)}
-        {!state.projects.length && <p className="text-sm text-muted-foreground">No project actions yet.</p>}
-      </div>}
-      {active === "access" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">Access — local records table</h2>
-        <p className="text-sm text-muted-foreground">A simple local record list, not a relational database engine.</p>
-        <label className={label} htmlFor="office-table-name">Table name</label><input id="office-table-name" className={field} maxLength={80} value={tableDraft} onChange={(e) => setTableDraft(e.target.value)} />
-        <label className={label} htmlFor="office-record">New record</label><textarea id="office-record" className={field} rows={3} value={recordDraft} onChange={(e) => setRecordDraft(e.target.value)} placeholder="Enter one record…" />
-        <button type="button" onClick={addRecord} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Add record</button>
-        <h3 className="font-extrabold">{state.tableName} ({state.records.length})</h3>
-        {state.records.map((record) => <article key={record.id} className="flex items-start gap-2 rounded-xl border border-border bg-card p-3"><p className="min-w-0 flex-1 whitespace-pre-wrap text-sm">{record.value}</p><button type="button" onClick={() => persist({ ...state, records: state.records.filter((r) => r.id !== record.id) })} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button></article>)}
-      </div>}
-      {active === "publisher" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">Publisher — flyers and pages</h2>
-        <label className={label} htmlFor="office-pub-title">Headline</label><input id="office-pub-title" className={field} maxLength={120} value={publication.title} onChange={(e) => setPublication({ ...publication, title: e.target.value })} />
-        <label className={label} htmlFor="office-pub-body">Publication text</label><textarea id="office-pub-body" className={field} rows={8} value={publication.body} onChange={(e) => setPublication({ ...publication, body: e.target.value })} />
-        <label className={label} htmlFor="office-pub-footer">Footer / contact details</label><input id="office-pub-footer" className={field} maxLength={180} value={publication.footer} onChange={(e) => setPublication({ ...publication, footer: e.target.value })} />
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={savePublication} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save</button>
-          <button type="button" onClick={() => downloadFile("ATFUN-publication.html", `<!doctype html><meta charset="utf-8"><title>${publication.title.replace(/[&<>"]/g, "")}</title><main style="max-width:800px;margin:40px auto;font:18px Arial"><h1>${publication.title.replace(/[&<>"]/g, "")}</h1><p>${publication.body.replace(/[&<>"]/g, "") .replace(/\n/g, "<br>")}</p><footer>${publication.footer.replace(/[&<>"]/g, "")}</footer></main>`, "text/html;charset=utf-8")} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export HTML</button></div>
-      </div>}
-      {active === "powerpoint" && <div className="space-y-3">
-        <h2 className="text-lg font-extrabold">PowerPoint — presentations</h2>
-        <p className="text-sm text-muted-foreground">Put <code>---</code> on a separate line between slides. Export creates a browser-based presentation you can open and print.</p>
-        <label className={label} htmlFor="office-ppt-title">Presentation title</label><input id="office-ppt-title" className={field} maxLength={120} value={presentation.title} onChange={(e) => setPresentation({ ...presentation, title: e.target.value })} />
-        <label className={label} htmlFor="office-ppt-slides">Slides</label><textarea id="office-ppt-slides" className={field} rows={10} value={presentation.slides} onChange={(e) => setPresentation({ ...presentation, slides: e.target.value })} />
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={savePresentation} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save slides</button>
-          <button type="button" onClick={() => { const slides = presentation.slides.split(/\n---\n/); const safe = (v: string) => v.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] || ch); const html = `<!doctype html><meta charset="utf-8"><title>${safe(presentation.title)}</title><style>body{margin:0;background:#111;color:#fff;font:22px Arial}.slide{min-height:100vh;padding:10vh;box-sizing:border-box;border-bottom:1px solid #555;page-break-after:always}</style>${slides.map((slide, i) => `<section class="slide"><h1>${safe(presentation.title)}</h1><h2>Slide ${i + 1}</h2><p>${safe(slide).replace(/\n/g, "<br>")}</p></section>`).join("")}`; downloadFile("ATFUN-presentation.html", html, "text/html;charset=utf-8"); }} className="min-h-11 rounded-xl border border-border px-4 font-bold">Export presentation</button></div>
-      </div>}
+      )}
+      {active === "planner" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Project Planner</h2>
+          <label className={label} htmlFor="office-project-title">
+            Project or task
+          </label>
+          <input
+            id="office-project-title"
+            className={field}
+            maxLength={140}
+            value={projectTitle}
+            onChange={(e) => setProjectTitle(e.target.value)}
+            placeholder="e.g. Prepare ATFUN launch plan"
+          />
+          <label className={label} htmlFor="office-project-due">
+            Target date
+          </label>
+          <input
+            id="office-project-due"
+            type="date"
+            className={field}
+            value={projectDue}
+            onChange={(e) => setProjectDue(e.target.value)}
+          />
+          <label className={label} htmlFor="office-project-priority">
+            Priority
+          </label>
+          <select
+            id="office-project-priority"
+            className={field}
+            value={projectPriority}
+            onChange={(e) => setProjectPriority(e.target.value)}
+          >
+            <option>Normal</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+          <button
+            type="button"
+            onClick={addProject}
+            className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+          >
+            Add to project plan
+          </button>
+          <h3 className="font-extrabold">My project plan ({state.projects.length})</h3>
+          {state.projects.map((project) => (
+            <article
+              key={project.id}
+              className="space-y-2 rounded-xl border border-border bg-card p-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <b>{project.title}</b>
+                <span className="rounded-full border border-border px-2 py-1 text-xs">
+                  {project.status}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {project.priority} priority{project.due ? ` · Due ${project.due}` : ""}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => changeProject(project.id)}
+                  className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+                >
+                  Update status
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    persist({
+                      ...state,
+                      projects: state.projects.filter((p) => p.id !== project.id),
+                    })
+                  }
+                  className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          ))}
+          {!state.projects.length && (
+            <p className="text-sm text-muted-foreground">No project actions yet.</p>
+          )}
+        </div>
+      )}
+      {active === "access" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Access — local records table</h2>
+          <p className="text-sm text-muted-foreground">
+            A simple local record list, not a relational database engine.
+          </p>
+          <label className={label} htmlFor="office-table-name">
+            Table name
+          </label>
+          <input
+            id="office-table-name"
+            className={field}
+            maxLength={80}
+            value={tableDraft}
+            onChange={(e) => setTableDraft(e.target.value)}
+          />
+          <label className={label} htmlFor="office-record">
+            New record
+          </label>
+          <textarea
+            id="office-record"
+            className={field}
+            rows={3}
+            value={recordDraft}
+            onChange={(e) => setRecordDraft(e.target.value)}
+            placeholder="Enter one record…"
+          />
+          <button
+            type="button"
+            onClick={addRecord}
+            className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+          >
+            Add record
+          </button>
+          <h3 className="font-extrabold">
+            {state.tableName} ({state.records.length})
+          </h3>
+          {state.records.map((record) => (
+            <article
+              key={record.id}
+              className="flex items-start gap-2 rounded-xl border border-border bg-card p-3"
+            >
+              <p className="min-w-0 flex-1 whitespace-pre-wrap text-sm">{record.value}</p>
+              <button
+                type="button"
+                onClick={() =>
+                  persist({ ...state, records: state.records.filter((r) => r.id !== record.id) })
+                }
+                className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+              >
+                Delete
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+      {active === "publisher" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">Publisher — flyers and pages</h2>
+          <label className={label} htmlFor="office-pub-title">
+            Headline
+          </label>
+          <input
+            id="office-pub-title"
+            className={field}
+            maxLength={120}
+            value={publication.title}
+            onChange={(e) => setPublication({ ...publication, title: e.target.value })}
+          />
+          <label className={label} htmlFor="office-pub-body">
+            Publication text
+          </label>
+          <textarea
+            id="office-pub-body"
+            className={field}
+            rows={8}
+            value={publication.body}
+            onChange={(e) => setPublication({ ...publication, body: e.target.value })}
+          />
+          <label className={label} htmlFor="office-pub-footer">
+            Footer / contact details
+          </label>
+          <input
+            id="office-pub-footer"
+            className={field}
+            maxLength={180}
+            value={publication.footer}
+            onChange={(e) => setPublication({ ...publication, footer: e.target.value })}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={savePublication}
+              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadFile(
+                  "ATFUN-publication.html",
+                  `<!doctype html><meta charset="utf-8"><title>${publication.title.replace(/[&<>"]/g, "")}</title><main style="max-width:800px;margin:40px auto;font:18px Arial"><h1>${publication.title.replace(/[&<>"]/g, "")}</h1><p>${publication.body.replace(/[&<>"]/g, "").replace(/\n/g, "<br>")}</p><footer>${publication.footer.replace(/[&<>"]/g, "")}</footer></main>`,
+                  "text/html;charset=utf-8",
+                )
+              }
+              className="min-h-11 rounded-xl border border-border px-4 font-bold"
+            >
+              Export HTML
+            </button>
+          </div>
+        </div>
+      )}
+      {active === "powerpoint" && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-extrabold">PowerPoint — presentations</h2>
+          <p className="text-sm text-muted-foreground">
+            Put <code>---</code> on a separate line between slides. Export creates a browser-based
+            presentation you can open and print.
+          </p>
+          <label className={label} htmlFor="office-ppt-title">
+            Presentation title
+          </label>
+          <input
+            id="office-ppt-title"
+            className={field}
+            maxLength={120}
+            value={presentation.title}
+            onChange={(e) => setPresentation({ ...presentation, title: e.target.value })}
+          />
+          <label className={label} htmlFor="office-ppt-slides">
+            Slides
+          </label>
+          <textarea
+            id="office-ppt-slides"
+            className={field}
+            rows={10}
+            value={presentation.slides}
+            onChange={(e) => setPresentation({ ...presentation, slides: e.target.value })}
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={savePresentation}
+              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+            >
+              Save slides
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const slides = presentation.slides.split(/\n---\n/);
+                const safe = (v: string) =>
+                  v.replace(
+                    /[&<>"]/g,
+                    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch] || ch,
+                  );
+                const html = `<!doctype html><meta charset="utf-8"><title>${safe(presentation.title)}</title><style>body{margin:0;background:#111;color:#fff;font:22px Arial}.slide{min-height:100vh;padding:10vh;box-sizing:border-box;border-bottom:1px solid #555;page-break-after:always}</style>${slides.map((slide, i) => `<section class="slide"><h1>${safe(presentation.title)}</h1><h2>Slide ${i + 1}</h2><p>${safe(slide).replace(/\n/g, "<br>")}</p></section>`).join("")}`;
+                downloadFile("ATFUN-presentation.html", html, "text/html;charset=utf-8");
+              }}
+              className="min-h-11 rounded-xl border border-border px-4 font-bold"
+            >
+              Export presentation
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
