@@ -24,8 +24,10 @@ function NewPost() {
   const { userId } = Route.useRouteContext();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [files, setFiles] = useState<File[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<string[]>([]);
   const search = Route.useSearch();
   const [caption, setCaption] = useState(search.caption ?? "");
   const [mentionMatches, setMentionMatches] = useState<{ id: string; username: string; display_name: string | null }[]>([]);
@@ -43,7 +45,7 @@ function NewPost() {
   const [location, setLocation] = useState("");
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => () => { previews.forEach((url) => URL.revokeObjectURL(url)); }, [previews]);
   useEffect(() => {
     if (mentionTerm === null || mentionTerm.length > 20) { setMentionMatches([]); return; }
     let active = true;
@@ -78,7 +80,9 @@ function NewPost() {
     const version = ++selection.current;
     setPreparing(true);
     setFile(null);
+    setFiles([]);
     setPreview(null);
+    setPreviews([]);
     setAltText("");
     setDescriptionError(null);
     if (chosen.type.startsWith("video/")) {
@@ -86,20 +90,24 @@ function NewPost() {
       if (!["video/mp4", "video/webm", "video/quicktime"].includes(chosen.type)) { toast.error("Choose an MP4, WebM or MOV video."); return; }
       if (chosen.size > 50 * 1024 * 1024) { toast.error("Videos must be 50 MB or smaller."); return; }
       setFile(chosen);
+      setFiles([chosen]);
       setPreview(URL.createObjectURL(chosen));
+      setPreviews([URL.createObjectURL(chosen)]);
       return;
     }
     try {
       const prepared = await preparePhoto(chosen);
       if (version !== selection.current) return;
       setFile(prepared);
+      setFiles([prepared]);
       setPreview(URL.createObjectURL(prepared));
+      setPreviews([URL.createObjectURL(prepared)]);
     } catch (error) { toast.error((error as Error).message); }
     finally { if (version === selection.current) setPreparing(false); }
   }
 
   async function describePhoto() {
-    if (!file || describing) return;
+    if (!file || file.type.startsWith("video/") || describing) return;
     const version = selection.current;
     setDescribing(true);
     setDescriptionError(null);
@@ -113,15 +121,27 @@ function NewPost() {
   }
 
   async function submit() {
-    if (busy || (mode === "media" ? !file : !caption.trim())) return;
+    if (busy || (mode === "media" ? files.length === 0 : !caption.trim())) return;
     setBusy(true);
     try {
       const text = mode === "text" ? validateTextPost(caption, effectiveBackground) : null;
-      const path = mode === "media" && file ? await uploadMedia(userId, file) : "";
-      const { error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null, location: normalizePostLocation(location) ?? null });
-      if (error) {
-        if (path) await supabase.storage.from("media").remove([path]);
-        throw error;
+      const uploaded: string[] = [];
+      if (mode === "media") {
+        for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
+      }
+      const path = uploaded[0] ?? "";
+      const { data: created, error } = await supabase.from("posts").insert({ user_id: userId, image_url: path, caption: text?.caption ?? (caption.trim() || null), alt_text: mode === "media" ? altText.trim() || null : null, sub_profile_id: postAs || null, post_type: mode, bg_gradient: text?.bg_gradient ?? null, location: normalizePostLocation(location) ?? null }).select("id").single();
+      if (error || !created) {
+        if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+        throw error ?? new Error("The post could not be created.");
+      }
+      if (uploaded.length > 1) {
+        const { error: mediaError } = await supabase.from("post_media").insert(uploaded.map((media_path, position) => ({ post_id: created.id, media_path, position })));
+        if (mediaError) {
+          await supabase.from("posts").delete().eq("id", created.id);
+          await supabase.storage.from("media").remove(uploaded);
+          throw mediaError;
+        }
       }
       await qc.invalidateQueries({ queryKey: ["posts"] });
       await qc.invalidateQueries({ queryKey: ["profile"] });
@@ -144,24 +164,37 @@ function NewPost() {
       {mode === "text" ? <TextPost text={caption} background={effectiveBackground} preview /> : <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
         {preview && file?.type.startsWith("video/") ? (
           <video src={preview} controls muted playsInline className="h-full w-full bg-muted object-contain" />
+        ) : previews.length > 1 ? (
+          <div className="grid h-full w-full grid-cols-2 gap-1 overflow-hidden">{previews.map((url, index) => <img key={url} src={url} alt={`Selected photo ${index + 1}`} className="h-full w-full object-cover" />)}</div>
         ) : preview ? (
           <img src={preview} alt={altText || "Selected photo"} className="h-full w-full object-cover" />
         ) : (
           <div className="flex flex-col items-center gap-2 text-accent-foreground">
             <ImagePlus className="h-12 w-12" />
-            <span className="font-bold">{preparing ? "Preparing photo…" : "Tap to choose a photo or video"}</span>
+            <span className="font-bold">{preparing ? "Preparing photo…" : "Tap to choose up to 10 photos or one video"}</span>
           </div>
         )}
         <input
           type="file"
+          multiple
           accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
           aria-label="Choose a photo or video"
           disabled={busy || describing || preparing}
           className="hidden"
           onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            void choosePhoto(f);
+            const selected = Array.from(e.target.files ?? []);
+            if (!selected.length) return;
+            if (selected.length > 10) { toast.error("Choose up to 10 photos."); return; }
+            if (selected.some((item) => item.type.startsWith("video/")) && selected.length > 1) { toast.error("Choose one video at a time."); return; }
+            if (selected.length === 1) { void choosePhoto(selected[0]); return; }
+            const version = ++selection.current;
+            setPreparing(true);
+            setFile(null); setFiles([]); setPreview(null); setPreviews([]); setAltText("");
+            Promise.all(selected.map((item) => preparePhoto(item))).then((prepared) => {
+              if (version !== selection.current) return;
+              const urls = prepared.map((item) => URL.createObjectURL(item));
+              setFiles(prepared); setFile(prepared[0]); setPreviews(urls); setPreview(urls[0]);
+            }).catch((error) => toast.error((error as Error).message)).finally(() => { if (version === selection.current) setPreparing(false); });
             e.target.value = "";
           }}
         />
@@ -204,7 +237,7 @@ function NewPost() {
       </div> : <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="photo-alt-text" className="font-bold">Photo description</label>
-          <Button variant="outline" disabled={!file || file.type.startsWith("video/") || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
+          <Button variant="outline" disabled={!file || file.type.startsWith("video/") || files.length > 1 || busy || describing || preparing} onClick={describePhoto}><Sparkles className="h-4 w-4" />{describing ? "Describing…" : "Generate with AI"}</Button>
         </div>
         <textarea id="photo-alt-text" value={altText} onChange={(e) => setAltText(e.target.value)} maxLength={1000} rows={3} disabled={describing || busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
         {describing && <p role="status" className="text-sm text-muted-foreground">Generating photo description…</p>}
@@ -214,7 +247,7 @@ function NewPost() {
         <span className="flex items-center gap-2 font-bold"><MapPin className="h-4 w-4" />Add location</span>
         <input aria-label="Post location" placeholder="City or place" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={120} disabled={busy} className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary" />
       </label>
-      <Button variant="pop" className="h-12 w-full text-base" disabled={(mode === "media" ? !file : !caption.trim()) || busy || describing || preparing} onClick={submit}>
+      <Button variant="pop" className="h-12 w-full text-base" disabled={(mode === "media" ? files.length === 0 : !caption.trim()) || busy || describing || preparing} onClick={submit}>
         {busy ? "Sharing…" : "Share"}
       </Button>
     </div>
