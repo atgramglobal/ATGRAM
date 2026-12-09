@@ -70,6 +70,21 @@ export function PostCard({
   const qc = useQueryClient();
   const { data: img } = useMediaUrl(post.image_url);
   const [mediaIndex, setMediaIndex] = useState(0);
+  const { data: musicCredit } = useQuery({
+    queryKey: ["post-music", post.id],
+    enabled: !!post.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("post_music")
+        .select("track_title, artist_name")
+        .eq("post_id", post.id)
+        .maybeSingle();
+      if (error?.code === "42P01" || error?.code === "PGRST205") return null;
+      if (error) throw error;
+      return data;
+    },
+    retry: false,
+  });
   const { data: postMedia = [] } = useQuery({
     queryKey: ["post-media", post.id],
     enabled: !!post.id,
@@ -718,6 +733,13 @@ export function PostCard({
           <MapPin className="h-3.5 w-3.5 shrink-0" />
           <span className="[overflow-wrap:anywhere]">{post.location}</span>
         </Link>
+      )}
+      {musicCredit && (
+        <div className="flex items-center gap-1.5 px-3 pb-3 text-xs text-white/75">
+          <span aria-hidden="true">♫</span>
+          <span className="font-semibold text-white">{musicCredit.track_title}</span>
+          <span>· {musicCredit.artist_name}</span>
+        </div>
       )}
       {post.post_type === "text" ? (
         <div
