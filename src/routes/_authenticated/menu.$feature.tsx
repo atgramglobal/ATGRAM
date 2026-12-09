@@ -3876,6 +3876,185 @@ function VerifiedBadgeCenter() {
 }
 
 
+
+
+type WorldCountry = { id: string; name: string; region?: { value?: string }; incomeLevel?: { value?: string } };
+type WorldIndicatorPoint = { date: string; value: number | null };
+type WorldIndicator = { id: string; label: string; unit: string; format: "number" | "percent" | "currency" | "years"; description: string };
+const worldIndicators: WorldIndicator[] = [
+  { id: "SP.POP.TOTL", label: "Population", unit: "people", format: "number", description: "Total population" },
+  { id: "NY.GDP.MKTP.CD", label: "GDP", unit: "current US dollars", format: "currency", description: "Gross domestic product at current prices" },
+  { id: "NY.GDP.MKTP.KD.ZG", label: "GDP growth", unit: "% annual", format: "percent", description: "Annual percentage growth of GDP" },
+  { id: "FP.CPI.TOTL.ZG", label: "Inflation", unit: "% annual", format: "percent", description: "Consumer price inflation" },
+  { id: "SP.DYN.LE00.IN", label: "Life expectancy", unit: "years", format: "years", description: "Life expectancy at birth" },
+  { id: "SL.UEM.TOTL.ZS", label: "Unemployment", unit: "% of labour force", format: "percent", description: "Modelled ILO estimate" },
+];
+const worldNumber = (value: number | null | undefined, format: WorldIndicator["format"]) => {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "Not available";
+  if (format === "currency") return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(value);
+  if (format === "percent") return value.toFixed(2) + "%";
+  if (format === "years") return value.toFixed(1) + " years";
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(value);
+};
+
+function WorldDataCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_world_data_v1_" + userId;
+  const [countries, setCountries] = useState<WorldCountry[]>([]);
+  const [country, setCountry] = useState("KEN");
+  const [compareCountry, setCompareCountry] = useState("");
+  const [points, setPoints] = useState<Record<string, WorldIndicatorPoint[]>>({});
+  const [comparePoints, setComparePoints] = useState<Record<string, WorldIndicatorPoint[]>>({});
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [yearRange, setYearRange] = useState("2015:2024");
+  const [tab, setTab] = useState("overview");
+  const [loadingCountries, setLoadingCountries] = useState(true);
+  const [loadingData, setLoadingData] = useState(false);
+  const [error, setError] = useState("");
+  const [updatedAt, setUpdatedAt] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string") : []);
+    } catch {
+      toast.error("Saved country list could not be loaded.");
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("https://api.worldbank.org/v2/country?format=json&per_page=400")
+      .then((response) => { if (!response.ok) throw new Error("Country catalogue unavailable."); return response.json(); })
+      .then((data) => {
+        if (!Array.isArray(data) || !Array.isArray(data[1])) throw new Error("Unexpected country catalogue response.");
+        const list = (data[1] as WorldCountry[]).filter((item) => item.id && item.name && item.region?.value !== "Aggregates").sort((a, b) => a.name.localeCompare(b.name));
+        if (active) setCountries(list);
+      })
+      .catch((e) => { if (active) setError(e instanceof Error ? e.message : "Could not load country list."); })
+      .finally(() => { if (active) setLoadingCountries(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoadingData(true);
+      setError("");
+      const fetchCountry = async (code: string) => {
+        const entries = await Promise.all(worldIndicators.map(async (indicator) => {
+          const url = "https://api.worldbank.org/v2/country/" + encodeURIComponent(code) + "/indicator/" + indicator.id + "?date=" + yearRange + "&format=json&per_page=100";
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("The World Bank data service is temporarily unavailable.");
+          const json = await response.json();
+          const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+          return [indicator.id, rows.map((row: { date: string; value: number | null }) => ({ date: row.date, value: row.value })).filter((row: WorldIndicatorPoint) => row.value !== null).sort((a: WorldIndicatorPoint, b: WorldIndicatorPoint) => Number(a.date) - Number(b.date))] as const;
+        }));
+        return Object.fromEntries(entries) as Record<string, WorldIndicatorPoint[]>;
+      };
+      try {
+        const main = await fetchCountry(country);
+        const comparison = compareCountry ? await fetchCountry(compareCountry) : {};
+        if (active) {
+          setPoints(main);
+          setComparePoints(comparison);
+          setUpdatedAt(new Date().toISOString());
+        }
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Could not retrieve statistics.");
+      } finally {
+        if (active) setLoadingData(false);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [country, compareCountry, yearRange]);
+
+  const filteredCountries = useMemo(() => countries.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()) || item.id.toLowerCase() === search.toLowerCase()), [countries, search]);
+  const selectedCountry = countries.find((item) => item.id === country);
+  const selectedComparison = countries.find((item) => item.id === compareCountry);
+  function toggleFavorite(code: string) {
+    const next = favorites.includes(code) ? favorites.filter((x) => x !== code) : [...favorites, code];
+    setFavorites(next);
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ favorites: next })); }
+    catch { toast.error("Could not save your country favourites."); }
+  }
+  function exportCsv() {
+    const rows = [["Country", "Indicator", "Year", "Value", "Unit", "Source"]];
+    for (const indicator of worldIndicators) for (const point of points[indicator.id] || []) rows.push([selectedCountry?.name || country, indicator.label, point.date, String(point.value), indicator.unit, "World Bank"]);
+    const csv = rows.map((row) => row.map((cell) => '"' + cell.replace(/"/g, '""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "atfun-world-data-" + country.toLowerCase() + ".csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    toast.success("World data CSV exported.");
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-4xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-green-950 via-green-800 to-lime-600 p-4 text-white shadow-lg">
+        <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-2xl">📊</span><h1 className="text-xl font-black">WORLD DATA & STATISTICS</h1></div>
+        <p className="mt-2 text-sm text-green-100">Explore countries, compare economic and demographic indicators, and download source data.</p>
+        <p className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">Statistics are retrieved from the World Bank Open Data API. Each indicator may have a different latest reporting year. Figures are estimates or official national submissions as defined by the source.</p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-bold">Select country
+          <select value={country} onChange={(e) => setCountry(e.target.value)} disabled={loadingCountries} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal">{countries.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        </label>
+        <label className="block text-sm font-bold">Compare with (optional)
+          <select value={compareCountry} onChange={(e) => setCompareCountry(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"><option value="">No comparison</option>{countries.filter((item) => item.id !== country).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => toggleFavorite(country)} className="rounded-full border border-border px-3 py-2 text-sm font-bold">{favorites.includes(country) ? "★ Saved country" : "☆ Save country"}</button>
+        <button type="button" onClick={exportCsv} disabled={!Object.values(points).some((values) => values.length)} className="rounded-full border border-border px-3 py-2 text-sm font-bold disabled:opacity-40">↓ Export CSV</button>
+        <label className="ml-auto text-xs font-semibold text-muted-foreground">History
+          <select value={yearRange} onChange={(e) => setYearRange(e.target.value)} className="ml-2 rounded-lg border border-border bg-background px-2 py-2 text-xs"><option value="2015:2024">2015–2024</option><option value="2010:2024">2010–2024</option><option value="2000:2024">2000–2024</option></select>
+        </label>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        {([["overview", "Overview"], ["trends", "Trends"], ["saved", "Saved"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id} className={"min-h-10 rounded-xl border px-2 py-2 text-sm font-extrabold " + (tab === id ? "border-green-800 bg-green-800 text-white" : "border-border bg-card")}>{label}</button>)}
+      </div>
+
+      {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error} <button type="button" onClick={() => setYearRange((v) => v === "2015:2024" ? "2010:2024" : "2015:2024")} className="font-bold underline">Retry</button></div>}
+      {loadingData && <p className="py-5 text-center text-sm text-muted-foreground">Loading official country indicators…</p>}
+
+      {tab === "overview" && !loadingData && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-green-700">Country profile</p><h2 className="text-xl font-black">{selectedCountry?.name || country}</h2><p className="text-xs text-muted-foreground">{selectedCountry?.region?.value || "Region not available"} · {selectedCountry?.incomeLevel?.value || "Income group not available"}</p></div><span className="text-3xl">🌍</span></div></div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {worldIndicators.map((indicator) => {
+              const values = points[indicator.id] || [];
+              const latest = values[values.length - 1];
+              const compareValues = comparePoints[indicator.id] || [];
+              const compareLatest = compareValues[compareValues.length - 1];
+              return <article key={indicator.id} className="rounded-xl border border-border bg-card p-4"><p className="text-xs font-bold text-muted-foreground">{indicator.label}</p><p className="mt-1 text-2xl font-black">{worldNumber(latest?.value, indicator.format)}</p><p className="mt-1 text-xs text-muted-foreground">{latest ? "Year: " + latest.date : "No value reported for selected period"} · {indicator.unit}</p>{compareCountry && <p className="mt-2 border-t border-border pt-2 text-xs"> {selectedComparison?.name || compareCountry}: <b>{worldNumber(compareLatest?.value, indicator.format)}</b>{compareLatest ? " (" + compareLatest.date + ")" : ""}</p>}</article>;
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === "trends" && <div className="space-y-4">{worldIndicators.map((indicator) => {
+        const values = points[indicator.id] || [];
+        const max = Math.max(...values.map((point) => point.value || 0), 1);
+        return <article key={indicator.id} className="rounded-xl border border-border bg-card p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-extrabold">{indicator.label}</h3><p className="text-xs text-muted-foreground">{indicator.description}</p></div><span className="text-xs text-muted-foreground">{indicator.unit}</span></div><div className="mt-3 flex h-36 items-end gap-1 border-b border-border pb-1">{values.map((point) => <div key={point.date} className="group relative flex h-full min-w-0 flex-1 items-end justify-center" title={point.date + ": " + point.value}><div className="w-full max-w-8 rounded-t bg-green-600/80" style={{ height: Math.max(3, ((point.value || 0) / max) * 100) + "%" }} /><span className="absolute -bottom-5 text-[9px] text-muted-foreground">{point.date.slice(2)}</span></div>)}</div><p className="mt-6 text-xs text-muted-foreground">{values.length} annual observations</p></article>;
+      })}</div>}
+
+      {tab === "saved" && <div className="space-y-2"><h2 className="font-extrabold">Saved countries</h2>{favorites.length ? favorites.map((code) => { const item = countries.find((x) => x.id === code); return <div key={code} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => { setCountry(code); setTab("overview"); }} className="text-left font-bold">{item?.name || code}</button><button type="button" onClick={() => toggleFavorite(code)} className="text-sm text-destructive underline">Remove</button></div>; }) : <p className="text-sm text-muted-foreground">No saved countries yet. Save a country from its profile.</p>}</div>}
+
+      {updatedAt && <p className="text-right text-[11px] text-muted-foreground">Retrieved {new Date(updatedAt).toLocaleString()}</p>}
+      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Source: World Bank Open Data API · <a href="https://data.worldbank.org/" target="_blank" rel="noreferrer" className="font-bold underline">data.worldbank.org</a> · <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation" target="_blank" rel="noreferrer" className="font-bold underline">API documentation</a>. Some indicators are delayed, revised or unavailable for certain countries and years. This is a statistics explorer, not financial or policy advice.</div>
+    </section>
+  );
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -3907,6 +4086,7 @@ function MenuFeature() {
   if (feature === "news") return <NewsUpdatesCenter />;
   if (feature === "quran") return <QuranCenter />;
   if (feature === "verified") return <VerifiedBadgeCenter />;
+  if (feature === "world-data") return <WorldDataCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
