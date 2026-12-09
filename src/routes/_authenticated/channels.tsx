@@ -348,9 +348,7 @@ function PublicChannels() {
       .eq("owner_id", userId);
     setBusy(false);
     if (error) {
-      toast.error(
-        error.code === "23505" ? "That channel handle is already taken." : error.message,
-      );
+      toast.error(error.code === "23505" ? "That channel handle is already taken." : error.message);
       return;
     }
     setShowEditChannel(false);
@@ -701,7 +699,9 @@ function PublicChannels() {
               <input
                 value={editChannelHandle}
                 onChange={(event) =>
-                  setEditChannelHandle(event.target.value.toLowerCase().replace(/^@/, "").slice(0, 20))
+                  setEditChannelHandle(
+                    event.target.value.toLowerCase().replace(/^@/, "").slice(0, 20),
+                  )
                 }
                 maxLength={20}
                 autoCapitalize="none"
@@ -730,7 +730,12 @@ function PublicChannels() {
               />
             </label>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" disabled={busy} onClick={() => setShowEditChannel(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setShowEditChannel(false)}
+              >
                 Cancel
               </Button>
               <Button type="submit" disabled={busy}>
