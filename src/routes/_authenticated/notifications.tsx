@@ -45,21 +45,41 @@ type NotificationFilter = "all" | "unread" | "mentions" | "follows";
 function Notifications() {
   const { userId } = Route.useRouteContext();
   const [filter, setFilter] = useState<NotificationFilter>("all");
-  const [preferences, setPreferences] = useState<Record<string, boolean>>({ likes: true, comments: true, replies: true, followers: true, stories: true });
+  const [preferences, setPreferences] = useState<Record<string, boolean>>({
+    likes: true,
+    comments: true,
+    replies: true,
+    followers: true,
+    stories: true,
+  });
   useEffect(() => {
-    try { const saved = localStorage.getItem("atfun_settings_v1_" + userId); if (saved) { const parsed = JSON.parse(saved); setPreferences((current) => ({ ...current, ...(parsed.notifications ?? {}) })); } }
-    catch { toast.error("Could not load your notification preferences."); }
+    try {
+      const saved = localStorage.getItem("atfun_settings_v1_" + userId);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setPreferences((current) => ({ ...current, ...(parsed.notifications ?? {}) }));
+      }
+    } catch {
+      toast.error("Could not load your notification preferences.");
+    }
   }, [userId]);
   const qc = useQueryClient();
   const { data, refetch, isFetching } = useSuspenseQuery(notificationQuery(userId));
-  const visibleData = useMemo(() => data.filter((event) => {
-    if (event.kind === "like") return preferences.likes !== false;
-    if (event.kind === "comment") return preferences.comments !== false && preferences.replies !== false;
-    if (event.kind === "reply" || event.kind === "comment_reply") return preferences.replies !== false;
-    if (event.kind === "follow" || event.kind === "request") return preferences.followers !== false;
-    if (event.kind === "story_reaction") return preferences.stories !== false;
-    return true;
-  }), [data, preferences]);
+  const visibleData = useMemo(
+    () =>
+      data.filter((event) => {
+        if (event.kind === "like") return preferences.likes !== false;
+        if (event.kind === "comment")
+          return preferences.comments !== false && preferences.replies !== false;
+        if (event.kind === "reply" || event.kind === "comment_reply")
+          return preferences.replies !== false;
+        if (event.kind === "follow" || event.kind === "request")
+          return preferences.followers !== false;
+        if (event.kind === "story_reaction") return preferences.stories !== false;
+        return true;
+      }),
+    [data, preferences],
+  );
   const unread = visibleData.filter((event) => !event.is_read);
   const filtered = useMemo(() => {
     if (filter === "unread") return visibleData.filter((event) => !event.is_read);
