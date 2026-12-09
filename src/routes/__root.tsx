@@ -8,7 +8,8 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import logo from "@/assets/atfun-logo.webp";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -89,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: logo, type: "image/webp" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -124,6 +125,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const [showStartupSplash, setShowStartupSplash] = useState(true);
+
+  useEffect(() => {
+    const splashTimer = window.setTimeout(() => setShowStartupSplash(false), 2400);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -143,6 +150,31 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <Toaster />
+      {showStartupSplash && (
+        <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
+          <div className="atfun-startup-emojis" aria-hidden="true">
+            {[
+              ["🚀", 3, 2.5, 0], ["😂", 8, 3.1, 0.4], ["❤️", 14, 2.7, 0.8], ["🎉", 20, 3.4, 0.2],
+              ["🔥", 26, 2.6, 1.1], ["🌟", 32, 3.2, 0.6], ["😍", 38, 2.8, 1.4], ["🎵", 44, 3.5, 0.3],
+              ["⚽", 50, 2.5, 1.0], ["💬", 56, 3.0, 0.5], ["📸", 62, 2.7, 1.3], ["🌈", 68, 3.3, 0.1],
+              ["💯", 74, 2.6, 0.9], ["🥳", 80, 3.4, 0.7], ["✨", 86, 2.8, 1.5], ["🎮", 92, 3.1, 0.2],
+              ["💙", 97, 2.5, 1.2], ["👑", 5, 3.3, 1.6], ["🌍", 17, 2.7, 1.8], ["🕺", 29, 3.0, 1.1],
+              ["💃", 41, 2.6, 1.9], ["🎯", 53, 3.4, 1.4], ["🤩", 65, 2.5, 1.7], ["🎤", 77, 3.2, 1.0],
+              ["🏆", 89, 2.8, 1.9], ["😎", 11, 3.5, 2.0], ["💫", 35, 2.6, 2.1], ["🎊", 59, 3.1, 1.8],
+              ["🌺", 83, 2.7, 2.2], ["🤗", 23, 3.3, 2.0], ["📱", 71, 2.5, 2.1], ["🌠", 95, 3.4, 2.2],
+            ] as const).map(([emoji, left, duration, delay], index) => (
+              <span
+                key={`${emoji}-${index}`}
+                className={`atfun-startup-emoji ${index % 2 === 0 ? "atfun-startup-emoji-up" : "atfun-startup-emoji-down"}`}
+                style={{ left: `${left}%`, animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <img src={logo} alt="ATFUN" className="atfun-startup-logo" />
+        </div>
+      )}
     </QueryClientProvider>
   );
 }
