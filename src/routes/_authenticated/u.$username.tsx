@@ -501,6 +501,7 @@ function ProfilePage() {
   const [profileLayout, setProfileLayout] = useState("classic");
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -606,6 +607,26 @@ function ProfilePage() {
       void qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (error: Error) => toast.error(error.message || "Could not update cover photo."),
+  });
+
+  const avatarUpload = useMutation({
+    mutationFn: async (file: File) => {
+      if (!file.type.startsWith("image/")) throw new Error("Choose an image for your profile photo.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("Profile photos must be 10 MB or smaller.");
+      const path = await uploadMedia(userId, file);
+      const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+      if (error) {
+        await supabase.storage.from("media").remove([path]);
+        throw error;
+      }
+      return path;
+    },
+    onSuccess: () => {
+      toast.success("Profile photo updated.");
+      void qc.invalidateQueries({ queryKey: ["profile", username] });
+      void qc.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (error: Error) => toast.error(error.message || "Could not update profile photo."),
   });
 
   const removeCover = useMutation({
@@ -997,8 +1018,34 @@ function ProfilePage() {
                 <Stat n={data.following} label="following" />
               </button>
             </div>
-            <div className="shrink-0">
+            <div className="atfun-profile-avatar-wrap relative shrink-0">
               <UserAvatar profile={profile} size={112} ring />
+              {isMe && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Change profile photo"
+                    title="Change profile photo"
+                    disabled={avatarUpload.isPending}
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    aria-label="Choose profile photo"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) avatarUpload.mutate(file);
+                      event.currentTarget.value = "";
+                    }}
+                  />
+                </>
+              )}
             </div>
           </div>
 
