@@ -35,6 +35,9 @@ jobs:
       - name: Apply Prettier formatting to TypeScript source
         run: bunx prettier --write "**/*.{ts,tsx}"
 
+      - name: Apply ESLint auto-fixes
+        run: bunx eslint . --fix
+
       - name: Commit formatting changes
         run: |
           git config user.name "github-actions[bot]"
