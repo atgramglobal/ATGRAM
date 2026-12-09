@@ -31,12 +31,117 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { publishShare } from "@/lib/sharing";
 import { useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
 import { PeopleListDialog } from "@/components/PeopleListDialog";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+
+
+function ProfileShareDialog({
+  open,
+  onOpenChange,
+  profile,
+  meId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  profile: Profile;
+  meId: string;
+}) {
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [friendSearch, setFriendSearch] = useState("");
+  const [sendingTo, setSendingTo] = useState<string | null>(null);
+  const { data: friends = [], isLoading } = useQuery({
+    queryKey: ["profile-share-friends", meId],
+    enabled: open && friendsOpen,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("*").neq("id", meId).order("username").limit(60);
+      if (error) throw error;
+      return (data ?? []) as Profile[];
+    },
+  });
+  const profileUrl = window.location.origin + "/u/" + encodeURIComponent(profile.username);
+  const title = (profile.display_name || profile.username) + " (@" + profile.username + ") — ATFUN";
+  const description = profile.bio || "Follow @" + profile.username + " on ATFUN.";
+  async function shareToApps() {
+    const payload = { title, text: description, url: profileUrl };
+    try {
+      if (navigator.share) await navigator.share(payload);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(title + "\n" + description + "\n" + profileUrl);
+        toast.success("Profile link copied.");
+      } else window.prompt("Copy this ATFUN profile link:", profileUrl);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      window.prompt("Copy this ATFUN profile link:", profileUrl);
+    }
+  }
+  async function copyProfileLink() {
+    const text = title + "\n" + description + "\n" + profileUrl;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast.success("Profile link copied.");
+      } else window.prompt("Copy this ATFUN profile link:", text);
+    } catch {
+      window.prompt("Copy this ATFUN profile link:", text);
+    }
+  }
+  async function sendToFriend(friend: Profile) {
+    if (sendingTo) return;
+    setSendingTo(friend.id);
+    try {
+      const { error } = await supabase.from("messages").insert({
+        sender_id: meId,
+        recipient_id: friend.id,
+        body: "View @" + profile.username + " on ATFUN: " + profileUrl,
+      });
+      if (error) throw error;
+      toast.success("Profile sent to @" + friend.username + ".");
+      onOpenChange(false);
+    } catch (error) {
+      const e = error as { code?: string; message?: string };
+      toast.error(e.code === "42501" ? "You can't message this person." : e.message || "Could not send this profile.");
+    } finally {
+      setSendingTo(null);
+    }
+  }
+  const query = friendSearch.trim().toLocaleLowerCase();
+  const filteredFriends = friends.filter((friend) =>
+    [friend.username, friend.display_name || ""].some((value) => value.toLocaleLowerCase().includes(query)),
+  );
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-border bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
+        <DialogTitle>Share this profile</DialogTitle>
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <Button className="col-span-2 min-h-11" onClick={() => void shareToApps()}>Share to apps</Button>
+          <Button variant="outline" className="col-span-2 min-h-11" onClick={() => void copyProfileLink()}>Copy profile link</Button>
+          <Button variant="outline" className="col-span-2 min-h-11" onClick={() => setFriendsOpen((value) => !value)}>Send in ATFUN</Button>
+        </div>
+        {friendsOpen && (
+          <section className="mt-4 border-t border-border pt-3">
+            <h3 className="text-sm font-bold">Send this profile to an ATFUN account</h3>
+            <input type="search" value={friendSearch} onChange={(event) => setFriendSearch(event.target.value)} placeholder="Search members" aria-label="Search members to share profile with" className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
+              {isLoading && <p className="p-3 text-sm text-muted-foreground">Loading ATFUN accounts…</p>}
+              {!isLoading && filteredFriends.length === 0 && <p className="p-3 text-sm text-muted-foreground">No matching ATFUN accounts found.</p>}
+              {filteredFriends.map((friend) => (
+                <button key={friend.id} type="button" disabled={!!sendingTo} onClick={() => void sendToFriend(friend)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-accent disabled:opacity-50">
+                  <UserAvatar profile={friend} size={38} />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{friend.display_name || friend.username}</span><span className="block truncate text-xs text-muted-foreground">@{friend.username}</span></span>
+                  <span className="text-xs font-bold text-primary">{sendingTo === friend.id ? "Sending…" : "Send"}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        <p className="mt-4 text-xs text-muted-foreground">Share to apps opens your phone’s share menu. Send in ATFUN delivers the profile link in a private message.</p>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function Cover({ path }: { path: string }) {
   const { data: url } = useMediaUrl(path);
@@ -186,6 +291,7 @@ function ProfilePage() {
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
+  const [profileShareOpen, setProfileShareOpen] = useState(false);
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
   const viewerScroller = useRef<HTMLDivElement>(null);
 
@@ -433,7 +539,7 @@ function ProfilePage() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="More options">
-                  <MoreHorizontal className="h-6 w-6" />
+                  <Share2 className="h-6 w-6" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -461,15 +567,7 @@ function ProfilePage() {
               variant="ghost"
               size="icon"
               aria-label="Share profile"
-              onClick={() =>
-                publishShare({
-                  ownerId: userId,
-                  kind: "profile",
-                  targetId: profile.id,
-                  title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
-                  description: profile.bio || `Follow @${profile.username} on ATFUN.`,
-                }).catch((error: Error) => toast.error(error.message))
-              }
+              onClick={() => setProfileShareOpen(true)}
             >
               <MoreHorizontal className="h-6 w-6" />
             </Button>
@@ -477,6 +575,7 @@ function ProfilePage() {
         </div>
       </header>
 
+      <ProfileShareDialog open={profileShareOpen} onOpenChange={setProfileShareOpen} profile={profile} meId={userId} />
       <section className="space-y-4">
         <div className="flex items-center gap-4">
           <div className="flex min-w-0 flex-1 justify-around gap-2 text-center">
@@ -566,15 +665,7 @@ function ProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="Share profile"
-                onClick={() =>
-                  publishShare({
-                    ownerId: userId,
-                    kind: "profile",
-                    targetId: profile.id,
-                    title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
-                    description: profile.bio || `Follow @${profile.username} on ATFUN.`,
-                  }).catch((error: Error) => toast.error(error.message))
-                }
+                onClick={() => setProfileShareOpen(true)}
               >
                 <Share2 className="h-5 w-5" />
               </Button>
@@ -607,15 +698,7 @@ function ProfilePage() {
                 variant="outline"
                 size="icon"
                 aria-label="Share profile"
-                onClick={() =>
-                  publishShare({
-                    ownerId: userId,
-                    kind: "profile",
-                    targetId: profile.id,
-                    title: `${profile.display_name || profile.username} (@${profile.username}) — ATFUN`,
-                    description: profile.bio || `Follow @${profile.username} on ATFUN.`,
-                  }).catch((error: Error) => toast.error(error.message))
-                }
+                onClick={() => setProfileShareOpen(true)}
               >
                 <Share2 className="h-5 w-5" />
               </Button>
