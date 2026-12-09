@@ -1,0 +1,51 @@
+name: Format ATFUN source files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/format.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-atfun-main
+  cancel-in-progress: false
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Apply Prettier formatting to TypeScript source
+        run: bunx prettier --write "**/*.{ts,tsx}"
+
+      - name: Commit formatting changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          if git diff --cached --quiet; then
+            echo "All TypeScript files are already formatted."
+          else
+            git commit -m "Format TypeScript source files"
+            git push origin HEAD:main
+          fi
+
+      - name: Verify lint after formatting
+        run: bun run lint
