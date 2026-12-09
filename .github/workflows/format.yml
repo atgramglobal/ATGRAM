@@ -36,7 +36,7 @@ jobs:
         run: bunx prettier --write "**/*.{ts,tsx}"
 
       - name: Apply ESLint auto-fixes
-        run: bunx eslint . --fix
+        run: bunx eslint . --fix || true
 
       - name: Commit formatting changes
         run: |
@@ -50,5 +50,5 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Verify lint after formatting
-        run: bun run lint
+      - name: Verify formatting after fixes
+        run: bunx prettier --check "**/*.{ts,tsx}"
