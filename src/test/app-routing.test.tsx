@@ -4,14 +4,49 @@ import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 
+function createTestRouter() {
+  return createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+}
+
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
   it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-
-    const matches = router.matchRoutes("/");
+    const matches = createTestRouter().matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+
+  it("registers every authenticated navigation destination", () => {
+    const router = createTestRouter();
+    const destinations = [
+      "/feed",
+      "/reels",
+      "/new",
+      "/inbox",
+      "/ai/",
+      "/notifications",
+      "/explore",
+      "/settings",
+      "/admin",
+      "/channels",
+      "/calls",
+      "/groups",
+      "/public-groups",
+      "/communities",
+      "/communities/test-community-id",
+      "/group-chat/test-group-id",
+      "/saved",
+      "/hidden",
+      "/chat/test-user-id",
+      "/u/test-user",
+    ];
+
+    for (const destination of destinations) {
+      const matches = router.matchRoutes(destination);
+      expect(matches.at(-1)?.routeId, `Expected ${destination} to be registered`).not.toBe(
+        rootRouteId,
+      );
+    }
   });
 });
