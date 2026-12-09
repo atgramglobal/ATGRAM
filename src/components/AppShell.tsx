@@ -154,6 +154,12 @@ const menuItems = [
 
 const menuTools = [
   {
+    key: "at-dj",
+    icon: "🎧",
+    label: "AT DJ",
+    search: "two deck audio mixer crossfader local music practice tracks",
+  },
+  {
     key: "atfun-live",
     icon: "🔴",
     label: "ATFUN Live",
