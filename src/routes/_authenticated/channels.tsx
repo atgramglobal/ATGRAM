@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, MessageCircle, Plus, Radio, Send, Trash2, Users } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowLeft, ImagePlus, MessageCircle, Mic, Plus, Radio, Send, Square, Trash2, Users, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,10 @@ type ChannelPost = {
   channel_id: string;
   author_id: string;
   body: string;
+  media_path: string | null;
+  media_type: string | null;
   created_at: string;
+  media_url?: string | null;
 };
 type ChannelComment = {
   id: string;
@@ -57,6 +60,13 @@ function PublicChannels() {
   const [channelAbout, setChannelAbout] = useState("");
   const [search, setSearch] = useState("");
   const [broadcast, setBroadcast] = useState("");
+  const [broadcastMedia, setBroadcastMedia] = useState<File | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const broadcastInput = useRef<HTMLInputElement>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordingStream = useRef<MediaStream | null>(null);
+  const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -105,12 +115,22 @@ function PublicChannels() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("channel_posts")
-        .select("id,channel_id,author_id,body,created_at")
+        .select("id,channel_id,author_id,body,media_path,media_type,created_at")
         .eq("channel_id", activeChannelId!)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      return (data ?? []) as ChannelPost[];
+      const rows = data ?? [];
+      const paths = rows.flatMap((post) => (post.media_path ? [post.media_path] : []));
+      const signed = paths.length
+        ? await supabase.storage.from("media").createSignedUrls(paths, 60 * 60)
+        : { data: [], error: null };
+      if (signed.error) throw signed.error;
+      let signedIndex = 0;
+      return rows.map((post) => ({
+        ...post,
+        media_url: post.media_path ? (signed.data?.[signedIndex++]?.signedUrl ?? null) : null,
+      })) as ChannelPost[];
     },
   });
   const comments = useQuery({
@@ -201,20 +221,95 @@ function PublicChannels() {
   async function publishBroadcast(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const body = broadcast.trim();
-    if (!activeChannel || activeChannel.owner_id !== userId || !body || busy) return;
+    const media = broadcastMedia;
+    if (!activeChannel || activeChannel.owner_id !== userId || (!body && !media) || busy) return;
     setBusy(true);
-    const { error } = await supabase
-      .from("channel_posts")
-      .insert({ channel_id: activeChannel.id, author_id: userId, body });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
+    let uploadedPath: string | null = null;
+    try {
+      if (media) {
+        const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(media.type);
+        if (!allowed && !media.type.startsWith("audio/")) {
+          throw new Error("Choose a JPG, PNG, WebP, GIF photo or audio recording.");
+        }
+        if (media.size > 20 * 1024 * 1024) throw new Error("Media must be 20 MB or smaller.");
+        const extension = media.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) || (media.type.startsWith("audio/") ? "webm" : "jpg");
+        uploadedPath = `${userId}/channels/${activeChannel.id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, media, {
+          contentType: media.type,
+          upsert: false,
+        });
+        if (uploadError) throw uploadError;
+      }
+      const { error } = await supabase.from("channel_posts").insert({
+        channel_id: activeChannel.id,
+        author_id: userId,
+        body,
+        media_path: uploadedPath,
+        media_type: media?.type.startsWith("audio/") ? "audio" : media ? "image" : null,
+      });
+      if (error) throw error;
+      setBroadcast("");
+      setBroadcastMedia(null);
+      if (broadcastInput.current) broadcastInput.current.value = "";
+      await queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannel.id] });
+      toast.success("Broadcast published.");
+    } catch (error) {
+      if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      toast.error(error instanceof Error ? error.message : "Could not publish broadcast.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function startBroadcastRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Voice recording is not supported in this browser.");
       return;
     }
-    setBroadcast("");
-    await queryClient.invalidateQueries({ queryKey: ["channel-posts", activeChannel.id] });
-    toast.success("Broadcast published.");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStream.current = stream;
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      const instance = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      recorder.current = instance;
+      const chunks: BlobPart[] = [];
+      instance.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      instance.onstop = () => {
+        const type = instance.mimeType || "audio/webm";
+        const blob = new Blob(chunks, { type });
+        if (blob.size > 20 * 1024 * 1024) {
+          toast.error("Voice broadcasts must be 20 MB or smaller.");
+        } else {
+          const extension = type.includes("mp4") ? "m4a" : "webm";
+          setBroadcastMedia(new File([blob], `channel-voice-${Date.now()}.${extension}`, { type }));
+          setBroadcast("");
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStream.current = null;
+        setRecording(false);
+        if (recordingTimer.current) clearInterval(recordingTimer.current);
+        recordingTimer.current = null;
+      };
+      instance.start();
+      setRecordingSeconds(0);
+      setRecording(true);
+      recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
+    } catch {
+      toast.error("Allow microphone access to record a voice broadcast.");
+    }
   }
+
+  function stopBroadcastRecording() {
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  }
+
+  useEffect(() => () => {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recorder.current?.stream.getTracks().forEach((track) => track.stop());
+    recordingStream.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   async function deleteBroadcast(post: ChannelPost) {
     if (!activeChannel || activeChannel.owner_id !== userId) return;
@@ -325,13 +420,34 @@ function PublicChannels() {
               maxLength={2000}
               placeholder="Write a broadcast…"
               className="w-full rounded-xl border-2 border-ink bg-background px-3 py-2"
-              required
             />
-            <div className="flex justify-end">
-              <Button type="submit" disabled={busy || !broadcast.trim()}>
-                <Send className="mr-2 h-4 w-4" /> Publish
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <input
+                  ref={broadcastInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  onChange={(event) => setBroadcastMedia(event.target.files?.[0] ?? null)}
+                />
+                <Button type="button" variant="outline" size="sm" disabled={busy || recording} onClick={() => broadcastInput.current?.click()}>
+                  <ImagePlus className="mr-1 h-4 w-4" /> Photo
+                </Button>
+                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => recording ? stopBroadcastRecording() : void startBroadcastRecording()}>
+                  {recording ? <Square className="mr-1 h-4 w-4" /> : <Mic className="mr-1 h-4 w-4" />}
+                  {recording ? `Stop ${recordingSeconds}s` : "Voice"}
+                </Button>
+                {broadcastMedia && (
+                  <Button type="button" variant="ghost" size="icon" aria-label="Remove selected media" onClick={() => { setBroadcastMedia(null); if (broadcastInput.current) broadcastInput.current.value = ""; }}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              <Button type="submit" disabled={busy || recording || (!broadcast.trim() && !broadcastMedia)}>
+                <Send className="mr-2 h-4 w-4" /> {busy ? "Publishing…" : "Publish"}
               </Button>
             </div>
+            {broadcastMedia && <p className="text-xs text-muted-foreground">Attached: {broadcastMedia.name}</p>}
           </form>
         )}
 
@@ -374,7 +490,9 @@ function PublicChannels() {
                     )}
                   </div>
                 </div>
-                <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+                {post.body && <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>}
+                {post.media_url && post.media_type === "image" && <img src={post.media_url} alt="Channel broadcast" className="max-h-[560px] w-full rounded-xl object-contain" />}
+                {post.media_url && post.media_type === "audio" && <audio controls preload="metadata" src={post.media_url} className="w-full" />}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <MessageCircle className="h-4 w-4" /> {postComments.length} comments
                 </div>
