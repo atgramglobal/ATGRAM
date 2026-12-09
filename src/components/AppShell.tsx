@@ -124,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               </div>
               <nav aria-label="Menu destinations" className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
-                {[
+                {([
                   { to: "/feed", label: "Home", icon: <Home className="h-6 w-6" /> },
                   { to: "/reels", label: "Reels", icon: <Clapperboard className="h-6 w-6" /> },
                   { to: "/new", label: "Create", icon: <PlusSquare className="h-6 w-6" /> },
