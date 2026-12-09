@@ -210,7 +210,9 @@ function NewPost() {
         if (musicError) {
           const musicTableMissing = musicError.code === "42P01" || musicError.code === "PGRST205";
           if (musicTableMissing) {
-            toast.warning("Post published without music credit. Apply migration 0042 to enable music attribution.");
+            toast.warning(
+              "Post published without music credit. Apply migration 0042 to enable music attribution.",
+            );
           } else {
             await supabase.from("posts").delete().eq("id", created.id);
             if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
@@ -511,7 +513,9 @@ function NewPost() {
           disabled={busy}
           className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
         />
-        <p className="text-xs text-muted-foreground">Credit only — this does not upload or play music.</p>
+        <p className="text-xs text-muted-foreground">
+          Credit only — this does not upload or play music.
+        </p>
       </div>
       <label className="block space-y-2">
         <span className="flex items-center gap-2 font-bold">
