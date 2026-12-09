@@ -164,3 +164,9 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [x] Group members receive expiring signed media URLs; attachment metadata updates through Supabase Realtime.
 - [x] Message-send failures clean up uploaded objects and the just-created message; senders and group owners can remove attachment objects when deleting messages.
 - [ ] Apply `0035_group_message_attachments.sql` after migrations `0033` and `0034`; validate upload, download, deletion and membership changes with multiple accounts. Build/lint and Android/desktop preview verification are pending.
+
+
+### Group-chat voice notes — December 9, 2026
+- [x] Added microphone recording controls to group chats using the browser's MediaRecorder API, with recording timer and stop control.
+- [x] Recorded audio is attached to a message using the same private storage and membership-checked attachment flow; supported WebM and MP4 recording formats.
+- [ ] Apply `0036_group_voice_notes.sql` after `0035_group_message_attachments.sql`; test microphone permission, recording and playback on Android and desktop. Build/lint and device verification remain pending.
