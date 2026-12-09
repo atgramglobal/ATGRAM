@@ -297,3 +297,12 @@ A checked item means its source implementation has been committed to GitHub, not
 
 - [x] Profile sharing includes the prototype actions: Share to apps, Copy profile link, Copy username, Download profile card (print/save as PDF), and Send in ATFUN to a searchable account list.
 - [x] Profile actions also expose copy-profile-link and download-profile-card controls from the profile options menu.
+
+
+## Prototype menu replacement — December 9, 2026
+- [x] Replaced the native drawer's independent Home/Reels/Create/Messages/AI/Explore/Saved/Groups/Channels/Call/Settings list with the prototype's exact 18 primary menu entries and the two original More app tools.
+- [x] Restored the prototype's full-screen red menu panel, green Menu header, searchable four-column circular icon grid, translucent circular icon treatment, uppercase white labels, and scrollable content area.
+- [x] Preserved the prototype's founder-only visibility rule for Founder Command Center.
+- [x] Added native destinations for all 18 menu entries and both More app tools. Communities and Founder link to their existing native routes.
+- [ ] The remaining menu sections currently open clearly labelled native feature landing pages; their full prototype workflows still need to be ported and verified individually.
+- [ ] Verify menu rendering, search, founder visibility and all destinations on Android/Lovable preview.
