@@ -168,6 +168,7 @@ function StoryViewer({
   const [deleting, setDeleting] = useState(false);
   const [videoPaused, setVideoPaused] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
+  const [mediaFull, setMediaFull] = useState(false);
   const [photoPaused, setPhotoPaused] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
   const resumeVideoOnVisible = useRef(false);
@@ -225,6 +226,7 @@ function StoryViewer({
     resumeVideoOnVisible.current = false;
     setVideoProgress(0);
     setPhotoPaused(false);
+    setMediaFull(false);
     void (async () => {
       const { error } = await supabase
         .from("story_views")
@@ -455,12 +457,12 @@ function StoryViewer({
 
   return (
     <Dialog open={!!story} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
+      <DialogContent className="h-[100dvh] w-screen max-w-none overflow-hidden rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
         <DialogTitle className="sr-only">ATFUN story</DialogTitle>
         {story && (
           <div className="relative flex h-full w-full flex-col items-center justify-center">
             <style>{`@keyframes atfun-story-progress { from { width: 0%; } to { width: 100%; } }`}</style>
-            <div
+            {!mediaFull && <div
               className="absolute left-3 right-3 top-4 z-10 flex gap-1"
               aria-label={`Story ${index + 1} of ${stories.length}`}
             >
@@ -488,7 +490,7 @@ function StoryViewer({
                 </span>
               ))}
             </div>
-            <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
+            {!mediaFull && <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
               {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
               <span className="font-bold">{story.profiles?.username ?? "member"}</span>
               <span className="text-xs text-white/70">
@@ -497,8 +499,8 @@ function StoryViewer({
                   minute: "2-digit",
                 })}
               </span>
-            </div>
-            {story.user_id === viewerId && (
+            </div>}
+            {!mediaFull && story.user_id === viewerId && (
               <>
                 <Button
                   variant="ghost"
@@ -521,7 +523,7 @@ function StoryViewer({
                 </Button>
               </>
             )}
-            {story.media_type === "image" && (
+            {!mediaFull && story.media_type === "image" && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -532,7 +534,7 @@ function StoryViewer({
                 {photoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
               </Button>
             )}
-            {story.media_type === "video" && (
+            {!mediaFull && story.media_type === "video" && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -553,7 +555,7 @@ function StoryViewer({
                 {videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
               </Button>
             )}
-            <Button
+            {!mediaFull && <Button
               variant="ghost"
               size="icon"
               className="absolute right-3 top-7 z-10 text-white"
@@ -561,7 +563,7 @@ function StoryViewer({
               aria-label="Close story"
             >
               <X />
-            </Button>
+            </Button>}
             {media &&
               (story.media_type === "video" ? (
                 <video
@@ -572,18 +574,8 @@ function StoryViewer({
                   muted
                   controls
                   playsInline
-                  className="max-h-full max-w-full object-contain"
-                  onClick={() => {
-                    const video = videoRef.current;
-                    if (!video) return;
-                    if (video.paused) {
-                      void video.play();
-                      setVideoPaused(false);
-                    } else {
-                      video.pause();
-                      setVideoPaused(true);
-                    }
-                  }}
+                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "max-h-full max-w-full object-contain"}
+                  onClick={() => setMediaFull((full) => !full)}
                   onTimeUpdate={(event) => {
                     const video = event.currentTarget;
                     if (Number.isFinite(video.duration) && video.duration > 0)
@@ -599,10 +591,11 @@ function StoryViewer({
                 <img
                   src={media}
                   alt={story.caption || "Story"}
-                  className="max-h-full max-w-full object-contain"
+                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "max-h-full max-w-full object-contain"}
+                  onClick={() => setMediaFull((full) => !full)}
                 />
               ))}
-            <button
+            {!mediaFull && <button
               className="absolute inset-y-20 left-0 z-[2] w-1/4"
               aria-label="Previous story"
               onClick={() => (index > 0 ? onChange(index - 1) : onClose())}
@@ -611,8 +604,8 @@ function StoryViewer({
               className="absolute inset-y-20 right-0 z-[2] w-1/4"
               aria-label="Next story"
               onClick={() => (index < stories.length - 1 ? onChange(index + 1) : onClose())}
-            />
-            {story.user_id === viewerId && (
+            />}
+            {!mediaFull && story.user_id === viewerId && (
               <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5">
                 <Button
                   size="sm"
@@ -643,7 +636,7 @@ function StoryViewer({
                 </Button>
               </div>
             )}
-            {stickers.length > 0 && (
+            {!mediaFull && stickers.length > 0 && (
               <div className="absolute left-4 right-4 top-1/2 z-[4] max-h-[38dvh] -translate-y-1/2 space-y-2 overflow-y-auto">
                 {stickers.map((sticker) => {
                   const response = myStickerResponses.find(
@@ -728,12 +721,12 @@ function StoryViewer({
                 })}
               </div>
             )}
-            {story.caption && (
+            {!mediaFull && story.caption && (
               <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">
                 {story.caption}
               </p>
             )}
-            {story.user_id === viewerId ? (
+            {!mediaFull && (story.user_id === viewerId ? (
               <p className="absolute bottom-8 left-5 z-[4] text-sm text-white/90">
                 👁 {views} views · {replies} replies
               </p>
@@ -774,7 +767,7 @@ function StoryViewer({
                   </Button>
                 </form>
               </div>
-            )}
+            ))}
           </div>
         )}
       </DialogContent>
