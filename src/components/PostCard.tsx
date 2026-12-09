@@ -68,6 +68,26 @@ export function PostCard({
   immersive?: boolean;
 }) {
   const qc = useQueryClient();
+  const [dataSaverEnabled, setDataSaverEnabled] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true;
+    } catch {
+      return false;
+    }
+  });
+  const [dataSaverMediaLoaded, setDataSaverMediaLoaded] = useState(false);
+  useEffect(() => {
+    const readPreference = () => {
+      try {
+        setDataSaverEnabled(JSON.parse(localStorage.getItem("atfun_settings_v1_" + meId) || "{}").dataSaver === true);
+      } catch {
+        setDataSaverEnabled(false);
+      }
+    };
+    window.addEventListener("atfun-settings-update", readPreference);
+    return () => window.removeEventListener("atfun-settings-update", readPreference);
+  }, [meId]);
+  useEffect(() => setDataSaverMediaLoaded(false), [post.id]);
   const { data: img } = useMediaUrl(post.image_url);
   const [mediaIndex, setMediaIndex] = useState(0);
   const { data: musicCredit } = useQuery({
@@ -343,8 +363,10 @@ export function PostCard({
     toast.success("Post hidden from your feed");
   }
 
+  const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
+  const deferMedia = dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
+
   if (immersive) {
-    const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
     return (
       <article
         id={`post-${encodeURIComponent(post.id)}`}
@@ -746,7 +768,20 @@ export function PostCard({
           )}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
         >
-          {img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") ? (
+          {deferMedia ? (
+            <button
+              type="button"
+              onClick={() => setDataSaverMediaLoaded(true)}
+              className="flex h-full min-h-48 w-full flex-col items-center justify-center gap-2 bg-[#10233f] px-5 py-8 text-center text-white"
+              aria-label={videoPost ? "Load video" : "Load post photos"}
+            >
+              <span className="text-3xl" aria-hidden="true">{videoPost ? "▶" : "▧"}</span>
+              <span className="font-bold">Data Saver is on</span>
+              <span className="text-sm text-white/75">
+                Tap to load {videoPost ? "this video" : mediaItems.length + " photos"}.
+              </span>
+            </button>
+          ) : videoPost ? (
             <video
               src={img}
               controls
