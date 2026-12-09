@@ -28,6 +28,11 @@ function Chat() {
   const recorder = useRef<MediaRecorder | null>(null);
   const recordingStream = useRef<MediaStream | null>(null);
   const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const typingChannel = useRef<any>(null);
+  const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingExpiryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingSent = useRef(0);
+  const [otherTyping, setOtherTyping] = useState(false);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
@@ -76,8 +81,16 @@ function Chat() {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`chat-${Math.random().toString(36).slice(2)}`)
+      .channel(`chat-${[userId, otherId].sort().join("-")}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "direct_message_attachments" }, () => { void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] }); })
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (!payload?.userId || payload.userId === userId || payload.userId !== otherId) return;
+        if (typingExpiryTimer.current) clearTimeout(typingExpiryTimer.current);
+        setOtherTyping(Boolean(payload.isTyping));
+        if (payload.isTyping) {
+          typingExpiryTimer.current = setTimeout(() => setOtherTyping(false), 2400);
+        }
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, (payload) => {
         if (payload.eventType === "DELETE") {
           const deletedId = (payload.old as any)?.id;
@@ -90,8 +103,13 @@ function Chat() {
         if (!relevant) return;
         qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === m.id) ? old : [...old, m]));
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") typingChannel.current = channel;
+      });
     return () => {
+      typingChannel.current = null;
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      if (typingExpiryTimer.current) clearTimeout(typingExpiryTimer.current);
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,6 +143,8 @@ function Chat() {
         if (attachmentError) throw attachmentError;
       }
       setBody("");
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      publishTyping(false);
       setSelectedFile(null);
       if (attachmentInput.current) attachmentInput.current.value = "";
       qc.setQueryData<Msg[]>(key, (old = []) => (old.some((x) => x.id === data.id) ? old : [...old, data as Msg]));
@@ -136,6 +156,27 @@ function Chat() {
       const e = error as { code?: string; message?: string };
       toast.error(e.code === "42501" ? "You can't message this person." : e.message || "Message could not be sent.");
     } finally { setSending(false); }
+  }
+
+  function publishTyping(isTyping: boolean) {
+    const channel = typingChannel.current;
+    if (!channel) return;
+    const now = Date.now();
+    if (isTyping && now - lastTypingSent.current < 700) return;
+    lastTypingSent.current = now;
+    void channel.send({ type: "broadcast", event: "typing", payload: { userId, isTyping } });
+  }
+
+  function handleBodyChange(value: string) {
+    setBody(value);
+    if (value.trim()) {
+      publishTyping(true);
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      typingStopTimer.current = setTimeout(() => publishTyping(false), 1800);
+    } else {
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      publishTyping(false);
+    }
   }
 
   async function startVoiceRecording() {
@@ -223,6 +264,7 @@ function Chat() {
             </p>
           </div>
         ))}
+        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">Typing…</p>}
         <div ref={bottom} />
       </div>
       {recording && <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished</p>}
@@ -231,7 +273,7 @@ function Chat() {
         <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}/>
         <button type="button" aria-label="Attach a file" disabled={sending || recording || otherId === userId} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"><Paperclip className="h-4 w-4"/></button>
         <button type="button" aria-label={recording ? "Stop voice recording" : "Record a voice note"} disabled={sending || otherId === userId || (!!selectedFile && !recording)} onClick={() => recording ? stopVoiceRecording() : void startVoiceRecording()} className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:opacity-50", recording ? "bg-red-600 text-white" : "bg-card")}>{recording ? <Square className="h-4 w-4"/> : <Mic className="h-4 w-4"/>}</button>
-        <input value={body} onChange={(e) => setBody(e.target.value)} disabled={recording} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
+        <input value={body} onChange={(e) => handleBodyChange(e.target.value)} disabled={recording} placeholder="Message…" maxLength={2000} className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"/>
         <button disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50" aria-label="Send"><Send className="h-5 w-5"/></button>
       </form>
     </div>
