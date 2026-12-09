@@ -1,5 +1,7 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, type Profile } from "@/lib/atfun";
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/inbox")({
 
 function Inbox() {
   const { userId } = Route.useRouteContext();
+  const [search, setSearch] = useState("");
   const { data, isLoading } = useQuery({
     queryKey: ["inbox", userId],
     queryFn: async () => {
@@ -46,6 +49,16 @@ function Inbox() {
     },
   });
 
+  const filtered = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase();
+    if (!term) return data ?? [];
+    return (data ?? []).filter(({ profile, last }) =>
+      [profile.username, profile.display_name ?? "", last.body].some((value) =>
+        value.toLocaleLowerCase().includes(term),
+      ),
+    );
+  }, [data, search]);
+
   return (
     <div className="space-y-4">
       <ChatsHubNav />
@@ -58,13 +71,34 @@ function Inbox() {
           Group chats
         </Link>
       </div>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search conversations"
+          aria-label="Search conversations"
+          className="h-11 w-full rounded-2xl border-2 border-ink bg-card py-2 pl-10 pr-10 text-sm shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        />
+        {search && (
+          <button type="button" aria-label="Clear conversation search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
       {isLoading && <div className="h-20 animate-pulse rounded-2xl bg-muted" />}
-      {data?.length === 0 && (
+      {!isLoading && data?.length === 0 && (
         <p className="rounded-2xl border-2 border-ink bg-card p-6 text-center text-muted-foreground shadow-pop">
           No conversations yet. Visit someone's profile and tap Message.
         </p>
       )}
-      {data?.map(({ profile, last }) =>
+      {!isLoading && (data?.length ?? 0) > 0 && filtered.length === 0 && (
+        <p className="rounded-2xl border-2 border-ink bg-card p-6 text-center text-muted-foreground shadow-pop">
+          No conversations match “{search.trim()}”.
+        </p>
+      )}
+      {filtered.map(({ profile, last }) =>
         profile ? (
           <Link
             key={profile.id}
