@@ -147,10 +147,10 @@ function Feed() {
       <StoryRail userId={userId} />
       <section
         aria-label="Feed search and filters"
-        className="atfun-feed-discovery mx-4 mb-4 mt-3 space-y-3 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-3.5 text-[#241b00]"
+        className="atfun-feed-discovery mx-4 mb-[18px] mt-[14px] space-y-2.5 rounded-[22px] border-2 border-[#eab308] bg-[#facc15] p-[14px] text-[#241b00]"
       >
         <form
-          className="atfun-feed-search flex gap-2"
+          className="atfun-feed-search flex flex-wrap gap-[7px]"
           onSubmit={(event) => {
             event.preventDefault();
             setSearch((value) => value.trim());
@@ -163,9 +163,9 @@ function Feed() {
             maxLength={100}
             placeholder="Search posts, people or hashtags"
             aria-label="Search posts, people or hashtags"
-            className="min-w-0 flex-1 rounded-lg border border-[#8a6b00] bg-white px-3 py-2 text-sm text-[#171717] outline-none focus:ring-2 focus:ring-[#1877f2]"
+            className="min-w-0 flex-1 rounded-[11px] border border-[#8a6b00] bg-white px-3 py-[11px] text-sm text-[#171717] outline-none focus:ring-2 focus:ring-[#1877f2] max-[380px]:basis-full"
           />
-          <Button type="submit" size="sm" className="bg-[#0b315c] text-white hover:bg-[#164879]">
+          <Button type="submit" size="sm" className="bg-[#0b315c] text-white hover:bg-[#164879] max-[380px]:flex-1">
             Search
           </Button>
           {search && (
@@ -173,7 +173,7 @@ function Feed() {
               type="button"
               size="sm"
               variant="outline"
-              className="border-[#8a6b00] bg-white text-[#241b00]"
+              className="border-[#8a6b00] bg-white text-[#241b00] max-[380px]:flex-1"
               onClick={() => setSearch("")}
             >
               Clear
@@ -181,7 +181,7 @@ function Feed() {
           )}
         </form>
         <div
-          className="atfun-feed-filters flex flex-wrap gap-2"
+          className="atfun-feed-filters flex flex-wrap gap-[7px]"
           role="group"
           aria-label="Filter feed"
         >
@@ -193,8 +193,8 @@ function Feed() {
               aria-pressed={filter === value}
               className={
                 filter === value
-                  ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-xs font-bold capitalize text-[#171717]"
-                  : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-xs font-bold capitalize text-[#2b2100]"
+                  ? "min-h-9 rounded-[13px] border border-[#8a6b00] bg-white px-2.5 py-2 text-[11px] font-bold capitalize text-[#171717]"
+                  : "min-h-9 rounded-[13px] border border-[#8a6b00] bg-transparent px-2.5 py-2 text-[11px] font-bold capitalize text-[#2b2100]"
               }
             >
               {value === "all" ? "All" : value === "text" ? "Text" : value}
@@ -202,7 +202,7 @@ function Feed() {
           ))}
         </div>
         <div
-          className="atfun-feed-sort flex items-center gap-2 text-xs font-semibold"
+          className="atfun-feed-sort flex flex-wrap items-center gap-[6px] text-xs font-semibold"
           role="group"
           aria-label="Feed ranking"
         >
@@ -215,8 +215,8 @@ function Feed() {
               aria-pressed={sort === value}
               className={
                 sort === value
-                  ? "rounded-full border border-[#8a6b00] bg-white px-3 py-1.5 text-[#171717]"
-                  : "rounded-full border border-[#8a6b00] bg-transparent px-3 py-1.5 text-[#2b2100]"
+                  ? "min-h-9 rounded-[13px] border border-[#8a6b00] bg-white px-2.5 py-2 text-[11px] text-[#171717]"
+                  : "min-h-9 rounded-[13px] border border-[#8a6b00] bg-transparent px-2.5 py-2 text-[11px] text-[#2b2100]"
               }
             >
               {value === "latest" ? "Latest" : "Popular"}
