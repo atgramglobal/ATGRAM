@@ -75,6 +75,7 @@ Every user-facing screen, workflow, control, and meaningful action from the sour
 - [x] Reels discovery tabs (For You, Following, Popular, Latest) and creator/caption search.
 - [ ] Complete sound pages, remix/duet, creator studio, publishing and analytics.
 - [x] Direct-message inbox conversation search across usernames, display names and latest message text, with clear-search and no-match states.
+- [x] New Post composer: save caption/accessibility-description text drafts locally on the device, restore them when reopening the composer, and clear the composer and saved draft; selected media is intentionally not persisted.
 - [ ] Port every remaining source feature family above; mark provider/licensing/security-gated features explicitly until available.
 - [ ] Apply and verify all database migrations in the Lovable/Supabase project.
 - [ ] Run build, lint, automated tests, RLS tests and Android/desktop end-to-end checks before declaring production readiness.
