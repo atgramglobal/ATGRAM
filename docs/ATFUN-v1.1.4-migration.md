@@ -274,3 +274,10 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [ ] The Safety and Security header shortcuts currently lead to the existing Settings page; dedicated safety/security checkup screens are not yet implemented.
 - [ ] Confirm the latest formatted commit's production build, route registration, automated tests, formatting and lint. Visual verification in the Lovable Android preview is still required.
 - [x] Prettier and ESLint auto-fixes completed successfully for the final Home/header/Stories source changes. The production build, route registration and automated tests passed on the same source state before formatting; a fresh Verify run is triggered by this documentation commit to validate the formatted main branch.
+
+### Story composer parity — December 9, 2026
+- [x] Replaced direct story-file upload from the story circle with the prototype-style Create story composer.
+- [x] Added photo/video selection and preview, optional caption, two-choice poll, question sticker, and three-choice quiz with a selectable correct answer.
+- [x] Story media, caption, and optional sticker records are saved using the existing stories and story_stickers tables. If sticker saving fails after the story itself is created, the user receives a warning rather than losing the published story.
+- [x] Story source formatting and ESLint auto-fixes completed successfully on the latest main-branch source.
+- [ ] Final Verify workflow is being run against the formatted source; Android preview interaction still needs manual confirmation.
