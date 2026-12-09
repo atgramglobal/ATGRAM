@@ -206,3 +206,11 @@ Additional source inventory and parity checklist: `docs/ATFUN-v1.1.4-source-inve
 - [ ] Apply migration `0039_public_channels.sql` after `0038_private_dm_media.sql`; test creation, handle collisions, following, broadcast publishing, comment permissions, and deletion with owner/follower/unrelated accounts.
 - [x] Applied Prettier formatting to the channel route and generated database types; the formatting workflow completed successfully. Full verification on the formatted commit is being rerun.
 - [ ] Verify the channel screens in Lovable preview and on Android. Image and voice broadcasts, channel photo editing, and realtime broadcast refresh remain follow-up work.
+
+### Public channel photo and voice broadcasts — December 9, 2026
+- [x] Channel owners can attach a photo to a broadcast or record a voice broadcast in-browser; recordings and uploads are limited to 20 MB.
+- [x] Media is stored in the existing authenticated media bucket under the owner's `channels/{channelId}/` folder, with signed URLs used for playback and image display.
+- [x] Broadcast deletion also removes its stored media object; failed publication cleans up an uploaded object.
+- [x] Added migration `0040_channel_media_broadcasts.sql` and generated Supabase types for optional channel post media.
+- [ ] Apply `0040_channel_media_broadcasts.sql` after `0039_public_channels.sql`; verify image upload, microphone permissions, audio playback, media deletion and authorization with owner/follower/unrelated accounts.
+- [ ] Confirm GitHub Actions build, tests, formatting/lint and Lovable Android/desktop preview before release.
