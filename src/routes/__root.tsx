@@ -172,7 +172,11 @@ function RootComponent() {
               </span>
             ))}
           </div>
-          <img src={logo} alt="ATFUN" className="atfun-startup-logo" />
+          <div className="atfun-startup-stage">
+            <div className="atfun-startup-glass" aria-hidden="true" />
+            <img src={logo} alt="ATFUN" className="atfun-startup-logo" />
+            <img src={logo} alt="" aria-hidden="true" className="atfun-startup-reflection" />
+          </div>
         </div>
       )}
     </QueryClientProvider>
