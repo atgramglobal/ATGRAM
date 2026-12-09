@@ -86,6 +86,7 @@ const features: Record<
     title: "WORLD DATA & STATISTICS",
     description: "World information, population and economic statistics.",
   },
+  weather: { title: "WEATHER FORECAST", description: "Current conditions and worldwide weather forecasts." },
   offline: {
     title: "ATFUN Offline Center",
     description:
@@ -4089,6 +4090,112 @@ function WorldDataCenter() {
 }
 
 
+
+
+type WeatherPlace = { id: number; name: string; country?: string; admin1?: string; latitude: number; longitude: number; timezone?: string };
+type WeatherSnapshot = { current?: { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; is_day: number; precipitation: number; wind_speed_10m: number; weather_code: number }; hourly?: { time: string[]; temperature_2m: number[]; precipitation_probability: number[]; weather_code: number[] }; daily?: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_probability_max: number[]; sunrise: string[]; sunset: string[] }; };
+const weatherDescription = (code: number) => code === 0 ? "Clear sky" : code <= 3 ? "Partly cloudy" : code === 45 || code === 48 ? "Fog" : code <= 57 ? "Drizzle" : code <= 67 ? "Rain" : code <= 77 ? "Snow" : code <= 82 ? "Rain showers" : code <= 86 ? "Snow showers" : code <= 99 ? "Thunderstorm" : "Conditions unavailable";
+const weatherIcon = (code: number, day = true) => code === 0 ? (day ? "☀️" : "🌙") : code <= 3 ? "⛅" : code <= 48 ? "🌫️" : code <= 67 || (code >= 80 && code <= 82) ? "🌧️" : code <= 77 || code <= 86 ? "🌨️" : "⛈️";
+const weatherTemp = (n: number | undefined) => Number.isFinite(n) ? Math.round(n as number) + "°" : "—";
+
+function WeatherForecastCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = "atfun_weather_v1_" + userId;
+  const [query, setQuery] = useState("");
+  const [places, setPlaces] = useState<WeatherPlace[]>([]);
+  const [place, setPlace] = useState<WeatherPlace | null>(null);
+  const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
+  const [saved, setSaved] = useState<WeatherPlace[]>([]);
+  const [loadingSearch, setLoadingSearch] = useState(false);
+  const [loadingWeather, setLoadingWeather] = useState(false);
+  const [error, setError] = useState("");
+  const [unit, setUnit] = useState<"celsius" | "fahrenheit">("celsius");
+  const [tab, setTab] = useState<"today" | "week" | "saved">("today");
+
+  useEffect(() => {
+    try {
+      const data = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      if (Array.isArray(data.saved)) setSaved(data.saved);
+      if (data.place && typeof data.place.latitude === "number") setPlace(data.place);
+    } catch { toast.error("Saved weather locations could not be loaded."); }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!place) return;
+    let active = true;
+    setLoadingWeather(true);
+    setError("");
+    const params = new URLSearchParams({
+      latitude: String(place.latitude), longitude: String(place.longitude),
+      current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+      hourly: "temperature_2m,precipitation_probability,weather_code",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
+      forecast_days: "7", timezone: "auto", temperature_unit: unit,
+    });
+    fetch("https://api.open-meteo.com/v1/forecast?" + params.toString())
+      .then((response) => { if (!response.ok) throw new Error("Weather service is unavailable. Please try again."); return response.json(); })
+      .then((data: WeatherSnapshot) => { if (active) setWeather(data); })
+      .catch((e) => { if (active) setError(e instanceof Error ? e.message : "Could not retrieve forecast."); })
+      .finally(() => { if (active) setLoadingWeather(false); });
+    return () => { active = false; };
+  }, [place, unit]);
+
+  async function searchPlaces(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (query.trim().length < 2) { setError("Enter at least two characters for a location."); return; }
+    setLoadingSearch(true); setError(""); setPlaces([]);
+    try {
+      const params = new URLSearchParams({ name: query.trim(), count: "8", language: "en", format: "json" });
+      const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
+      if (!response.ok) throw new Error("Location search is unavailable.");
+      const data = await response.json();
+      setPlaces(Array.isArray(data.results) ? data.results : []);
+      if (!data.results?.length) setError("No matching places found. Try a nearby town or city.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not search for this place."); }
+    finally { setLoadingSearch(false); }
+  }
+  function choosePlace(next: WeatherPlace) {
+    setPlace(next); setWeather(null); setPlaces([]); setTab("today");
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ place: next, saved })); }
+    catch { toast.error("Could not remember the selected location."); }
+  }
+  function toggleSaved(next: WeatherPlace) {
+    const exists = saved.some((item) => item.id === next.id);
+    const updated = exists ? saved.filter((item) => item.id !== next.id) : [...saved, next].slice(0, 20);
+    setSaved(updated);
+    try { window.localStorage.setItem(storageKey, JSON.stringify({ place, saved: updated })); }
+    catch { toast.error("Could not save this location."); }
+  }
+  const current = weather?.current;
+  const hourly = weather?.hourly;
+  const daily = weather?.daily;
+  const locationLabel = place ? [place.name, place.admin1, place.country].filter(Boolean).join(", ") : "Choose a location";
+
+  return (
+    <section className="mx-auto w-full max-w-4xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-sky-950 via-blue-800 to-cyan-500 p-4 text-white shadow-lg">
+        <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><span className="text-2xl">🌦️</span><h1 className="text-xl font-black">WEATHER FORECAST</h1></div>
+        <p className="mt-2 text-sm text-sky-100">Current conditions, hourly outlook and seven-day forecasts for locations worldwide.</p>
+        <form onSubmit={searchPlaces} className="mt-4 flex gap-2"><input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={90} placeholder="Search town, city or country…" className="min-w-0 flex-1 rounded-xl bg-white px-3 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-500"/><button disabled={loadingSearch} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{loadingSearch ? "…" : "Search"}</button></form>
+        {places.length > 0 && <div className="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-xl bg-white p-2 text-slate-900">{places.map((item) => <button type="button" key={item.id} onClick={() => choosePlace(item)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-sky-50"><b>{item.name}</b><span className="block text-xs text-slate-500">{[item.admin1, item.country].filter(Boolean).join(", ")}</span></button>)}</div>}
+      </div>
+      {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{error}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selected location</p><h2 className="text-lg font-black">{locationLabel}</h2></div><div className="flex gap-1 rounded-full border border-border p-1"><button type="button" onClick={() => setUnit("celsius")} className={"rounded-full px-3 py-1 text-sm font-bold " + (unit === "celsius" ? "bg-primary text-primary-foreground" : "")}>°C</button><button type="button" onClick={() => setUnit("fahrenheit")} className={"rounded-full px-3 py-1 text-sm font-bold " + (unit === "fahrenheit" ? "bg-primary text-primary-foreground" : "")}>°F</button></div></div>
+      <div className="grid grid-cols-3 gap-2"><button type="button" onClick={() => setTab("today")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "today" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>Today</button><button type="button" onClick={() => setTab("week")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "week" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>7 days</button><button type="button" onClick={() => setTab("saved")} className={"rounded-xl border p-2 text-sm font-bold " + (tab === "saved" ? "border-blue-800 bg-blue-800 text-white" : "border-border bg-card")}>Saved</button></div>
+      {!place && tab !== "saved" && <div className="rounded-xl border border-dashed border-border p-6 text-center"><span className="text-4xl">🌍</span><p className="mt-2 font-bold">Search for a place to see its forecast</p><p className="mt-1 text-sm text-muted-foreground">Try Nairobi, Kisumu, Mombasa or any city worldwide.</p></div>}
+      {loadingWeather && <p className="py-5 text-center text-sm text-muted-foreground">Loading forecast…</p>}
+      {tab === "today" && current && !loadingWeather && <div className="space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-5"><div className="flex items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">Current conditions</p><p className="text-5xl font-black">{weatherTemp(current.temperature_2m)}</p><p className="font-bold">{weatherDescription(current.weather_code)}</p><p className="text-xs text-muted-foreground">Feels like {weatherTemp(current.apparent_temperature)}</p></div><span className="text-6xl">{weatherIcon(current.weather_code, current.is_day === 1)}</span></div><div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-3 text-sm"><p>💧 Humidity <b>{current.relative_humidity_2m}%</b></p><p>💨 Wind <b>{Math.round(current.wind_speed_10m)} km/h</b></p><p>🌧️ Precipitation <b>{current.precipitation} mm</b></p><p>🕒 Local time <b>{weather?.current ? new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) : "—"}</b></p></div><button type="button" onClick={() => place && toggleSaved(place)} className="mt-4 rounded-full border border-border px-3 py-2 text-sm font-bold">{saved.some((item) => item.id === place?.id) ? "★ Saved location" : "☆ Save location"}</button></div>
+        <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Next 24 hours</h3><div className="mt-3 flex gap-3 overflow-x-auto pb-2">{(hourly?.time || []).slice(0,24).map((time,index) => <div key={time} className="min-w-16 text-center"><p className="text-xs text-muted-foreground">{new Date(time).toLocaleTimeString([], {hour:"2-digit"})}</p><p className="my-2 text-xl">{weatherIcon(hourly?.weather_code[index] ?? 0)}</p><p className="text-sm font-black">{weatherTemp(hourly?.temperature_2m[index])}</p><p className="text-[10px] text-muted-foreground">💧 {hourly?.precipitation_probability[index] ?? 0}%</p></div>)}</div></div>
+      </div>}
+      {tab === "week" && daily && <div className="space-y-2">{daily.time.map((date,index) => <article key={date} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"><div className="min-w-0"><p className="font-bold">{new Date(date + "T12:00:00").toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"})}</p><p className="text-xs text-muted-foreground">{weatherDescription(daily.weather_code[index])} · Rain chance {daily.precipitation_probability_max[index] ?? 0}%</p></div><span className="text-2xl">{weatherIcon(daily.weather_code[index])}</span><div className="text-right text-sm font-black">{weatherTemp(daily.temperature_2m_max[index])} <span className="text-muted-foreground">{weatherTemp(daily.temperature_2m_min[index])}</span></div></article>)}</div>}
+      {tab === "saved" && <div className="space-y-2"><h3 className="font-extrabold">Saved locations</h3>{saved.length ? saved.map((item) => <div key={item.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><button type="button" onClick={() => choosePlace(item)} className="min-w-0 text-left font-bold">{[item.name,item.admin1,item.country].filter(Boolean).join(", ")}</button><button type="button" onClick={() => toggleSaved(item)} className="text-sm font-bold text-destructive underline">Remove</button></div>) : <p className="text-sm text-muted-foreground">No saved locations yet.</p>}</div>}
+      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="font-bold underline">Open-Meteo</a>. Forecasts are model-based estimates, can change, and should not replace official severe-weather alerts. Internet access is required. Location searches use Open-Meteo Geocoding.</div>
+    </section>
+  );
+}
+
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -4121,6 +4228,7 @@ function MenuFeature() {
   if (feature === "quran") return <QuranCenter />;
   if (feature === "verified") return <VerifiedBadgeCenter />;
   if (feature === "world-data") return <WorldDataCenter />;
+  if (feature === "weather") return <WeatherForecastCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
