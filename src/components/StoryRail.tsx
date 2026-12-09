@@ -66,7 +66,9 @@ function StoryItem({
       className="flex w-[78px] shrink-0 flex-col items-center gap-1 text-center"
       aria-label={`View ${count} stories by ${label}`}
     >
-      <span className={`block h-[68px] w-[68px] rounded-full p-[3px] ${isSeen ? "bg-[#8a8aa8]" : "bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600"}`}>
+      <span
+        className={`block h-[68px] w-[68px] rounded-full p-[3px] ${isSeen ? "bg-[#8a8aa8]" : "bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600"}`}
+      >
         <span className="relative block h-full w-full overflow-hidden rounded-full bg-background p-[2px]">
           {media ? (
             story.media_type === "video" ? (

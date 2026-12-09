@@ -29,62 +29,55 @@ function Feed() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "following" | "videos" | "photos" | "text">("all");
   const [sort, setSort] = useState<"latest" | "popular">("latest");
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
-    queryKey: ["posts", "feed", userId],
-    initialPageParam: { offset: 0, discover: null as boolean | null },
-    queryFn: async ({ pageParam }) => {
-      const pageSize = 25;
-      const from = pageParam.offset * pageSize;
-      const to = from + pageSize - 1;
-      const [follows, hidden] = await Promise.all([
-        supabase.from("follows").select("following_id").eq("follower_id", userId),
-        supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
-      ]);
-      if (follows.error) throw follows.error;
-      if (hidden.error) throw hidden.error;
-      const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
-      let discover = pageParam.discover;
-      let source: { id: string; user_id: string }[] = [];
-      if (discover !== true) {
-        const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
-        const following = await supabase
-          .from("posts")
-          .select(POST_SELECT)
-          .in("user_id", ids)
-          .order("created_at", { ascending: false })
-          .range(from, to);
-        if (following.error) throw following.error;
-        source = following.data ?? [];
-        if (pageParam.offset === 0 && source.length === 0) discover = true;
-      }
-      if (discover === true) {
-        const fallback = await supabase
-          .from("posts")
-          .select(POST_SELECT)
-          .order("created_at", { ascending: false })
-          .range(from, to);
-        if (fallback.error) throw fallback.error;
-        source = fallback.data ?? [];
-      }
-      const posts = source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[];
-      return {
-        posts,
-        followingIds: (follows.data ?? []).map((row) => row.following_id),
-        discover: discover === true,
-        nextPage:
-          source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
-      };
-    },
-    getNextPageParam: (lastPage) => lastPage.nextPage,
-  });
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ["posts", "feed", userId],
+      initialPageParam: { offset: 0, discover: null as boolean | null },
+      queryFn: async ({ pageParam }) => {
+        const pageSize = 25;
+        const from = pageParam.offset * pageSize;
+        const to = from + pageSize - 1;
+        const [follows, hidden] = await Promise.all([
+          supabase.from("follows").select("following_id").eq("follower_id", userId),
+          supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
+        ]);
+        if (follows.error) throw follows.error;
+        if (hidden.error) throw hidden.error;
+        const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
+        let discover = pageParam.discover;
+        let source: { id: string; user_id: string }[] = [];
+        if (discover !== true) {
+          const ids = [userId, ...(follows.data ?? []).map((row) => row.following_id)];
+          const following = await supabase
+            .from("posts")
+            .select(POST_SELECT)
+            .in("user_id", ids)
+            .order("created_at", { ascending: false })
+            .range(from, to);
+          if (following.error) throw following.error;
+          source = following.data ?? [];
+          if (pageParam.offset === 0 && source.length === 0) discover = true;
+        }
+        if (discover === true) {
+          const fallback = await supabase
+            .from("posts")
+            .select(POST_SELECT)
+            .order("created_at", { ascending: false })
+            .range(from, to);
+          if (fallback.error) throw fallback.error;
+          source = fallback.data ?? [];
+        }
+        const posts = source.filter((post) => !hiddenIds.has(post.id)) as unknown as PostRow[];
+        return {
+          posts,
+          followingIds: (follows.data ?? []).map((row) => row.following_id),
+          discover: discover === true,
+          nextPage:
+            source.length === pageSize ? { offset: pageParam.offset + 1, discover } : undefined,
+        };
+      },
+      getNextPageParam: (lastPage) => lastPage.nextPage,
+    });
   const {
     data: blocked,
     isLoading: blocksLoading,
@@ -187,7 +180,11 @@ function Feed() {
             </Button>
           )}
         </form>
-        <div className="atfun-feed-filters flex flex-wrap gap-2" role="group" aria-label="Filter feed">
+        <div
+          className="atfun-feed-filters flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter feed"
+        >
           {(["all", "following", "videos", "photos", "text"] as const).map((value) => (
             <button
               key={value}
