@@ -84,14 +84,7 @@ USING (
   AND EXISTS (
     SELECT 1
     FROM public.group_conversations gc
-    WHERE gc.id = CASE
-        WHEN (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-  )
-);
-
-        THEN ((storage.foldername(name))[2])::uuid
-        ELSE NULL
-      END
+    WHERE gc.id::text = (storage.foldername(name))[2]
       AND gc.created_by = auth.uid()
   )
 );
