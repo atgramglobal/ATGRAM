@@ -51,7 +51,8 @@ function Notifications() {
   const filtered = useMemo(() => {
     if (filter === "unread") return data.filter((event) => !event.is_read);
     if (filter === "mentions") return data.filter((event) => event.kind === "mention");
-    if (filter === "follows") return data.filter((event) => event.kind === "follow" || event.kind === "request");
+    if (filter === "follows")
+      return data.filter((event) => event.kind === "follow" || event.kind === "request");
     return data;
   }, [data, filter]);
   const read = useMutation({
@@ -87,12 +88,14 @@ function Notifications() {
       </div>
       <FollowRequests meId={userId} />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
-        {([
-          { value: "all", label: "All " + data.length },
-          { value: "unread", label: "Unread " + unread.length },
-          { value: "mentions", label: "Mentions" },
-          { value: "follows", label: "Follows" },
-        ] as const).map((item) => (
+        {(
+          [
+            { value: "all", label: "All " + data.length },
+            { value: "unread", label: "Unread " + unread.length },
+            { value: "mentions", label: "Mentions" },
+            { value: "follows", label: "Follows" },
+          ] as const
+        ).map((item) => (
           <Button
             key={item.value}
             type="button"
