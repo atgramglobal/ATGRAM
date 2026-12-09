@@ -8,6 +8,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
 import { RefreshCw } from "lucide-react";
+import { Fragment } from "react";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
@@ -132,7 +133,6 @@ function Feed() {
         </Button>
       </div>
       <StoryRail userId={userId} />
-      <SuggestedPeople userId={userId} />
       {discover && posts.length > 0 && (
         <p className="rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-sm font-semibold">
           Follow people to fill your feed — here's what's new on ATFUN.
@@ -147,8 +147,11 @@ function Feed() {
           </Button>
         </div>
       )}
-      {posts.map((p) => (
-        <PostCard key={p.id} post={p} meId={userId} />
+      {posts.map((p, index) => (
+        <Fragment key={p.id}>
+          <PostCard post={p} meId={userId} />
+          {(index + 1) % 5 === 0 && <SuggestedPeople userId={userId} />}
+        </Fragment>
       ))}
       {hasNextPage && (
         <div className="flex justify-center py-5">
