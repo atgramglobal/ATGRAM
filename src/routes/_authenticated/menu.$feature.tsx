@@ -89,6 +89,166 @@ const features: Record<
   },
 };
 
+
+type ShopProduct = {
+  id: string; name: string; category: string; desc: string; priceValue: number;
+  currency: string; emoji: string; image?: string; sellerId: string; sellerName: string;
+  status: "active" | "deleted"; demo?: boolean;
+};
+type ShopOrder = {
+  id: string; createdAt: number; total: number; currency: string;
+  items: { name: string; quantity: number; priceValue: number; currency: string }[];
+  note: string;
+};
+type ShopState = {
+  saved: string[]; cart: Record<string, number>; products: ShopProduct[];
+  orders: ShopOrder[]; seller: { name: string; contact: string; country: string };
+};
+const shopSamples: ShopProduct[] = [
+  { id:"notebook", name:"School notebook set", category:"School supplies", desc:"Stationery for school planning", priceValue:250, currency:"KES", emoji:"📒", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+  { id:"pens", name:"Pens and pencils pack", category:"School supplies", desc:"Everyday writing supplies", priceValue:180, currency:"KES", emoji:"✏️", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+  { id:"artkit", name:"Beginner art kit", category:"Arts & crafts", desc:"Creative materials for drawing and projects", priceValue:650, currency:"KES", emoji:"🎨", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+  { id:"book", name:"Learning and reference book", category:"Books", desc:"A general learning resource example", priceValue:500, currency:"KES", emoji:"📚", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+  { id:"headphones", name:"Wired study headphones", category:"Electronics accessories", desc:"An example accessory for focused listening", priceValue:900, currency:"KES", emoji:"🎧", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+  { id:"bottle", name:"Reusable water bottle", category:"Everyday essentials", desc:"A reusable everyday item", priceValue:400, currency:"KES", emoji:"🧴", sellerId:"sample", sellerName:"ATFUN sample shop", status:"active", demo:true },
+];
+const emptyShopState: ShopState = { saved:[], cart:{}, products:[], orders:[], seller:{name:"",contact:"",country:""} };
+const shopCategories = ["All","School supplies","Arts & crafts","Books","Electronics accessories","Everyday essentials","Fashion","Home","Beauty","Other"];
+function ShoppingCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_market_${userId}`;
+  const [state,setState] = useState<ShopState>(emptyShopState);
+  const [loaded,setLoaded] = useState(false);
+  const [tab,setTab] = useState("browse");
+  const [query,setQuery] = useState("");
+  const [category,setCategory] = useState("All");
+  const [sellerName,setSellerName] = useState("");
+  const [sellerContact,setSellerContact] = useState("");
+  const [sellerCountry,setSellerCountry] = useState("");
+  const [name,setName] = useState("");
+  const [desc,setDesc] = useState("");
+  const [productCategory,setProductCategory] = useState("School supplies");
+  const [price,setPrice] = useState("");
+  const [currency,setCurrency] = useState("KES");
+  const [imageUrl,setImageUrl] = useState("");
+  const [editingId,setEditingId] = useState<string|null>(null);
+  const [deliveryAddress,setDeliveryAddress] = useState("");
+  const [deliveryPhone,setDeliveryPhone] = useState("");
+  useEffect(() => {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<ShopState>;
+      const next: ShopState = {
+        ...emptyShopState, ...parsed,
+        saved: Array.isArray(parsed.saved) ? parsed.saved : [],
+        cart: parsed.cart && typeof parsed.cart === "object" ? parsed.cart : {},
+        products: Array.isArray(parsed.products) ? parsed.products : [],
+        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+        seller: { ...emptyShopState.seller, ...parsed.seller },
+      };
+      setState(next);
+      setSellerName(next.seller.name); setSellerContact(next.seller.contact); setSellerCountry(next.seller.country);
+    } catch { toast.error("Saved shopping data could not be read."); }
+    finally { setLoaded(true); }
+  },[storageKey]);
+  function persist(next: ShopState) {
+    try { window.localStorage.setItem(storageKey,JSON.stringify(next)); setState(next); return true; }
+    catch { toast.error("Could not save shopping data. Export or remove old data before continuing."); return false; }
+  }
+  const catalog = [...shopSamples,...state.products.filter(p=>p.status!=="deleted")];
+  const filtered = catalog.filter(p=>(category==="All"||p.category===category) && (!query.trim()||[p.name,p.desc,p.category,p.sellerName].join(" ").toLowerCase().includes(query.trim().toLowerCase())));
+  const cartRows = Object.entries(state.cart).map(([id,quantity])=>({product:catalog.find(p=>p.id===id),quantity:Number(quantity)})).filter((x):x is {product:ShopProduct;quantity:number}=>!!x.product&&x.quantity>0);
+  const cartTotal = cartRows.reduce((sum,x)=>sum+x.product.priceValue*x.quantity,0);
+  function addToCart(id:string,delta=1) {
+    const product=catalog.find(p=>p.id===id);
+    if(!product) return;
+    const nextQty=Math.max(0,Math.min(99,(state.cart[id]||0)+delta));
+    const cart={...state.cart};
+    if(nextQty===0) delete cart[id]; else cart[id]=nextQty;
+    persist({...state,cart});
+  }
+  function saveProduct(id:string) {
+    const saved=state.saved.includes(id)?state.saved.filter(x=>x!==id):[...state.saved,id];
+    persist({...state,saved});
+  }
+  function saveSeller() {
+    const seller={name:sellerName.trim().slice(0,70),contact:sellerContact.trim().slice(0,100),country:sellerCountry.trim().slice(0,60)};
+    if(!seller.name) return toast.error("Enter your shop or business name.");
+    if(persist({...state,seller})) toast.success("Seller profile saved on this device.");
+  }
+  function saveProductListing() {
+    const amount=Number(price);
+    if(!name.trim()) return toast.error("Enter a product name.");
+    if(!Number.isFinite(amount)||amount<=0||amount>999999999) return toast.error("Enter a valid product price.");
+    if(imageUrl.trim()) { try { const u=new URL(imageUrl.trim()); if(u.protocol!=="https:") return toast.error("Product image links must use HTTPS."); } catch { return toast.error("Enter a valid HTTPS image URL."); } }
+    const existing=editingId?state.products.find(p=>p.id===editingId):undefined;
+    const product:ShopProduct={id:existing?.id||crypto.randomUUID(),name:name.trim().slice(0,90),category:productCategory,desc:desc.trim().slice(0,1200),priceValue:amount,currency,emoji:"📦",image:imageUrl.trim()||undefined,sellerId:String(userId),sellerName:state.seller.name||"My shop",status:"active"};
+    const products=existing?state.products.map(p=>p.id===existing.id?product:p):[product,...state.products];
+    if(persist({...state,products})) {setName("");setDesc("");setPrice("");setImageUrl("");setEditingId(null);toast.success(existing?"Product updated locally.":"Product added to your local catalogue.");}
+  }
+  function editProduct(p:ShopProduct) { setEditingId(p.id);setName(p.name);setDesc(p.desc);setPrice(String(p.priceValue));setProductCategory(p.category);setCurrency(p.currency);setImageUrl(p.image||"");setTab("sell"); }
+  function checkout() {
+    if(!cartRows.length) return toast.error("Your basket is empty.");
+    if(!deliveryAddress.trim()||!deliveryPhone.trim()) return toast.error("Enter a delivery address and contact phone for this local test order.");
+    const currencies=[...new Set(cartRows.map(x=>x.product.currency))];
+    if(currencies.length!==1) return toast.error("Your basket has multiple currencies. Place separate orders for each currency.");
+    const order:ShopOrder={id:crypto.randomUUID().slice(0,8).toUpperCase(),createdAt:Date.now(),total:cartTotal,currency:currencies[0],items:cartRows.map(x=>({name:x.product.name,quantity:x.quantity,priceValue:x.product.priceValue,currency:x.product.currency})),note:"Saved locally only. No payment was taken, no seller was notified and no delivery was arranged."};
+    if(persist({...state,orders:[order,...state.orders],cart:{}})) {setDeliveryAddress("");setDeliveryPhone("");setTab("orders");toast.success("Demo order saved on this device.");}
+  }
+  const field="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
+  if(!loaded) return <section className="p-4">Loading ATFUN Shopping…</section>;
+  return <section className="mx-auto w-full max-w-5xl space-y-4 p-4">
+    <div className="rounded-2xl bg-gradient-to-br from-amber-900 via-amber-700 to-yellow-500 p-4 text-white shadow-lg">
+      <div className="flex items-center gap-3"><Link to="/feed" aria-label="Back to ATFUN" className="rounded-full border border-white/40 px-3 py-2">←</Link><h1 className="text-xl font-black">ATFUN SHOPPING</h1></div>
+      <p className="mt-2 text-sm font-semibold">A marketplace for buyers and sellers around the world.</p>
+      <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950"><b>Local development mode.</b> Listings, baskets and test orders are stored on this device. Public listings, payments, seller verification, shipping and cross-device orders are not connected.</div>
+    </div>
+    <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Shopping sections">
+      {([["browse","🛍️ Browse products"],["sell","🏪 Sell on ATFUN"],["cart","🛒 My basket"],["orders","📦 My orders"]] as const).map(([id,label])=><button key={id} type="button" onClick={()=>setTab(id)} aria-pressed={tab===id} className={`min-h-14 rounded-xl border px-3 py-2 text-sm font-extrabold ${tab===id?"border-green-800 bg-green-700 text-white":"border-blue-900 bg-gradient-to-b from-sky-400 to-blue-700 text-white shadow-[0_4px_0_#173f73]"}`}>{label}{id==="cart"?` (${Object.values(state.cart).reduce((a,b)=>a+Number(b),0)})`:""}</button>)}
+    </nav>
+    {tab==="browse"&&<div className="space-y-4">
+      <div className="flex gap-2"><input className={field} aria-label="Search products" placeholder="Search products, shops or categories" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" onClick={()=>setQuery(query.trim())} className="rounded-xl bg-blue-700 px-4 font-bold text-white">Search</button></div>
+      <div className="flex flex-wrap gap-2">{shopCategories.map(cat=><button key={cat} type="button" onClick={()=>setCategory(cat)} aria-pressed={category===cat} className={`rounded-full border px-3 py-2 text-xs font-bold ${category===cat?"border-green-700 bg-green-700 text-white":"border-border bg-card"}`}>{cat}</button>)}</div>
+      <h2 className="text-lg font-extrabold">Discover products ({filtered.length})</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {filtered.map(p=><article key={p.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+          <div className="flex h-28 items-center justify-center overflow-hidden bg-sky-50 text-4xl">{p.image?<img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover"/>:p.emoji}</div>
+          <div className="flex flex-1 flex-col gap-2 p-3"><b className="line-clamp-2 text-sm">{p.name}</b><span className="font-black text-green-700">{p.currency} {p.priceValue.toLocaleString()}</span><span className="text-xs text-muted-foreground">{p.sellerName||p.category}</span>{p.demo&&<span className="w-fit rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">Sample item</span>}
+            <div className="mt-auto grid grid-cols-2 gap-2"><button type="button" onClick={()=>addToCart(p.id)} className="min-h-10 rounded-lg bg-blue-700 px-2 text-xs font-bold text-white">Add to basket</button><button type="button" onClick={()=>saveProduct(p.id)} className="min-h-10 rounded-lg border border-border px-2 text-xs font-bold">{state.saved.includes(p.id)?"♥ Saved":"♡ Save"}</button></div>
+          </div>
+        </article>)}
+      </div>
+      {!filtered.length&&<p className="text-sm text-muted-foreground">No products match your search. Try another word or category.</p>}
+      <div className="space-y-2"><h3 className="font-extrabold">Saved products ({state.saved.length})</h3>{state.saved.map(id=>{const p=catalog.find(x=>x.id===id);return p?<div key={id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3"><b className="text-sm">{p.name}</b><button type="button" onClick={()=>saveProduct(id)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Remove</button></div>:null})}</div>
+    </div>}
+    {tab==="sell"&&<div className="space-y-4">
+      <h2 className="text-lg font-extrabold">Seller registration & shop</h2>
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <label className="block text-sm font-bold">Shop or business name<input className={field+" mt-1"} maxLength={70} value={sellerName} onChange={e=>setSellerName(e.target.value)} placeholder="Your shop name"/></label>
+        <label className="block text-sm font-bold">Seller contact email or phone<input className={field+" mt-1"} maxLength={100} value={sellerContact} onChange={e=>setSellerContact(e.target.value)} placeholder="Business contact"/></label>
+        <label className="block text-sm font-bold">Country<input className={field+" mt-1"} maxLength={60} value={sellerCountry} onChange={e=>setSellerCountry(e.target.value)} placeholder="Country"/></label>
+        <button type="button" onClick={saveSeller} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">Save seller profile</button>
+      </div>
+      <h3 className="font-extrabold">{editingId?"Edit product":"Add a product"}</h3>
+      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <label className="block text-sm font-bold">Product name<input className={field+" mt-1"} maxLength={90} value={name} onChange={e=>setName(e.target.value)} placeholder="What are you selling?"/></label>
+        <label className="block text-sm font-bold">Category<select className={field+" mt-1"} value={productCategory} onChange={e=>setProductCategory(e.target.value)}>{shopCategories.filter(x=>x!=="All").map(x=><option key={x}>{x}</option>)}</select></label>
+        <label className="block text-sm font-bold">Description<textarea className={field+" mt-1"} rows={4} maxLength={1200} value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Describe the product, condition and important details"/></label>
+        <div className="grid grid-cols-2 gap-2"><label className="block text-sm font-bold">Price<input className={field+" mt-1"} type="number" min="1" max="999999999" value={price} onChange={e=>setPrice(e.target.value)}/></label><label className="block text-sm font-bold">Currency<select className={field+" mt-1"} value={currency} onChange={e=>setCurrency(e.target.value)}>{["KES","USD","EUR","GBP","UGX","TZS","NGN"].map(x=><option key={x}>{x}</option>)}</select></label></div>
+        <label className="block text-sm font-bold">Product image URL (optional)<input className={field+" mt-1"} type="url" maxLength={500} value={imageUrl} onChange={e=>setImageUrl(e.target.value)} placeholder="https://…"/></label>
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={saveProductListing} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{editingId?"Save changes":"Publish product locally"}</button>{editingId&&<button type="button" onClick={()=>{setEditingId(null);setName("");setDesc("");setPrice("");setImageUrl("");}} className="min-h-11 rounded-xl border border-border px-4 font-bold">Cancel edit</button>}</div>
+      </div>
+      <h3 className="font-extrabold">Your products ({state.products.filter(p=>p.sellerId===String(userId)&&p.status!=="deleted").length})</h3>
+      {state.products.filter(p=>p.sellerId===String(userId)&&p.status!=="deleted").map(p=><article key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"><div className="min-w-0"><b>{p.name}</b><p className="text-xs text-muted-foreground">{p.category} · {p.currency} {p.priceValue.toLocaleString()}</p></div><div className="flex gap-2"><button type="button" onClick={()=>editProduct(p)} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Edit</button><button type="button" onClick={()=>persist({...state,products:state.products.map(x=>x.id===p.id?{...x,status:"deleted"}:x)})} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Delete</button></div></article>)}
+    </div>}
+    {tab==="cart"&&<div className="space-y-3"><h2 className="text-lg font-extrabold">Shopping basket ({cartRows.reduce((a,x)=>a+x.quantity,0)} items)</h2>
+      {cartRows.length?cartRows.map(({product:p,quantity})=><article key={p.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"><div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sky-50 text-2xl">{p.image?<img src={p.image} alt="" className="h-full w-full object-cover"/>:p.emoji}</div><div className="min-w-0 flex-1"><b className="text-sm">{p.name}</b><p className="text-xs text-muted-foreground">{p.currency} {p.priceValue.toLocaleString()} × {quantity}</p><div className="mt-2 flex items-center gap-2"><button type="button" onClick={()=>addToCart(p.id,-1)} className="rounded-lg border px-3 py-1">−</button><b>{quantity}</b><button type="button" onClick={()=>addToCart(p.id)} className="rounded-lg border px-3 py-1">+</button><button type="button" onClick={()=>addToCart(p.id,-quantity)} className="rounded-lg border px-3 py-1 text-xs">Remove</button></div></div></article>):<p className="text-sm text-muted-foreground">Your basket is empty. Browse products to add items.</p>}
+      {cartRows.length>0&&<div className="space-y-3 rounded-xl border border-border bg-card p-4"><b className="text-lg">Estimated total: {cartRows.every(x=>x.product.currency===cartRows[0].product.currency)?cartRows[0].product.currency:"Multiple currencies"} {cartTotal.toLocaleString()}</b><label className="block text-sm font-bold">Delivery address<textarea className={field+" mt-1"} maxLength={300} rows={3} value={deliveryAddress} onChange={e=>setDeliveryAddress(e.target.value)}/></label><label className="block text-sm font-bold">Contact phone<input className={field+" mt-1"} maxLength={30} value={deliveryPhone} onChange={e=>setDeliveryPhone(e.target.value)}/></label><button type="button" onClick={checkout} className="min-h-12 w-full rounded-xl bg-primary px-4 font-extrabold text-primary-foreground">Place demo order</button><button type="button" onClick={()=>persist({...state,cart:{}})} className="min-h-11 w-full rounded-xl border border-border px-4 font-bold">Clear basket</button><p className="text-xs text-muted-foreground">Demo order only. No payment is taken, no seller is notified and no delivery is arranged.</p></div>}
+    </div>}
+    {tab==="orders"&&<div className="space-y-3"><h2 className="text-lg font-extrabold">My order history</h2>{state.orders.length?state.orders.map(o=><article key={o.id} className="space-y-2 rounded-xl border border-border bg-card p-4"><div className="flex justify-between gap-2"><b>Order {o.id}</b><span className="text-xs text-muted-foreground">Local test order</span></div><p className="text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleString()}</p>{o.items.map((item,i)=><div key={i} className="flex justify-between gap-2 text-sm"><span>{item.name} × {item.quantity}</span><b>{item.currency} {(item.priceValue*item.quantity).toLocaleString()}</b></div>)}<b>Total: {o.currency} {o.total.toLocaleString()}</b><p className="text-xs text-muted-foreground">{o.note}</p></article>):<p className="text-sm text-muted-foreground">No orders yet. Demo orders appear here.</p>}</div>}
+    <div className="rounded-xl border border-border bg-card p-4"><h3 className="font-extrabold">Buyer and seller safety</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground"><li>Check product details and seller identity before buying.</li><li>Never share passwords or one-time verification codes.</li><li>Do not send money outside a verified checkout.</li><li>Keep order records and report suspicious listings.</li></ul></div>
+  </section>;
+}
+
 function MenuFeature() {
   const { feature } = Route.useParams();
   const item = features[feature];
@@ -107,6 +267,7 @@ function MenuFeature() {
   if (feature === "advertise") return <AdvertisingCenter />;
   if (feature === "education") return <EducationCenter />;
   if (feature === "office") return <OfficeCenter />;
+  if (feature === "shopping") return <ShoppingCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
