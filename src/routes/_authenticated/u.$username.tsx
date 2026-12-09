@@ -28,10 +28,13 @@ import {
   Repeat2,
   Share2,
   BookmarkPlus,
+  Camera,
+  Palette,
+  LayoutGrid,
   Trash2,
   X,
 } from "lucide-react";
-import { useMediaUrl } from "@/lib/atfun";
+import { uploadMedia, useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
 import { PeopleListDialog } from "@/components/PeopleListDialog";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
@@ -395,6 +398,10 @@ function ProfilePage() {
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileShareOpen, setProfileShareOpen] = useState(false);
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
+  const [profileTheme, setProfileTheme] = useState("default");
+  const [profileLayout, setProfileLayout] = useState("classic");
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -445,6 +452,62 @@ function ProfilePage() {
         requested: !!requested.data,
       };
     },
+  });
+
+  useEffect(() => {
+    if (!data?.profile.id || data.profile.id !== userId) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(`atfun_profile_presentation_v1_${userId}`) || "{}");
+      setProfileTheme(["default", "ocean", "sunset", "forest", "royal", "rose", "midnight"].includes(saved.theme) ? saved.theme : "default");
+      setProfileLayout(["classic", "centered", "compact"].includes(saved.layout) ? saved.layout : "classic");
+    } catch {
+      setProfileTheme("default");
+      setProfileLayout("classic");
+    }
+  }, [data?.profile.id, userId]);
+
+  useEffect(() => {
+    if (!data?.profile.id || data.profile.id !== userId) return;
+    try {
+      localStorage.setItem(`atfun_profile_presentation_v1_${userId}`, JSON.stringify({ theme: profileTheme, layout: profileLayout }));
+    } catch {
+      toast.error("Could not save profile appearance on this device.");
+    }
+  }, [data?.profile.id, profileLayout, profileTheme, userId]);
+
+  const coverUpload = useMutation({
+    mutationFn: async (file: File) => {
+      if (!file.type.startsWith("image/")) throw new Error("Choose an image for your cover photo.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("Cover photos must be 10 MB or smaller.");
+      const path = await uploadMedia(userId, file);
+      const { error } = await supabase.from("profiles").update({ cover_url: path }).eq("id", userId);
+      if (error) {
+        await supabase.storage.from("media").remove([path]);
+        throw error;
+      }
+      return path;
+    },
+    onSuccess: () => {
+      toast.success("Cover photo updated.");
+      void qc.invalidateQueries({ queryKey: ["profile", username] });
+      void qc.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (error: Error) => toast.error(error.message || "Could not update cover photo."),
+  });
+
+  const removeCover = useMutation({
+    mutationFn: async () => {
+      const path = data?.profile.cover_url;
+      const { error } = await supabase.from("profiles").update({ cover_url: null }).eq("id", userId);
+      if (error) throw error;
+      if (path && !/^https?:\\/\\//i.test(path)) await supabase.storage.from("media").remove([path]);
+    },
+    onSuccess: () => {
+      toast.success("Cover photo removed.");
+      void qc.invalidateQueries({ queryKey: ["profile", username] });
+      void qc.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (error: Error) => toast.error(error.message || "Could not remove cover photo."),
   });
 
   const follow = useMutation({
@@ -624,7 +687,18 @@ function ProfilePage() {
       : `https://${profile.website}`
     : null;
   return (
-    <div className="atfun-profile w-full space-y-4 font-sans tracking-normal">
+    <div className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-4 font-sans tracking-normal`}>
+      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:hidden}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .atfun-profile-cover{height:140px;background:linear-gradient(135deg,#7f1d1d,#ef4444);position:relative;overflow:hidden}.atfun-profile-prototype .atfun-profile-cover img{width:100%;height:100%;object-fit:cover}.atfun-profile-prototype .atfun-profile-cover-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:7px}.atfun-profile-prototype .atfun-profile-cover-actions button{background:rgba(0,0,0,.58);color:#fff;border:1px solid #ffffff80;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700}.atfun-profile-prototype .atfun-profile-content{padding:0 14px}.atfun-profile-prototype .atfun-profile-customizer{margin:8px 14px;padding:10px;border:1px solid #ffffff55;border-radius:12px;background:rgba(0,0,0,.12)}.atfun-profile-prototype .atfun-profile-customizer button{border:1px solid #ffffff80;border-radius:8px;padding:7px 9px;font-size:12px;color:#fff;background:rgba(255,255,255,.1)}.atfun-profile-prototype .atfun-profile-customizer button[aria-pressed=true]{background:#fff;color:#b91c1c}.atfun-profile-prototype .atfun-profile-cover-empty{display:grid;place-items:center;height:100%;color:#fff9;font-size:13px}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype .atfun-profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype .atfun-profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype .atfun-profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype .atfun-profile-layout-compact .atfun-ig-profile-top{gap:9px}`}</style>
+      <div className="atfun-profile-cover">
+        {profile.cover_url ? <Cover path={profile.cover_url} /> : <div className="atfun-profile-cover-empty">ATFUN profile cover</div>}
+        {isMe && <div className="atfun-profile-cover-actions"><button type="button" onClick={() => coverInputRef.current?.click()} disabled={coverUpload.isPending}><Camera className="mr-1 inline h-3.5 w-3.5" />{coverUpload.isPending ? "Uploading…" : "Change cover"}</button>{profile.cover_url && <button type="button" onClick={() => { if (confirm("Remove your profile cover photo?")) removeCover.mutate(); }}>Remove</button>}</div>}
+        {isMe && <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Choose profile cover photo" onChange={(event) => { const file = event.target.files?.[0]; if (file) coverUpload.mutate(file); event.currentTarget.value = ""; }} />}
+      </div>
+      {isMe && <div className="atfun-profile-customizer">
+        <button type="button" className="flex w-full items-center justify-between" aria-expanded={customizeOpen} onClick={() => setCustomizeOpen((open) => !open)}><span className="flex items-center gap-2 font-bold"><Palette className="h-4 w-4" /> Customize profile</span><span>{customizeOpen ? "−" : "+"}</span></button>
+        {customizeOpen && <div className="mt-3 space-y-3"><div><p className="mb-2 flex items-center gap-2 text-xs font-bold"><Palette className="h-3.5 w-3.5" /> Profile theme</p><div className="flex flex-wrap gap-2">{[["default","ATFUN Red"],["ocean","Ocean"],["sunset","Sunset"],["forest","Forest"],["royal","Royal"],["rose","Rose"],["midnight","Midnight"]].map(([value,label]) => <button key={value} type="button" aria-pressed={profileTheme===value} onClick={() => setProfileTheme(value)}>{label}</button>)}</div></div><div><p className="mb-2 flex items-center gap-2 text-xs font-bold"><LayoutGrid className="h-3.5 w-3.5" /> Profile layout</p><div className="flex flex-wrap gap-2">{[["classic","Classic"],["centered","Centered"],["compact","Compact"]].map(([value,label]) => <button key={value} type="button" aria-pressed={profileLayout===value} onClick={() => setProfileLayout(value)}>{label}</button>)}</div></div><p className="text-[11px] text-white/75">Your theme and layout are saved on this device for your account.</p></div>}
+      </div>
+      <div className="atfun-profile-content">
       <header className="flex items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-3">
           <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1">
@@ -819,7 +893,7 @@ function ProfilePage() {
       )}
 
       {!isBlocked && !locked && (
-        <nav aria-label="Profile content" className="grid grid-cols-3 border-y border-border">
+        <nav aria-label="Profile content" className="atfun-profile-tabs grid grid-cols-3 border-y border-border">
           <button
             type="button"
             aria-label="Posts"
