@@ -520,12 +520,14 @@ function ProfilePage() {
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileShareOpen, setProfileShareOpen] = useState(false);
+  const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [interestsSaving, setInterestsSaving] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const { data: avatarPreviewUrl } = useMediaUrl(data?.profile.avatar_url);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const viewerScroller = useRef<HTMLDivElement>(null);
 
@@ -1053,6 +1055,20 @@ function ProfilePage() {
           profile={profile}
           meId={userId}
         />
+        <Dialog open={avatarPreviewOpen} onOpenChange={setAvatarPreviewOpen}>
+          <DialogContent className="max-h-[95dvh] max-w-lg border-0 bg-black/95 p-3">
+            <DialogTitle className="sr-only">Profile photo</DialogTitle>
+            {avatarPreviewUrl ? (
+              <img
+                src={avatarPreviewUrl}
+                alt={profile.display_name || profile.username}
+                className="max-h-[86dvh] w-full rounded-lg object-contain"
+              />
+            ) : (
+              <p className="p-8 text-center text-white">No profile photo is available.</p>
+            )}
+          </DialogContent>
+        </Dialog>
         <section className="space-y-4">
           <div className="atfun-ig-profile-top flex items-center gap-4">
             <div className="atfun-ig-stats flex min-w-0 flex-1 justify-around gap-2 text-center">
@@ -1073,7 +1089,14 @@ function ProfilePage() {
               </button>
             </div>
             <div className="atfun-profile-avatar-wrap relative shrink-0">
-              <UserAvatar profile={profile} size={112} ring />
+              <button
+                type="button"
+                aria-label="View profile photo"
+                onClick={() => setAvatarPreviewOpen(true)}
+                className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <UserAvatar profile={profile} size={112} ring />
+              </button>
               {isMe && (
                 <>
                   <button
