@@ -120,83 +120,21 @@ function ReelsPage() {
   };
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
-      <header className="z-20 flex h-[48px] min-h-[48px] shrink-0 items-center justify-between gap-1 border-b border-[#1d4776] bg-[#0b2d59] px-2 text-white sm:px-3">
-        <button
-          type="button"
-          onClick={() => navigate({ to: "/feed" })}
-          aria-label="Back to Home"
-          className="flex h-8 w-7 shrink-0 items-center justify-center"
-        >
-          <ArrowLeft className="h-6 w-6 stroke-[3]" />
+      <header className="z-20 flex h-[12.5dvh] min-h-[150px] max-h-[210px] shrink-0 items-start justify-between bg-black px-7 pt-7 text-white">
+        <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Close Reels" className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#292929] text-white">
+          <span className="text-[42px] font-extralight leading-none">×</span>
         </button>
-        <h1 className="shrink-0 text-base font-black tracking-wide sm:text-lg">REELS</h1>
-        <button
-          type="button"
-          onClick={() => setSearchOpen((value) => !value)}
-          aria-label="Search Reels"
-          aria-expanded={searchOpen}
-          className="flex h-8 w-7 shrink-0 items-center justify-center"
-        >
-          <Search className="h-6 w-6" />
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            toast.info(
-              "Sound selection will be available when audio tracks are added to ATFUN Reels.",
-            )
-          }
-          className="flex h-8 shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-[#e7b600] bg-[#ffca05] px-2 text-[11px] font-black text-[#171717] shadow-[0_1px_0_#9c7600] sm:px-3"
-        >
-          <Music2 className="h-3.5 w-3.5" />
-          Sounds
-        </button>
-        <button
-          type="button"
-          onClick={() => setAutoScroll((value) => !value)}
-          aria-pressed={autoScroll}
-          className={`h-8 shrink-0 rounded-lg border-2 px-2 text-[9px] font-black leading-tight shadow-[0_1px_0_#092b59] sm:px-2.5 sm:text-[10px] ${autoScroll ? "border-[#ff5b5b] bg-[#e32636] text-white" : "border-[#72a9ff] bg-[#1768df] text-white"}`}
-        >
-          {autoScroll ? "AUTOSCROLL ON" : "AUTOSCROLL OFF"}
-        </button>
+        <div className="flex items-center gap-4 pt-3">
+          <button type="button" onClick={() => setSearchOpen((value) => !value)} aria-label="Search Reels" aria-expanded={searchOpen} className="text-white/90"><Search className="h-6 w-6"/></button>
+          <button type="button" onClick={() => toast.info("Sound selection will be available when audio tracks are added to ATFUN Reels.")} aria-label="Sounds" className="text-white/90"><Music2 className="h-6 w-6"/></button>
+          <button type="button" onClick={() => setAutoScroll((value) => !value)} aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"} aria-pressed={autoScroll} className={autoScroll ? "text-red-400" : "text-white/90"}><span className="text-xs font-bold">AUTO</span></button>
+        </div>
       </header>
       {searchOpen && (
-        <div className="shrink-0 border-b-2 border-[#1d4776] bg-[#0b2d59] px-3 py-2">
-          <input
-            autoFocus
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search creators or captions"
-            className="h-10 w-full rounded-xl border border-white/30 bg-white px-3 text-sm text-[#10213b] outline-none"
-          />
+        <div className="z-30 shrink-0 border-b border-white/15 bg-black px-3 py-2">
+          <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search creators or captions" className="h-10 w-full rounded-xl border border-white/30 bg-[#202020] px-3 text-sm text-white outline-none placeholder:text-white/50"/>
         </div>
       )}
-      <nav
-        aria-label="Reels feed"
-        className="z-10 flex shrink-0 items-center justify-around gap-1 border-b border-white/15 bg-[#071b33] px-1 py-1.5"
-      >
-        {(
-          [
-            { id: "for-you", label: "For You" },
-            { id: "following", label: "Following" },
-            { id: "popular", label: "Popular" },
-            { id: "latest", label: "Latest" },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => {
-              setFeedMode(tab.id);
-              if (scroller.current) scroller.current.scrollTop = 0;
-            }}
-            aria-pressed={feedMode === tab.id}
-            className={`min-w-0 flex-1 rounded-full px-2 py-2 text-[11px] font-extrabold transition-colors ${feedMode === tab.id ? "bg-white text-[#071b33]" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
       {isError || followingError || blocksError || mutesError ? (
         <div
           role="alert"
