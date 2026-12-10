@@ -30,7 +30,8 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
   async function loadUploads() {
     const db = supabase as any;
     const [{ data, error }, profile] = await Promise.all([
-      db.from("sounds")
+      db
+        .from("sounds")
         .select("id,title,sound_type,audio_path,duration_ms,is_original,status,created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
@@ -55,7 +56,10 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
   }, [userId]);
 
   useEffect(() => {
-    if (!file) { setLocalPreviewUrl(""); return; }
+    if (!file) {
+      setLocalPreviewUrl("");
+      return;
+    }
     const url = URL.createObjectURL(file);
     setLocalPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
@@ -65,14 +69,18 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
     let active = true;
     async function signPreviews() {
       const db = supabase as any;
-      const entries = await Promise.all(uploads.map(async (sound) => {
-        const { data } = await db.storage.from("media").createSignedUrl(sound.audio_path, 3600);
-        return [sound.id, data?.signedUrl ?? ""] as const;
-      }));
+      const entries = await Promise.all(
+        uploads.map(async (sound) => {
+          const { data } = await db.storage.from("media").createSignedUrl(sound.audio_path, 3600);
+          return [sound.id, data?.signedUrl ?? ""] as const;
+        }),
+      );
       if (active) setPreviewUrls(Object.fromEntries(entries.filter((entry) => entry[1])));
     }
     void signPreviews();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [uploads]);
 
   function chooseAudio(nextFile: File | null) {
@@ -96,9 +104,22 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
     event.preventDefault();
     if (!file) return toast.error("Choose an audio file first.");
     if (!title.trim()) return toast.error("Enter a sound title.");
-    if (!rightsConfirmed) return toast.error("Confirm that you have permission to upload and license this sound.");
-    const allowed = new Set(["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm", "audio/aac", "audio/flac"]);
-    if (!allowed.has(file.type)) return toast.error("Choose an MP3, M4A, WAV, OGG, WebM, AAC or FLAC audio file.");
+    if (!rightsConfirmed)
+      return toast.error("Confirm that you have permission to upload and license this sound.");
+    const allowed = new Set([
+      "audio/mpeg",
+      "audio/mp3",
+      "audio/mp4",
+      "audio/x-m4a",
+      "audio/wav",
+      "audio/x-wav",
+      "audio/ogg",
+      "audio/webm",
+      "audio/aac",
+      "audio/flac",
+    ]);
+    if (!allowed.has(file.type))
+      return toast.error("Choose an MP3, M4A, WAV, OGG, WebM, AAC or FLAC audio file.");
     if (file.size > 20 * 1024 * 1024) return toast.error("Audio uploads must be 20 MB or smaller.");
     setUploading(true);
     let uploadedPath = "";
@@ -158,24 +179,45 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
     <section className="mx-auto w-full max-w-5xl space-y-4 p-4">
       <div className="rounded-2xl border-2 border-ink bg-gradient-to-br from-fuchsia-950 via-purple-900 to-indigo-800 p-4 text-white shadow-pop">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/40 bg-white/15 text-2xl">🎧</span>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/40 bg-white/15 text-2xl">
+            🎧
+          </span>
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-widest text-white/70">Creator tools</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-white/70">
+              Creator tools
+            </p>
             <h2 className="text-xl font-black">ATFUN Music Studio</h2>
           </div>
         </div>
-        <p className="mt-3 text-sm leading-5 text-white/85">Upload your music, voice recordings and original sound effects for the global ATFUN sound library.</p>
+        <p className="mt-3 text-sm leading-5 text-white/85">
+          Upload your music, voice recordings and original sound effects for the global ATFUN sound
+          library.
+        </p>
       </div>
 
-      <form onSubmit={submitSound} className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+      <form
+        onSubmit={submitSound}
+        className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4"
+      >
         <h3 className="text-lg font-extrabold">Upload a sound</h3>
         <label className="block space-y-1 text-sm font-semibold">
           Sound title
-          <input className={field} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Enter song or sound name" required />
+          <input
+            className={field}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={120}
+            placeholder="Enter song or sound name"
+            required
+          />
         </label>
         <label className="block space-y-1 text-sm font-semibold">
           Sound category
-          <select className={field} value={soundType} onChange={(e) => setSoundType(e.target.value)}>
+          <select
+            className={field}
+            value={soundType}
+            onChange={(e) => setSoundType(e.target.value)}
+          >
             <option value="music">Music / Song</option>
             <option value="voice">Voice recording</option>
             <option value="nature">Nature sound</option>
@@ -185,28 +227,65 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
         </label>
         <label className="block space-y-1 text-sm font-semibold">
           Audio file
-          <input id="atfun-sound-file" className={field} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac,.flac" onChange={(e) => chooseAudio(e.target.files?.[0] ?? null)} />
-          <span className="text-xs font-normal text-muted-foreground">MP3, M4A, WAV, OGG, WebM, AAC or FLAC · maximum 20 MB</span>
+          <input
+            id="atfun-sound-file"
+            className={field}
+            type="file"
+            accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac,.flac"
+            onChange={(e) => chooseAudio(e.target.files?.[0] ?? null)}
+          />
+          <span className="text-xs font-normal text-muted-foreground">
+            MP3, M4A, WAV, OGG, WebM, AAC or FLAC · maximum 20 MB
+          </span>
         </label>
         {file && (
           <div className="space-y-2 rounded-xl bg-muted/50 p-3">
             <p className="break-all text-sm font-semibold">{file.name}</p>
-            <p className="text-xs text-muted-foreground">{(file.size / (1024 * 1024)).toFixed(2)} MB{durationMs ? ` · ${Math.round(durationMs / 1000)} seconds` : ""}</p>
+            <p className="text-xs text-muted-foreground">
+              {(file.size / (1024 * 1024)).toFixed(2)} MB
+              {durationMs ? ` · ${Math.round(durationMs / 1000)} seconds` : ""}
+            </p>
             <audio controls preload="metadata" src={localPreviewUrl} className="w-full" />
           </div>
         )}
         <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
-          <input type="checkbox" className="mt-1 size-4 shrink-0" checked={isOriginal} onChange={(e) => setIsOriginal(e.target.checked)} />
-          <span><b>This is my original sound.</b><span className="mt-1 block text-xs font-normal text-muted-foreground">Only select this if you created and own the recording. Otherwise the sound will be credited to you as its uploader, not labelled ORIGINAL SOUND.</span></span>
+          <input
+            type="checkbox"
+            className="mt-1 size-4 shrink-0"
+            checked={isOriginal}
+            onChange={(e) => setIsOriginal(e.target.checked)}
+          />
+          <span>
+            <b>This is my original sound.</b>
+            <span className="mt-1 block text-xs font-normal text-muted-foreground">
+              Only select this if you created and own the recording. Otherwise the sound will be
+              credited to you as its uploader, not labelled ORIGINAL SOUND.
+            </span>
+          </span>
         </label>
         <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
-          <input type="checkbox" className="mt-1 size-4 shrink-0" checked={rightsConfirmed} onChange={(e) => setRightsConfirmed(e.target.checked)} />
-          <span>I own or have written permission for all necessary rights in this recording and composition, including any samples and collaborators, and for worldwide social-post/Reel use. I grant ATFUN permission to host and make it available under its music terms.</span>
+          <input
+            type="checkbox"
+            className="mt-1 size-4 shrink-0"
+            checked={rightsConfirmed}
+            onChange={(e) => setRightsConfirmed(e.target.checked)}
+          />
+          <span>
+            I own or have written permission for all necessary rights in this recording and
+            composition, including any samples and collaborators, and for worldwide social-post/Reel
+            use. I grant ATFUN permission to host and make it available under its music terms.
+          </span>
         </label>
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-5 text-muted-foreground">
-          New uploads are private to you and marked <b>Pending review</b>. They will not appear in the public sound library or be reusable until ATFUN approves the rights and territory permissions.
+          New uploads are private to you and marked <b>Pending review</b>. They will not appear in
+          the public sound library or be reusable until ATFUN approves the rights and territory
+          permissions.
         </div>
-        <button type="submit" disabled={uploading || !file || !rightsConfirmed || !title.trim()} className="min-h-12 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={uploading || !file || !rightsConfirmed || !title.trim()}
+          className="min-h-12 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
           {uploading ? "Uploading sound…" : "Submit sound for review"}
         </button>
       </form>
@@ -214,24 +293,68 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-lg font-extrabold">My sound uploads</h3>
-          <button type="button" onClick={() => { setLoading(true); void loadUploads(); }} className="rounded-full border border-border px-3 py-2 text-xs font-bold">Refresh</button>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void loadUploads();
+            }}
+            className="rounded-full border border-border px-3 py-2 text-xs font-bold"
+          >
+            Refresh
+          </button>
         </div>
-        {loading ? <div className="h-20 animate-pulse rounded-xl bg-muted" /> : uploads.length ? uploads.map((sound) => (
-          <article key={sound.id} className="space-y-2 rounded-xl border border-border bg-card p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate font-bold">{sound.title}</p>
-                <p className="text-xs text-muted-foreground">{sound.sound_type} · {sound.is_original ? `ORIGINAL SOUND · @${username}` : `Uploaded by @${username}`}</p>
+        {loading ? (
+          <div className="h-20 animate-pulse rounded-xl bg-muted" />
+        ) : uploads.length ? (
+          uploads.map((sound) => (
+            <article
+              key={sound.id}
+              className="space-y-2 rounded-xl border border-border bg-card p-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-bold">{sound.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {sound.sound_type} ·{" "}
+                    {sound.is_original
+                      ? `ORIGINAL SOUND · @${username}`
+                      : `Uploaded by @${username}`}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${sound.status === "approved" ? "bg-green-100 text-green-800" : sound.status === "rejected" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}
+                >
+                  {sound.status}
+                </span>
               </div>
-              <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold uppercase ${sound.status === "approved" ? "bg-green-100 text-green-800" : sound.status === "rejected" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-900"}`}>{sound.status}</span>
-            </div>
-            {previewUrls[sound.id] && <audio controls preload="none" src={previewUrls[sound.id]} className="w-full" />}
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{sound.duration_ms ? `${Math.round(sound.duration_ms / 1000)} sec` : "Duration unavailable"} · {new Date(sound.created_at).toLocaleDateString()}</span>
-              {sound.status === "pending" && <button type="button" onClick={() => void deletePending(sound)} className="font-bold text-destructive">Delete</button>}
-            </div>
-          </article>
-        )) : <p className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">You have not uploaded any sounds yet.</p>}
+              {previewUrls[sound.id] && (
+                <audio controls preload="none" src={previewUrls[sound.id]} className="w-full" />
+              )}
+              <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                  {sound.duration_ms
+                    ? `${Math.round(sound.duration_ms / 1000)} sec`
+                    : "Duration unavailable"}{" "}
+                  · {new Date(sound.created_at).toLocaleDateString()}
+                </span>
+                {sound.status === "pending" && (
+                  <button
+                    type="button"
+                    onClick={() => void deletePending(sound)}
+                    className="font-bold text-destructive"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+            You have not uploaded any sounds yet.
+          </p>
+        )}
       </div>
     </section>
   );
