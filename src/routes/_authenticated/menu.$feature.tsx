@@ -8296,11 +8296,33 @@ function DictionaryCenter() {
           </div>
           {entries.map((entry, index) => {
             const definitions = (entry.senses || []).flatMap((sense) => (sense.glosses || []).map((gloss) => ({ gloss, example: sense.examples?.[0]?.text })));
-            const audio = entry.sounds?.find((sound) => sound.audio || sound.audio_file);
+            const pronunciations = (entry.sounds || []).map((sound) => {
+              const rawAudio = String(sound.audio || sound.audio_file || "").trim();
+              const audioUrl = rawAudio.startsWith("//")
+                ? `https:${rawAudio}`
+                : /^https:\/\//i.test(rawAudio)
+                  ? rawAudio
+                  : rawAudio
+                    ? `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(rawAudio.replace(/^File:/i, ""))}`
+                    : "";
+              return { ...sound, audioUrl };
+            }).filter((sound, soundIndex, all) =>
+              (sound.ipa || sound.audioUrl) &&
+              all.findIndex((item) => item.ipa === sound.ipa && item.audioUrl === sound.audioUrl) === soundIndex
+            );
             return (
-              <article key={\`\${entry.lang_code || entry.lang || "entry"}-\${index}\`} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">{entry.lang || entry.lang_code || "Word entry"} {entry.pos ? <span className="font-medium text-muted-foreground">· {entry.pos}</span> : null}</h3>{entry.sounds?.find((sound) => sound.ipa)?.ipa ? <span className="text-sm text-muted-foreground">{entry.sounds.find((sound) => sound.ipa)?.ipa}</span> : null}</div>
-                {audio ? <audio controls preload="none" className="w-full" src={audio.audio || audio.audio_file} aria-label={\`Pronunciation of \${searchedWord}\`} /> : null}
+              <article key={`${entry.lang_code || entry.lang || "entry"}-${index}`} className="space-y-3 rounded-2xl border border-border bg-card p-4">
+                <div className="flex flex-wrap items-center gap-2"><h3 className="font-extrabold">{entry.lang || entry.lang_code || "Word entry"} {entry.pos ? <span className="font-medium text-muted-foreground">· {entry.pos}</span> : null}</h3></div>
+                {pronunciations.length ? <section className="space-y-2 rounded-xl bg-muted/40 p-3" aria-label={`Pronunciation options for ${searchedWord}`}>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">Pronunciation</h4>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {pronunciations.map((sound, soundIndex) => <div key={`${sound.ipa || "audio"}-${soundIndex}`} className="min-w-0 rounded-lg border border-border bg-card p-3">
+                      {sound.ipa ? <p className="break-words font-mono text-base font-bold" aria-label="International Phonetic Alphabet transcription">{sound.ipa}</p> : <p className="text-xs text-muted-foreground">Audio pronunciation</p>}
+                      {sound.tags?.length ? <p className="mt-1 text-xs text-muted-foreground">{sound.tags.join(" · ")}</p> : null}
+                      {sound.audioUrl ? <audio controls preload="none" className="mt-2 w-full" src={sound.audioUrl} aria-label={`Play pronunciation ${soundIndex + 1} of ${searchedWord}`} /> : null}
+                    </div>)}
+                  </div>
+                </section> : <p className="text-xs text-muted-foreground">Pronunciation or audio is not available for this entry yet.</p>}
                 {definitions.length ? <ol className="list-decimal space-y-3 pl-5">{definitions.map((item, defIndex) => <li key={defIndex} className="text-sm leading-6"><p>{item.gloss}</p>{item.example ? <p className="mt-1 text-xs italic text-muted-foreground">Example: {item.example}</p> : null}</li>)}</ol> : <p className="text-sm text-muted-foreground">No definition text is available in this entry yet.</p>}
               </article>
             );
