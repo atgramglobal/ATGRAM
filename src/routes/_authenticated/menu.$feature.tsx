@@ -9971,11 +9971,8 @@ function AdvertisingCenter() {
   );
 }
 
-
 function OfflineCenter() {
-  const [online, setOnline] = useState(
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
+  const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [checkedAt, setCheckedAt] = useState(Date.now());
 
   useEffect(() => {
@@ -9994,9 +9991,11 @@ function OfflineCenter() {
   async function checkConnection() {
     setOnline(navigator.onLine);
     setCheckedAt(Date.now());
-    toast(navigator.onLine
-      ? "Your device reports that it is online."
-      : "Your device reports that it is offline.");
+    toast(
+      navigator.onLine
+        ? "Your device reports that it is online."
+        : "Your device reports that it is offline.",
+    );
   }
 
   const statusClass = online
@@ -10020,7 +10019,8 @@ function OfflineCenter() {
           </div>
         </div>
         <p className="mt-3 text-sm leading-6 text-blue-50">
-          Check your connection and learn what to prepare before using ATFUN with limited or no internet.
+          Check your connection and learn what to prepare before using ATFUN with limited or no
+          internet.
         </p>
       </div>
 
@@ -10031,11 +10031,11 @@ function OfflineCenter() {
             <h2 className="mt-1 text-lg font-extrabold">
               {online ? "You appear to be online" : "You appear to be offline"}
             </h2>
-            <p className="mt-1 text-xs">
-              Last checked: {new Date(checkedAt).toLocaleTimeString()}
-            </p>
+            <p className="mt-1 text-xs">Last checked: {new Date(checkedAt).toLocaleTimeString()}</p>
           </div>
-          <span className="text-3xl" aria-hidden="true">{online ? "🌐" : "📴"}</span>
+          <span className="text-3xl" aria-hidden="true">
+            {online ? "🌐" : "📴"}
+          </span>
         </div>
         <button
           type="button"
@@ -10045,7 +10045,8 @@ function OfflineCenter() {
           Check connection
         </button>
         <p className="mt-2 text-xs leading-5">
-          This is the connection status reported by your device. It does not guarantee that ATFUN's servers or every service are reachable.
+          This is the connection status reported by your device. It does not guarantee that ATFUN's
+          servers or every service are reachable.
         </p>
       </article>
 
@@ -10073,17 +10074,22 @@ function OfflineCenter() {
       <article className="space-y-2 rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">What works offline?</h2>
         <p className="text-sm leading-6 text-muted-foreground">
-          Offline availability depends on the feature and what your device has already cached or saved. Some drafts and preferences may remain on this device, but feeds, messages, live broadcasts, account updates, uploads, payments and other server-based actions need a connection.
+          Offline availability depends on the feature and what your device has already cached or
+          saved. Some drafts and preferences may remain on this device, but feeds, messages, live
+          broadcasts, account updates, uploads, payments and other server-based actions need a
+          connection.
         </p>
         <div className="rounded-lg bg-muted/50 p-3 text-sm leading-5">
-          <b>Important:</b> Do not assume a post, message, order, payment or upload has been sent until ATFUN confirms it.
+          <b>Important:</b> Do not assume a post, message, order, payment or upload has been sent
+          until ATFUN confirms it.
         </div>
       </article>
 
       <article className="rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">Protect your saved data</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Clearing browser or app data, uninstalling the app, or changing devices may remove information stored only on this device. Keep separate backups of important work.
+          Clearing browser or app data, uninstalling the app, or changing devices may remove
+          information stored only on this device. Keep separate backups of important work.
         </p>
       </article>
     </section>
