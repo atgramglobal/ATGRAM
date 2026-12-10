@@ -87,7 +87,8 @@ function NewPost() {
   const { data: availableSounds = [], isLoading: soundsLoading } = useQuery({
     queryKey: ["approved-sounds-for-composer", userId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const db = supabase as any;
+      const { data, error } = await db
         .from("sounds")
         .select("id, title, sound_type, audio_path, is_original, user_id")
         .eq("status", "approved")
@@ -295,7 +296,7 @@ function NewPost() {
         throw error ?? new Error("The post could not be created.");
       }
       if (selectedSoundId) {
-        const { error: soundError } = await supabase.from("post_sounds").insert({
+        const { error: soundError } = await (supabase as any).from("post_sounds").insert({
           post_id: created.id,
           sound_id: selectedSoundId,
           clip_start_ms: 0,
