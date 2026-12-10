@@ -125,7 +125,7 @@ export function PostCard({
       if (!link?.sound_id) return null;
       const { data: sound, error: soundError } = await supabase
         .from("sounds")
-        .select("id, title, is_original, user_id, status, sound_type")
+        .select("id, title, is_original, user_id, status, sound_type, audio_path")
         .eq("id", link.sound_id)
         .eq("status", "approved")
         .maybeSingle();
@@ -148,6 +148,18 @@ export function PostCard({
         .maybeSingle();
       if (error) throw error;
       return data;
+    },
+    retry: false,
+  });
+  const { data: attachedSoundUrl } = useQuery({
+    queryKey: ["post-sound-url", attachedSound?.id],
+    enabled: !!attachedSound?.audio_path,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("media")
+        .createSignedUrl(attachedSound!.audio_path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
     },
     retry: false,
   });
@@ -543,8 +555,11 @@ export function PostCard({
             </button>
           )}
           {soundAttribution && (
-            <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] truncate rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
-              ♫ {soundAttribution}
+            <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] rounded-xl bg-black/70 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
+              <div className="truncate">♫ {soundAttribution}</div>
+              {attachedSoundUrl && (
+                <audio controls preload="none" src={attachedSoundUrl} className="mt-1 h-8 w-56 max-w-full" />
+              )}
             </div>
           )}
           {post.profiles && (
@@ -804,9 +819,14 @@ export function PostCard({
         </Link>
       )}
       {soundAttribution && (
-        <div className="flex items-center gap-1.5 px-3 pb-3 pt-2 text-xs text-white/75">
-          <span aria-hidden="true">♫</span>
-          <span className="font-semibold text-white">{soundAttribution}</span>
+        <div className="space-y-2 px-3 pb-3 pt-2 text-xs text-white/75">
+          <div className="flex items-center gap-1.5">
+            <span aria-hidden="true">♫</span>
+            <span className="font-semibold text-white">{soundAttribution}</span>
+          </div>
+          {attachedSoundUrl && (
+            <audio controls preload="none" src={attachedSoundUrl} className="h-9 w-full max-w-sm" />
+          )}
         </div>
       )}
       {post.post_type === "text" ? (
