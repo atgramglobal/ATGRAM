@@ -6859,6 +6859,7 @@ function MenuFeature() {
   if (feature === "weather") return <WeatherForecastCenter />;
   if (feature === "service-center") return <ServiceCenter />;
   if (feature === "atfun-live") return <ATFUNLiveCenter />;
+  if (feature === "offline") return <OfflineCenter />;
   if (feature === "at-dj") return <ATDJCenter />;
   if (feature === "at-games") return <ATGamesCenter />;
 
@@ -9966,6 +9967,125 @@ function AdvertisingCenter() {
           <li>Do not target children with manipulative or inappropriate promotions.</li>
         </ul>
       </div>
+    </section>
+  );
+}
+
+
+function OfflineCenter() {
+  const [online, setOnline] = useState(
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  const [checkedAt, setCheckedAt] = useState(Date.now());
+
+  useEffect(() => {
+    const update = () => {
+      setOnline(navigator.onLine);
+      setCheckedAt(Date.now());
+    };
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  async function checkConnection() {
+    setOnline(navigator.onLine);
+    setCheckedAt(Date.now());
+    toast(navigator.onLine
+      ? "Your device reports that it is online."
+      : "Your device reports that it is offline.");
+  }
+
+  const statusClass = online
+    ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+    : "border-amber-300 bg-amber-50 text-amber-950";
+
+  return (
+    <section className="mx-auto w-full max-w-2xl space-y-4 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-800 to-blue-900 p-5 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/feed"
+            aria-label="Back to ATFUN"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/40 font-bold"
+          >
+            ←
+          </Link>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-200">ATFUN tools</p>
+            <h1 className="text-xl font-black">Offline Center</h1>
+          </div>
+        </div>
+        <p className="mt-3 text-sm leading-6 text-blue-50">
+          Check your connection and learn what to prepare before using ATFUN with limited or no internet.
+        </p>
+      </div>
+
+      <article className={`rounded-xl border p-4 ${statusClass}`} aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider">Device connection</p>
+            <h2 className="mt-1 text-lg font-extrabold">
+              {online ? "You appear to be online" : "You appear to be offline"}
+            </h2>
+            <p className="mt-1 text-xs">
+              Last checked: {new Date(checkedAt).toLocaleTimeString()}
+            </p>
+          </div>
+          <span className="text-3xl" aria-hidden="true">{online ? "🌐" : "📴"}</span>
+        </div>
+        <button
+          type="button"
+          onClick={checkConnection}
+          className="mt-3 min-h-10 rounded-lg border border-current px-4 py-2 text-sm font-bold"
+        >
+          Check connection
+        </button>
+        <p className="mt-2 text-xs leading-5">
+          This is the connection status reported by your device. It does not guarantee that ATFUN's servers or every service are reachable.
+        </p>
+      </article>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <article className="rounded-xl border border-border bg-card p-4">
+          <h2 className="font-extrabold">Before going offline</h2>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-5 text-muted-foreground">
+            <li>Open pages and resources you expect to need while connected.</li>
+            <li>Keep important information saved in the relevant feature.</li>
+            <li>Finish uploads and wait for their success confirmation.</li>
+            <li>Keep your device charged and allow enough storage space.</li>
+          </ul>
+        </article>
+        <article className="rounded-xl border border-border bg-card p-4">
+          <h2 className="font-extrabold">When connection returns</h2>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-5 text-muted-foreground">
+            <li>Reopen ATFUN and refresh the page.</li>
+            <li>Check whether pending uploads or actions completed.</li>
+            <li>Retry anything that did not receive a success message.</li>
+            <li>Avoid submitting the same payment or order twice.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article className="space-y-2 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">What works offline?</h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Offline availability depends on the feature and what your device has already cached or saved. Some drafts and preferences may remain on this device, but feeds, messages, live broadcasts, account updates, uploads, payments and other server-based actions need a connection.
+        </p>
+        <div className="rounded-lg bg-muted/50 p-3 text-sm leading-5">
+          <b>Important:</b> Do not assume a post, message, order, payment or upload has been sent until ATFUN confirms it.
+        </div>
+      </article>
+
+      <article className="rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Protect your saved data</h2>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Clearing browser or app data, uninstalling the app, or changing devices may remove information stored only on this device. Keep separate backups of important work.
+        </p>
+      </article>
     </section>
   );
 }
