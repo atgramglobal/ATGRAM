@@ -420,6 +420,7 @@ function NewPost() {
               playsInline
               className="h-full w-full bg-muted object-contain"
               style={{ filter: getReelEffect(selectedEffect).filter }}
+              onLoadedMetadata={(event) => { event.currentTarget.playbackRate = selectedSpeed; }}
             />
           ) : previews.length > 1 ? (
             <div className="grid h-full w-full grid-cols-2 gap-1 overflow-hidden">
@@ -542,6 +543,21 @@ function NewPost() {
           <p className="text-xs text-muted-foreground">
             {getReelEffect(selectedEffect).description}
           </p>
+        </section>
+      )}
+      {mode === "media" && file?.type.startsWith("video/") && (
+        <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+          <div>
+            <h2 className="font-extrabold">Video speed</h2>
+            <p className="text-xs text-muted-foreground">Make your video slower or faster.</p>
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {[0.5, 0.75, 1, 1.25, 1.5, 2, 3].map((speed) => (
+              <button key={speed} type="button" disabled={busy || preparing} aria-pressed={selectedSpeed === speed} onClick={() => setSelectedSpeed(speed)} className={"rounded-lg border-2 px-1 py-2 text-xs font-extrabold " + (selectedSpeed === speed ? "border-primary bg-primary/10 text-primary" : "border-ink/20 bg-background")}>
+                {speed}x
+              </button>
+            ))}
+          </div>
         </section>
       )}
       <textarea
