@@ -624,16 +624,6 @@ export function PostCard({
               </button>
             </div>
           )}
-          {post.post_type !== "text" && reelNeedsLandscape && (
-            <button
-              type="button"
-              onClick={() => void toggleReelFullScreen()}
-              aria-pressed={reelFullScreen}
-              className="absolute bottom-4 left-[33%] z-20 -translate-x-1/2 rounded-full border border-white/10 bg-[#171717]/90 px-4 py-2 text-xs font-extrabold tracking-normal text-white shadow-lg backdrop-blur-sm"
-            >
-              {reelFullScreen ? "EXIT FULL SCREEN" : "▣  Full screen"}
-            </button>
-          )}
           {reelEffect.id !== "none" && (
             <Link
               to="/new"
