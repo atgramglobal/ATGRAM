@@ -109,6 +109,55 @@ export function PostCard({
     },
     retry: false,
   });
+  const { data: attachedSound } = useQuery({
+    queryKey: ["post-attached-sound", post.id],
+    enabled: !!post.id,
+    queryFn: async () => {
+      const { data: link, error: linkError } = await supabase
+        .from("post_sounds")
+        .select("sound_id")
+        .eq("post_id", post.id)
+        .maybeSingle();
+      if (linkError) {
+        if (linkError.code === "42P01" || linkError.code === "PGRST205") return null;
+        throw linkError;
+      }
+      if (!link?.sound_id) return null;
+      const { data: sound, error: soundError } = await supabase
+        .from("sounds")
+        .select("id, title, is_original, user_id, status, sound_type")
+        .eq("id", link.sound_id)
+        .eq("status", "approved")
+        .maybeSingle();
+      if (soundError) {
+        if (soundError.code === "42P01" || soundError.code === "PGRST205") return null;
+        throw soundError;
+      }
+      return sound;
+    },
+    retry: false,
+  });
+  const { data: soundUploader } = useQuery({
+    queryKey: ["sound-uploader", attachedSound?.user_id],
+    enabled: !!attachedSound?.user_id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", attachedSound!.user_id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    retry: false,
+  });
+  const soundAttribution = attachedSound
+    ? attachedSound.is_original
+      ? `ORIGINAL SOUND · @${soundUploader?.username ?? "creator"}`
+      : attachedSound.title
+    : musicCredit
+      ? `${musicCredit.track_title} · ${musicCredit.artist_name}`
+      : null;
   const { data: postMedia = [] } = useQuery({
     queryKey: ["post-media", post.id],
     enabled: !!post.id,
@@ -493,6 +542,11 @@ export function PostCard({
               {reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}
             </button>
           )}
+          {soundAttribution && (
+            <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] truncate rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
+              ♫ {soundAttribution}
+            </div>
+          )}
           {post.profiles && (
             <Link
               to="/u/$username"
@@ -749,11 +803,10 @@ export function PostCard({
           <span className="[overflow-wrap:anywhere]">{post.location}</span>
         </Link>
       )}
-      {musicCredit && (
-        <div className="flex items-center gap-1.5 px-3 pb-3 text-xs text-white/75">
+      {soundAttribution && (
+        <div className="flex items-center gap-1.5 px-3 pb-3 pt-2 text-xs text-white/75">
           <span aria-hidden="true">♫</span>
-          <span className="font-semibold text-white">{musicCredit.track_title}</span>
-          <span>· {musicCredit.artist_name}</span>
+          <span className="font-semibold text-white">{soundAttribution}</span>
         </div>
       )}
       {post.post_type === "text" ? (
