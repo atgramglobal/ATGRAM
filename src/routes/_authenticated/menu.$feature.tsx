@@ -8046,16 +8046,45 @@ const offlineDictionary: Record<string, string> = {
 };
 
 function DictionaryCenter() {
+  const { userId } = Route.useRouteContext();
+  const storageKey = `atfun_dictionary_v1_${userId}`;
   const [word, setWord] = useState("");
   const [searchedWord, setSearchedWord] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const cleanWord = searchedWord.trim().toLowerCase();
   const definition = cleanWord ? offlineDictionary[cleanWord] : undefined;
   const onlineUrl = cleanWord
     ? `https://www.dictionary.com/browse/${encodeURIComponent(cleanWord)}`
     : "https://www.dictionary.com/";
 
-  function lookup() {
-    const nextWord = word.trim().toLowerCase();
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      setRecent(Array.isArray(saved.recent) ? saved.recent.filter((x: unknown) => typeof x === "string").slice(0, 20) : []);
+      setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string").slice(0, 100) : []);
+    } catch {
+      toast.error("Saved dictionary words could not be loaded.");
+    } finally {
+      setLoaded(true);
+    }
+  }, [storageKey]);
+
+  function persist(nextRecent: string[], nextFavorites: string[]) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ recent: nextRecent, favorites: nextFavorites }));
+      setRecent(nextRecent);
+      setFavorites(nextFavorites);
+      return true;
+    } catch {
+      toast.error("Could not save your dictionary list on this device.");
+      return false;
+    }
+  }
+
+  function lookup(value = word) {
+    const nextWord = value.trim().toLowerCase();
     if (!nextWord) {
       toast.error("Enter a word to look up.");
       return;
@@ -8064,8 +8093,20 @@ function DictionaryCenter() {
       toast.error("Enter one word using letters, apostrophes or hyphens.");
       return;
     }
+    setWord(nextWord);
     setSearchedWord(nextWord);
+    persist([nextWord, ...recent.filter((item) => item !== nextWord)].slice(0, 20), favorites);
   }
+
+  function toggleFavorite() {
+    if (!cleanWord) return;
+    const next = favorites.includes(cleanWord)
+      ? favorites.filter((item) => item !== cleanWord)
+      : [cleanWord, ...favorites].slice(0, 100);
+    persist(recent, next);
+  }
+
+  if (!loaded) return <section className="p-4">Loading dictionary…</section>;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
@@ -8080,67 +8121,78 @@ function DictionaryCenter() {
         <h1 className="text-xl font-extrabold">Dictionary</h1>
       </div>
       <p className="text-sm leading-6 text-muted-foreground">
-        Look up a word using ATFUN’s small built-in offline word list. For words not included, open
-        a full online dictionary.
+        Look up words in ATFUN’s built-in offline list, keep useful words in favourites and open a full online dictionary when a word is not included.
       </p>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <label htmlFor="atfun-dictionary-word" className="text-sm font-semibold">
-          Enter a word
-        </label>
+        <label htmlFor="atfun-dictionary-word" className="text-sm font-semibold">Enter a word</label>
         <input
           id="atfun-dictionary-word"
           value={word}
           onChange={(event) => setWord(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") lookup();
-          }}
+          onKeyDown={(event) => { if (event.key === "Enter") lookup(); }}
           maxLength={40}
           autoComplete="off"
           placeholder="e.g. community"
           className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
-        <button
-          type="button"
-          onClick={lookup}
-          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
-        >
+        <button type="button" onClick={() => lookup()} className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground">
           Look up
         </button>
       </div>
 
       {searchedWord ? (
         <div className="space-y-3 rounded-xl border border-border bg-card p-4" aria-live="polite">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {definition ? "Offline definition" : "Not in the offline word list"}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {definition ? "Offline definition" : "Not in the offline word list"}
+            </p>
+            <button type="button" onClick={toggleFavorite} aria-pressed={favorites.includes(cleanWord)} className="min-h-9 rounded-full border border-border px-3 text-sm font-bold">
+              {favorites.includes(cleanWord) ? "★ Saved" : "☆ Save word"}
+            </button>
+          </div>
           <h2 className="text-xl font-extrabold">{searchedWord}</h2>
           <p className="text-sm leading-6">
-            {definition ??
-              `No offline definition found for “${searchedWord}”. Connect to the internet and use a full dictionary.`}
+            {definition ?? `No offline definition found for “${searchedWord}”. Connect to the internet and use a full dictionary.`}
           </p>
           {!definition ? (
-            <a
-              href={onlineUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-center text-sm font-bold text-primary underline"
-            >
+            <a href={onlineUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-center text-sm font-bold text-primary underline">
               Search this word online ↗
             </a>
           ) : null}
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-          Search for a word to see its meaning.
-        </div>
+        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">Search for a word to see its meaning.</div>
       )}
+
+      {favorites.length > 0 ? (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <h2 className="font-bold">★ Favourite words</h2>
+          <div className="flex flex-wrap gap-2">
+            {favorites.map((item) => (
+              <button key={item} type="button" onClick={() => lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold">{item}</button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {recent.length > 0 ? (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-bold">Recent searches</h2>
+            <button type="button" onClick={() => persist([], favorites)} className="text-xs font-bold text-primary underline">Clear history</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recent.map((item) => (
+              <button key={item} type="button" onClick={() => lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm">{item}</button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="rounded-xl border border-border bg-muted/40 p-4">
         <h2 className="font-bold">Available offline words</h2>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          {Object.keys(offlineDictionary).join(" · ")}
-        </p>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">{Object.keys(offlineDictionary).join(" · ")}</p>
       </div>
     </section>
   );
