@@ -20,6 +20,7 @@ import {
   VolumeX,
   Play,
   Pause,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
@@ -40,6 +41,7 @@ export type PostRow = {
   user_id: string;
   image_url: string;
   post_type?: "media" | "text";
+  reel_effect?: string | null;
   bg_gradient?: string | null;
   location?: string | null;
   caption: string | null;
@@ -488,7 +490,7 @@ export function PostCard({
   }
 
   const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
-  const reelEffect = getReelEffect((post as any).reel_effect);
+  const reelEffect = getReelEffect(post.reel_effect);
   const deferMedia =
     dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
 
