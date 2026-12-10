@@ -8051,7 +8051,7 @@ type DictionaryWordResult = {
   lang_code?: string;
   pos?: string;
   senses?: { glosses?: string[]; examples?: { text?: string }[] }[];
-  sounds?: { ipa?: string; audio?: string; audio_file?: string }[];
+  sounds?: { ipa?: string; audio?: string; audio_file?: string; tags?: string[] }[];
 };
 
 type DictionaryIllustration = {
