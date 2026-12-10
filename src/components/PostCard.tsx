@@ -235,7 +235,49 @@ export function PostCard({
   const [reelMuted, setReelMuted] = useState(true);
   const [reelPaused, setReelPaused] = useState(false);
   const reelVideo = useRef<HTMLVideoElement>(null);
+  const reelMediaContainer = useRef<HTMLDivElement>(null);
   const [reelFullScreen, setReelFullScreen] = useState(false);
+  const [reelLandscapeFallback, setReelLandscapeFallback] = useState(false);
+
+  async function toggleReelFullScreen() {
+    if (reelFullScreen) {
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch { /* CSS fallback remains available. */ }
+      }
+      try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch { /* Unsupported browser. */ }
+      setReelFullScreen(false);
+      setReelLandscapeFallback(false);
+      return;
+    }
+    setReelFullScreen(true);
+    const container = reelMediaContainer.current;
+    let enteredNativeFullscreen = false;
+    try {
+      if (container?.requestFullscreen) {
+        await container.requestFullscreen();
+        enteredNativeFullscreen = true;
+      }
+    } catch { /* Fall back to the in-app landscape view. */ }
+    try {
+      const orientation = screen.orientation as ScreenOrientation & { lock?: (value: string) => Promise<void> };
+      if (orientation.lock) await orientation.lock("landscape");
+      else setReelLandscapeFallback(true);
+    } catch {
+      if (!enteredNativeFullscreen) setReelLandscapeFallback(true);
+    }
+  }
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && reelFullScreen) {
+        setReelFullScreen(false);
+        setReelLandscapeFallback(false);
+        try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch { /* Unsupported browser. */ }
+      }
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, [reelFullScreen]);
   const [reelProgress, setReelProgress] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -440,7 +482,8 @@ export function PostCard({
         className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white"
       >
         <div
-          className="relative min-h-0 flex-1 overflow-hidden bg-black"
+          ref={reelMediaContainer}
+          className={cn("relative min-h-0 flex-1 overflow-hidden bg-black", reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100] h-[100dvh] w-screen")}
           onTouchStart={handleMediaTouchStart}
           onTouchEnd={handleMediaTouchEnd}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
@@ -478,7 +521,7 @@ export function PostCard({
               aria-label={post.alt_text || post.caption || "Reel video"}
               className={cn(
                 "absolute inset-0 h-full w-full bg-black",
-                reelFullScreen ? "object-cover" : "object-contain",
+                reelFullScreen && reelLandscapeFallback ? "absolute left-1/2 top-1/2 h-[100vw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain" : "object-contain",
               )}
             />
           ) : activeMedia ? (
@@ -548,11 +591,11 @@ export function PostCard({
           {post.post_type !== "text" && (
             <button
               type="button"
-              onClick={() => setReelFullScreen((value) => !value)}
+              onClick={() => void toggleReelFullScreen()}
               aria-pressed={reelFullScreen}
-              className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-white/80 bg-black/70 px-4 py-2 text-[11px] font-black tracking-wider text-white shadow-lg backdrop-blur-sm"
+              className="absolute bottom-4 left-[33%] z-20 -translate-x-1/2 rounded-full border border-white/10 bg-[#171717]/90 px-4 py-2 text-xs font-extrabold tracking-normal text-white shadow-lg backdrop-blur-sm"
             >
-              {reelFullScreen ? "FIT SCREEN" : "FULL SCREEN"}
+              {reelFullScreen ? "EXIT FULL SCREEN" : "▣  Full screen"}
             </button>
           )}
           {soundAttribution && (
