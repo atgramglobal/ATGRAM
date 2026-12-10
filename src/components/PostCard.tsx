@@ -251,11 +251,9 @@ export function PostCard({
     }
     setReelFullScreen(true);
     const container = reelMediaContainer.current;
-    let enteredNativeFullscreen = false;
     try {
       if (container?.requestFullscreen) {
         await container.requestFullscreen();
-        enteredNativeFullscreen = true;
       }
     } catch { /* Fall back to the in-app landscape view. */ }
     try {
