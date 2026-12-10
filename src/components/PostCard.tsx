@@ -113,7 +113,8 @@ export function PostCard({
     queryKey: ["post-attached-sound", post.id],
     enabled: !!post.id,
     queryFn: async () => {
-      const { data: link, error: linkError } = await supabase
+      const db = supabase as any;
+      const { data: link, error: linkError } = await db
         .from("post_sounds")
         .select("sound_id")
         .eq("post_id", post.id)
@@ -123,7 +124,7 @@ export function PostCard({
         throw linkError;
       }
       if (!link?.sound_id) return null;
-      const { data: sound, error: soundError } = await supabase
+      const { data: sound, error: soundError } = await db
         .from("sounds")
         .select("id, title, is_original, user_id, status, sound_type, audio_path")
         .eq("id", link.sound_id)
