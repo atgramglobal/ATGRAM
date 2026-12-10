@@ -704,8 +704,8 @@ export function PostCard({
             </div>
           )}
         </div>
-        <div className="grid h-10 min-h-10 shrink-0 grid-cols-7 items-center border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] text-white">
-          <button
+        <div className="flex h-10 min-h-10 shrink-0 items-center justify-center border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] text-white">
+          <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0"><button
             type="button"
             onClick={() => toggleLike.mutate(!isLiked)}
             aria-label={isLiked ? "Unlike Reel" : "Like Reel"}
@@ -825,6 +825,7 @@ export function PostCard({
               </div>
             )}
           </div>
+        </div>
         </div>
         <Dialog open={showComments} onOpenChange={setShowComments}>
           <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
