@@ -653,7 +653,7 @@ export function PostCard({
               params={{ username: post.profiles.username }}
               className="absolute bottom-3 left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
             >
-              <UserAvatar profile={post.profiles} size={32} ring />
+              <UserAvatar profile={post.profiles} size={32} />
               <span className="min-w-0 leading-tight">
                 <span className="flex items-center gap-1 truncate text-xs font-extrabold uppercase">
                   {post.profiles.display_name || post.profiles.username}
