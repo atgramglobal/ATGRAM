@@ -705,127 +705,128 @@ export function PostCard({
           )}
         </div>
         <div className="flex h-10 min-h-10 shrink-0 items-center justify-center border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] text-white">
-          <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0"><button
-            type="button"
-            onClick={() => toggleLike.mutate(!isLiked)}
-            aria-label={isLiked ? "Unlike Reel" : "Like Reel"}
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-          >
-            <Heart
-              className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")}
-            />
-            <span className="text-[8px] font-bold leading-none">{likeCount}</span>
-          </button>
-          <div
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-            aria-label="Views"
-          >
-            <Eye className="h-[18px] w-[18px]" />
-            <span className="text-[8px] font-bold leading-none">0</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowComments((value) => !value)}
-            aria-label="Comments"
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-          >
-            <MessageCircle className="h-[18px] w-[18px]" />
-            <span className="text-[8px] font-bold leading-none">{commentCount}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void toggleRepost()}
-            aria-label="Repost"
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-          >
-            <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
-            <span className="text-[8px] font-black leading-none">
-              {isReposted ? "Reposted" : "Repost"}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={onShare}
-            aria-label="Share Reel"
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-          >
-            <Share2 className="h-[18px] w-[18px]" />
-            <span className="text-[8px] font-black leading-none">Share</span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleSaved}
-            aria-label={isSaved ? "Remove saved Reel" : "Save Reel"}
-            aria-pressed={isSaved}
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-          >
-            <Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} />
-            <span className="text-[8px] font-black leading-none">Save</span>
-          </button>
-          <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
+          <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0">
             <button
               type="button"
-              onClick={() => setMoreOpen((value) => !value)}
-              aria-label="More Reel options"
-              aria-expanded={moreOpen}
+              onClick={() => toggleLike.mutate(!isLiked)}
+              aria-label={isLiked ? "Unlike Reel" : "Like Reel"}
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
             >
-              <MoreVertical className="h-[18px] w-[18px]" />
+              <Heart
+                className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")}
+              />
+              <span className="text-[8px] font-bold leading-none">{likeCount}</span>
             </button>
-            <span className="text-[8px] font-black leading-none">More</span>
-            {moreOpen && (
-              <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">
-                {post.user_id === meId ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditCaption(post.caption ?? "");
-                        setEditOpen(true);
-                        setMoreOpen(false);
-                      }}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
-                    >
-                      Edit post
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMoreOpen(false);
-                        void remove();
-                      }}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
-                    >
-                      Delete post
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMoreOpen(false);
-                        void hidePost();
-                      }}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
-                    >
-                      Hide post
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMoreOpen(false);
-                        setReporting(true);
-                      }}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
-                    >
-                      Report post
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
+            <div
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+              aria-label="Views"
+            >
+              <Eye className="h-[18px] w-[18px]" />
+              <span className="text-[8px] font-bold leading-none">0</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowComments((value) => !value)}
+              aria-label="Comments"
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+            >
+              <MessageCircle className="h-[18px] w-[18px]" />
+              <span className="text-[8px] font-bold leading-none">{commentCount}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void toggleRepost()}
+              aria-label="Repost"
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+            >
+              <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
+              <span className="text-[8px] font-black leading-none">
+                {isReposted ? "Reposted" : "Repost"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onShare}
+              aria-label="Share Reel"
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+            >
+              <Share2 className="h-[18px] w-[18px]" />
+              <span className="text-[8px] font-black leading-none">Share</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSaved}
+              aria-label={isSaved ? "Remove saved Reel" : "Save Reel"}
+              aria-pressed={isSaved}
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+            >
+              <Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} />
+              <span className="text-[8px] font-black leading-none">Save</span>
+            </button>
+            <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((value) => !value)}
+                aria-label="More Reel options"
+                aria-expanded={moreOpen}
+              >
+                <MoreVertical className="h-[18px] w-[18px]" />
+              </button>
+              <span className="text-[8px] font-black leading-none">More</span>
+              {moreOpen && (
+                <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">
+                  {post.user_id === meId ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditCaption(post.caption ?? "");
+                          setEditOpen(true);
+                          setMoreOpen(false);
+                        }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                      >
+                        Edit post
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoreOpen(false);
+                          void remove();
+                        }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                      >
+                        Delete post
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoreOpen(false);
+                          void hidePost();
+                        }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                      >
+                        Hide post
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoreOpen(false);
+                          setReporting(true);
+                        }}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                      >
+                        Report post
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         </div>
         <Dialog open={showComments} onOpenChange={setShowComments}>
           <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
