@@ -120,16 +120,16 @@ function ReelsPage() {
   };
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
-      <header className="z-20 flex h-12 min-h-12 max-h-12 shrink-0 items-center justify-between bg-black px-3 py-1 text-white">
+      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between bg-black px-3 py-0 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
           aria-label="Close Reels"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-[#292929] text-white"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#292929] text-white"
         >
-          <span className="text-[27px] font-extralight leading-none">×</span>
+          <span className="text-[23px] font-extralight leading-none">×</span>
         </button>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen((value) => !value)}
@@ -137,7 +137,7 @@ function ReelsPage() {
             aria-expanded={searchOpen}
             className="text-white/90"
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -149,7 +149,7 @@ function ReelsPage() {
             aria-label="Sounds"
             className="text-white/90"
           >
-            <Music2 className="h-[18px] w-[18px]" />
+            <Music2 className="h-4 w-4" />
           </button>
           <button
             type="button"
