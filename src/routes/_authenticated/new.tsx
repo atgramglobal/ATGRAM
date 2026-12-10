@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Sparkles, Type, Ban, MapPin } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -83,6 +83,37 @@ function NewPost() {
 
   const [musicTitle, setMusicTitle] = useState("");
   const [musicArtist, setMusicArtist] = useState("");
+  const [selectedSoundId, setSelectedSoundId] = useState("");
+  const { data: availableSounds = [], isLoading: soundsLoading } = useQuery({
+    queryKey: ["approved-sounds-for-composer", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("sounds")
+        .select("id, title, sound_type, audio_path, is_original, user_id")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) {
+        if (error.code === "42P01" || error.code === "PGRST205") return [];
+        throw error;
+      }
+      return data ?? [];
+    },
+    retry: false,
+  });
+  const selectedSound = availableSounds.find((sound) => sound.id === selectedSoundId);
+  const { data: selectedSoundUrl } = useQuery({
+    queryKey: ["composer-sound-preview", selectedSoundId],
+    enabled: !!selectedSound?.audio_path,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("media")
+        .createSignedUrl(selectedSound!.audio_path, 600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    retry: false,
+  });
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(
@@ -221,6 +252,7 @@ function NewPost() {
     setLocation("");
     setMusicTitle("");
     setMusicArtist("");
+    setSelectedSoundId("");
     setPostAs("");
     setBackground(null);
     setMentionTerm(null);
@@ -261,6 +293,29 @@ function NewPost() {
       if (error || !created) {
         if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
         throw error ?? new Error("The post could not be created.");
+      }
+      if (selectedSoundId) {
+        const { error: soundError } = await supabase.from("post_sounds").insert({
+          post_id: created.id,
+          sound_id: selectedSoundId,
+          clip_start_ms: 0,
+          clip_end_ms: null,
+        });
+        if (soundError) {
+          const soundTablesMissing =
+            soundError.code === "42P01" ||
+            soundError.code === "PGRST200" ||
+            soundError.code === "PGRST205";
+          if (soundTablesMissing) {
+            toast.warning(
+              "Post published without its selected sound. Apply migration 0044 to enable the sound library.",
+            );
+          } else {
+            await supabase.from("posts").delete().eq("id", created.id);
+            if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+            throw soundError;
+          }
+        }
       }
       if (musicTitle.trim() && musicArtist.trim()) {
         const { error: musicError } = await supabase.from("post_music").insert({
@@ -554,6 +609,59 @@ function NewPost() {
           )}
         </div>
       )}
+      <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+        <div className="space-y-1">
+          <h2 className="font-extrabold">Add a sound</h2>
+          <p className="text-xs text-muted-foreground">
+            Choose an approved song, voice recording, nature sound or effect from ATFUN.
+          </p>
+        </div>
+        <select
+          aria-label="Choose a sound"
+          value={selectedSoundId}
+          onChange={(event) => setSelectedSoundId(event.target.value)}
+          disabled={busy || soundsLoading}
+          className="w-full rounded-xl border-2 border-ink bg-background px-3 py-3"
+        >
+          <option value="">
+            {soundsLoading ? "Loading sounds…" : "No sound selected"}
+          </option>
+          {availableSounds.map((sound) => (
+            <option key={sound.id} value={sound.id}>
+              {sound.title} · {sound.sound_type}
+            </option>
+          ))}
+        </select>
+        {selectedSound && (
+          <div className="space-y-2 rounded-xl bg-accent/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-sm font-bold">{selectedSound.title}</span>
+              <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wide">
+                {selectedSound.is_original ? "Original sound" : selectedSound.sound_type}
+              </span>
+            </div>
+            {selectedSoundUrl ? (
+              <audio controls preload="none" src={selectedSoundUrl} className="w-full" />
+            ) : (
+              <p className="text-xs text-muted-foreground">Preparing sound preview…</p>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedSoundId("")}
+              disabled={busy}
+              className="text-xs font-bold text-primary underline underline-offset-2"
+            >
+              Remove sound
+            </button>
+          </div>
+        )}
+        {!soundsLoading && availableSounds.length === 0 && (
+          <p className="text-xs text-muted-foreground">
+            No approved sounds are available yet. Upload a sound in Menu → Music Studio; it will
+            appear here after review.
+          </p>
+        )}
+      </section>
       <div className="space-y-2">
         <span className="font-bold">Music attribution (optional)</span>
         <input
