@@ -42,6 +42,7 @@ export type PostRow = {
   image_url: string;
   post_type?: "media" | "text";
   reel_effect?: string | null;
+  reel_speed?: number | null;
   bg_gradient?: string | null;
   location?: string | null;
   caption: string | null;
@@ -539,6 +540,7 @@ export function PostCard({
                 setReelNeedsLandscape(
                   event.currentTarget.videoWidth > event.currentTarget.videoHeight,
                 );
+                event.currentTarget.playbackRate = post.reel_speed ?? 1;
               }}
               onTimeUpdate={(event) => {
                 const duration = event.currentTarget.duration;
