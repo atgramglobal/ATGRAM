@@ -703,7 +703,6 @@ export function PostCard({
               />
             </div>
           )}
-
         </div>
         <div className="grid h-[54px] min-h-[54px] shrink-0 grid-cols-7 items-center border-t border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
           <button

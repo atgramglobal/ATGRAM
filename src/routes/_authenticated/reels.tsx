@@ -121,18 +121,56 @@ function ReelsPage() {
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-black text-white">
       <header className="z-20 flex h-[12.5dvh] min-h-[150px] max-h-[210px] shrink-0 items-start justify-between bg-black px-7 pt-7 text-white">
-        <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Close Reels" className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#292929] text-white">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/feed" })}
+          aria-label="Close Reels"
+          className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-[#292929] text-white"
+        >
           <span className="text-[42px] font-extralight leading-none">×</span>
         </button>
         <div className="flex items-center gap-4 pt-3">
-          <button type="button" onClick={() => setSearchOpen((value) => !value)} aria-label="Search Reels" aria-expanded={searchOpen} className="text-white/90"><Search className="h-6 w-6"/></button>
-          <button type="button" onClick={() => toast.info("Sound selection will be available when audio tracks are added to ATFUN Reels.")} aria-label="Sounds" className="text-white/90"><Music2 className="h-6 w-6"/></button>
-          <button type="button" onClick={() => setAutoScroll((value) => !value)} aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"} aria-pressed={autoScroll} className={autoScroll ? "text-red-400" : "text-white/90"}><span className="text-xs font-bold">AUTO</span></button>
+          <button
+            type="button"
+            onClick={() => setSearchOpen((value) => !value)}
+            aria-label="Search Reels"
+            aria-expanded={searchOpen}
+            className="text-white/90"
+          >
+            <Search className="h-6 w-6" />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              toast.info(
+                "Sound selection will be available when audio tracks are added to ATFUN Reels.",
+              )
+            }
+            aria-label="Sounds"
+            className="text-white/90"
+          >
+            <Music2 className="h-6 w-6" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAutoScroll((value) => !value)}
+            aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"}
+            aria-pressed={autoScroll}
+            className={autoScroll ? "text-red-400" : "text-white/90"}
+          >
+            <span className="text-xs font-bold">AUTO</span>
+          </button>
         </div>
       </header>
       {searchOpen && (
         <div className="z-30 shrink-0 border-b border-white/15 bg-black px-3 py-2">
-          <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search creators or captions" className="h-10 w-full rounded-xl border border-white/30 bg-[#202020] px-3 text-sm text-white outline-none placeholder:text-white/50"/>
+          <input
+            autoFocus
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search creators or captions"
+            className="h-10 w-full rounded-xl border border-white/30 bg-[#202020] px-3 text-sm text-white outline-none placeholder:text-white/50"
+          />
         </div>
       )}
       {isError || followingError || blocksError || mutesError ? (
