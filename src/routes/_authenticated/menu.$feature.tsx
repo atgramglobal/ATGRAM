@@ -8232,7 +8232,6 @@ function DictionaryCenter() {
       </div>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-        </select>
         <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search an English word</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Search an English word…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
