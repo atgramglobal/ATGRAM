@@ -8062,22 +8062,10 @@ type DictionaryIllustration = {
   artist?: string;
 };
 
-const dictionaryLanguages = [
-  ["All", "All languages"], ["en", "English"], ["sw", "Swahili"], ["fr", "French"],
-  ["de", "German"], ["es", "Spanish"], ["pt", "Portuguese"], ["it", "Italian"],
-  ["nl", "Dutch"], ["ru", "Russian"], ["uk", "Ukrainian"], ["ar", "Arabic"],
-  ["hi", "Hindi"], ["bn", "Bengali"], ["zh", "Chinese"], ["ja", "Japanese"],
-  ["ko", "Korean"], ["tr", "Turkish"], ["el", "Greek"], ["he", "Hebrew"],
-  ["yo", "Yoruba"], ["ha", "Hausa"], ["am", "Amharic"], ["zu", "Zulu"],
-  ["xh", "Xhosa"], ["ig", "Igbo"], ["ga", "Irish"], ["sv", "Swedish"],
-  ["pl", "Polish"], ["fa", "Persian"], ["id", "Indonesian"], ["vi", "Vietnamese"],
-] as const;
-
 function DictionaryCenter() {
   const { userId } = Route.useRouteContext();
   const storageKey = \`atfun_dictionary_v2_\${userId}\`;
   const [word, setWord] = useState("");
-  const [language, setLanguage] = useState("All");
   const [searchedWord, setSearchedWord] = useState("");
   const [entries, setEntries] = useState<DictionaryWordResult[]>([]);
   const [matches, setMatches] = useState<string[]>([]);
@@ -8172,10 +8160,15 @@ function DictionaryCenter() {
     const langQuery = language === "All" ? "" : \`?lang=\${encodeURIComponent(language)}\`;
     try {
       const response = await fetch(\`https://api.wiktapi.dev/v1/en/word/\${encodeURIComponent(clean)}\${langQuery}\`);
-      if (!response.ok) throw new Error(response.status === 404 ? "No entry was found for this spelling in the selected language." : "The global dictionary service is temporarily unavailable.");
+      if (!response.ok) throw new Error(response.status === 404 ? "No English entry was found for this spelling." : "The global dictionary service is temporarily unavailable.");
       const data = await response.json();
       const rawEntries = Array.isArray(data) ? data : Array.isArray(data?.entries) ? data.entries : [];
-      const normalized = rawEntries.map((entry: any) => ({
+      const englishEntries = rawEntries.filter((entry: any) => {
+        const label = String(entry.lang || "").trim().toLowerCase();
+        const code = String(entry.lang_code || "").trim().toLowerCase();
+        return (!label && !code) || label === "english" || code === "en";
+      });
+      const normalized = englishEntries.map((entry: any) => ({
         word: String(entry.word || clean),
         lang: entry.lang,
         lang_code: entry.lang_code,
@@ -8209,9 +8202,9 @@ function DictionaryCenter() {
       if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
       const data = await response.json();
       const raw = Array.isArray(data) ? data : data?.results || data?.words || data?.entries || data?.items || [];
-      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0);
+      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0 && item.toLocaleLowerCase().startsWith(letter.toLocaleLowerCase()));
       setMatches([...new Set(words)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).slice(0, 50));
-      if (!words.length) setError("No words were returned for this letter and language. Try another language or letter.");
+      if (!words.length) setError("No English words were returned for this letter. Try another letter.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load this letter.");
     } finally {
@@ -8235,8 +8228,8 @@ function DictionaryCenter() {
       <div className="flex items-center gap-2">
         <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
         <div>
-          <h1 className="text-xl font-extrabold">ATFUN Global Dictionary</h1>
-          <p className="text-xs text-muted-foreground">Words and meanings from languages around the world</p>
+          <h1 className="text-xl font-extrabold">ATFUN English Dictionary</h1>
+          <p className="text-xs text-muted-foreground">English words, meanings, pronunciation, examples and illustrations</p>
         </div>
       </div>
 
@@ -8247,7 +8240,7 @@ function DictionaryCenter() {
         </select>
         <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search any word</label>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Type a word in any supported language…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
+          <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Search an English word…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
           <button type="button" onClick={() => void lookup()} disabled={loading} className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -8263,10 +8256,10 @@ function DictionaryCenter() {
             <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={\`min-h-10 rounded-lg border text-sm font-extrabold \${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}\`}>{letter}</button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">Choose a letter to load matching words from the global dictionary index. Results are alphabetically sorted.</p>
+        <p className="text-xs text-muted-foreground">Choose a letter to browse English words in alphabetical order.</p>
       </div>
 
-      {loading ? <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">Searching the global word collection…</div> : null}
+      {loading ? <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">Searching the English dictionary…</div> : null}
       {error ? <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-foreground">{error}</div> : null}
 
       {mode === "browse" && matches.length > 0 ? (
@@ -8306,13 +8299,13 @@ function DictionaryCenter() {
               {illustrations.map((item) => <a key={item.page} href={item.page} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-xl border border-border"><img src={item.thumb} alt={\`Illustration for \${searchedWord}: \${item.title}\`} loading="lazy" className="h-44 w-full bg-muted object-contain" /><div className="space-y-1 p-3"><p className="line-clamp-2 text-xs font-semibold">{item.title}</p><p className="text-[11px] text-muted-foreground">{[item.license, item.artist].filter(Boolean).join(" · ") || "Open image source for licence and creator details"}</p></div></a>)}
             </div>
           </div>
-          <p className="text-xs leading-5 text-muted-foreground">Dictionary text is sourced from Wiktionary through WiktApi. Entries vary by language and are community maintained. Check the linked source for full context and licence information.</p>
+          <p className="text-xs leading-5 text-muted-foreground">English dictionary text is sourced from the English Wiktionary through WiktApi and is community maintained. Check the source for full context and licence information.</p>
         </div>
       ) : null}
 
       {favorites.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><h2 className="font-bold">★ Favourite words</h2><div className="flex flex-wrap gap-2">{favorites.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold">{item}</button>)}</div></div> : null}
       {recent.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-bold">Recent searches</h2><button type="button" onClick={() => persist([], favorites)} className="text-xs font-bold text-primary underline">Clear history</button></div><div className="flex flex-wrap gap-2">{recent.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm">{item}</button>)}</div></div> : null}
-      <p className="text-xs leading-5 text-muted-foreground">The online word collection can expand as its upstream sources are updated. Alphabetical browsing loads a page of up to 50 matching entries at a time; this is not a claim that every word in every language is already indexed.</p>
+      <p className="text-xs leading-5 text-muted-foreground">The English collection expands as its source is updated. Alphabetical browsing currently shows up to 50 matching words per letter; new and specialist terms may appear as the source adds them.</p>
     </section>
   );
 }
