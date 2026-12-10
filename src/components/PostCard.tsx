@@ -704,7 +704,7 @@ export function PostCard({
             </div>
           )}
         </div>
-        <div className="grid h-[54px] min-h-[54px] shrink-0 grid-cols-7 items-center border-t border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
+        <div className="grid h-10 min-h-10 shrink-0 grid-cols-7 items-center border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] text-white">
           <button
             type="button"
             onClick={() => toggleLike.mutate(!isLiked)}
@@ -720,7 +720,7 @@ export function PostCard({
             className="flex min-w-0 flex-col items-center justify-center gap-0.5"
             aria-label="Views"
           >
-            <Eye className="h-5 w-5" />
+            <Eye className="h-[18px] w-[18px]" />
             <span className="text-[8px] font-bold leading-none">0</span>
           </div>
           <button
@@ -729,7 +729,7 @@ export function PostCard({
             aria-label="Comments"
             className="flex min-w-0 flex-col items-center justify-center gap-0.5"
           >
-            <MessageCircle className="h-5 w-5" />
+            <MessageCircle className="h-[18px] w-[18px]" />
             <span className="text-[8px] font-bold leading-none">{commentCount}</span>
           </button>
           <button
@@ -749,7 +749,7 @@ export function PostCard({
             aria-label="Share Reel"
             className="flex min-w-0 flex-col items-center justify-center gap-0.5"
           >
-            <Share2 className="h-5 w-5" />
+            <Share2 className="h-[18px] w-[18px]" />
             <span className="text-[8px] font-black leading-none">Share</span>
           </button>
           <button
@@ -769,7 +769,7 @@ export function PostCard({
               aria-label="More Reel options"
               aria-expanded={moreOpen}
             >
-              <MoreVertical className="h-5 w-5" />
+              <MoreVertical className="h-[18px] w-[18px]" />
             </button>
             <span className="text-[8px] font-black leading-none">More</span>
             {moreOpen && (
@@ -1073,7 +1073,7 @@ export function PostCard({
               title="Hide post"
               className="shrink-0 p-1 text-white/80 hover:text-white"
             >
-              <EyeOff className="h-5 w-5" />
+              <EyeOff className="h-[18px] w-[18px]" />
             </button>
           )}
         </div>
