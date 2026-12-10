@@ -8073,6 +8073,8 @@ function DictionaryCenter() {
   const [recent, setRecent] = useState<string[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [activeLetter, setActiveLetter] = useState("A");
+  const [activePrefix, setActivePrefix] = useState("A");
+  const [prefixInput, setPrefixInput] = useState("A");
   const [mode, setMode] = useState<"search" | "browse">("search");
   const [loading, setLoading] = useState(false);
   const [imageLoading, setImageLoading] = useState(false);
@@ -8187,27 +8189,36 @@ function DictionaryCenter() {
     }
   }
 
-  async function browseLetter(letter: string) {
+  async function browsePrefix(prefix: string) {
+    const clean = prefix.trim().toLocaleLowerCase().replace(/[^a-z]/g, "").slice(0, 12);
+    if (!clean) return;
     setMode("browse");
-    setActiveLetter(letter);
+    setActiveLetter(clean[0].toUpperCase());
+    setActivePrefix(clean);
+    setPrefixInput(clean);
     setLoading(true);
     setError("");
     setMatches([]);
     setEntries([]);
     setSearchedWord("");
     try {
-      const response = await fetch(`https://api.wiktapi.dev/v1/en/search?q=${encodeURIComponent(letter)}`);
+      const response = await fetch(`https://api.wiktapi.dev/v1/en/search?q=${encodeURIComponent(clean)}`);
       if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
       const data = await response.json();
       const raw = Array.isArray(data) ? data : data?.results || data?.words || data?.entries || data?.items || [];
-      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0 && item.toLocaleLowerCase().startsWith(letter.toLocaleLowerCase()));
-      setMatches([...new Set(words)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).slice(0, 50));
-      if (!words.length) setError("No English words were returned for this letter. Try another letter.");
+      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0 && item.toLocaleLowerCase().startsWith(clean));
+      const sorted = [...new Set(words)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      setMatches(sorted.slice(0, 50));
+      if (!sorted.length) setError(`No English words were returned beginning with “${clean}”. Try a shorter prefix.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this letter.");
+      setError(err instanceof Error ? err.message : "Could not load this word group.");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function browseLetter(letter: string) {
+    await browsePrefix(letter);
   }
 
   function toggleFavorite(value: string) {
@@ -8250,7 +8261,16 @@ function DictionaryCenter() {
             <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={\`min-h-10 rounded-lg border text-sm font-extrabold \${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}\`}>{letter}</button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">Choose a letter to browse English words in alphabetical order.</p>
+        <div className="mt-3 space-y-2 border-t border-border pt-3">
+          <label htmlFor="dictionary-prefix" className="block text-sm font-bold">Narrow this list by starting letters</label>
+          <div className="flex gap-2">
+            <input id="dictionary-prefix" value={prefixInput} onChange={(event) => setPrefixInput(event.target.value.replace(/[^a-z]/gi, "").slice(0, 12))} onKeyDown={(event) => { if (event.key === "Enter") void browsePrefix(prefixInput); }} maxLength={12} placeholder="e.g. pre, trans, bio" className="min-h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm" />
+            <button type="button" onClick={() => void browsePrefix(prefixInput)} disabled={loading || !prefixInput.trim()} className="min-h-10 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground disabled:opacity-50">Explore</button>
+          </div>
+          {mode === "browse" ? <div className="flex flex-wrap items-center gap-2 text-xs"><span className="text-muted-foreground">Current group: <b className="text-foreground">{activePrefix.toUpperCase()}</b></span>{activePrefix.length > 1 ? <button type="button" onClick={() => void browsePrefix(activePrefix.slice(0, -1))} className="rounded-full border border-border px-3 py-1.5 font-bold">← Broader group</button> : null}<button type="button" onClick={() => void browsePrefix(activeLetter)} className="rounded-full border border-border px-3 py-1.5 font-bold">Reset to {activeLetter}</button></div> : null}
+          {mode === "browse" && activePrefix.length < 12 ? <div className="flex flex-wrap gap-1.5"><span className="w-full text-xs text-muted-foreground">Explore a narrower group:</span>{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => <button key={letter} type="button" onClick={() => void browsePrefix(activePrefix + letter.toLowerCase())} disabled={loading} className="size-8 rounded-md border border-border text-xs font-bold hover:bg-muted disabled:opacity-40">{letter}</button>)}</div> : null}
+        </div>
+        <p className="text-xs text-muted-foreground">Choose a letter, then narrow the prefix to explore more words than fit in the first results list.</p>
       </div>
 
       {loading ? <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">Searching the English dictionary…</div> : null}
@@ -8258,7 +8278,7 @@ function DictionaryCenter() {
 
       {mode === "browse" && matches.length > 0 ? (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Words beginning with {activeLetter}</h2><span className="text-xs text-muted-foreground">Up to 50 results</span></div>
+          <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Words beginning with {activePrefix.toUpperCase()}</h2><span className="text-xs text-muted-foreground">{matches.length} results shown · up to 50 per prefix</span></div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {matches.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold hover:bg-muted/50"><span>{item}</span><span className="text-primary">Look up →</span></button>)}
           </div>
