@@ -511,16 +511,34 @@ function NewPost() {
       )}
       {mode === "media" && files.length > 0 && (
         <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
-          <div><h2 className="font-extrabold">Effects</h2><p className="text-xs text-muted-foreground">Choose a look for your photo or video. Your selection will appear on the published post.</p></div>
+          <div>
+            <h2 className="font-extrabold">Effects</h2>
+            <p className="text-xs text-muted-foreground">
+              Choose a look for your photo or video. Your selection will appear on the published
+              post.
+            </p>
+          </div>
           <div className="grid grid-cols-4 gap-2">
             {REEL_EFFECTS.map((effect) => (
-              <button key={effect.id} type="button" disabled={busy || preparing} aria-pressed={selectedEffect === effect.id} onClick={() => setSelectedEffect(effect.id)} className={`min-w-0 rounded-xl border-2 p-2 text-center text-xs font-bold transition ${selectedEffect === effect.id ? "border-primary bg-primary/10 text-primary" : "border-ink/20 bg-background"}`}>
-                <span className="mx-auto mb-2 block h-10 w-full rounded-lg bg-gradient-to-br from-fuchsia-400 via-amber-300 to-sky-500" style={{ filter: effect.filter }} />
+              <button
+                key={effect.id}
+                type="button"
+                disabled={busy || preparing}
+                aria-pressed={selectedEffect === effect.id}
+                onClick={() => setSelectedEffect(effect.id)}
+                className={`min-w-0 rounded-xl border-2 p-2 text-center text-xs font-bold transition ${selectedEffect === effect.id ? "border-primary bg-primary/10 text-primary" : "border-ink/20 bg-background"}`}
+              >
+                <span
+                  className="mx-auto mb-2 block h-10 w-full rounded-lg bg-gradient-to-br from-fuchsia-400 via-amber-300 to-sky-500"
+                  style={{ filter: effect.filter }}
+                />
                 <span className="block truncate">{effect.name}</span>
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">{getReelEffect(selectedEffect).description}</p>
+          <p className="text-xs text-muted-foreground">
+            {getReelEffect(selectedEffect).description}
+          </p>
         </section>
       )}
       <textarea
