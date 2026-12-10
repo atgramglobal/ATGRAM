@@ -64,6 +64,7 @@ function NewPost() {
   const [postAs, setPostAs] = useState("");
   const [mode, setMode] = useState<"media" | "text">("media");
   const [selectedEffect, setSelectedEffect] = useState<ReelEffectId>(search.effect ?? "none");
+  const [selectedSpeed, setSelectedSpeed] = useState(1);
   const [background, setBackground] = useState<TextBackground | null>(null);
   const [location, setLocation] = useState("");
   const [draftRestored, setDraftRestored] = useState(false);
@@ -263,6 +264,7 @@ function NewPost() {
     setPostAs("");
     setBackground(null);
     setSelectedEffect("none");
+    setSelectedSpeed(1);
     setMentionTerm(null);
     setMentionMatches([]);
     setDraftRestored(false);
@@ -289,6 +291,7 @@ function NewPost() {
         .insert({
           user_id: userId,
           reel_effect: mode === "media" ? selectedEffect : "none",
+          reel_speed: mode === "media" && file?.type.startsWith("video/") ? selectedSpeed : 1,
           image_url: path,
           caption: text?.caption ?? (caption.trim() || null),
           alt_text: mode === "media" ? altText.trim() || null : null,
