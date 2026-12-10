@@ -593,10 +593,7 @@ export function PostCard({
               {reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}
             </button>
           )}
-          <span className="absolute right-3 top-5 rounded-lg bg-black/45 px-3 py-1.5 text-sm font-black tracking-widest text-white/90">
-            ATFUN
-          </span>
-          {mediaItems.length > 1 && (
+{mediaItems.length > 1 && (
             <div className="absolute bottom-16 right-3 z-10 flex items-center gap-2 rounded-full bg-black/60 px-2 py-1 text-xs font-bold">
               {mediaIndex + 1}/{mediaItems.length}
               <button
