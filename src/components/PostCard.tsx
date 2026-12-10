@@ -238,6 +238,7 @@ export function PostCard({
   const reelMediaContainer = useRef<HTMLDivElement>(null);
   const [reelFullScreen, setReelFullScreen] = useState(false);
   const [reelLandscapeFallback, setReelLandscapeFallback] = useState(false);
+  const [reelNeedsLandscape, setReelNeedsLandscape] = useState(false);
 
   async function toggleReelFullScreen() {
     if (reelFullScreen) {
@@ -530,6 +531,9 @@ export function PostCard({
                   setReelPaused(true);
                 }
               }}
+              onLoadedMetadata={(event) => {
+                setReelNeedsLandscape(event.currentTarget.videoWidth > event.currentTarget.videoHeight);
+              }}
               onTimeUpdate={(event) => {
                 const duration = event.currentTarget.duration;
                 if (duration > 0)
@@ -548,7 +552,10 @@ export function PostCard({
             <img
               src={activeMedia}
               alt={post.alt_text || post.caption || "Reel"}
-              onLoad={() => setReelProgress(100)}
+              onLoad={(event) => {
+                setReelProgress(100);
+                setReelNeedsLandscape(event.currentTarget.naturalWidth > event.currentTarget.naturalHeight);
+              }}
               className={cn(
                 "absolute inset-0 h-full w-full bg-black",
                 reelFullScreen ? "object-cover" : "object-contain",
@@ -608,7 +615,7 @@ export function PostCard({
               </button>
             </div>
           )}
-          {post.post_type !== "text" && (
+          {post.post_type !== "text" && reelNeedsLandscape && (
             <button
               type="button"
               onClick={() => void toggleReelFullScreen()}
