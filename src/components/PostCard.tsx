@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
+import { getReelEffect } from "@/lib/reel-effects";
 
 import { VerifiedBadge } from "./VerifiedBadge";
 import { UserAvatar } from "./UserAvatar";
@@ -487,6 +488,7 @@ export function PostCard({
   }
 
   const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
+  const reelEffect = getReelEffect((post as any).reel_effect);
   const deferMedia =
     dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
 
@@ -549,6 +551,7 @@ export function PostCard({
                   ? "absolute left-1/2 top-1/2 h-[100vw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain"
                   : "object-contain",
               )}
+              style={{ filter: reelEffect.filter }}
             />
           ) : activeMedia ? (
             <img
@@ -564,6 +567,7 @@ export function PostCard({
                 "absolute inset-0 h-full w-full bg-black",
                 reelFullScreen ? "object-cover" : "object-contain",
               )}
+              style={{ filter: reelEffect.filter }}
               loading="eager"
               decoding="async"
             />
@@ -625,6 +629,16 @@ export function PostCard({
             >
               {reelFullScreen ? "EXIT FULL SCREEN" : "▣  Full screen"}
             </button>
+          )}
+          {reelEffect.id !== "none" && (
+            <Link
+              to="/new"
+              search={{ effect: reelEffect.id }}
+              className="absolute bottom-[154px] left-4 z-20 inline-flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-xs font-extrabold text-white shadow-lg backdrop-blur-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Try this effect · {reelEffect.name}
+            </Link>
           )}
           {soundAttribution && (
             <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] rounded-xl bg-black/70 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
