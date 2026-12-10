@@ -156,9 +156,9 @@ function ReelsPage() {
             onClick={() => setAutoScroll((value) => !value)}
             aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"}
             aria-pressed={autoScroll}
-            className={autoScroll ? "text-red-400" : "text-white/90"}
+            className={`inline-flex h-6 items-center justify-center rounded-full px-2.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm transition-colors ${autoScroll ? "bg-red-600" : "bg-blue-600"}`}
           >
-            <span className="text-xs font-bold">AUTO</span>
+            AUTOSCROLL
           </button>
         </div>
       </header>
