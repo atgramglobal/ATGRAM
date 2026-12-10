@@ -242,9 +242,17 @@ export function PostCard({
   async function toggleReelFullScreen() {
     if (reelFullScreen) {
       if (document.fullscreenElement) {
-        try { await document.exitFullscreen(); } catch { /* CSS fallback remains available. */ }
+        try {
+          await document.exitFullscreen();
+        } catch {
+          /* CSS fallback remains available. */
+        }
       }
-      try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch { /* Unsupported browser. */ }
+      try {
+        (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.();
+      } catch {
+        /* Unsupported browser. */
+      }
       setReelFullScreen(false);
       setReelLandscapeFallback(false);
       return;
@@ -255,9 +263,13 @@ export function PostCard({
       if (container?.requestFullscreen) {
         await container.requestFullscreen();
       }
-    } catch { /* Fall back to the in-app landscape view. */ }
+    } catch {
+      /* Fall back to the in-app landscape view. */
+    }
     try {
-      const orientation = screen.orientation as ScreenOrientation & { lock?: (value: string) => Promise<void> };
+      const orientation = screen.orientation as ScreenOrientation & {
+        lock?: (value: string) => Promise<void>;
+      };
       if (orientation.lock) await orientation.lock("landscape");
       else setReelLandscapeFallback(true);
     } catch {
@@ -270,7 +282,11 @@ export function PostCard({
       if (!document.fullscreenElement && reelFullScreen) {
         setReelFullScreen(false);
         setReelLandscapeFallback(false);
-        try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch { /* Unsupported browser. */ }
+        try {
+          (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.();
+        } catch {
+          /* Unsupported browser. */
+        }
       }
     };
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -481,7 +497,11 @@ export function PostCard({
       >
         <div
           ref={reelMediaContainer}
-          className={cn("relative min-h-0 flex-1 overflow-hidden bg-black", reelFullScreen && "h-[100dvh] w-screen flex-none", reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100]")}
+          className={cn(
+            "relative min-h-0 flex-1 overflow-hidden bg-black",
+            reelFullScreen && "h-[100dvh] w-screen flex-none",
+            reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100]",
+          )}
           onTouchStart={handleMediaTouchStart}
           onTouchEnd={handleMediaTouchEnd}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
@@ -519,7 +539,9 @@ export function PostCard({
               aria-label={post.alt_text || post.caption || "Reel video"}
               className={cn(
                 "absolute inset-0 h-full w-full bg-black",
-                reelFullScreen && reelLandscapeFallback ? "absolute left-1/2 top-1/2 h-[100vw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain" : "object-contain",
+                reelFullScreen && reelLandscapeFallback
+                  ? "absolute left-1/2 top-1/2 h-[100vw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain"
+                  : "object-contain",
               )}
             />
           ) : activeMedia ? (
