@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
   component: MenuFeature,
@@ -2102,6 +2103,16 @@ const musicCatalogue: MusicTrack[] = [
     country: "Tanzania",
   },
 ];
+
+function MusicWorkspace() {
+  const { userId } = Route.useRouteContext();
+  return (
+    <div className="space-y-5">
+      <MusicUploadStudio userId={userId} />
+      <MusicCenter />
+    </div>
+  );
+}
 
 function MusicCenter() {
   const { userId } = Route.useRouteContext();
@@ -6840,7 +6851,7 @@ function MenuFeature() {
   if (feature === "language") return <LanguageTranslationCenter />;
   if (feature === "radio") return <RadioCenter />;
   if (feature === "tv") return <LiveTVCenter />;
-  if (feature === "music") return <MusicCenter />;
+  if (feature === "music") return <MusicWorkspace />;
   if (feature === "news") return <NewsUpdatesCenter />;
   if (feature === "quran") return <QuranCenter />;
   if (feature === "verified") return <VerifiedBadgeCenter />;
