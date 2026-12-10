@@ -263,7 +263,7 @@ export function PostCard({
       if (orientation.lock) await orientation.lock("landscape");
       else setReelLandscapeFallback(true);
     } catch {
-      if (!enteredNativeFullscreen) setReelLandscapeFallback(true);
+      setReelLandscapeFallback(true);
     }
   }
 
@@ -483,7 +483,7 @@ export function PostCard({
       >
         <div
           ref={reelMediaContainer}
-          className={cn("relative min-h-0 flex-1 overflow-hidden bg-black", reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100] h-[100dvh] w-screen")}
+          className={cn("relative min-h-0 flex-1 overflow-hidden bg-black", reelFullScreen && "h-[100dvh] w-screen flex-none", reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100]")}
           onTouchStart={handleMediaTouchStart}
           onTouchEnd={handleMediaTouchEnd}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
