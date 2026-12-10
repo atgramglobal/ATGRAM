@@ -1048,8 +1048,8 @@ export function StoryRail({ userId }: { userId: string }) {
     }
   }
   return (
-    <section aria-label="Stories" className="mb-0">
-      <div className="flex items-start gap-[9px] overflow-x-auto px-3 pb-[14px] pt-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section aria-label="Stories" className="mb-0 bg-[#d71920]">
+      <div className="flex items-start gap-[9px] overflow-x-auto bg-[#d71920] px-3 pb-[14px] pt-[10px] text-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
@@ -1057,7 +1057,7 @@ export function StoryRail({ userId }: { userId: string }) {
           className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
           aria-label="Create story"
         >
-          <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-border bg-card">
+          <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-white/70 bg-[#b5121b]">
             <span className="absolute left-1/2 top-1/2 flex h-[27px] w-[27px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background bg-[#1877f2] text-lg font-bold leading-none text-white">
               +
             </span>
