@@ -8045,33 +8045,57 @@ const offlineDictionary: Record<string, string> = {
   moderation: "Reviewing content or behaviour to help keep a community safe.",
 };
 
+type DictionaryWordResult = {
+  word: string;
+  lang?: string;
+  lang_code?: string;
+  pos?: string;
+  senses?: { glosses?: string[]; examples?: { text?: string }[] }[];
+  sounds?: { ipa?: string; audio?: string; audio_file?: string }[];
+};
+
+type DictionaryIllustration = {
+  title: string;
+  thumb: string;
+  page: string;
+  license?: string;
+  artist?: string;
+};
+
+const dictionaryLanguages = [
+  ["All", "All languages"], ["en", "English"], ["sw", "Swahili"], ["fr", "French"],
+  ["de", "German"], ["es", "Spanish"], ["pt", "Portuguese"], ["it", "Italian"],
+  ["nl", "Dutch"], ["ru", "Russian"], ["uk", "Ukrainian"], ["ar", "Arabic"],
+  ["hi", "Hindi"], ["bn", "Bengali"], ["zh", "Chinese"], ["ja", "Japanese"],
+  ["ko", "Korean"], ["tr", "Turkish"], ["el", "Greek"], ["he", "Hebrew"],
+  ["yo", "Yoruba"], ["ha", "Hausa"], ["am", "Amharic"], ["zu", "Zulu"],
+  ["xh", "Xhosa"], ["ig", "Igbo"], ["ga", "Irish"], ["sv", "Swedish"],
+  ["pl", "Polish"], ["fa", "Persian"], ["id", "Indonesian"], ["vi", "Vietnamese"],
+] as const;
+
 function DictionaryCenter() {
   const { userId } = Route.useRouteContext();
-  const storageKey = `atfun_dictionary_v1_${userId}`;
+  const storageKey = \`atfun_dictionary_v2_\${userId}\`;
   const [word, setWord] = useState("");
+  const [language, setLanguage] = useState("All");
   const [searchedWord, setSearchedWord] = useState("");
+  const [entries, setEntries] = useState<DictionaryWordResult[]>([]);
+  const [matches, setMatches] = useState<string[]>([]);
+  const [illustrations, setIllustrations] = useState<DictionaryIllustration[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [activeLetter, setActiveLetter] = useState("A");
+  const [mode, setMode] = useState<"search" | "browse">("search");
+  const [loading, setLoading] = useState(false);
+  const [imageLoading, setImageLoading] = useState(false);
+  const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
-  const cleanWord = searchedWord.trim().toLowerCase();
-  const definition = cleanWord ? offlineDictionary[cleanWord] : undefined;
-  const onlineUrl = cleanWord
-    ? `https://www.dictionary.com/browse/${encodeURIComponent(cleanWord)}`
-    : "https://www.dictionary.com/";
 
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
-      setRecent(
-        Array.isArray(saved.recent)
-          ? saved.recent.filter((x: unknown) => typeof x === "string").slice(0, 20)
-          : [],
-      );
-      setFavorites(
-        Array.isArray(saved.favorites)
-          ? saved.favorites.filter((x: unknown) => typeof x === "string").slice(0, 100)
-          : [],
-      );
+      setRecent(Array.isArray(saved.recent) ? saved.recent.filter((x: unknown) => typeof x === "string").slice(0, 30) : []);
+      setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string").slice(0, 200) : []);
     } catch {
       toast.error("Saved dictionary words could not be loaded.");
     } finally {
@@ -8081,178 +8105,217 @@ function DictionaryCenter() {
 
   function persist(nextRecent: string[], nextFavorites: string[]) {
     try {
-      window.localStorage.setItem(
-        storageKey,
-        JSON.stringify({ recent: nextRecent, favorites: nextFavorites }),
-      );
+      window.localStorage.setItem(storageKey, JSON.stringify({ recent: nextRecent, favorites: nextFavorites }));
       setRecent(nextRecent);
       setFavorites(nextFavorites);
       return true;
     } catch {
-      toast.error("Could not save your dictionary list on this device.");
+      toast.error("Could not save dictionary lists on this device.");
       return false;
     }
   }
 
-  function lookup(value = word) {
-    const nextWord = value.trim().toLowerCase();
-    if (!nextWord) {
-      toast.error("Enter a word to look up.");
-      return;
+  async function loadIllustrations(term: string) {
+    setImageLoading(true);
+    setIllustrations([]);
+    try {
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: \`filetype:bitmap \${term}\`,
+        gsrnamespace: "6",
+        gsrlimit: "6",
+        prop: "imageinfo",
+        iiprop: "url|extmetadata",
+        iiurlwidth: "640",
+        format: "json",
+        origin: "*",
+      });
+      const response = await fetch(\`https://commons.wikimedia.org/w/api.php?\${params.toString()}\`);
+      if (!response.ok) throw new Error("Image search unavailable");
+      const data = await response.json();
+      const pages = Object.values(data?.query?.pages || {}) as any[];
+      const found = pages.flatMap((page) => {
+        const info = page.imageinfo?.[0];
+        if (!info?.thumburl && !info?.url) return [];
+        const meta = info.extmetadata || {};
+        return [{
+          title: String(page.title || "Wikimedia Commons image").replace(/^File:/, ""),
+          thumb: info.thumburl || info.url,
+          page: info.descriptionurl || "https://commons.wikimedia.org/",
+          license: meta.LicenseShortName?.value ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "") : undefined,
+          artist: meta.Artist?.value ? String(meta.Artist.value).replace(/<[^>]*>/g, "").slice(0, 180) : undefined,
+        }];
+      });
+      setIllustrations(found);
+    } catch {
+      setIllustrations([]);
+    } finally {
+      setImageLoading(false);
     }
-    if (!/^[\p{L}'’-]{1,40}$/u.test(nextWord)) {
-      toast.error("Enter one word using letters, apostrophes or hyphens.");
-      return;
-    }
-    setWord(nextWord);
-    setSearchedWord(nextWord);
-    persist([nextWord, ...recent.filter((item) => item !== nextWord)].slice(0, 20), favorites);
   }
 
-  function toggleFavorite() {
-    if (!cleanWord) return;
-    const next = favorites.includes(cleanWord)
-      ? favorites.filter((item) => item !== cleanWord)
-      : [cleanWord, ...favorites].slice(0, 100);
+  async function lookup(value = word) {
+    const clean = value.trim().replace(/\s+/g, " ");
+    if (!clean || clean.length > 80) {
+      toast.error("Enter a word or short phrase (up to 80 characters).");
+      return;
+    }
+    setMode("search");
+    setWord(clean);
+    setSearchedWord(clean);
+    setLoading(true);
+    setError("");
+    setEntries([]);
+    setMatches([]);
+    setIllustrations([]);
+    const langQuery = language === "All" ? "" : \`?lang=\${encodeURIComponent(language)}\`;
+    try {
+      const response = await fetch(\`https://api.wiktapi.dev/v1/en/word/\${encodeURIComponent(clean)}\${langQuery}\`);
+      if (!response.ok) throw new Error(response.status === 404 ? "No entry was found for this spelling in the selected language." : "The global dictionary service is temporarily unavailable.");
+      const data = await response.json();
+      const rawEntries = Array.isArray(data) ? data : Array.isArray(data?.entries) ? data.entries : [];
+      const normalized = rawEntries.map((entry: any) => ({
+        word: String(entry.word || clean),
+        lang: entry.lang,
+        lang_code: entry.lang_code,
+        pos: entry.pos,
+        senses: Array.isArray(entry.senses) ? entry.senses : [],
+        sounds: Array.isArray(entry.sounds) ? entry.sounds : [],
+      })) as DictionaryWordResult[];
+      if (!normalized.length) throw new Error("No definition was found. Try another spelling or language.");
+      setEntries(normalized);
+      const nextRecent = [clean, ...recent.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 30);
+      persist(nextRecent, favorites);
+      void loadIllustrations(clean);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not look up this word. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function browseLetter(letter: string) {
+    setMode("browse");
+    setActiveLetter(letter);
+    setLoading(true);
+    setError("");
+    setMatches([]);
+    setEntries([]);
+    setSearchedWord("");
+    try {
+      const langQuery = language === "All" ? "" : \`&lang=\${encodeURIComponent(language)}\`;
+      const response = await fetch(\`https://api.wiktapi.dev/v1/en/search?q=\${encodeURIComponent(letter)}\${langQuery}\`);
+      if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
+      const data = await response.json();
+      const raw = Array.isArray(data) ? data : data?.results || data?.words || data?.entries || data?.items || [];
+      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0);
+      setMatches([...new Set(words)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).slice(0, 50));
+      if (!words.length) setError("No words were returned for this letter and language. Try another language or letter.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load this letter.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function toggleFavorite(value: string) {
+    const clean = value.trim();
+    const next = favorites.some((item) => item.toLowerCase() === clean.toLowerCase())
+      ? favorites.filter((item) => item.toLowerCase() !== clean.toLowerCase())
+      : [clean, ...favorites].slice(0, 200);
     persist(recent, next);
   }
 
-  if (!loaded) return <section className="p-4">Loading dictionary…</section>;
+  if (!loaded) return <section className="p-4">Loading global dictionary…</section>;
+  const isFavorite = (value: string) => favorites.some((item) => item.toLowerCase() === value.toLowerCase());
 
   return (
-    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="flex items-center gap-2">
-        <Link
-          to="/feed"
-          aria-label="Back to ATFUN"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
-        >
-          ←
-        </Link>
-        <h1 className="text-xl font-extrabold">Dictionary</h1>
-      </div>
-      <p className="text-sm leading-6 text-muted-foreground">
-        Look up words in ATFUN’s built-in offline list, keep useful words in favourites and open a
-        full online dictionary when a word is not included.
-      </p>
-
-      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <label htmlFor="atfun-dictionary-word" className="text-sm font-semibold">
-          Enter a word
-        </label>
-        <input
-          id="atfun-dictionary-word"
-          value={word}
-          onChange={(event) => setWord(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") lookup();
-          }}
-          maxLength={40}
-          autoComplete="off"
-          placeholder="e.g. community"
-          className="w-full rounded-xl border border-border bg-background px-3 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        />
-        <button
-          type="button"
-          onClick={() => lookup()}
-          className="min-h-11 w-full rounded-xl bg-primary px-4 py-3 font-extrabold text-primary-foreground"
-        >
-          Look up
-        </button>
+        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
+        <div>
+          <h1 className="text-xl font-extrabold">ATFUN Global Dictionary</h1>
+          <p className="text-xs text-muted-foreground">Words and meanings from languages around the world</p>
+        </div>
       </div>
 
-      {searchedWord ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4" aria-live="polite">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {definition ? "Offline definition" : "Not in the offline word list"}
-            </p>
-            <button
-              type="button"
-              onClick={toggleFavorite}
-              aria-pressed={favorites.includes(cleanWord)}
-              className="min-h-9 rounded-full border border-border px-3 text-sm font-bold"
-            >
-              {favorites.includes(cleanWord) ? "★ Saved" : "☆ Save word"}
-            </button>
-          </div>
-          <h2 className="text-xl font-extrabold">{searchedWord}</h2>
-          <p className="text-sm leading-6">
-            {definition ??
-              `No offline definition found for “${searchedWord}”. Connect to the internet and use a full dictionary.`}
-          </p>
-          {!definition ? (
-            <a
-              href={onlineUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-center text-sm font-bold text-primary underline"
-            >
-              Search this word online ↗
-            </a>
-          ) : null}
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <label htmlFor="atfun-dictionary-language" className="block text-sm font-bold">Word language</label>
+        <select id="atfun-dictionary-language" value={language} onChange={setLanguage} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
+          {dictionaryLanguages.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
+        <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search any word</label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Type a word in any supported language…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
+          <button type="button" onClick={() => void lookup()} disabled={loading} className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
         </div>
-      ) : (
-        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-          Search for a word to see its meaning.
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { setMode("search"); setSearchedWord(""); setEntries([]); setError(""); }} className={\`min-h-9 rounded-full border px-3 text-xs font-bold \${mode === "search" ? "border-primary bg-primary/10" : "border-border"}\`}>Word search</button>
+          <button type="button" onClick={() => void browseLetter(activeLetter)} className={\`min-h-9 rounded-full border px-3 text-xs font-bold \${mode === "browse" ? "border-primary bg-primary/10" : "border-border"}\`}>Browse A–Z</button>
         </div>
-      )}
+      </div>
 
-      {favorites.length > 0 ? (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-          <h2 className="font-bold">★ Favourite words</h2>
-          <div className="flex flex-wrap gap-2">
-            {favorites.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => lookup(item)}
-                className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold"
-              >
-                {item}
-              </button>
-            ))}
+      <div className="space-y-2 rounded-2xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Browse alphabetically</h2>
+        <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-13">
+          {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+            <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={\`min-h-10 rounded-lg border text-sm font-extrabold \${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}\`}>{letter}</button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">Choose a letter to load matching words from the global dictionary index. Results are alphabetically sorted.</p>
+      </div>
+
+      {loading ? <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">Searching the global word collection…</div> : null}
+      {error ? <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-foreground">{error}</div> : null}
+
+      {mode === "browse" && matches.length > 0 ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Words beginning with {activeLetter}</h2><span className="text-xs text-muted-foreground">Up to 50 results</span></div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {matches.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold hover:bg-muted/50"><span>{item}</span><span className="text-primary">Look up →</span></button>)}
           </div>
         </div>
       ) : null}
 
-      {recent.length > 0 ? (
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-bold">Recent searches</h2>
-            <button
-              type="button"
-              onClick={() => persist([], favorites)}
-              className="text-xs font-bold text-primary underline"
-            >
-              Clear history
-            </button>
+      {entries.length > 0 ? (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Dictionary entry</p><h2 className="mt-1 break-words text-2xl font-black">{searchedWord}</h2></div>
+              <button type="button" onClick={() => toggleFavorite(searchedWord)} aria-pressed={isFavorite(searchedWord)} className="min-h-10 shrink-0 rounded-full border border-border px-3 text-sm font-bold">{isFavorite(searchedWord) ? "★ Saved" : "☆ Save"}</button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">{entries.map((entry, index) => <span key={\`\${entry.lang_code || entry.lang || "lang"}-\${index}\`} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{entry.lang || entry.lang_code || "Language"}{entry.pos ? \` · \${entry.pos}\` : ""}</span>)}</div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {recent.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => lookup(item)}
-                className="min-h-9 rounded-full border border-border px-3 py-2 text-sm"
-              >
-                {item}
-              </button>
-            ))}
+          {entries.map((entry, index) => {
+            const definitions = (entry.senses || []).flatMap((sense) => (sense.glosses || []).map((gloss) => ({ gloss, example: sense.examples?.[0]?.text })));
+            const audio = entry.sounds?.find((sound) => sound.audio || sound.audio_file);
+            return (
+              <article key={\`\${entry.lang_code || entry.lang || "entry"}-\${index}\`} className="space-y-3 rounded-2xl border border-border bg-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">{entry.lang || entry.lang_code || "Word entry"} {entry.pos ? <span className="font-medium text-muted-foreground">· {entry.pos}</span> : null}</h3>{entry.sounds?.find((sound) => sound.ipa)?.ipa ? <span className="text-sm text-muted-foreground">{entry.sounds.find((sound) => sound.ipa)?.ipa}</span> : null}</div>
+                {audio ? <audio controls preload="none" className="w-full" src={audio.audio || audio.audio_file} aria-label={\`Pronunciation of \${searchedWord}\`} /> : null}
+                {definitions.length ? <ol className="list-decimal space-y-3 pl-5">{definitions.map((item, defIndex) => <li key={defIndex} className="text-sm leading-6"><p>{item.gloss}</p>{item.example ? <p className="mt-1 text-xs italic text-muted-foreground">Example: {item.example}</p> : null}</li>)}</ol> : <p className="text-sm text-muted-foreground">No definition text is available in this entry yet.</p>}
+              </article>
+            );
+          })}
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-2"><h3 className="font-extrabold">Illustrations</h3><span className="text-xs text-muted-foreground">Wikimedia Commons</span></div>
+            {imageLoading ? <p className="text-sm text-muted-foreground">Looking for relevant pictures…</p> : null}
+            {!imageLoading && illustrations.length === 0 ? <p className="text-sm text-muted-foreground">No suitable illustration was found for this word. Not every word has a picture.</p> : null}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {illustrations.map((item) => <a key={item.page} href={item.page} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-xl border border-border"><img src={item.thumb} alt={\`Illustration for \${searchedWord}: \${item.title}\`} loading="lazy" className="h-44 w-full bg-muted object-contain" /><div className="space-y-1 p-3"><p className="line-clamp-2 text-xs font-semibold">{item.title}</p><p className="text-[11px] text-muted-foreground">{[item.license, item.artist].filter(Boolean).join(" · ") || "Open image source for licence and creator details"}</p></div></a>)}
+            </div>
           </div>
+          <p className="text-xs leading-5 text-muted-foreground">Dictionary text is sourced from Wiktionary through WiktApi. Entries vary by language and are community maintained. Check the linked source for full context and licence information.</p>
         </div>
       ) : null}
 
-      <div className="rounded-xl border border-border bg-muted/40 p-4">
-        <h2 className="font-bold">Available offline words</h2>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          {Object.keys(offlineDictionary).join(" · ")}
-        </p>
-      </div>
+      {favorites.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><h2 className="font-bold">★ Favourite words</h2><div className="flex flex-wrap gap-2">{favorites.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold">{item}</button>)}</div></div> : null}
+      {recent.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-bold">Recent searches</h2><button type="button" onClick={() => persist([], favorites)} className="text-xs font-bold text-primary underline">Clear history</button></div><div className="flex flex-wrap gap-2">{recent.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm">{item}</button>)}</div></div> : null}
+      <p className="text-xs leading-5 text-muted-foreground">The online word collection can expand as its upstream sources are updated. Alphabetical browsing loads a page of up to 50 matching entries at a time; this is not a claim that every word in every language is already indexed.</p>
     </section>
   );
 }
-
 type EducationLesson = {
   id: string;
   track: string;
