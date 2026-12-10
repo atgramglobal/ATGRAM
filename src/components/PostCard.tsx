@@ -651,15 +651,15 @@ export function PostCard({
             <Link
               to="/u/$username"
               params={{ username: post.profiles.username }}
-              className="absolute bottom-8 left-4 flex max-w-[78%] items-center gap-3 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+              className="absolute bottom-3 left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
             >
-              <UserAvatar profile={post.profiles} size={58} ring />
+              <UserAvatar profile={post.profiles} size={32} ring />
               <span className="min-w-0 leading-tight">
-                <span className="flex items-center gap-1 truncate text-lg font-black uppercase">
+                <span className="flex items-center gap-1 truncate text-xs font-extrabold uppercase">
                   {post.profiles.display_name || post.profiles.username}
-                  <VerifiedBadge verified={post.profiles.is_verified} size={21} />
+                  <VerifiedBadge verified={post.profiles.is_verified} size={13} />
                 </span>
-                <span className="mt-1 block truncate text-base font-extrabold text-[#8fc5ff]">
+                <span className="mt-0.5 block truncate text-[10px] font-bold text-[#8fc5ff]">
                   @{post.profiles.username}
                 </span>
               </span>
