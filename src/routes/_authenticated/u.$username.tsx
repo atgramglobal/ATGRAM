@@ -1307,348 +1307,347 @@ function ProfilePage() {
       )}
       <div className="atfun-profile-content">
         <div className="atfun-profile-sticky">
-        <header className="flex items-center justify-between gap-3 py-1">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1">
-              <ArrowLeft className="h-7 w-7" />
-            </Link>
-            <h1 className="truncate text-xl font-extrabold">{profile.username}</h1>
-            <VerifiedBadge verified={profile.is_verified} size={19} />
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link to="/notifications" aria-label="Notifications" className="p-1">
-              <Bell className="h-6 w-6" />
-            </Link>
-            {!isMe && !isBlocked && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="More options">
-                    <Share2 className="h-6 w-6" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>
-                    {muted?.has(profile.id) ? "Unmute" : "Mute"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setReporting(true)}>
-                    Report account
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    onClick={() =>
-                      confirm(
-                        `Block @${profile.username}? They won't be able to message, follow or comment on your posts.`,
-                      ) && block.mutate(true)
-                    }
-                  >
-                    Block
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-            {isMe && (
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Share profile"
-                onClick={() => setProfileShareOpen(true)}
-              >
-                <MoreHorizontal className="h-6 w-6" />
-              </Button>
-            )}
-          </div>
-        </header>
-
-        <ProfilePhotoEditor
-          open={photoEditor !== null}
-          kind={photoEditor?.kind ?? "avatar"}
-          file={photoEditor?.file ?? null}
-          onOpenChange={(open) => {
-            if (!open) setPhotoEditor(null);
-          }}
-          onApply={(editedFile) => {
-            if (photoEditor?.kind === "cover") coverUpload.mutate(editedFile);
-            else if (photoEditor?.kind === "avatar") avatarUpload.mutate(editedFile);
-            setPhotoEditor(null);
-          }}
-        />
-        <ProfileShareDialog
-          open={profileShareOpen}
-          onOpenChange={setProfileShareOpen}
-          profile={profile}
-          meId={userId}
-        />
-        <Dialog open={avatarPreviewOpen} onOpenChange={setAvatarPreviewOpen}>
-          <DialogContent className="max-h-[95dvh] max-w-lg border-0 bg-black/95 p-3">
-            <DialogTitle className="sr-only">Profile photo</DialogTitle>
-            {avatarPreviewUrl ? (
-              <img
-                src={avatarPreviewUrl}
-                alt={profile.display_name || profile.username}
-                className="max-h-[86dvh] w-full rounded-lg object-contain"
-              />
-            ) : (
-              <p className="p-8 text-center text-white">No profile photo is available.</p>
-            )}
-          </DialogContent>
-        </Dialog>
-        <section className="space-y-2">
-          <div className="atfun-ig-profile-top flex items-center gap-4">
-            <div className="atfun-ig-stats flex min-w-0 flex-1 justify-around gap-2 text-center">
-              <Stat n={locked ? null : posts.length} label="posts" />
-              <button
-                disabled={locked}
-                onClick={() => setList("followers")}
-                className="disabled:opacity-60"
-              >
-                <Stat n={data.followers} label="followers" />
-              </button>
-              <button
-                disabled={locked}
-                onClick={() => setList("following")}
-                className="disabled:opacity-60"
-              >
-                <Stat n={data.following} label="following" />
-              </button>
+          <header className="flex items-center justify-between gap-3 py-1">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1">
+                <ArrowLeft className="h-7 w-7" />
+              </Link>
+              <h1 className="truncate text-xl font-extrabold">{profile.username}</h1>
+              <VerifiedBadge verified={profile.is_verified} size={19} />
             </div>
-            <div className="atfun-profile-avatar-wrap relative shrink-0">
-              <button
-                type="button"
-                aria-label="View profile photo"
-                onClick={() => setAvatarPreviewOpen(true)}
-                className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-              >
-                <UserAvatar profile={profile} size={76} ring />
-              </button>
-              {isMe && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Change profile photo"
-                    title="Change profile photo"
-                    disabled={avatarUpload.isPending}
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
-                  >
-                    <Camera className="h-4 w-4" />
-                  </button>
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    aria-label="Choose profile photo"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) {
-                        if (file.size > 10 * 1024 * 1024)
-                          toast.error("Profile photos must be 10 MB or smaller.");
-                        else setPhotoEditor({ kind: "avatar", file });
+            <div className="flex shrink-0 items-center gap-3">
+              <Link to="/notifications" aria-label="Notifications" className="p-1">
+                <Bell className="h-6 w-6" />
+              </Link>
+              {!isMe && !isBlocked && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="More options">
+                      <Share2 className="h-6 w-6" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => mute.mutate(!muted?.has(profile.id))}>
+                      {muted?.has(profile.id) ? "Unmute" : "Mute"}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setReporting(true)}>
+                      Report account
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onClick={() =>
+                        confirm(
+                          `Block @${profile.username}? They won't be able to message, follow or comment on your posts.`,
+                        ) && block.mutate(true)
                       }
-                      event.currentTarget.value = "";
-                    }}
-                  />
+                    >
+                      Block
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              {isMe && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Share profile"
+                  onClick={() => setProfileShareOpen(true)}
+                >
+                  <MoreHorizontal className="h-6 w-6" />
+                </Button>
+              )}
+            </div>
+          </header>
+
+          <ProfilePhotoEditor
+            open={photoEditor !== null}
+            kind={photoEditor?.kind ?? "avatar"}
+            file={photoEditor?.file ?? null}
+            onOpenChange={(open) => {
+              if (!open) setPhotoEditor(null);
+            }}
+            onApply={(editedFile) => {
+              if (photoEditor?.kind === "cover") coverUpload.mutate(editedFile);
+              else if (photoEditor?.kind === "avatar") avatarUpload.mutate(editedFile);
+              setPhotoEditor(null);
+            }}
+          />
+          <ProfileShareDialog
+            open={profileShareOpen}
+            onOpenChange={setProfileShareOpen}
+            profile={profile}
+            meId={userId}
+          />
+          <Dialog open={avatarPreviewOpen} onOpenChange={setAvatarPreviewOpen}>
+            <DialogContent className="max-h-[95dvh] max-w-lg border-0 bg-black/95 p-3">
+              <DialogTitle className="sr-only">Profile photo</DialogTitle>
+              {avatarPreviewUrl ? (
+                <img
+                  src={avatarPreviewUrl}
+                  alt={profile.display_name || profile.username}
+                  className="max-h-[86dvh] w-full rounded-lg object-contain"
+                />
+              ) : (
+                <p className="p-8 text-center text-white">No profile photo is available.</p>
+              )}
+            </DialogContent>
+          </Dialog>
+          <section className="space-y-2">
+            <div className="atfun-ig-profile-top flex items-center gap-4">
+              <div className="atfun-ig-stats flex min-w-0 flex-1 justify-around gap-2 text-center">
+                <Stat n={locked ? null : posts.length} label="posts" />
+                <button
+                  disabled={locked}
+                  onClick={() => setList("followers")}
+                  className="disabled:opacity-60"
+                >
+                  <Stat n={data.followers} label="followers" />
+                </button>
+                <button
+                  disabled={locked}
+                  onClick={() => setList("following")}
+                  className="disabled:opacity-60"
+                >
+                  <Stat n={data.following} label="following" />
+                </button>
+              </div>
+              <div className="atfun-profile-avatar-wrap relative shrink-0">
+                <button
+                  type="button"
+                  aria-label="View profile photo"
+                  onClick={() => setAvatarPreviewOpen(true)}
+                  className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  <UserAvatar profile={profile} size={76} ring />
+                </button>
+                {isMe && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Change profile photo"
+                      title="Change profile photo"
+                      disabled={avatarUpload.isPending}
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
+                    >
+                      <Camera className="h-4 w-4" />
+                    </button>
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      aria-label="Choose profile photo"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) {
+                          if (file.size > 10 * 1024 * 1024)
+                            toast.error("Profile photos must be 10 MB or smaller.");
+                          else setPhotoEditor({ kind: "avatar", file });
+                        }
+                        event.currentTarget.value = "";
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold">
+                {profile.display_name || profile.username}
+                {profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}
+              </h2>
+              <p className="text-sm text-muted-foreground">@{profile.username}</p>
+              {profile.bio && (
+                <p className="whitespace-pre-line text-sm leading-snug">{profile.bio}</p>
+              )}
+              {profile.location && (
+                <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4" />
+                  {profile.location}
+                </span>
+              )}
+              {site && (
+                <a
+                  href={site}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="flex items-center gap-1 text-sm font-semibold text-primary"
+                >
+                  <Globe className="h-4 w-4" />
+                  {profile.website}
+                </a>
+              )}
+              {!!profile.interests?.length && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {profile.interests.map((i) => (
+                    <span
+                      key={i}
+                      className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      #{i}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {isMe && (
+                <button
+                  type="button"
+                  disabled={interestsSaving}
+                  onClick={() => void editProfileInterests()}
+                  className="mt-1 rounded-full border border-white/55 bg-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                >
+                  {interestsSaving
+                    ? "Saving interests…"
+                    : profile.interests?.length
+                      ? "Edit interests"
+                      : "Add interests"}
+                </button>
+              )}
+            </div>
+
+            {!isMe && mutualFollowers.length > 0 && (
+              <div className="flex items-center gap-3 py-1">
+                <div className="flex -space-x-3">
+                  {mutualFollowers.map(
+                    (person) =>
+                      person && (
+                        <span key={person.id} className="rounded-full border-2 border-background">
+                          <UserAvatar profile={person} size={34} />
+                        </span>
+                      ),
+                  )}
+                </div>
+                <p className="min-w-0 text-sm leading-tight text-muted-foreground">
+                  Followed by{" "}
+                  <span className="font-semibold text-foreground">
+                    {mutualFollowers[0]?.username}
+                  </span>
+                  {mutualFollowers.length > 1 ? `, ${mutualFollowers[1]?.username}` : ""}
+                  {mutualFollowers.length > 2 ? " and others" : ""}
+                </p>
+              </div>
+            )}
+            <div className="flex gap-2">
+              {isMe ? (
+                <>
+                  <Button asChild variant="secondary" className="flex-1">
+                    <Link to="/settings">Edit profile</Link>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Share profile"
+                    onClick={() => setProfileShareOpen(true)}
+                  >
+                    <Share2 className="h-5 w-5" />
+                  </Button>
+                </>
+              ) : isBlocked ? (
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  disabled={block.isPending}
+                  onClick={() => block.mutate(false)}
+                >
+                  Unblock
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    variant={data.amFollowing || data.requested ? "secondary" : "default"}
+                    className="flex-1"
+                    disabled={follow.isPending}
+                    onClick={() => follow.mutate(followAction)}
+                  >
+                    {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
+                  </Button>
+                  <Button asChild variant="secondary" className="flex-1">
+                    <Link to="/chat/$userId" params={{ userId: profile.id }}>
+                      Message
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Share profile"
+                    onClick={() => setProfileShareOpen(true)}
+                  >
+                    <Share2 className="h-5 w-5" />
+                  </Button>
                 </>
               )}
             </div>
-          </div>
+          </section>
+          {isMe && <FollowRequests meId={userId} />}
+          {!isBlocked && !locked && (
+            <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
+          )}
 
-          <div className="space-y-1">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold">
-              {profile.display_name || profile.username}
-              {profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}
-            </h2>
-            <p className="text-sm text-muted-foreground">@{profile.username}</p>
-            {profile.bio && (
-              <p className="whitespace-pre-line text-sm leading-snug">{profile.bio}</p>
-            )}
-            {profile.location && (
-              <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                {profile.location}
-              </span>
-            )}
-            {site && (
-              <a
-                href={site}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="flex items-center gap-1 text-sm font-semibold text-primary"
-              >
-                <Globe className="h-4 w-4" />
-                {profile.website}
-              </a>
-            )}
-            {!!profile.interests?.length && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {profile.interests.map((i) => (
-                  <span
-                    key={i}
-                    className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white"
+          {!isBlocked && !locked && featuredPosts.length > 0 && (
+            <section className="space-y-2 rounded-xl border border-border bg-card p-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold">
+                  <Star className="h-4 w-4 text-amber-500" /> Featured posts
+                </h3>
+                <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {featuredPosts.map((post) => (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => {
+                      setProfileTab("posts");
+                      setOpenPost(post.id);
+                    }}
+                    className="overflow-hidden rounded-lg"
                   >
-                    #{i}
-                  </span>
+                    <GridImage
+                      path={post.image_url}
+                      text={post.caption}
+                      background={post.bg_gradient}
+                    />
+                  </button>
                 ))}
               </div>
-            )}
-            {isMe && (
+            </section>
+          )}
+          {!isBlocked && !locked && (
+            <nav
+              aria-label="Profile content"
+              className="atfun-profile-tabs grid grid-cols-3 border-y border-border"
+            >
               <button
                 type="button"
-                disabled={interestsSaving}
-                onClick={() => void editProfileInterests()}
-                className="mt-1 rounded-full border border-white/55 bg-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                aria-label="Posts"
+                aria-pressed={profileTab === "posts"}
+                onClick={() => setProfileTab("posts")}
+                className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
               >
-                {interestsSaving
-                  ? "Saving interests…"
-                  : profile.interests?.length
-                    ? "Edit interests"
-                    : "Add interests"}
+                <Grid3X3 className="h-6 w-6" />
               </button>
-            )}
-          </div>
-
-          {!isMe && mutualFollowers.length > 0 && (
-            <div className="flex items-center gap-3 py-1">
-              <div className="flex -space-x-3">
-                {mutualFollowers.map(
-                  (person) =>
-                    person && (
-                      <span key={person.id} className="rounded-full border-2 border-background">
-                        <UserAvatar profile={person} size={34} />
-                      </span>
-                    ),
-                )}
-              </div>
-              <p className="min-w-0 text-sm leading-tight text-muted-foreground">
-                Followed by{" "}
-                <span className="font-semibold text-foreground">
-                  {mutualFollowers[0]?.username}
-                </span>
-                {mutualFollowers.length > 1 ? `, ${mutualFollowers[1]?.username}` : ""}
-                {mutualFollowers.length > 2 ? " and others" : ""}
-              </p>
-            </div>
-          )}
-          <div className="flex gap-2">
-            {isMe ? (
-              <>
-                <Button asChild variant="secondary" className="flex-1">
-                  <Link to="/settings">Edit profile</Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Share profile"
-                  onClick={() => setProfileShareOpen(true)}
-                >
-                  <Share2 className="h-5 w-5" />
-                </Button>
-              </>
-            ) : isBlocked ? (
-              <Button
-                variant="outline"
-                className="flex-1"
-                disabled={block.isPending}
-                onClick={() => block.mutate(false)}
+              <button
+                type="button"
+                aria-label="Reels"
+                aria-pressed={profileTab === "reels"}
+                onClick={() => setProfileTab("reels")}
+                className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
               >
-                Unblock
-              </Button>
-            ) : (
-              <>
-                <Button
-                  variant={data.amFollowing || data.requested ? "secondary" : "default"}
-                  className="flex-1"
-                  disabled={follow.isPending}
-                  onClick={() => follow.mutate(followAction)}
-                >
-                  {data.amFollowing ? "Following" : data.requested ? "Requested" : "Follow"}
-                </Button>
-                <Button asChild variant="secondary" className="flex-1">
-                  <Link to="/chat/$userId" params={{ userId: profile.id }}>
-                    Message
-                  </Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Share profile"
-                  onClick={() => setProfileShareOpen(true)}
-                >
-                  <Share2 className="h-5 w-5" />
-                </Button>
-              </>
-            )}
-          </div>
-        </section>
-        {isMe && <FollowRequests meId={userId} />}
-        {!isBlocked && !locked && (
-          <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
-        )}
-
-        {!isBlocked && !locked && featuredPosts.length > 0 && (
-          <section className="space-y-2 rounded-xl border border-border bg-card p-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-extrabold">
-                <Star className="h-4 w-4 text-amber-500" /> Featured posts
-              </h3>
-              <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {featuredPosts.map((post) => (
-                <button
-                  key={post.id}
-                  type="button"
-                  onClick={() => {
-                    setProfileTab("posts");
-                    setOpenPost(post.id);
-                  }}
-                  className="overflow-hidden rounded-lg"
-                >
-                  <GridImage
-                    path={post.image_url}
-                    text={post.caption}
-                    background={post.bg_gradient}
-                  />
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-        {!isBlocked && !locked && (
-          <nav
-            aria-label="Profile content"
-            className="atfun-profile-tabs grid grid-cols-3 border-y border-border"
-          >
-            <button
-              type="button"
-              aria-label="Posts"
-              aria-pressed={profileTab === "posts"}
-              onClick={() => setProfileTab("posts")}
-              className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-            >
-              <Grid3X3 className="h-6 w-6" />
-            </button>
-            <button
-              type="button"
-              aria-label="Reels"
-              aria-pressed={profileTab === "reels"}
-              onClick={() => setProfileTab("reels")}
-              className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-            >
-              <Clapperboard className="h-6 w-6" />
-            </button>
-            <button
-              type="button"
-              aria-label="Reposts"
-              aria-pressed={profileTab === "reposts"}
-              onClick={() => setProfileTab("reposts")}
-              className={`flex justify-center border-b-2 py-3 ${profileTab === "reposts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-            >
-              <Repeat2 className="h-6 w-6" />
-            </button>
-          </nav>
-        )}
-
+                <Clapperboard className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                aria-label="Reposts"
+                aria-pressed={profileTab === "reposts"}
+                onClick={() => setProfileTab("reposts")}
+                className={`flex justify-center border-b-2 py-3 ${profileTab === "reposts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
+              >
+                <Repeat2 className="h-6 w-6" />
+              </button>
+            </nav>
+          )}
         </div>
         {!isBlocked && locked ? (
           <div className="py-10 text-center">
