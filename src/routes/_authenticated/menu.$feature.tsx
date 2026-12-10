@@ -106,7 +106,8 @@ const features: Record<
   },
   "at-dj": {
     title: "AT DJ",
-    description: "Mix audio on two decks with independent controls, crossfade and saved mix setups.",
+    description:
+      "Mix audio on two decks with independent controls, crossfade and saved mix setups.",
   },
   "at-games": {
     title: "AT GAMES",
