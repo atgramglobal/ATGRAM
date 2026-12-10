@@ -559,7 +559,12 @@ export function PostCard({
             <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] rounded-xl bg-black/70 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
               <div className="truncate">♫ {soundAttribution}</div>
               {attachedSoundUrl && (
-                <audio controls preload="none" src={attachedSoundUrl} className="mt-1 h-8 w-56 max-w-full" />
+                <audio
+                  controls
+                  preload="none"
+                  src={attachedSoundUrl}
+                  className="mt-1 h-8 w-56 max-w-full"
+                />
               )}
             </div>
           )}

@@ -624,9 +624,7 @@ function NewPost() {
           disabled={busy || soundsLoading}
           className="w-full rounded-xl border-2 border-ink bg-background px-3 py-3"
         >
-          <option value="">
-            {soundsLoading ? "Loading sounds…" : "No sound selected"}
-          </option>
+          <option value="">{soundsLoading ? "Loading sounds…" : "No sound selected"}</option>
           {availableSounds.map((sound) => (
             <option key={sound.id} value={sound.id}>
               {sound.title} · {sound.sound_type}
