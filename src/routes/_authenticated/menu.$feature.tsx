@@ -104,6 +104,14 @@ const features: Record<
     description:
       "Understand which ATFUN features need an internet connection and how to prepare for offline use.",
   },
+  "at-dj": {
+    title: "AT DJ",
+    description: "Mix audio on two decks with independent controls, crossfade and saved mix setups.",
+  },
+  "at-games": {
+    title: "AT GAMES",
+    description: "Play casual games, practise your skills and keep personal scores on this device.",
+  },
 };
 
 type ShopProduct = {
