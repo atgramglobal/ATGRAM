@@ -1236,7 +1236,7 @@ function ProfilePage() {
     <div
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
-      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:hidden}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}`}</style>
+      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:hidden}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}`}</style>
       {isMe && (
         <div className="atfun-profile-customizer">
           <button
@@ -1391,7 +1391,7 @@ function ProfilePage() {
             )}
           </DialogContent>
         </Dialog>
-        <section className="space-y-4">
+        <section className="space-y-2">
           <div className="atfun-ig-profile-top flex items-center gap-4">
             <div className="atfun-ig-stats flex min-w-0 flex-1 justify-around gap-2 text-center">
               <Stat n={locked ? null : posts.length} label="posts" />
@@ -1417,7 +1417,7 @@ function ProfilePage() {
                 onClick={() => setAvatarPreviewOpen(true)}
                 className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                <UserAvatar profile={profile} size={112} ring />
+                <UserAvatar profile={profile} size={76} ring />
               </button>
               {isMe && (
                 <>
@@ -1427,7 +1427,7 @@ function ProfilePage() {
                     title="Change profile photo"
                     disabled={avatarUpload.isPending}
                     onClick={() => avatarInputRef.current?.click()}
-                    className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
+                    className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
                   >
                     <Camera className="h-4 w-4" />
                   </button>
