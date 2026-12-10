@@ -675,14 +675,6 @@ export function PostCard({
               </span>
             </Link>
           )}
-          <button
-            type="button"
-            onClick={() => setReelMuted((value) => !value)}
-            aria-label={reelMuted ? "Unmute Reel" : "Mute Reel"}
-            className="absolute bottom-3 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white"
-          >
-            {reelMuted ? <VolumeX className="h-8 w-8" /> : <Volume2 className="h-8 w-8" />}
-          </button>
           {videoPost && (
             <div className="absolute inset-x-[17%] bottom-5 z-20 flex h-8 items-center">
               <input
