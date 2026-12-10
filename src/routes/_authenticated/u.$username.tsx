@@ -1236,54 +1236,7 @@ function ProfilePage() {
     <div
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
-      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:hidden}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .atfun-profile-cover{height:140px;background:linear-gradient(135deg,#7f1d1d,#ef4444);position:relative;overflow:hidden}.atfun-profile-prototype .atfun-profile-cover img{width:100%;height:100%;object-fit:cover}.atfun-profile-prototype .atfun-profile-cover-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:7px}.atfun-profile-prototype .atfun-profile-cover-actions button{background:rgba(0,0,0,.58);color:#fff;border:1px solid #ffffff80;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700}.atfun-profile-prototype .atfun-profile-content{padding:0 14px}.atfun-profile-prototype .atfun-profile-customizer{margin:8px 14px;padding:10px;border:1px solid #ffffff55;border-radius:12px;background:rgba(0,0,0,.12)}.atfun-profile-prototype .atfun-profile-customizer button{border:1px solid #ffffff80;border-radius:8px;padding:7px 9px;font-size:12px;color:#fff;background:rgba(255,255,255,.1)}.atfun-profile-prototype .atfun-profile-customizer button[aria-pressed=true]{background:#fff;color:#b91c1c}.atfun-profile-prototype .atfun-profile-cover-empty{display:grid;place-items:center;height:100%;color:#fff9;font-size:13px}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}`}</style>
-      <div className="atfun-profile-cover">
-        {profile.cover_url ? (
-          <Cover path={profile.cover_url} />
-        ) : (
-          <div className="atfun-profile-cover-empty">ATFUN profile cover</div>
-        )}
-        {isMe && (
-          <div className="atfun-profile-cover-actions">
-            <button
-              type="button"
-              onClick={() => coverInputRef.current?.click()}
-              disabled={coverUpload.isPending}
-            >
-              <Camera className="mr-1 inline h-3.5 w-3.5" />
-              {coverUpload.isPending ? "Uploading…" : "Change cover"}
-            </button>
-            {profile.cover_url && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm("Remove your profile cover photo?")) removeCover.mutate();
-                }}
-              >
-                Remove
-              </button>
-            )}
-          </div>
-        )}
-        {isMe && (
-          <input
-            ref={coverInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            aria-label="Choose profile cover photo"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                if (file.size > 10 * 1024 * 1024)
-                  toast.error("Cover photos must be 10 MB or smaller.");
-                else setPhotoEditor({ kind: "cover", file });
-              }
-              event.currentTarget.value = "";
-            }}
-          />
-        )}
-      </div>
+      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:hidden}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}`}</style>
       {isMe && (
         <div className="atfun-profile-customizer">
           <button
