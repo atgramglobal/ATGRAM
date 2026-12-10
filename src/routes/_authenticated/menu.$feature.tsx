@@ -8064,7 +8064,7 @@ type DictionaryIllustration = {
 
 function DictionaryCenter() {
   const { userId } = Route.useRouteContext();
-  const storageKey = \`atfun_dictionary_v2_\${userId}\`;
+  const storageKey = `atfun_dictionary_v2_${userId}`;
   const [word, setWord] = useState("");
   const [searchedWord, setSearchedWord] = useState("");
   const [entries, setEntries] = useState<DictionaryWordResult[]>([]);
@@ -8112,7 +8112,7 @@ function DictionaryCenter() {
       const params = new URLSearchParams({
         action: "query",
         generator: "search",
-        gsrsearch: \`filetype:bitmap \${term}\`,
+        gsrsearch: `filetype:bitmap ${term}`,
         gsrnamespace: "6",
         gsrlimit: "6",
         prop: "imageinfo",
@@ -8121,7 +8121,7 @@ function DictionaryCenter() {
         format: "json",
         origin: "*",
       });
-      const response = await fetch(\`https://commons.wikimedia.org/w/api.php?\${params.toString()}\`);
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
       if (!response.ok) throw new Error("Image search unavailable");
       const data = await response.json();
       const pages = Object.values(data?.query?.pages || {}) as any[];
@@ -8249,8 +8249,8 @@ function DictionaryCenter() {
           <button type="button" onClick={() => void lookup()} disabled={loading} className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { setMode("search"); setSearchedWord(""); setEntries([]); setError(""); }} className={\`min-h-9 rounded-full border px-3 text-xs font-bold \${mode === "search" ? "border-primary bg-primary/10" : "border-border"}\`}>Word search</button>
-          <button type="button" onClick={() => void browseLetter(activeLetter)} className={\`min-h-9 rounded-full border px-3 text-xs font-bold \${mode === "browse" ? "border-primary bg-primary/10" : "border-border"}\`}>Browse A–Z</button>
+          <button type="button" onClick={() => { setMode("search"); setSearchedWord(""); setEntries([]); setError(""); }} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "search" ? "border-primary bg-primary/10" : "border-border"}`}>Word search</button>
+          <button type="button" onClick={() => void browseLetter(activeLetter)} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "browse" ? "border-primary bg-primary/10" : "border-border"}`}>Browse A–Z</button>
         </div>
       </div>
 
@@ -8258,7 +8258,7 @@ function DictionaryCenter() {
         <h2 className="font-extrabold">Browse alphabetically</h2>
         <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-13">
           {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-            <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={\`min-h-10 rounded-lg border text-sm font-extrabold \${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}\`}>{letter}</button>
+            <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={`min-h-10 rounded-lg border text-sm font-extrabold ${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>{letter}</button>
           ))}
         </div>
         <div className="mt-3 space-y-2 border-t border-border pt-3">
@@ -8292,7 +8292,7 @@ function DictionaryCenter() {
               <div><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Dictionary entry</p><h2 className="mt-1 break-words text-2xl font-black">{searchedWord}</h2></div>
               <button type="button" onClick={() => toggleFavorite(searchedWord)} aria-pressed={isFavorite(searchedWord)} className="min-h-10 shrink-0 rounded-full border border-border px-3 text-sm font-bold">{isFavorite(searchedWord) ? "★ Saved" : "☆ Save"}</button>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">{entries.map((entry, index) => <span key={\`\${entry.lang_code || entry.lang || "lang"}-\${index}\`} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{entry.lang || entry.lang_code || "Language"}{entry.pos ? \` · \${entry.pos}\` : ""}</span>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{entries.map((entry, index) => <span key={`${entry.lang_code || entry.lang || "lang"}-${index}`} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{entry.lang || entry.lang_code || "Language"}{entry.pos ? ` · ${entry.pos}` : ""}</span>)}</div>
           </div>
           {entries.map((entry, index) => {
             const definitions = (entry.senses || []).flatMap((sense) => (sense.glosses || []).map((gloss) => ({ gloss, example: sense.examples?.[0]?.text })));
@@ -8332,7 +8332,7 @@ function DictionaryCenter() {
             {imageLoading ? <p className="text-sm text-muted-foreground">Looking for relevant pictures…</p> : null}
             {!imageLoading && illustrations.length === 0 ? <p className="text-sm text-muted-foreground">No suitable illustration was found for this word. Not every word has a picture.</p> : null}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {illustrations.map((item) => <a key={item.page} href={item.page} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-xl border border-border"><img src={item.thumb} alt={\`Illustration for \${searchedWord}: \${item.title}\`} loading="lazy" className="h-44 w-full bg-muted object-contain" /><div className="space-y-1 p-3"><p className="line-clamp-2 text-xs font-semibold">{item.title}</p><p className="text-[11px] text-muted-foreground">{[item.license, item.artist].filter(Boolean).join(" · ") || "Open image source for licence and creator details"}</p></div></a>)}
+              {illustrations.map((item) => <a key={item.page} href={item.page} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-xl border border-border"><img src={item.thumb} alt={`Illustration for ${searchedWord}: ${item.title}`} loading="lazy" className="h-44 w-full bg-muted object-contain" /><div className="space-y-1 p-3"><p className="line-clamp-2 text-xs font-semibold">{item.title}</p><p className="text-[11px] text-muted-foreground">{[item.license, item.artist].filter(Boolean).join(" · ") || "Open image source for licence and creator details"}</p></div></a>)}
             </div>
           </div>
           <p className="text-xs leading-5 text-muted-foreground">English dictionary text is sourced from the English Wiktionary through WiktApi and is community maintained. Check the source for full context and licence information.</p>
