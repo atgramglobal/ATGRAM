@@ -8084,8 +8084,16 @@ function DictionaryCenter() {
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
-      setRecent(Array.isArray(saved.recent) ? saved.recent.filter((x: unknown) => typeof x === "string").slice(0, 30) : []);
-      setFavorites(Array.isArray(saved.favorites) ? saved.favorites.filter((x: unknown) => typeof x === "string").slice(0, 200) : []);
+      setRecent(
+        Array.isArray(saved.recent)
+          ? saved.recent.filter((x: unknown) => typeof x === "string").slice(0, 30)
+          : [],
+      );
+      setFavorites(
+        Array.isArray(saved.favorites)
+          ? saved.favorites.filter((x: unknown) => typeof x === "string").slice(0, 200)
+          : [],
+      );
     } catch {
       toast.error("Saved dictionary words could not be loaded.");
     } finally {
@@ -8095,7 +8103,10 @@ function DictionaryCenter() {
 
   function persist(nextRecent: string[], nextFavorites: string[]) {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ recent: nextRecent, favorites: nextFavorites }));
+      window.localStorage.setItem(
+        storageKey,
+        JSON.stringify({ recent: nextRecent, favorites: nextFavorites }),
+      );
       setRecent(nextRecent);
       setFavorites(nextFavorites);
       return true;
@@ -8129,13 +8140,21 @@ function DictionaryCenter() {
         const info = page.imageinfo?.[0];
         if (!info?.thumburl && !info?.url) return [];
         const meta = info.extmetadata || {};
-        return [{
-          title: String(page.title || "Wikimedia Commons image").replace(/^File:/, ""),
-          thumb: info.thumburl || info.url,
-          page: info.descriptionurl || "https://commons.wikimedia.org/",
-          license: meta.LicenseShortName?.value ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "") : undefined,
-          artist: meta.Artist?.value ? String(meta.Artist.value).replace(/<[^>]*>/g, "").slice(0, 180) : undefined,
-        }];
+        return [
+          {
+            title: String(page.title || "Wikimedia Commons image").replace(/^File:/, ""),
+            thumb: info.thumburl || info.url,
+            page: info.descriptionurl || "https://commons.wikimedia.org/",
+            license: meta.LicenseShortName?.value
+              ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "")
+              : undefined,
+            artist: meta.Artist?.value
+              ? String(meta.Artist.value)
+                  .replace(/<[^>]*>/g, "")
+                  .slice(0, 180)
+              : undefined,
+          },
+        ];
       });
       setIllustrations(found);
     } catch {
@@ -8160,13 +8179,28 @@ function DictionaryCenter() {
     setMatches([]);
     setIllustrations([]);
     try {
-      const response = await fetch(`https://api.wiktapi.dev/v1/en/word/${encodeURIComponent(clean)}`);
-      if (!response.ok) throw new Error(response.status === 404 ? "No English entry was found for this spelling." : "The global dictionary service is temporarily unavailable.");
+      const response = await fetch(
+        `https://api.wiktapi.dev/v1/en/word/${encodeURIComponent(clean)}`,
+      );
+      if (!response.ok)
+        throw new Error(
+          response.status === 404
+            ? "No English entry was found for this spelling."
+            : "The global dictionary service is temporarily unavailable.",
+        );
       const data = await response.json();
-      const rawEntries = Array.isArray(data) ? data : Array.isArray(data?.entries) ? data.entries : [];
+      const rawEntries = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.entries)
+          ? data.entries
+          : [];
       const englishEntries = rawEntries.filter((entry: any) => {
-        const label = String(entry.lang || "").trim().toLowerCase();
-        const code = String(entry.lang_code || "").trim().toLowerCase();
+        const label = String(entry.lang || "")
+          .trim()
+          .toLowerCase();
+        const code = String(entry.lang_code || "")
+          .trim()
+          .toLowerCase();
         return (!label && !code) || label === "english" || code === "en";
       });
       const normalized = englishEntries.map((entry: any) => ({
@@ -8179,18 +8213,27 @@ function DictionaryCenter() {
       })) as DictionaryWordResult[];
       if (!normalized.length) throw new Error("No definition was found. Try another spelling.");
       setEntries(normalized);
-      const nextRecent = [clean, ...recent.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 30);
+      const nextRecent = [
+        clean,
+        ...recent.filter((item) => item.toLowerCase() !== clean.toLowerCase()),
+      ].slice(0, 30);
       persist(nextRecent, favorites);
       void loadIllustrations(clean);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not look up this word. Please try again.");
+      setError(
+        err instanceof Error ? err.message : "Could not look up this word. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
   }
 
   async function browsePrefix(prefix: string) {
-    const clean = prefix.trim().toLocaleLowerCase().replace(/[^a-z]/g, "").slice(0, 12);
+    const clean = prefix
+      .trim()
+      .toLocaleLowerCase()
+      .replace(/[^a-z]/g, "")
+      .slice(0, 12);
     if (!clean) return;
     setMode("browse");
     setActiveLetter(clean[0].toUpperCase());
@@ -8202,14 +8245,30 @@ function DictionaryCenter() {
     setEntries([]);
     setSearchedWord("");
     try {
-      const response = await fetch(`https://api.wiktapi.dev/v1/en/search?q=${encodeURIComponent(clean)}`);
+      const response = await fetch(
+        `https://api.wiktapi.dev/v1/en/search?q=${encodeURIComponent(clean)}`,
+      );
       if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
       const data = await response.json();
-      const raw = Array.isArray(data) ? data : data?.results || data?.words || data?.entries || data?.items || [];
-      const words = raw.map((item: any) => typeof item === "string" ? item : item?.word || item?.title || item?.name).filter((item: unknown): item is string => typeof item === "string" && item.length > 0 && item.toLocaleLowerCase().startsWith(clean));
-      const sorted = [...new Set(words)].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+      const raw = Array.isArray(data)
+        ? data
+        : data?.results || data?.words || data?.entries || data?.items || [];
+      const words = raw
+        .map((item: any) =>
+          typeof item === "string" ? item : item?.word || item?.title || item?.name,
+        )
+        .filter(
+          (item: unknown): item is string =>
+            typeof item === "string" &&
+            item.length > 0 &&
+            item.toLocaleLowerCase().startsWith(clean),
+        );
+      const sorted = [...new Set(words)].sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" }),
+      );
       setMatches(sorted.slice(0, 50));
-      if (!sorted.length) setError(`No English words were returned beginning with “${clean}”. Try a shorter prefix.`);
+      if (!sorted.length)
+        setError(`No English words were returned beginning with “${clean}”. Try a shorter prefix.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load this word group.");
     } finally {
@@ -8230,27 +8289,73 @@ function DictionaryCenter() {
   }
 
   if (!loaded) return <section className="p-4">Loading English dictionary…</section>;
-  const isFavorite = (value: string) => favorites.some((item) => item.toLowerCase() === value.toLowerCase());
+  const isFavorite = (value: string) =>
+    favorites.some((item) => item.toLowerCase() === value.toLowerCase());
 
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="flex items-center gap-2">
-        <Link to="/feed" aria-label="Back to ATFUN" className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold">←</Link>
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+        >
+          ←
+        </Link>
         <div>
           <h1 className="text-xl font-extrabold">ATFUN English Dictionary</h1>
-          <p className="text-xs text-muted-foreground">English words, meanings, pronunciation, examples and illustrations</p>
+          <p className="text-xs text-muted-foreground">
+            English words, meanings, pronunciation, examples and illustrations
+          </p>
         </div>
       </div>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-        <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search an English word</label>
+        <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">
+          Search an English word
+        </label>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Search an English word…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
-          <button type="button" onClick={() => void lookup()} disabled={loading} className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
+          <input
+            id="atfun-dictionary-word"
+            value={word}
+            onChange={(event) => setWord(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") void lookup();
+            }}
+            maxLength={80}
+            autoComplete="off"
+            placeholder="Search an English word…"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => void lookup()}
+            disabled={loading}
+            className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50"
+          >
+            {loading ? "Searching…" : "Search"}
+          </button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { setMode("search"); setSearchedWord(""); setEntries([]); setError(""); }} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "search" ? "border-primary bg-primary/10" : "border-border"}`}>Word search</button>
-          <button type="button" onClick={() => void browseLetter(activeLetter)} className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "browse" ? "border-primary bg-primary/10" : "border-border"}`}>Browse A–Z</button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("search");
+              setSearchedWord("");
+              setEntries([]);
+              setError("");
+            }}
+            className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "search" ? "border-primary bg-primary/10" : "border-border"}`}
+          >
+            Word search
+          </button>
+          <button
+            type="button"
+            onClick={() => void browseLetter(activeLetter)}
+            className={`min-h-9 rounded-full border px-3 text-xs font-bold ${mode === "browse" ? "border-primary bg-primary/10" : "border-border"}`}
+          >
+            Browse A–Z
+          </button>
         </div>
       </div>
 
@@ -8258,29 +8363,123 @@ function DictionaryCenter() {
         <h2 className="font-extrabold">Browse alphabetically</h2>
         <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-13">
           {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
-            <button key={letter} type="button" onClick={() => void browseLetter(letter)} aria-pressed={mode === "browse" && activeLetter === letter} className={`min-h-10 rounded-lg border text-sm font-extrabold ${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>{letter}</button>
+            <button
+              key={letter}
+              type="button"
+              onClick={() => void browseLetter(letter)}
+              aria-pressed={mode === "browse" && activeLetter === letter}
+              className={`min-h-10 rounded-lg border text-sm font-extrabold ${mode === "browse" && activeLetter === letter ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
+            >
+              {letter}
+            </button>
           ))}
         </div>
         <div className="mt-3 space-y-2 border-t border-border pt-3">
-          <label htmlFor="dictionary-prefix" className="block text-sm font-bold">Narrow this list by starting letters</label>
+          <label htmlFor="dictionary-prefix" className="block text-sm font-bold">
+            Narrow this list by starting letters
+          </label>
           <div className="flex gap-2">
-            <input id="dictionary-prefix" value={prefixInput} onChange={(event) => setPrefixInput(event.target.value.replace(/[^a-z]/gi, "").slice(0, 12))} onKeyDown={(event) => { if (event.key === "Enter") void browsePrefix(prefixInput); }} maxLength={12} placeholder="e.g. pre, trans, bio" className="min-h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm" />
-            <button type="button" onClick={() => void browsePrefix(prefixInput)} disabled={loading || !prefixInput.trim()} className="min-h-10 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground disabled:opacity-50">Explore</button>
+            <input
+              id="dictionary-prefix"
+              value={prefixInput}
+              onChange={(event) =>
+                setPrefixInput(event.target.value.replace(/[^a-z]/gi, "").slice(0, 12))
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void browsePrefix(prefixInput);
+              }}
+              maxLength={12}
+              placeholder="e.g. pre, trans, bio"
+              className="min-h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => void browsePrefix(prefixInput)}
+              disabled={loading || !prefixInput.trim()}
+              className="min-h-10 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground disabled:opacity-50"
+            >
+              Explore
+            </button>
           </div>
-          {mode === "browse" ? <div className="flex flex-wrap items-center gap-2 text-xs"><span className="text-muted-foreground">Current group: <b className="text-foreground">{activePrefix.toUpperCase()}</b></span>{activePrefix.length > 1 ? <button type="button" onClick={() => void browsePrefix(activePrefix.slice(0, -1))} className="rounded-full border border-border px-3 py-1.5 font-bold">← Broader group</button> : null}<button type="button" onClick={() => void browsePrefix(activeLetter)} className="rounded-full border border-border px-3 py-1.5 font-bold">Reset to {activeLetter}</button></div> : null}
-          {mode === "browse" && activePrefix.length < 12 ? <div className="flex flex-wrap gap-1.5"><span className="w-full text-xs text-muted-foreground">Explore a narrower group:</span>{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => <button key={letter} type="button" onClick={() => void browsePrefix(activePrefix + letter.toLowerCase())} disabled={loading} className="size-8 rounded-md border border-border text-xs font-bold hover:bg-muted disabled:opacity-40">{letter}</button>)}</div> : null}
+          {mode === "browse" ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-muted-foreground">
+                Current group: <b className="text-foreground">{activePrefix.toUpperCase()}</b>
+              </span>
+              {activePrefix.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => void browsePrefix(activePrefix.slice(0, -1))}
+                  className="rounded-full border border-border px-3 py-1.5 font-bold"
+                >
+                  ← Broader group
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => void browsePrefix(activeLetter)}
+                className="rounded-full border border-border px-3 py-1.5 font-bold"
+              >
+                Reset to {activeLetter}
+              </button>
+            </div>
+          ) : null}
+          {mode === "browse" && activePrefix.length < 12 ? (
+            <div className="flex flex-wrap gap-1.5">
+              <span className="w-full text-xs text-muted-foreground">
+                Explore a narrower group:
+              </span>
+              {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
+                <button
+                  key={letter}
+                  type="button"
+                  onClick={() => void browsePrefix(activePrefix + letter.toLowerCase())}
+                  disabled={loading}
+                  className="size-8 rounded-md border border-border text-xs font-bold hover:bg-muted disabled:opacity-40"
+                >
+                  {letter}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">Choose a letter, then narrow the prefix to explore more words than fit in the first results list.</p>
+        <p className="text-xs text-muted-foreground">
+          Choose a letter, then narrow the prefix to explore more words than fit in the first
+          results list.
+        </p>
       </div>
 
-      {loading ? <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">Searching the English dictionary…</div> : null}
-      {error ? <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-foreground">{error}</div> : null}
+      {loading ? (
+        <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm" role="status">
+          Searching the English dictionary…
+        </div>
+      ) : null}
+      {error ? (
+        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-foreground">
+          {error}
+        </div>
+      ) : null}
 
       {mode === "browse" && matches.length > 0 ? (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-2"><h2 className="font-extrabold">Words beginning with {activePrefix.toUpperCase()}</h2><span className="text-xs text-muted-foreground">{matches.length} results shown · up to 50 per prefix</span></div>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-extrabold">Words beginning with {activePrefix.toUpperCase()}</h2>
+            <span className="text-xs text-muted-foreground">
+              {matches.length} results shown · up to 50 per prefix
+            </span>
+          </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {matches.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold hover:bg-muted/50"><span>{item}</span><span className="text-primary">Look up →</span></button>)}
+            {matches.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => void lookup(item)}
+                className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold hover:bg-muted/50"
+              >
+                <span>{item}</span>
+                <span className="text-primary">Look up →</span>
+              </button>
+            ))}
           </div>
         </div>
       ) : null}
@@ -8289,59 +8488,231 @@ function DictionaryCenter() {
         <div className="space-y-4">
           <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Dictionary entry</p><h2 className="mt-1 break-words text-2xl font-black">{searchedWord}</h2></div>
-              <button type="button" onClick={() => toggleFavorite(searchedWord)} aria-pressed={isFavorite(searchedWord)} className="min-h-10 shrink-0 rounded-full border border-border px-3 text-sm font-bold">{isFavorite(searchedWord) ? "★ Saved" : "☆ Save"}</button>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Dictionary entry
+                </p>
+                <h2 className="mt-1 break-words text-2xl font-black">{searchedWord}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(searchedWord)}
+                aria-pressed={isFavorite(searchedWord)}
+                className="min-h-10 shrink-0 rounded-full border border-border px-3 text-sm font-bold"
+              >
+                {isFavorite(searchedWord) ? "★ Saved" : "☆ Save"}
+              </button>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">{entries.map((entry, index) => <span key={`${entry.lang_code || entry.lang || "lang"}-${index}`} className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">{entry.lang || entry.lang_code || "Language"}{entry.pos ? ` · ${entry.pos}` : ""}</span>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {entries.map((entry, index) => (
+                <span
+                  key={`${entry.lang_code || entry.lang || "lang"}-${index}`}
+                  className="rounded-full bg-muted px-3 py-1 text-xs font-semibold"
+                >
+                  {entry.lang || entry.lang_code || "Language"}
+                  {entry.pos ? ` · ${entry.pos}` : ""}
+                </span>
+              ))}
+            </div>
           </div>
           {entries.map((entry, index) => {
-            const definitions = (entry.senses || []).flatMap((sense) => (sense.glosses || []).map((gloss) => ({ gloss, example: sense.examples?.[0]?.text })));
-            const pronunciations = (entry.sounds || []).map((sound) => {
-              const rawAudio = String(sound.audio || sound.audio_file || "").trim();
-              const audioUrl = rawAudio.startsWith("//")
-                ? `https:${rawAudio}`
-                : /^https:\/\//i.test(rawAudio)
-                  ? rawAudio
-                  : rawAudio
-                    ? `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(rawAudio.replace(/^File:/i, ""))}`
-                    : "";
-              return { ...sound, audioUrl };
-            }).filter((sound, soundIndex, all) =>
-              (sound.ipa || sound.audioUrl) &&
-              all.findIndex((item) => item.ipa === sound.ipa && item.audioUrl === sound.audioUrl) === soundIndex
+            const definitions = (entry.senses || []).flatMap((sense) =>
+              (sense.glosses || []).map((gloss) => ({ gloss, example: sense.examples?.[0]?.text })),
             );
+            const pronunciations = (entry.sounds || [])
+              .map((sound) => {
+                const rawAudio = String(sound.audio || sound.audio_file || "").trim();
+                const audioUrl = rawAudio.startsWith("//")
+                  ? `https:${rawAudio}`
+                  : /^https:\/\//i.test(rawAudio)
+                    ? rawAudio
+                    : rawAudio
+                      ? `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(rawAudio.replace(/^File:/i, ""))}`
+                      : "";
+                return { ...sound, audioUrl };
+              })
+              .filter(
+                (sound, soundIndex, all) =>
+                  (sound.ipa || sound.audioUrl) &&
+                  all.findIndex(
+                    (item) => item.ipa === sound.ipa && item.audioUrl === sound.audioUrl,
+                  ) === soundIndex,
+              );
             return (
-              <article key={`${entry.lang_code || entry.lang || "entry"}-${index}`} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-                <div className="flex flex-wrap items-center gap-2"><h3 className="font-extrabold">{entry.lang || entry.lang_code || "Word entry"} {entry.pos ? <span className="font-medium text-muted-foreground">· {entry.pos}</span> : null}</h3></div>
-                {pronunciations.length ? <section className="space-y-2 rounded-xl bg-muted/40 p-3" aria-label={`Pronunciation options for ${searchedWord}`}>
-                  <h4 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">Pronunciation</h4>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {pronunciations.map((sound, soundIndex) => <div key={`${sound.ipa || "audio"}-${soundIndex}`} className="min-w-0 rounded-lg border border-border bg-card p-3">
-                      {sound.ipa ? <p className="break-words font-mono text-base font-bold" aria-label="International Phonetic Alphabet transcription">{sound.ipa}</p> : <p className="text-xs text-muted-foreground">Audio pronunciation</p>}
-                      {sound.tags?.length ? <p className="mt-1 text-xs text-muted-foreground">{sound.tags.join(" · ")}</p> : null}
-                      {sound.audioUrl ? <audio controls preload="none" className="mt-2 w-full" src={sound.audioUrl} aria-label={`Play pronunciation ${soundIndex + 1} of ${searchedWord}`} /> : null}
-                    </div>)}
-                  </div>
-                </section> : <p className="text-xs text-muted-foreground">Pronunciation or audio is not available for this entry yet.</p>}
-                {definitions.length ? <ol className="list-decimal space-y-3 pl-5">{definitions.map((item, defIndex) => <li key={defIndex} className="text-sm leading-6"><p>{item.gloss}</p>{item.example ? <p className="mt-1 text-xs italic text-muted-foreground">Example: {item.example}</p> : null}</li>)}</ol> : <p className="text-sm text-muted-foreground">No definition text is available in this entry yet.</p>}
+              <article
+                key={`${entry.lang_code || entry.lang || "entry"}-${index}`}
+                className="space-y-3 rounded-2xl border border-border bg-card p-4"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-extrabold">
+                    {entry.lang || entry.lang_code || "Word entry"}{" "}
+                    {entry.pos ? (
+                      <span className="font-medium text-muted-foreground">· {entry.pos}</span>
+                    ) : null}
+                  </h3>
+                </div>
+                {pronunciations.length ? (
+                  <section
+                    className="space-y-2 rounded-xl bg-muted/40 p-3"
+                    aria-label={`Pronunciation options for ${searchedWord}`}
+                  >
+                    <h4 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
+                      Pronunciation
+                    </h4>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {pronunciations.map((sound, soundIndex) => (
+                        <div
+                          key={`${sound.ipa || "audio"}-${soundIndex}`}
+                          className="min-w-0 rounded-lg border border-border bg-card p-3"
+                        >
+                          {sound.ipa ? (
+                            <p
+                              className="break-words font-mono text-base font-bold"
+                              aria-label="International Phonetic Alphabet transcription"
+                            >
+                              {sound.ipa}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">Audio pronunciation</p>
+                          )}
+                          {sound.tags?.length ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {sound.tags.join(" · ")}
+                            </p>
+                          ) : null}
+                          {sound.audioUrl ? (
+                            <audio
+                              controls
+                              preload="none"
+                              className="mt-2 w-full"
+                              src={sound.audioUrl}
+                              aria-label={`Play pronunciation ${soundIndex + 1} of ${searchedWord}`}
+                            />
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Pronunciation or audio is not available for this entry yet.
+                  </p>
+                )}
+                {definitions.length ? (
+                  <ol className="list-decimal space-y-3 pl-5">
+                    {definitions.map((item, defIndex) => (
+                      <li key={defIndex} className="text-sm leading-6">
+                        <p>{item.gloss}</p>
+                        {item.example ? (
+                          <p className="mt-1 text-xs italic text-muted-foreground">
+                            Example: {item.example}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No definition text is available in this entry yet.
+                  </p>
+                )}
               </article>
             );
           })}
           <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center justify-between gap-2"><h3 className="font-extrabold">Illustrations</h3><span className="text-xs text-muted-foreground">Wikimedia Commons</span></div>
-            {imageLoading ? <p className="text-sm text-muted-foreground">Looking for relevant pictures…</p> : null}
-            {!imageLoading && illustrations.length === 0 ? <p className="text-sm text-muted-foreground">No suitable illustration was found for this word. Not every word has a picture.</p> : null}
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-extrabold">Illustrations</h3>
+              <span className="text-xs text-muted-foreground">Wikimedia Commons</span>
+            </div>
+            {imageLoading ? (
+              <p className="text-sm text-muted-foreground">Looking for relevant pictures…</p>
+            ) : null}
+            {!imageLoading && illustrations.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No suitable illustration was found for this word. Not every word has a picture.
+              </p>
+            ) : null}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {illustrations.map((item) => <a key={item.page} href={item.page} target="_blank" rel="noopener noreferrer" className="overflow-hidden rounded-xl border border-border"><img src={item.thumb} alt={`Illustration for ${searchedWord}: ${item.title}`} loading="lazy" className="h-44 w-full bg-muted object-contain" /><div className="space-y-1 p-3"><p className="line-clamp-2 text-xs font-semibold">{item.title}</p><p className="text-[11px] text-muted-foreground">{[item.license, item.artist].filter(Boolean).join(" · ") || "Open image source for licence and creator details"}</p></div></a>)}
+              {illustrations.map((item) => (
+                <a
+                  key={item.page}
+                  href={item.page}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="overflow-hidden rounded-xl border border-border"
+                >
+                  <img
+                    src={item.thumb}
+                    alt={`Illustration for ${searchedWord}: ${item.title}`}
+                    loading="lazy"
+                    className="h-44 w-full bg-muted object-contain"
+                  />
+                  <div className="space-y-1 p-3">
+                    <p className="line-clamp-2 text-xs font-semibold">{item.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {[item.license, item.artist].filter(Boolean).join(" · ") ||
+                        "Open image source for licence and creator details"}
+                    </p>
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
-          <p className="text-xs leading-5 text-muted-foreground">English dictionary text is sourced from the English Wiktionary through WiktApi and is community maintained. Check the source for full context and licence information.</p>
+          <p className="text-xs leading-5 text-muted-foreground">
+            English dictionary text is sourced from the English Wiktionary through WiktApi and is
+            community maintained. Check the source for full context and licence information.
+          </p>
         </div>
       ) : null}
 
-      {favorites.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><h2 className="font-bold">★ Favourite words</h2><div className="flex flex-wrap gap-2">{favorites.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold">{item}</button>)}</div></div> : null}
-      {recent.length > 0 ? <div className="space-y-2 rounded-xl border border-border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-bold">Recent searches</h2><button type="button" onClick={() => persist([], favorites)} className="text-xs font-bold text-primary underline">Clear history</button></div><div className="flex flex-wrap gap-2">{recent.map((item) => <button key={item} type="button" onClick={() => void lookup(item)} className="min-h-9 rounded-full border border-border px-3 py-2 text-sm">{item}</button>)}</div></div> : null}
-      <p className="text-xs leading-5 text-muted-foreground">The English collection expands as its source is updated. Alphabetical browsing currently shows up to 50 matching words per letter; new and specialist terms may appear as the source adds them.</p>
+      {favorites.length > 0 ? (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <h2 className="font-bold">★ Favourite words</h2>
+          <div className="flex flex-wrap gap-2">
+            {favorites.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => void lookup(item)}
+                className="min-h-9 rounded-full border border-border px-3 py-2 text-sm font-semibold"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {recent.length > 0 ? (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-bold">Recent searches</h2>
+            <button
+              type="button"
+              onClick={() => persist([], favorites)}
+              className="text-xs font-bold text-primary underline"
+            >
+              Clear history
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recent.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => void lookup(item)}
+                className="min-h-9 rounded-full border border-border px-3 py-2 text-sm"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      <p className="text-xs leading-5 text-muted-foreground">
+        The English collection expands as its source is updated. Alphabetical browsing currently
+        shows up to 50 matching words per letter; new and specialist terms may appear as the source
+        adds them.
+      </p>
     </section>
   );
 }
