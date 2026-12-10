@@ -20,6 +20,7 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [durationMs, setDurationMs] = useState<number | null>(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState("");
   const [uploads, setUploads] = useState<SoundUpload[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -52,6 +53,13 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
   useEffect(() => {
     void loadUploads();
   }, [userId]);
+
+  useEffect(() => {
+    if (!file) { setLocalPreviewUrl(""); return; }
+    const url = URL.createObjectURL(file);
+    setLocalPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   useEffect(() => {
     let active = true;
@@ -184,7 +192,7 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
           <div className="space-y-2 rounded-xl bg-muted/50 p-3">
             <p className="break-all text-sm font-semibold">{file.name}</p>
             <p className="text-xs text-muted-foreground">{(file.size / (1024 * 1024)).toFixed(2)} MB{durationMs ? ` · ${Math.round(durationMs / 1000)} seconds` : ""}</p>
-            <audio controls preload="metadata" src={URL.createObjectURL(file)} className="w-full" />
+            <audio controls preload="metadata" src={localPreviewUrl} className="w-full" />
           </div>
         )}
         <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
