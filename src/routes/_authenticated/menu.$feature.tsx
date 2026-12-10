@@ -8242,7 +8242,7 @@ function DictionaryCenter() {
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
         <label htmlFor="atfun-dictionary-language" className="block text-sm font-bold">Word language</label>
-        <select id="atfun-dictionary-language" value={language} onChange={setLanguage} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
+        <select id="atfun-dictionary-language" value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
           {dictionaryLanguages.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
         <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search any word</label>
