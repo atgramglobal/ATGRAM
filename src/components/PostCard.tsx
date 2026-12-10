@@ -595,7 +595,7 @@ export function PostCard({
                 }
               }}
               aria-label={reelPaused ? "Play Reel" : "Pause Reel"}
-              className="absolute left-1/2 top-1/2 z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white/95 backdrop-blur-sm"
+              className="absolute bottom-3 left-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white"
             >
               <span className="sr-only">{reelPaused ? "Play" : "Pause"}</span>
               {reelPaused ? <Play className="h-7 w-7 fill-white" /> : <Pause className="h-7 w-7" />}
@@ -679,16 +679,31 @@ export function PostCard({
             type="button"
             onClick={() => setReelMuted((value) => !value)}
             aria-label={reelMuted ? "Unmute Reel" : "Mute Reel"}
-            className="absolute bottom-8 right-4 flex h-[76px] w-[76px] items-center justify-center rounded-[22px] border border-white/70 bg-black/45 text-white shadow-lg"
+            className="absolute bottom-3 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white"
           >
             {reelMuted ? <VolumeX className="h-8 w-8" /> : <Volume2 className="h-8 w-8" />}
           </button>
-          <div className="absolute inset-x-3 bottom-1 h-[5px] overflow-hidden rounded-full bg-white/45">
-            <div
-              className="h-full rounded-full bg-[#20cf79] transition-[width] duration-200"
-              style={{ width: `${reelProgress}%` }}
-            />
-          </div>
+          {videoPost && (
+            <div className="absolute inset-x-[17%] bottom-5 z-20 flex h-8 items-center">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={0.1}
+                value={reelProgress}
+                aria-label="Reel playback position"
+                onChange={(event) => {
+                  const video = reelVideo.current;
+                  if (!video || !Number.isFinite(video.duration)) return;
+                  const next = Number(event.target.value);
+                  video.currentTime = (next / 100) * video.duration;
+                  setReelProgress(next);
+                }}
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/50 accent-white"
+              />
+            </div>
+          )}
+
         </div>
         <div className="grid h-[54px] min-h-[54px] shrink-0 grid-cols-7 items-center border-t border-[#1c4777] bg-[#0b2d59] px-1 pb-[env(safe-area-inset-bottom)] text-white">
           <button
