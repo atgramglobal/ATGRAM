@@ -809,7 +809,7 @@ export function PostCard({
     <article
       id={`post-${encodeURIComponent(post.id)}`}
       className={cn(
-        "-mx-0 overflow-hidden border-b-2 border-ink bg-[#061936] text-white md:mx-0 md:rounded-none md:border-2",
+        "-mx-0 overflow-hidden border-x-0 border-t-0 border-b-[3px] border-b-[#20cf79] bg-[#061936] text-white md:mx-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b-[3px]",
         immersive &&
           "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
       )}
@@ -921,24 +921,28 @@ export function PostCard({
         </div>
       )}
       <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-start gap-5">
           <button
             onClick={() => toggleLike.mutate(!isLiked)}
             aria-label={isLiked ? "Unlike" : "Like"}
-            className="transition-transform active:scale-125 text-white"
+            className="shrink-0 transition-transform active:scale-125 text-white"
           >
             <Heart
-              className={cn("h-5 w-5", isLiked ? "fill-rose-500 text-rose-500" : "text-white")}
+              className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-white")}
             />
           </button>
-          <button onClick={() => setShowComments((s) => !s)} aria-label="Comments">
-            <MessageCircle className="h-7 w-7 text-white" />
+          <button
+            onClick={() => setShowComments((s) => !s)}
+            aria-label="Comments"
+            className="shrink-0 text-white"
+          >
+            <MessageCircle className="h-6 w-6 text-white" />
           </button>
           <button
             onClick={toggleSaved}
             aria-label={isSaved ? "Remove saved post" : "Save post"}
             aria-pressed={isSaved}
-            className="transition-transform active:scale-110"
+            className="shrink-0 transition-transform active:scale-110"
           >
             <Bookmark
               className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-white")}
@@ -947,12 +951,7 @@ export function PostCard({
           <button
             onClick={onShare}
             aria-label="Share post"
-            className={cn(
-              "transition-transform active:scale-110",
-              immersive
-                ? "text-white"
-                : "rounded-xl border border-[#a78bfa] bg-[#7c3aed] p-2 text-white",
-            )}
+            className="shrink-0 text-white transition-transform active:scale-110"
           >
             <Share2 className="h-6 w-6 text-white" />
           </button>
@@ -960,16 +959,16 @@ export function PostCard({
             onClick={() => void toggleRepost()}
             aria-label={isReposted ? "Remove repost" : "Repost"}
             aria-pressed={isReposted}
-            className="transition-transform active:scale-110 text-white"
+            className="shrink-0 text-white transition-transform active:scale-110"
           >
-            <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
+            <Repeat2 className="h-6 w-6" />
           </button>
           {post.user_id !== meId && (
             <button
               onClick={() => void hidePost()}
               aria-label="Hide post"
               title="Hide post"
-              className="rounded-md p-1 text-white/80 hover:text-white"
+              className="shrink-0 p-1 text-white/80 hover:text-white"
             >
               <EyeOff className="h-5 w-5" />
             </button>
