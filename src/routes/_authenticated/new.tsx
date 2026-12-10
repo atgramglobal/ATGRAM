@@ -18,6 +18,7 @@ import {
   type TextBackground,
 } from "@/lib/text-post";
 import { normalizePostLocation } from "@/lib/post-location";
+import { getReelEffect, REEL_EFFECTS, type ReelEffectId } from "@/lib/reel-effects";
 
 export const Route = createFileRoute("/_authenticated/new")({
   head: () => ({
@@ -30,8 +31,12 @@ export const Route = createFileRoute("/_authenticated/new")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { caption?: string } =>
-    typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {},
+  validateSearch: (s: Record<string, unknown>): { caption?: string; effect?: ReelEffectId } => ({
+    ...(typeof s["caption"] === "string" ? { caption: s["caption"].slice(0, 2200) } : {}),
+    ...(typeof s["effect"] === "string" && REEL_EFFECTS.some((effect) => effect.id === s["effect"])
+      ? { effect: s["effect"] as ReelEffectId }
+      : {}),
+  }),
   component: NewPost,
 });
 
@@ -58,6 +63,7 @@ function NewPost() {
   const describe = useServerFn(generateAltText);
   const [postAs, setPostAs] = useState("");
   const [mode, setMode] = useState<"media" | "text">("media");
+  const [selectedEffect, setSelectedEffect] = useState<ReelEffectId>(search.effect ?? "none");
   const [background, setBackground] = useState<TextBackground | null>(null);
   const [location, setLocation] = useState("");
   const [draftRestored, setDraftRestored] = useState(false);
@@ -256,6 +262,7 @@ function NewPost() {
     setSelectedSoundId("");
     setPostAs("");
     setBackground(null);
+    setSelectedEffect("none");
     setMentionTerm(null);
     setMentionMatches([]);
     setDraftRestored(false);
@@ -277,10 +284,11 @@ function NewPost() {
         for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
       }
       const path = uploaded[0] ?? "";
-      const { data: created, error } = await supabase
+      const { data: created, error } = await (supabase as any)
         .from("posts")
         .insert({
           user_id: userId,
+          reel_effect: mode === "media" ? selectedEffect : "none",
           image_url: path,
           caption: text?.caption ?? (caption.trim() || null),
           alt_text: mode === "media" ? altText.trim() || null : null,
@@ -408,6 +416,7 @@ function NewPost() {
               muted
               playsInline
               className="h-full w-full bg-muted object-contain"
+              style={{ filter: getReelEffect(selectedEffect).filter }}
             />
           ) : previews.length > 1 ? (
             <div className="grid h-full w-full grid-cols-2 gap-1 overflow-hidden">
@@ -417,6 +426,7 @@ function NewPost() {
                   src={url}
                   alt={`Selected photo ${index + 1}`}
                   className="h-full w-full object-cover"
+                  style={{ filter: getReelEffect(selectedEffect).filter }}
                 />
               ))}
             </div>
@@ -425,6 +435,7 @@ function NewPost() {
               src={preview}
               alt={altText || "Selected photo"}
               className="h-full w-full object-cover"
+              style={{ filter: getReelEffect(selectedEffect).filter }}
             />
           ) : (
             <div className="flex flex-col items-center gap-2 text-accent-foreground">
@@ -497,6 +508,20 @@ function NewPost() {
             ))}
           </select>
         </label>
+      )}
+      {mode === "media" && files.length > 0 && (
+        <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+          <div><h2 className="font-extrabold">Effects</h2><p className="text-xs text-muted-foreground">Choose a look for your photo or video. Your selection will appear on the published post.</p></div>
+          <div className="grid grid-cols-4 gap-2">
+            {REEL_EFFECTS.map((effect) => (
+              <button key={effect.id} type="button" disabled={busy || preparing} aria-pressed={selectedEffect === effect.id} onClick={() => setSelectedEffect(effect.id)} className={`min-w-0 rounded-xl border-2 p-2 text-center text-xs font-bold transition ${selectedEffect === effect.id ? "border-primary bg-primary/10 text-primary" : "border-ink/20 bg-background"}`}>
+                <span className="mx-auto mb-2 block h-10 w-full rounded-lg bg-gradient-to-br from-fuchsia-400 via-amber-300 to-sky-500" style={{ filter: effect.filter }} />
+                <span className="block truncate">{effect.name}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{getReelEffect(selectedEffect).description}</p>
+        </section>
       )}
       <textarea
         value={caption}
