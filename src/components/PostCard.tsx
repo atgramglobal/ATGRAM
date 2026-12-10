@@ -532,7 +532,9 @@ export function PostCard({
                 }
               }}
               onLoadedMetadata={(event) => {
-                setReelNeedsLandscape(event.currentTarget.videoWidth > event.currentTarget.videoHeight);
+                setReelNeedsLandscape(
+                  event.currentTarget.videoWidth > event.currentTarget.videoHeight,
+                );
               }}
               onTimeUpdate={(event) => {
                 const duration = event.currentTarget.duration;
@@ -554,7 +556,9 @@ export function PostCard({
               alt={post.alt_text || post.caption || "Reel"}
               onLoad={(event) => {
                 setReelProgress(100);
-                setReelNeedsLandscape(event.currentTarget.naturalWidth > event.currentTarget.naturalHeight);
+                setReelNeedsLandscape(
+                  event.currentTarget.naturalWidth > event.currentTarget.naturalHeight,
+                );
               }}
               className={cn(
                 "absolute inset-0 h-full w-full bg-black",
