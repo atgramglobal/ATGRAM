@@ -8157,9 +8157,8 @@ function DictionaryCenter() {
     setEntries([]);
     setMatches([]);
     setIllustrations([]);
-    const langQuery = language === "All" ? "" : \`?lang=\${encodeURIComponent(language)}\`;
     try {
-      const response = await fetch(\`https://api.wiktapi.dev/v1/en/word/\${encodeURIComponent(clean)}\${langQuery}\`);
+      const response = await fetch(`https://api.wiktapi.dev/v1/en/word/${encodeURIComponent(clean)}`);
       if (!response.ok) throw new Error(response.status === 404 ? "No English entry was found for this spelling." : "The global dictionary service is temporarily unavailable.");
       const data = await response.json();
       const rawEntries = Array.isArray(data) ? data : Array.isArray(data?.entries) ? data.entries : [];
@@ -8176,7 +8175,7 @@ function DictionaryCenter() {
         senses: Array.isArray(entry.senses) ? entry.senses : [],
         sounds: Array.isArray(entry.sounds) ? entry.sounds : [],
       })) as DictionaryWordResult[];
-      if (!normalized.length) throw new Error("No definition was found. Try another spelling or language.");
+      if (!normalized.length) throw new Error("No definition was found. Try another spelling.");
       setEntries(normalized);
       const nextRecent = [clean, ...recent.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 30);
       persist(nextRecent, favorites);
@@ -8197,8 +8196,7 @@ function DictionaryCenter() {
     setEntries([]);
     setSearchedWord("");
     try {
-      const langQuery = language === "All" ? "" : \`&lang=\${encodeURIComponent(language)}\`;
-      const response = await fetch(\`https://api.wiktapi.dev/v1/en/search?q=\${encodeURIComponent(letter)}\${langQuery}\`);
+      const response = await fetch(`https://api.wiktapi.dev/v1/en/search?q=${encodeURIComponent(letter)}`);
       if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
       const data = await response.json();
       const raw = Array.isArray(data) ? data : data?.results || data?.words || data?.entries || data?.items || [];
@@ -8220,7 +8218,7 @@ function DictionaryCenter() {
     persist(recent, next);
   }
 
-  if (!loaded) return <section className="p-4">Loading global dictionary…</section>;
+  if (!loaded) return <section className="p-4">Loading English dictionary…</section>;
   const isFavorite = (value: string) => favorites.some((item) => item.toLowerCase() === value.toLowerCase());
 
   return (
@@ -8234,11 +8232,8 @@ function DictionaryCenter() {
       </div>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-        <label htmlFor="atfun-dictionary-language" className="block text-sm font-bold">Word language</label>
-        <select id="atfun-dictionary-language" value={language} onChange={(event) => setLanguage(event.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
-          {dictionaryLanguages.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
-        <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search any word</label>
+        <label htmlFor="atfun-dictionary-word" className="block text-sm font-bold">Search an English word</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input id="atfun-dictionary-word" value={word} onChange={(event) => setWord(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void lookup(); }} maxLength={80} autoComplete="off" placeholder="Search an English word…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm" />
           <button type="button" onClick={() => void lookup()} disabled={loading} className="min-h-11 rounded-xl bg-primary px-5 font-extrabold text-primary-foreground disabled:opacity-50">{loading ? "Searching…" : "Search"}</button>
