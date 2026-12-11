@@ -1620,7 +1620,7 @@ function Comments({
     setMentionMatches([]);
   }
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["comments", postId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -1638,6 +1638,21 @@ function Comments({
     void qc.invalidateQueries({ queryKey: ["posts"] });
   };
 
+  useEffect(() => {
+    const channel = supabase
+      .channel(`post-comments-${postId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "comments", filter: `post_id=eq.${postId}` },
+        refresh,
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, refresh)
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [postId, qc]);
+
   const add = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("comments").insert({
@@ -1653,6 +1668,7 @@ function Comments({
       setMentionTerm(null);
       setMentionMatches([]);
       setReplyTo(null);
+      toast.success("Comment posted");
       refresh();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -1987,7 +2003,8 @@ function Comments({
         )}
         {isError && (
           <p role="alert" className="py-8 text-center text-sm text-emerald-100">
-            Comments couldn’t load. Close and try again.
+            Comments couldn’t load. Check your connection and try again.
+            <button type="button" onClick={() => void refetch()} className="ml-2 underline underline-offset-2">Retry</button>
           </p>
         )}
         {!isLoading && !isError && ordered.length === 0 && (
@@ -2098,7 +2115,7 @@ function Comments({
           />
           <button
             type="submit"
-            disabled={!body.trim() || add.isPending}
+            disabled={!body.trim() || add.isPending || editComment.isPending}
             className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-[#145c43] px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
           >
             {editingComment
