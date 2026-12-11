@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Bell, Check, CheckCheck, RefreshCw } from "lucide-react";
+import { Bell, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
 import { timeAgo } from "@/lib/atfun";
