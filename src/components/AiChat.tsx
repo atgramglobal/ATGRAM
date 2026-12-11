@@ -76,7 +76,10 @@ function messageContentParts(content: string) {
   if (start < 0 || !content.endsWith(endTag))
     return { text: content, files: [] as Array<{ name: string; kind: string }> };
   try {
-    const files = JSON.parse(content.slice(start + marker.length, -endTag.length)) as Array<{ name: string; kind: string }>;
+    const files = JSON.parse(content.slice(start + marker.length, -endTag.length)) as Array<{
+      name: string;
+      kind: string;
+    }>;
     return { text: content.slice(0, start).trimEnd(), files };
   } catch {
     return { text: content, files: [] as Array<{ name: string; kind: string }> };
