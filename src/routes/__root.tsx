@@ -9,7 +9,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import logo from "@/assets/atfun-logo.webp";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -212,7 +211,7 @@ function RootComponent() {
             ))}
           </div>
           <div className="atfun-startup-stage">
-            <img src={logo} alt="ATFUN logo" className="atfun-startup-logo" />
+            <div className="atfun-startup-symbol" aria-label="@" role="img">@</div>
             <div className="atfun-startup-wordmark" aria-label="atfun">
               atfun
             </div>
