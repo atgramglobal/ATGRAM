@@ -464,6 +464,20 @@ html.atfun-reduce-motion *::after {
 .atfun-startup-image {
   position: relative;
   z-index: 2;
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  animation: atfun-logo-suspended 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes atfun-logo-suspended {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 @keyframes atfun-startup-emoji-float {
   0% { opacity: .35; transform: translate3d(-8px, 16px, 0) rotate(-18deg) scale(.88); }
