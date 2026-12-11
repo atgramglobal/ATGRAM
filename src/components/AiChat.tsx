@@ -267,7 +267,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   useEffect(() => {
     try {
       setChatFolders(JSON.parse(localStorage.getItem(`atfun-ai-folders-${userId}`) || "[]"));
-      setThreadFolders(JSON.parse(localStorage.getItem(`atfun-ai-thread-folders-${userId}`) || "{}"));
+      setThreadFolders(
+        JSON.parse(localStorage.getItem(`atfun-ai-thread-folders-${userId}`) || "{}"),
+      );
     } catch {
       setChatFolders([]);
       setThreadFolders({});
@@ -300,7 +302,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   function moveChatToFolder(id: string) {
     if (!chatFolders.length) return toast("Create a folder first");
     const current = threadFolders[id] || "Unfiled";
-    const choice = window.prompt(`Move conversation to a folder. Available: Unfiled, ${chatFolders.join(", ")}`, current);
+    const choice = window.prompt(
+      `Move conversation to a folder. Available: Unfiled, ${chatFolders.join(", ")}`,
+      current,
+    );
     if (choice === null) return;
     const cleanChoice = choice.trim();
     if (cleanChoice.toLowerCase() === "unfiled") {
@@ -319,7 +324,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const visibleThreads = (threads.data ?? [])
     .filter((t) => t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()))
     .filter((t) => selectedFolder === null || (threadFolders[t.id] || "Unfiled") === selectedFolder)
-    .sort((a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)));
+    .sort(
+      (a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)),
+    );
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
@@ -518,10 +525,47 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             />
           </div>
           <div className="flex gap-2 overflow-x-auto">
-            <button type="button" onClick={() => setSelectedFolder(null)} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === null ? "border-foreground/40 bg-muted" : "border-border")}>All chats</button>
-            <button type="button" onClick={() => setSelectedFolder("Unfiled")} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === "Unfiled" ? "border-foreground/40 bg-muted" : "border-border")}>Unfiled</button>
-            {chatFolders.map((folder) => <button key={folder} type="button" onClick={() => setSelectedFolder(folder)} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === folder ? "border-foreground/40 bg-muted" : "border-border")}>{folder}</button>)}
-            <button type="button" onClick={createChatFolder} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs"><FolderPlus className="mr-1 inline h-3 w-3" />New folder</button>
+            <button
+              type="button"
+              onClick={() => setSelectedFolder(null)}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs",
+                selectedFolder === null ? "border-foreground/40 bg-muted" : "border-border",
+              )}
+            >
+              All chats
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedFolder("Unfiled")}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs",
+                selectedFolder === "Unfiled" ? "border-foreground/40 bg-muted" : "border-border",
+              )}
+            >
+              Unfiled
+            </button>
+            {chatFolders.map((folder) => (
+              <button
+                key={folder}
+                type="button"
+                onClick={() => setSelectedFolder(folder)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1.5 text-xs",
+                  selectedFolder === folder ? "border-foreground/40 bg-muted" : "border-border",
+                )}
+              >
+                {folder}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={createChatFolder}
+              className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs"
+            >
+              <FolderPlus className="mr-1 inline h-3 w-3" />
+              New folder
+            </button>
           </div>
           <div className="flex gap-2 overflow-x-auto">
             {visibleThreads.slice(0, 12).map((t) => (
@@ -549,7 +593,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 >
                   <Pin className="h-3 w-3" />
                 </button>
-                <button type="button" onClick={() => moveChatToFolder(t.id)} aria-label={"Organize chat " + t.title} title="Move to folder" className="ml-1 shrink-0 text-muted-foreground hover:text-foreground"><Folder className="h-3 w-3" /></button>
+                <button
+                  type="button"
+                  onClick={() => moveChatToFolder(t.id)}
+                  aria-label={"Organize chat " + t.title}
+                  title="Move to folder"
+                  className="ml-1 shrink-0 text-muted-foreground hover:text-foreground"
+                >
+                  <Folder className="h-3 w-3" />
+                </button>
                 <button
                   onClick={() => remove(t.id)}
                   aria-label={"Delete chat " + t.title}
@@ -586,10 +638,51 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             />
           </div>
           <div className="mb-3 space-y-1">
-            <button type="button" onClick={() => setSelectedFolder(null)} className={cn("flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs", selectedFolder === null ? "bg-muted font-medium" : "hover:bg-muted")}>All conversations <span>{threads.data?.length ?? 0}</span></button>
-            <button type="button" onClick={() => setSelectedFolder("Unfiled")} className={cn("flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs", selectedFolder === "Unfiled" ? "bg-muted font-medium" : "hover:bg-muted")}>Unfiled <span>{(threads.data ?? []).filter((t) => !threadFolders[t.id]).length}</span></button>
-            {chatFolders.map((folder) => <button key={folder} type="button" onClick={() => setSelectedFolder(folder)} className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs", selectedFolder === folder ? "bg-muted font-medium" : "hover:bg-muted")}><Folder className="h-3.5 w-3.5" /><span className="min-w-0 flex-1 truncate text-left">{folder}</span><span>{(threads.data ?? []).filter((t) => threadFolders[t.id] === folder).length}</span></button>)}
-            <button type="button" onClick={createChatFolder} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"><FolderPlus className="h-3.5 w-3.5" />Create folder</button>
+            <button
+              type="button"
+              onClick={() => setSelectedFolder(null)}
+              className={cn(
+                "flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs",
+                selectedFolder === null ? "bg-muted font-medium" : "hover:bg-muted",
+              )}
+            >
+              All conversations <span>{threads.data?.length ?? 0}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedFolder("Unfiled")}
+              className={cn(
+                "flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs",
+                selectedFolder === "Unfiled" ? "bg-muted font-medium" : "hover:bg-muted",
+              )}
+            >
+              Unfiled <span>{(threads.data ?? []).filter((t) => !threadFolders[t.id]).length}</span>
+            </button>
+            {chatFolders.map((folder) => (
+              <button
+                key={folder}
+                type="button"
+                onClick={() => setSelectedFolder(folder)}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs",
+                  selectedFolder === folder ? "bg-muted font-medium" : "hover:bg-muted",
+                )}
+              >
+                <Folder className="h-3.5 w-3.5" />
+                <span className="min-w-0 flex-1 truncate text-left">{folder}</span>
+                <span>
+                  {(threads.data ?? []).filter((t) => threadFolders[t.id] === folder).length}
+                </span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={createChatFolder}
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <FolderPlus className="h-3.5 w-3.5" />
+              Create folder
+            </button>
           </div>
           <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             {selectedFolder ?? "Recent chats"}
@@ -626,7 +719,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 >
                   <Pin className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => moveChatToFolder(t.id)} aria-label={`Organize chat ${t.title}`} title="Move to folder" className="rounded p-1 text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100"><Folder className="h-3.5 w-3.5" /></button>
+                <button
+                  type="button"
+                  onClick={() => moveChatToFolder(t.id)}
+                  aria-label={`Organize chat ${t.title}`}
+                  title="Move to folder"
+                  className="rounded p-1 text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100"
+                >
+                  <Folder className="h-3.5 w-3.5" />
+                </button>
                 <button
                   onClick={() => remove(t.id)}
                   aria-label={`Delete chat ${t.title}`}
