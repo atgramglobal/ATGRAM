@@ -70,7 +70,9 @@ function InlineText({ text }: { text: string }) {
 }
 
 function FormattedMessage({ content }: { content: string }) {
-  const cleanContent = content.replace(/\\n\\n<ATFUN_ATTACHMENTS>\\[.*?\\]<\\/ATFUN_ATTACHMENTS>$/s, "").trimEnd();
+  const cleanContent = content
+    .replace(/\\n\\n<ATFUN_ATTACHMENTS>\\[.*?\\]<\\/AAACEFHMNNSTTTTU_ > $ / s, "")
+    .trimEnd();
   const lines = cleanContent.split("\n");
   const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] =
     [];
@@ -202,7 +204,9 @@ async function sampleVideoFrames(file: File): Promise<File[]> {
     });
     const duration = Number.isFinite(video.duration) ? video.duration : 0;
     if (!duration) return [];
-    const times = [...new Set([Math.min(0.5, duration / 4), duration / 2, Math.max(0, duration - 0.5)])];
+    const times = [
+      ...new Set([Math.min(0.5, duration / 4), duration / 2, Math.max(0, duration - 0.5)]),
+    ];
     const frames: File[] = [];
     for (const [index, time] of times.entries()) {
       video.currentTime = time;
@@ -217,8 +221,13 @@ async function sampleVideoFrames(file: File): Promise<File[]> {
       const context = canvas.getContext("2d");
       if (!context) continue;
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-      if (blob) frames.push(new File([blob], `${file.name}-frame-${index + 1}.jpg`, { type: "image/jpeg" }));
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.82),
+      );
+      if (blob)
+        frames.push(
+          new File([blob], `${file.name}-frame-${index + 1}.jpg`, { type: "image/jpeg" }),
+        );
     }
     return frames;
   } finally {
@@ -485,7 +494,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         }
         return;
       }
-      const uploadedAttachments: Array<{path:string;name:string;mimeType:string;size:number;kind:"image"|"pdf"|"text"|"video"|"video-frame"|"other"}> = [];
+      const uploadedAttachments: Array<{
+        path: string;
+        name: string;
+        mimeType: string;
+        size: number;
+        kind: "image" | "pdf" | "text" | "video" | "video-frame" | "other";
+      }> = [];
       for (const file of chosenFiles) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
         const path = `${userId}/ai-attachments/${crypto.randomUUID()}-${safeName}`;
@@ -495,19 +510,41 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         });
         if (uploadError) throw uploadError;
         const mimeType = file.type || "application/octet-stream";
-        const kind = mimeType.startsWith("image/") ? "image" : mimeType === "application/pdf" ? "pdf" : mimeType.startsWith("text/") || /\\.(txt|md|csv|json|xml)$/i.test(file.name) ? "text" : mimeType.startsWith("video/") ? "video" : "other";
+        const kind = mimeType.startsWith("image/")
+          ? "image"
+          : mimeType === "application/pdf"
+            ? "pdf"
+            : mimeType.startsWith("text/") || /\\.(txt|md|csv|json|xml)$/i.test(file.name)
+              ? "text"
+              : mimeType.startsWith("video/")
+                ? "video"
+                : "other";
         uploadedAttachments.push({ path, name: file.name, mimeType, size: file.size, kind });
         if (kind === "video") {
           const frames = await sampleVideoFrames(file);
           for (const frame of frames) {
             const framePath = `${userId}/ai-attachments/${crypto.randomUUID()}-${frame.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-            const { error: frameError } = await supabase.storage.from("media").upload(framePath, frame, { contentType: "image/jpeg", upsert: false });
+            const { error: frameError } = await supabase.storage
+              .from("media")
+              .upload(framePath, frame, { contentType: "image/jpeg", upsert: false });
             if (frameError) throw frameError;
-            uploadedAttachments.push({ path: framePath, name: frame.name, mimeType: "image/jpeg", size: frame.size, kind: "video-frame" });
+            uploadedAttachments.push({
+              path: framePath,
+              name: frame.name,
+              mimeType: "image/jpeg",
+              size: frame.size,
+              kind: "video-frame",
+            });
           }
         }
       }
-      const res = await send({ data: { conversationId: threadId, text: v || "Please review my attachments.", attachments: uploadedAttachments } });
+      const res = await send({
+        data: {
+          conversationId: threadId,
+          text: v || "Please review my attachments.",
+          attachments: uploadedAttachments,
+        },
+      });
       if (res.error) {
         setError(res.error);
         setText(v);
