@@ -883,31 +883,34 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         </button>
       </div>
       {aiMenuOpen && (
-        <div className="absolute left-2 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[65dvh] w-[min(88vw,340px)] overflow-y-auto rounded-xl border border-border bg-background p-3 shadow-2xl md:hidden">
-          <Button asChild variant="outline" className="mb-3 h-9 w-full justify-start rounded-lg">
-            <Link to="/ai" onClick={() => setAiMenuOpen(false)}>
-              <Plus className="mr-2 h-4 w-4" />
-              New chat
+        <div className="fixed inset-0 z-[100] md:hidden">
+          <button type="button" aria-label="Close ATFUN AI menu" onClick={() => setAiMenuOpen(false)} className="absolute inset-0 bg-black/45" />
+          <aside className="absolute left-0 top-0 flex h-[100dvh] w-[min(82vw,320px)] flex-col overflow-y-auto bg-blue-700 px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)] text-white shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <span className="text-base font-bold">ATFUN AI</span>
+              <button type="button" onClick={() => setAiMenuOpen(false)} aria-label="Close menu" className="p-1 text-xl font-bold">×</button>
+            </div>
+            <Link to="/ai" onClick={() => setAiMenuOpen(false)} className="mb-4 flex items-center gap-2 py-2 text-sm font-bold">
+              <Plus className="h-4 w-4" /> New chat
             </Link>
-          </Button>
-          <div className="mb-2 flex items-center gap-2 rounded-lg border border-border px-2 py-2">
+          <div className="mb-2 flex items-center gap-2 border-b border-white/40 px-2 py-2">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input
               value={chatSearch}
               onChange={(event) => setChatSearch(event.target.value)}
               placeholder="Search conversations"
-              className="min-w-0 flex-1 bg-transparent text-xs outline-none"
+              className="min-w-0 flex-1 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/75"
             />
           </div>
-          <div className="mb-3 space-y-2 rounded-lg border border-border p-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="mb-4 space-y-2 border-b border-white/30 pb-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white">
               Response language
             </p>
             <select
               id="atfun-ai-language"
               value={responseLanguage}
               onChange={(event) => setResponseLanguage(event.target.value)}
-              className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground"
+              className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
             >
               <option value="auto">Auto-detect</option>
               <option value="English">English</option>
@@ -921,14 +924,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               <option value="Chinese">Chinese</option>
               <option value="Japanese">Japanese</option>
             </select>
-            <p className="pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="pt-1 text-[10px] font-bold uppercase tracking-wider text-white">
               Read-aloud voice
             </p>
             <select
               id="atfun-ai-voice"
               value={selectedVoiceURI}
               onChange={(event) => setSelectedVoiceURI(event.target.value)}
-              className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground"
+              className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
               disabled={!availableVoices.length}
             >
               <option value="">Device default</option>
@@ -944,13 +947,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             {visibleThreads.map((chat) => (
               <div
                 key={chat.id}
-                className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs hover:bg-muted"
+                className="flex items-center gap-2 px-2 py-2 text-xs font-bold hover:bg-white/15"
               >
                 <Link
                   to="/ai/$threadId"
                   params={{ threadId: chat.id }}
                   onClick={() => setAiMenuOpen(false)}
-                  className="min-w-0 flex-1 truncate"
+                  className="min-w-0 flex-1 truncate font-bold"
                 >
                   {chat.title}
                 </Link>
@@ -978,9 +981,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               </div>
             ))}
             {!visibleThreads.length && (
-              <p className="px-2 py-3 text-xs text-muted-foreground">No conversations found.</p>
+              <p className="px-2 py-3 text-xs font-bold text-white/80">No conversations found.</p>
             )}
           </div>
+          </aside>
         </div>
       )}
 
