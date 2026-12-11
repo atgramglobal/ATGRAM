@@ -213,7 +213,9 @@ function RootComponent() {
           </div>
           <div className="atfun-startup-stage">
             <img src={logo} alt="ATFUN logo" className="atfun-startup-logo" />
-            <div className="atfun-startup-wordmark" aria-label="atfun">atfun</div>
+            <div className="atfun-startup-wordmark" aria-label="atfun">
+              atfun
+            </div>
           </div>
         </div>
       )}
