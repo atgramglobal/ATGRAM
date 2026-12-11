@@ -1648,7 +1648,9 @@ function Comments({
       if (profilesResult.error) throw profilesResult.error;
       if (likesResult.error) throw likesResult.error;
 
-      const profilesById = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
+      const profilesById = new Map(
+        (profilesResult.data ?? []).map((profile) => [profile.id, profile]),
+      );
       const likesByComment = new Map<string, { user_id: string }[]>();
       for (const like of likesResult.data ?? []) {
         const likes = likesByComment.get(like.comment_id) ?? [];
@@ -1680,7 +1682,11 @@ function Comments({
         { event: "*", schema: "public", table: "comments", filter: `post_id=eq.${postId}` },
         refreshComments,
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, refreshComments)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "comment_likes" },
+        refreshComments,
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
