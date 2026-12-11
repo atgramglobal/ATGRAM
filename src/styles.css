@@ -236,6 +236,22 @@
 }
 
 /* ATFUN branded startup screen */
+.atfun-startup-symbol {
+  display: block;
+  width: min(78vw, 700px);
+  height: auto;
+  color: transparent;
+  background: conic-gradient(from 210deg, #2468bd, #25c7a5, #a6d85b, #ffd35c, #ed8b43, #dc3267, #245bb6, #20b9a0);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-family: "Arial Rounded MT Bold", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(220px, 62vw, 620px);
+  font-weight: 900;
+  line-height: .78;
+  letter-spacing: -.09em;
+  text-align: center;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,.16));
+}
 .atfun-startup-wordmark {
   margin-top: clamp(10px, 2.5vh, 28px);
   color: #fff;
