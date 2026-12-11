@@ -200,6 +200,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState("");
+  const [responseLanguage, setResponseLanguage] = useState("auto");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -255,7 +256,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     try {
       if (editingMessageId && threadId) {
         const res = await editMessage({
-          data: { conversationId: threadId, messageId: editingMessageId, text: v },
+          data: { conversationId: threadId, messageId: editingMessageId, text: v, language: responseLanguage },
         });
         if (res.error) {
           setError(res.error);
@@ -292,7 +293,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     setRegenerating(true);
     setError(null);
     try {
-      const res = await regenerate({ data: { conversationId: threadId } });
+      const res = await regenerate({ data: { conversationId: threadId, language: responseLanguage } });
       if (res.error) {
         setError(res.error);
         toast.error(res.error);
@@ -614,6 +615,22 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
+            <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between gap-2">
+              <label htmlFor="atfun-ai-language" className="text-[11px] text-muted-foreground">Response language</label>
+              <select id="atfun-ai-language" value={responseLanguage} onChange={(event) => setResponseLanguage(event.target.value)} className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground">
+                <option value="auto">Auto-detect</option>
+                <option value="English">English</option>
+                <option value="Kiswahili">Kiswahili</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Arabic">Arabic</option>
+                <option value="Portuguese">Portuguese</option>
+                <option value="German">German</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Chinese">Chinese</option>
+                <option value="Japanese">Japanese</option>
+              </select>
+            </div>
             {availableVoices.length > 0 && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-end gap-2">
                 <label htmlFor="atfun-ai-voice" className="text-[11px] text-muted-foreground">
