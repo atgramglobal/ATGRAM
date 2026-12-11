@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   Send,
+  Download,
   Share2,
   Square,
   Trash2,
@@ -342,6 +343,32 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             <p className="text-[10px] text-muted-foreground">Your everyday assistant</p>
           </div>
         </div>
+        {threadId && (messages.data?.length ?? 0) > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-full px-3"
+            onClick={() => {
+              const title = (currentTitle || "ATFUN AI conversation").replace(/[\\/:*?"<>|]/g, "-");
+              const transcript = (messages.data ?? []).map((message) =>
+                (message.role === "user" ? "YOU" : "ATFUN AI") + "\\n" + message.content
+              ).join("\\n\\n------------------------------\\n\\n");
+              const file = new Blob([title + "\\n\\n" + transcript + "\\n\\nExported from ATFUN AI"], { type: "text/plain;charset=utf-8" });
+              const url = URL.createObjectURL(file);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = title + ".txt";
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              URL.revokeObjectURL(url);
+              toast.success("Conversation exported");
+            }}
+          >
+            <Download className="mr-1 h-4 w-4" /> Export
+          </Button>
+        )}
         <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3">
           <Link to="/ai">
             <Plus className="mr-1 h-4 w-4" /> New chat
