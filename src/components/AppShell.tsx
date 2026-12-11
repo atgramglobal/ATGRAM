@@ -307,7 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <Link to="/feed" className="flex h-9 min-w-0 items-center gap-1 overflow-hidden">
             <img
@@ -328,7 +328,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               title="Explore"
               className="flex h-7 w-7 items-center justify-center rounded-md text-white hover:bg-white/10"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-5 w-5" />
             </Link>
             <Link
               to="/settings"
@@ -336,7 +336,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               title="Settings"
               className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-5 w-5" />
             </Link>
             <AccountSwitcher
               meId={userId}
@@ -493,7 +493,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-7 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
-              <Home className="h-5 w-5" />
+              <Home className="h-[22px] w-[22px]" />
               <span>Home</span>
             </Link>
             <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels">
@@ -534,7 +534,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 activeProps={bottomActive}
                 aria-label="Profile"
               >
-                <UserAvatar profile={me} size={20} />
+                <UserAvatar profile={me} size={22} />
                 <span>Profile</span>
               </Link>
             )}
