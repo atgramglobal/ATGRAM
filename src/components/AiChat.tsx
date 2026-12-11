@@ -14,6 +14,8 @@ import {
   Search,
   Send,
   Download,
+  Folder,
+  FolderPlus,
   Share2,
   Square,
   Trash2,
@@ -201,6 +203,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
   const [pinnedThreadIds, setPinnedThreadIds] = useState<string[]>([]);
+  const [chatFolders, setChatFolders] = useState<string[]>([]);
+  const [threadFolders, setThreadFolders] = useState<Record<string, string>>({});
+  const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [messageSearch, setMessageSearch] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
@@ -259,11 +264,62 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     });
   }
 
+  useEffect(() => {
+    try {
+      setChatFolders(JSON.parse(localStorage.getItem(`atfun-ai-folders-${userId}`) || "[]"));
+      setThreadFolders(JSON.parse(localStorage.getItem(`atfun-ai-thread-folders-${userId}`) || "{}"));
+    } catch {
+      setChatFolders([]);
+      setThreadFolders({});
+    }
+  }, [userId]);
+
+  function saveFolders(folders: string[], assignments: Record<string, string>) {
+    setChatFolders(folders);
+    setThreadFolders(assignments);
+    try {
+      localStorage.setItem(`atfun-ai-folders-${userId}`, JSON.stringify(folders));
+      localStorage.setItem(`atfun-ai-thread-folders-${userId}`, JSON.stringify(assignments));
+    } catch {
+      toast.error("Couldn't save conversation folders on this device");
+    }
+  }
+
+  function createChatFolder() {
+    const name = window.prompt("Name your new folder");
+    if (name === null) return;
+    const cleanName = name.trim().slice(0, 32);
+    if (!cleanName) return toast.error("Folder name cannot be empty");
+    if (chatFolders.some((folder) => folder.toLowerCase() === cleanName.toLowerCase()))
+      return toast.error("A folder with that name already exists");
+    saveFolders([...chatFolders, cleanName], threadFolders);
+    setSelectedFolder(cleanName);
+    toast.success("Folder created");
+  }
+
+  function moveChatToFolder(id: string) {
+    if (!chatFolders.length) return toast("Create a folder first");
+    const current = threadFolders[id] || "Unfiled";
+    const choice = window.prompt(`Move conversation to a folder. Available: Unfiled, ${chatFolders.join(", ")}`, current);
+    if (choice === null) return;
+    const cleanChoice = choice.trim();
+    if (cleanChoice.toLowerCase() === "unfiled") {
+      const next = { ...threadFolders };
+      delete next[id];
+      saveFolders(chatFolders, next);
+      toast.success("Conversation moved to Unfiled");
+      return;
+    }
+    const folder = chatFolders.find((item) => item.toLowerCase() === cleanChoice.toLowerCase());
+    if (!folder) return toast.error("That folder doesn't exist");
+    saveFolders(chatFolders, { ...threadFolders, [id]: folder });
+    toast.success(`Moved to ${folder}`);
+  }
+
   const visibleThreads = (threads.data ?? [])
     .filter((t) => t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()))
-    .sort(
-      (a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)),
-    );
+    .filter((t) => selectedFolder === null || (threadFolders[t.id] || "Unfiled") === selectedFolder)
+    .sort((a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)));
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
@@ -462,6 +518,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             />
           </div>
           <div className="flex gap-2 overflow-x-auto">
+            <button type="button" onClick={() => setSelectedFolder(null)} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === null ? "border-foreground/40 bg-muted" : "border-border")}>All chats</button>
+            <button type="button" onClick={() => setSelectedFolder("Unfiled")} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === "Unfiled" ? "border-foreground/40 bg-muted" : "border-border")}>Unfiled</button>
+            {chatFolders.map((folder) => <button key={folder} type="button" onClick={() => setSelectedFolder(folder)} className={cn("shrink-0 rounded-full border px-3 py-1.5 text-xs", selectedFolder === folder ? "border-foreground/40 bg-muted" : "border-border")}>{folder}</button>)}
+            <button type="button" onClick={createChatFolder} className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs"><FolderPlus className="mr-1 inline h-3 w-3" />New folder</button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto">
             {visibleThreads.slice(0, 12).map((t) => (
               <div
                 key={t.id}
@@ -487,6 +549,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 >
                   <Pin className="h-3 w-3" />
                 </button>
+                <button type="button" onClick={() => moveChatToFolder(t.id)} aria-label={"Organize chat " + t.title} title="Move to folder" className="ml-1 shrink-0 text-muted-foreground hover:text-foreground"><Folder className="h-3 w-3" /></button>
                 <button
                   onClick={() => remove(t.id)}
                   aria-label={"Delete chat " + t.title}
@@ -522,8 +585,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
             />
           </div>
+          <div className="mb-3 space-y-1">
+            <button type="button" onClick={() => setSelectedFolder(null)} className={cn("flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs", selectedFolder === null ? "bg-muted font-medium" : "hover:bg-muted")}>All conversations <span>{threads.data?.length ?? 0}</span></button>
+            <button type="button" onClick={() => setSelectedFolder("Unfiled")} className={cn("flex w-full items-center justify-between rounded-lg px-2 py-2 text-xs", selectedFolder === "Unfiled" ? "bg-muted font-medium" : "hover:bg-muted")}>Unfiled <span>{(threads.data ?? []).filter((t) => !threadFolders[t.id]).length}</span></button>
+            {chatFolders.map((folder) => <button key={folder} type="button" onClick={() => setSelectedFolder(folder)} className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs", selectedFolder === folder ? "bg-muted font-medium" : "hover:bg-muted")}><Folder className="h-3.5 w-3.5" /><span className="min-w-0 flex-1 truncate text-left">{folder}</span><span>{(threads.data ?? []).filter((t) => threadFolders[t.id] === folder).length}</span></button>)}
+            <button type="button" onClick={createChatFolder} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"><FolderPlus className="h-3.5 w-3.5" />Create folder</button>
+          </div>
           <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Recent chats
+            {selectedFolder ?? "Recent chats"}
           </p>
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
             {visibleThreads.map((t) => (
@@ -557,6 +626,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 >
                   <Pin className="h-3.5 w-3.5" />
                 </button>
+                <button type="button" onClick={() => moveChatToFolder(t.id)} aria-label={`Organize chat ${t.title}`} title="Move to folder" className="rounded p-1 text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100"><Folder className="h-3.5 w-3.5" /></button>
                 <button
                   onClick={() => remove(t.id)}
                   aria-label={`Delete chat ${t.title}`}
