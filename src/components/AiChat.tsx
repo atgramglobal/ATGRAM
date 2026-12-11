@@ -1132,7 +1132,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[230px] pt-6">
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col">
               {!threadId && !pending && (
                 <div className="my-auto flex flex-col items-center justify-center py-12 text-center">
@@ -1372,7 +1372,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </div>
           </div>
 
-          <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
+          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-white/15 bg-black px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
             <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between gap-2">
               <label htmlFor="atfun-ai-language" className="text-[11px] text-muted-foreground">
                 Response language
@@ -1576,12 +1576,6 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </form>
           </div>
         </main>
-      </div>
-      <div
-        className="flex h-5 shrink-0 items-center justify-center border-t border-border/60 bg-black text-[9px] font-semibold tracking-[0.16em] text-white/70"
-        aria-label="ATFUN AI navigation bar"
-      >
-        ATFUN AI
       </div>
     </div>
   );
