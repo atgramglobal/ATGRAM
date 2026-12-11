@@ -935,7 +935,7 @@ export function PostCard({
         <div
           className={cn(
             "w-full border-y-2 border-ink bg-black",
-            immersive ? "min-h-0 flex-1 aspect-auto" : "aspect-[4/3] md:aspect-square",
+            immersive ? "min-h-0 flex-1 aspect-auto" : "h-auto",
           )}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
         >
@@ -963,19 +963,19 @@ export function PostCard({
               autoPlay={immersive}
               preload="metadata"
               aria-label={post.alt_text || post.caption || "Video post"}
-              className="h-full w-full bg-muted object-contain"
+              className="h-auto w-full bg-muted object-contain"
             />
           ) : (
             activeMedia && (
               <div
-                className="relative h-full w-full"
+                className={cn("relative w-full", immersive && "h-full")}
                 onTouchStart={handleMediaTouchStart}
                 onTouchEnd={handleMediaTouchEnd}
               >
                 <img
                   src={activeMedia}
                   alt={post.alt_text || post.caption || "Post"}
-                  className={cn("h-full w-full", immersive ? "object-contain" : "object-cover")}
+                  className={cn("block w-full", immersive ? "h-full object-contain" : "h-auto object-contain")}
                   loading="lazy"
                   decoding="async"
                 />
