@@ -83,7 +83,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       const res = await send({ data: { conversationId: threadId, text: v } });
       if (res.error) {
         setError(res.error);
-        if (!threadId) setText(v);
+        setText(v);
       }
       if (res.conversationId) {
         await qc.invalidateQueries({ queryKey: ["ai-messages", res.conversationId] });
@@ -92,7 +92,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           navigate({ to: "/ai/$threadId", params: { threadId: res.conversationId } });
       }
     } catch {
-      setError("Couldn't reach ATFUN AI. Check your connection and try again.");
+      setError("Couldn't reach ATFUN AI. Your message is still here—please try again.");
       setText(v);
     } finally {
       setPending(null);
@@ -129,6 +129,18 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         </Button>
       </header>
 
+      {threads.data && threads.data.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto border-b border-border/70 px-3 py-2 md:hidden">
+          {threads.data.slice(0, 12).map((t) => (
+            <div key={t.id} className={cn("flex max-w-[190px] shrink-0 items-center rounded-full border border-border px-3 py-1.5 text-xs", t.id === threadId && "bg-muted border-foreground/30")}>
+              <Link to="/ai/$threadId" params={{ threadId: t.id }} className="truncate">{t.title}</Link>
+              <button onClick={() => remove(t.id)} aria-label={"Delete chat " + t.title} className="ml-2 shrink-0 text-muted-foreground hover:text-destructive">
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[248px] shrink-0 flex-col border-r border-border/70 bg-muted/20 p-3 md:flex">
           <Button
