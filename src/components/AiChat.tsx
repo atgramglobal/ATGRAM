@@ -464,6 +464,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       if (res.error) {
         setError(res.error);
         setText(v);
+        setAttachments(chosenFiles);
       }
       if (res.conversationId) {
         await qc.invalidateQueries({ queryKey: ["ai-messages", res.conversationId] });
