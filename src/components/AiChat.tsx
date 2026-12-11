@@ -782,7 +782,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
+      <header className="sticky top-0 z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
@@ -834,44 +834,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             <p className="text-[9px] text-white/65">Your everyday assistant</p>
           </div>
         </div>
-        {threadId && (messages.data?.length ?? 0) > 0 && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-9 rounded-full px-3"
-            onClick={() => {
-              const title = (currentTitle || "ATFUN AI conversation").replace(/[\\/:*?"<>|]/g, "-");
-              const transcript = (messages.data ?? [])
-                .map(
-                  (message) =>
-                    (message.role === "user" ? "YOU" : "ATFUN AI") + "\n" + message.content,
-                )
-                .join("\n\n------------------------------\n\n");
-              const file = new Blob([title + "\n\n" + transcript + "\n\nExported from ATFUN AI"], {
-                type: "text/plain;charset=utf-8",
-              });
-              const url = URL.createObjectURL(file);
-              const link = document.createElement("a");
-              link.href = url;
-              link.download = title + ".txt";
-              document.body.appendChild(link);
-              link.click();
-              link.remove();
-              URL.revokeObjectURL(url);
-              toast.success("Conversation exported");
-            }}
-          >
-            <Download className="mr-1 h-4 w-4" /> Export
-          </Button>
-        )}
         <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3">
           <Link to="/ai">
             <Plus className="mr-1 h-4 w-4" /> New chat
           </Link>
         </Button>
       </header>
-      <div className="relative z-20 flex h-9 shrink-0 items-center border-b border-border/60 bg-background px-2 md:hidden">
+      <div className="sticky top-10 z-50 flex h-9 shrink-0 items-center border-b border-border/60 bg-background px-2 md:hidden">
         <button
           type="button"
           onClick={() => setAiMenuOpen((open) => !open)}
@@ -1375,12 +1344,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                         </div>
                       )}
                       {m.role === "assistant" && (
-                        <div className="mt-3 flex flex-wrap items-center gap-1">
+                        <div className="mt-3 flex flex-nowrap items-center gap-1 overflow-x-auto pb-1">
                           {m.id === lastAssistantId && threadId && (
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 rounded-lg px-2 text-xs"
+                              className="h-9 shrink-0 rounded-lg border border-blue-500/40 bg-blue-600/15 px-2 text-xs font-semibold text-blue-500 hover:bg-blue-600/25 hover:text-blue-400"
                               disabled={regenerating || !!pending}
                               onClick={regenerateLastAnswer}
                             >
@@ -1452,6 +1421,28 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                             }
                           >
                             <Copy className="mr-1 h-3.5 w-3.5" /> Copy
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-9 shrink-0 rounded-lg border border-blue-500/40 bg-blue-600/15 px-2 text-xs font-semibold text-blue-500 hover:bg-blue-600/25 hover:text-blue-400"
+                            onClick={() => {
+                              const file = new Blob([m.content + "\n\n— ATFUN AI"], {
+                                type: "text/plain;charset=utf-8",
+                              });
+                              const url = URL.createObjectURL(file);
+                              const link = document.createElement("a");
+                              link.href = url;
+                              link.download = "atfun-ai-answer.txt";
+                              document.body.appendChild(link);
+                              link.click();
+                              link.remove();
+                              URL.revokeObjectURL(url);
+                              toast.success("Answer exported");
+                            }}
+                          >
+                            <Download className="mr-1 h-3.5 w-3.5" /> Export
                           </Button>
                           {captionsIn(m.content)
                             .slice(0, 4)
@@ -1590,13 +1581,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 rounded-full"
+                    className="h-11 w-11 rounded-full text-white"
                     aria-label="Add attachments"
                     title="Add photos, videos or files"
                     onClick={() => setAttachMenuOpen((open) => !open)}
                     disabled={!!pending}
                   >
-                    <Plus className="h-5 w-5" />
+                    <Plus className="h-7 w-7 stroke-[3.5]" />
                   </Button>
                   {attachMenuOpen && (
                     <div className="absolute bottom-12 left-0 z-30 min-w-[190px] rounded-xl border border-border bg-card p-1.5 shadow-xl">
@@ -1644,13 +1635,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   type="button"
                   variant={listening ? "destructive" : "ghost"}
                   size="icon"
-                  className="mb-0.5 h-9 w-9 shrink-0 rounded-full"
+                  className="mb-0.5 h-11 w-11 shrink-0 rounded-full text-white"
                   onClick={toggleVoiceInput}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   title={listening ? "Stop recording" : "Speak your message"}
                   disabled={!!pending}
                 >
-                  {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
+                  {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-6 w-6 stroke-[3]" />}
                 </Button>
                 <Button
                   type="submit"
