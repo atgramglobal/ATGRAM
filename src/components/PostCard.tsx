@@ -937,7 +937,7 @@ export function PostCard({
       ) : (
         <div
           className={cn(
-            "w-full border-y-2 border-ink bg-black",
+            "w-full border-0 bg-black",
             immersive ? "min-h-0 flex-1 aspect-auto" : "h-auto",
           )}
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
