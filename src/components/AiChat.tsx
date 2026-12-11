@@ -407,7 +407,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     if (allowed.length !== incoming.length) toast.error("Each attachment must be 20 MB or smaller");
     setAttachments((current) => {
       const next = [...current, ...allowed].slice(0, 5);
-      if (current.length + allowed.length > 5) toast.error("You can attach up to 5 files per message");
+      if (current.length + allowed.length > 5)
+        toast.error("You can attach up to 5 files per message");
       return next;
     });
   }
@@ -454,8 +455,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             upsert: false,
           });
           if (uploadError) throw uploadError;
-          const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
-          if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Could not create an attachment link");
+          const { data: signed, error: signedError } = await supabase.storage
+            .from("media")
+            .createSignedUrl(path, 60 * 60 * 24 * 7);
+          if (signedError || !signed?.signedUrl)
+            throw signedError ?? new Error("Could not create an attachment link");
           uploadedRefs.push(`${file.name}: ${signed.signedUrl}`);
         }
         messageText = [v, "Attachments:", ...uploadedRefs].filter(Boolean).join("\n");
@@ -1166,28 +1170,93 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               }}
               className="mx-auto w-full max-w-[760px]"
             >
-              <input ref={photoInputRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={(event) => { addAttachments(event.target.files); event.target.value = ""; }} />
-              <input ref={fileInputRef} type="file" multiple className="hidden" onChange={(event) => { addAttachments(event.target.files); event.target.value = ""; }} />
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  addAttachments(event.target.files);
+                  event.target.value = "";
+                }}
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  addAttachments(event.target.files);
+                  event.target.value = "";
+                }}
+              />
               {attachments.length > 0 && (
                 <div className="mb-2 flex flex-wrap gap-2">
                   {attachments.map((file, index) => (
-                    <span key={`${file.name}-${index}`} className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-muted/60 px-2.5 py-1.5 text-xs">
-                      {file.type.startsWith("image/") ? <ImagePlus className="h-3.5 w-3.5 shrink-0" /> : file.type.startsWith("video/") ? <Video className="h-3.5 w-3.5 shrink-0" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
+                    <span
+                      key={`${file.name}-${index}`}
+                      className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-muted/60 px-2.5 py-1.5 text-xs"
+                    >
+                      {file.type.startsWith("image/") ? (
+                        <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+                      ) : file.type.startsWith("video/") ? (
+                        <Video className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <FileText className="h-3.5 w-3.5 shrink-0" />
+                      )}
                       <span className="max-w-[150px] truncate">{file.name}</span>
-                      <button type="button" onClick={() => setAttachments((current) => current.filter((_, i) => i !== index))} aria-label={`Remove ${file.name}`}><X className="h-3 w-3" /></button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAttachments((current) => current.filter((_, i) => i !== index))
+                        }
+                        aria-label={`Remove ${file.name}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
                     </span>
                   ))}
                 </div>
               )}
               <div className="flex items-end gap-2 rounded-[24px] border border-border bg-card px-3 py-2 shadow-sm focus-within:border-foreground/40">
                 <div className="relative mb-0.5 shrink-0">
-                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label="Add attachments" title="Add photos, videos or files" onClick={() => setAttachMenuOpen((open) => !open)} disabled={!!pending}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 rounded-full"
+                    aria-label="Add attachments"
+                    title="Add photos, videos or files"
+                    onClick={() => setAttachMenuOpen((open) => !open)}
+                    disabled={!!pending}
+                  >
                     <Plus className="h-5 w-5" />
                   </Button>
                   {attachMenuOpen && (
                     <div className="absolute bottom-12 left-0 z-30 min-w-[190px] rounded-xl border border-border bg-card p-1.5 shadow-xl">
-                      <button type="button" onClick={() => { setAttachMenuOpen(false); photoInputRef.current?.click(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><ImagePlus className="h-4 w-4" />Photos and videos</button>
-                      <button type="button" onClick={() => { setAttachMenuOpen(false); fileInputRef.current?.click(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />Upload files</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAttachMenuOpen(false);
+                          photoInputRef.current?.click();
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"
+                      >
+                        <ImagePlus className="h-4 w-4" />
+                        Photos and videos
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAttachMenuOpen(false);
+                          fileInputRef.current?.click();
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"
+                      >
+                        <Paperclip className="h-4 w-4" />
+                        Upload files
+                      </button>
                     </div>
                   )}
                 </div>
