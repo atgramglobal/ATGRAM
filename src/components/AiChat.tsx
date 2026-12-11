@@ -164,7 +164,7 @@ function FormattedMessage({ content }: { content: string }) {
     blocks.push({ type: "p", text: paragraph.join(" ") });
   }
   return (
-    <div className="space-y-3 text-[14px] leading-7">
+    <div className="space-y-3 text-[15px] font-medium leading-7 text-foreground">
       {blocks.map((block, i) => {
         if (block.type === "code")
           return (
@@ -1265,7 +1265,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
         </aside>
 
-        <main className="flex min-w-0 flex-1 flex-col">
+        <main className="flex min-w-0 flex-1 flex-col text-foreground">
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[230px] pt-6">
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col">
               {!threadId && !pending && (
@@ -1290,7 +1290,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                     onChange={(event) => setMessageSearch(event.target.value)}
                     placeholder="Search messages in this conversation"
                     aria-label="Search messages in this conversation"
-                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                    className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-foreground outline-none placeholder:text-muted-foreground"
                   />
                   {messageSearch.trim() && (
                     <>
@@ -1332,7 +1332,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                         <FormattedMessage content={m.content} />
                       ) : (
                         <div>
-                          <p className="whitespace-pre-wrap text-[14px] leading-7">
+                          <p className="whitespace-pre-wrap text-[15px] font-semibold leading-7 text-foreground">
                             {messageContentParts(m.content).text}
                           </p>
                           {messageContentParts(m.content).files.length > 0 && (
@@ -1351,7 +1351,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                                     ) : (
                                       <FileText className="h-3 w-3" />
                                     )}
-                                    <span className="truncate">{file.name}</span>
+                                    <span className="truncate font-semibold">{file.name}</span>
                                   </span>
                                 ))}
                             </div>
@@ -1487,11 +1487,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 )}
               </div>
               {pending && (
-                <div className="mt-8 flex items-center gap-3 text-sm text-muted-foreground">
+                <div className="mt-8 flex items-center gap-3 text-sm font-semibold text-foreground">
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background">
                     <Bot className="h-4 w-4" />
                   </div>
-                  <span className="animate-pulse">ATFUN AI is thinking…</span>
+                  <span className="animate-pulse font-semibold text-foreground">ATFUN AI is thinking…</span>
                 </div>
               )}
               {error && (
@@ -1604,7 +1604,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                           setAttachMenuOpen(false);
                           photoInputRef.current?.click();
                         }}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-foreground hover:bg-muted"
                       >
                         <ImagePlus className="h-4 w-4" />
                         Photos and videos
@@ -1636,7 +1636,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   placeholder="Message ATFUN AI"
                   rows={1}
                   maxLength={4000}
-                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm leading-6 outline-none placeholder:text-muted-foreground"
+                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm font-semibold leading-6 text-white outline-none placeholder:font-semibold placeholder:text-white/75"
                 />
                 <Button
                   type="button"
@@ -1660,7 +1660,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   <Send className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="mt-2 text-center text-[10px] text-muted-foreground">
+              <p className="mt-2 text-center text-[10px] font-semibold text-white/80">
                 ATFUN AI can make mistakes. Check important information.
               </p>
             </form>
