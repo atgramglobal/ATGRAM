@@ -240,7 +240,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   );
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const matchingMessages = messageSearch.trim()
-    ? list.filter((message) => message.content.toLowerCase().includes(messageSearch.trim().toLowerCase()))
+    ? list.filter((message) =>
+        message.content.toLowerCase().includes(messageSearch.trim().toLowerCase()),
+      )
     : list;
   const list: Msg[] = [
     ...(messages.data ?? []),
@@ -537,7 +539,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   {messageSearch.trim() && (
                     <>
                       <span className="shrink-0 text-xs text-muted-foreground">
-                        {matchingMessages.length} {matchingMessages.length === 1 ? "match" : "matches"}
+                        {matchingMessages.length}{" "}
+                        {matchingMessages.length === 1 ? "match" : "matches"}
                       </span>
                       <button
                         type="button"
