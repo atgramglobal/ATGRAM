@@ -81,7 +81,7 @@
   --secondary-foreground: oklch(0.99 0 0);
   --sun: oklch(0.9 0.08 185);
   --muted: oklch(0.95 0.015 290);
-  --muted-foreground: oklch(0.48 0.04 290);
+  --muted-foreground: oklch(0.38 0.04 290);
   --accent: oklch(0.94 0.04 295);
   --accent-foreground: oklch(0.38 0.18 295);
   --destructive: oklch(0.577 0.245 27.325);
@@ -134,7 +134,7 @@
   --secondary-foreground: oklch(0.15 0.03 285);
   --sun: oklch(0.4 0.09 190);
   --muted: oklch(0.25 0.04 285);
-  --muted-foreground: oklch(0.72 0.03 290);
+  --muted-foreground: oklch(0.82 0.025 290);
   --accent: oklch(0.28 0.07 295);
   --accent-foreground: oklch(0.88 0.08 300);
   --border: var(--ink);
@@ -468,4 +468,65 @@ html.atfun-reduce-motion *::after {
 @keyframes atfun-startup-emoji-float {
   0% { opacity: .35; transform: translate3d(-8px, 16px, 0) rotate(-18deg) scale(.88); }
   100% { opacity: 1; transform: translate3d(12px, -14px, 0) rotate(18deg) scale(1.12); }
+}
+
+
+/* App-wide readability: stronger typography and accessible theme-aware contrast. */
+@layer base {
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  a,
+  p,
+  li,
+  td,
+  th,
+  small,
+  summary {
+    font-weight: 600;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 800;
+    color: var(--foreground);
+  }
+
+  input, textarea, select {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+    font-weight: 600;
+  }
+
+  ::selection {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+}
+
+/* Muted labels remain readable in both themes instead of fading into surfaces. */
+.text-muted-foreground {
+  color: var(--muted-foreground) !important;
+  font-weight: 600;
+}
+.text-card-foreground,
+.text-popover-foreground,
+.text-foreground {
+  color: var(--foreground);
+}
+
+/* Ensure common secondary UI text is not rendered faint or overly thin. */
+[data-slot="description"],
+[data-slot="label"],
+[data-slot="title"],
+[data-radix-collection-item] {
+  font-weight: 600;
 }
