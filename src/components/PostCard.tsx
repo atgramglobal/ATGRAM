@@ -915,6 +915,64 @@ export function PostCard({
           "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
       )}
     >
+      <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
+        {post.profiles && (
+          <Link
+            to="/u/$username"
+            params={{ username: post.profiles.username }}
+            className="flex items-center gap-3"
+          >
+            <UserAvatar profile={post.profiles} size={38} showOnline />
+            {post.sub_profiles ? (
+              <span className="flex flex-col leading-tight">
+                <span className="font-bold">
+                  {post.sub_profiles.display_name || post.sub_profiles.username}
+                </span>
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  @{post.sub_profiles.username} · by @{post.profiles.username}
+                  <VerifiedBadge verified={post.profiles.is_verified} size={12} />
+                </span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 font-bold">
+                {post.profiles.username}
+                <VerifiedBadge verified={post.profiles.is_verified} />
+              </span>
+            )}
+          </Link>
+        )}
+        <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
+        {post.user_id === meId && (
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={() => {
+                setEditCaption(post.caption ?? "");
+                setEditOpen(true);
+              }}
+              className="p-1 text-muted-foreground hover:text-primary"
+              aria-label="Edit post"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              onClick={remove}
+              className="p-1 text-muted-foreground hover:text-destructive"
+              aria-label="Delete post"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+        {post.user_id !== meId && (
+          <button
+            onClick={() => setReporting(true)}
+            className="ml-auto p-1 text-muted-foreground hover:text-destructive"
+            aria-label="Report post"
+          >
+            <Flag className="h-4 w-4" />
+          </button>
+        )}
+      </div>
       {post.location && (
         <Link
           to="/explore"
@@ -1138,64 +1196,6 @@ export function PostCard({
           mediaUrls={mediaItems}
           isReel={immersive}
         />
-      </div>
-      <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
-        {post.profiles && (
-          <Link
-            to="/u/$username"
-            params={{ username: post.profiles.username }}
-            className="flex items-center gap-3"
-          >
-            <UserAvatar profile={post.profiles} size={38} showOnline />
-            {post.sub_profiles ? (
-              <span className="flex flex-col leading-tight">
-                <span className="font-bold">
-                  {post.sub_profiles.display_name || post.sub_profiles.username}
-                </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  @{post.sub_profiles.username} · by @{post.profiles.username}
-                  <VerifiedBadge verified={post.profiles.is_verified} size={12} />
-                </span>
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 font-bold">
-                {post.profiles.username}
-                <VerifiedBadge verified={post.profiles.is_verified} />
-              </span>
-            )}
-          </Link>
-        )}
-        <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
-        {post.user_id === meId && (
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={() => {
-                setEditCaption(post.caption ?? "");
-                setEditOpen(true);
-              }}
-              className="p-1 text-muted-foreground hover:text-primary"
-              aria-label="Edit post"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-            <button
-              onClick={remove}
-              className="p-1 text-muted-foreground hover:text-destructive"
-              aria-label="Delete post"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-        {post.user_id !== meId && (
-          <button
-            onClick={() => setReporting(true)}
-            className="ml-auto p-1 text-muted-foreground hover:text-destructive"
-            aria-label="Report post"
-          >
-            <Flag className="h-4 w-4" />
-          </button>
-        )}
       </div>
 
       {post.user_id === meId && (
