@@ -137,7 +137,7 @@ export const regenerateAiResponse = createServerFn({ method: "POST" })
       };
     }
     const { askAssistant } = await import("./ai-assistant.server");
-    const result = await askAssistant(getRequest(), history);
+    const result = await askAssistant(getRequest(), history, data.language);
     if (!result.text) {
       return {
         conversationId: data.conversationId,
