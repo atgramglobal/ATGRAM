@@ -2215,7 +2215,10 @@ function Comments({
                 if (!reportingComment || reportBusy) return;
                 setReportBusy(true);
                 const context = `Reported comment ${reportingComment.id}: ${reportingComment.body}`;
-                const reason = [context, reportDetails.trim()].filter(Boolean).join("\\n\\n").slice(0, 500);
+                const reason = [context, reportDetails.trim()]
+                  .filter(Boolean)
+                  .join("\\n\\n")
+                  .slice(0, 500);
                 const { error } = await supabase.from("reports").insert({
                   post_id: postId,
                   reporter_id: meId,
