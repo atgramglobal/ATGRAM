@@ -447,7 +447,7 @@ html.atfun-reduce-motion *::after {
 .atfun-startup-splash { position: fixed; }
 .atfun-startup-emoji-cloud {
   position: absolute;
-  inset: 8% 4%;
+  inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
@@ -455,11 +455,23 @@ html.atfun-reduce-motion *::after {
 .atfun-startup-emoji-cloud-item {
   position: absolute;
   display: block;
-  font-size: clamp(30px, 8vw, 68px);
+  font-size: clamp(26px, 7vw, 58px);
   line-height: 1;
   opacity: 0;
   filter: drop-shadow(0 3px 5px rgba(0,0,0,.35));
-  animation: atfun-startup-emoji-float 3s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+.atfun-startup-emoji-cloud-item.atfun-emoji-down {
+  top: -9%;
+  animation-name: atfun-emoji-fall-fast;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.atfun-startup-emoji-cloud-item.atfun-emoji-up {
+  bottom: -9%;
+  animation-name: atfun-emoji-rise-fast;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 .atfun-startup-image {
   position: relative;
@@ -479,9 +491,17 @@ html.atfun-reduce-motion *::after {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-9px); }
 }
-@keyframes atfun-startup-emoji-float {
-  0% { opacity: .35; transform: translate3d(-8px, 16px, 0) rotate(-18deg) scale(.88); }
-  100% { opacity: 1; transform: translate3d(12px, -14px, 0) rotate(18deg) scale(1.12); }
+@keyframes atfun-emoji-fall-fast {
+  0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(-25deg) scale(.8); }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(12px, 115vh, 0) rotate(35deg) scale(1.12); }
+}
+@keyframes atfun-emoji-rise-fast {
+  0% { opacity: 0; transform: translate3d(0, 5vh, 0) rotate(25deg) scale(.8); }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(-12px, -115vh, 0) rotate(-35deg) scale(1.12); }
 }
 
 
