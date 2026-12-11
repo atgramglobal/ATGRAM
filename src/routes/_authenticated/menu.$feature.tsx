@@ -1284,7 +1284,8 @@ function BibleCenter() {
   }
   const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
   if (!loaded) return <section className="p-4">Loading Bible reading area…</section>;
-  if (!passage) return <section className="p-4">No Bible reading selections are available.</section>;
+  if (!passage)
+    return <section className="p-4">No Bible reading selections are available.</section>;
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-violet-950 via-violet-800 to-indigo-600 p-4 text-white shadow-lg">
@@ -5312,7 +5313,7 @@ function WeatherForecastCenter() {
                   })}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                      {weatherDescription(daily.weather_code[index] ?? 0)} · Rain chance{" "}
+                  {weatherDescription(daily.weather_code[index] ?? 0)} · Rain chance{" "}
                   {daily.precipitation_probability_max[index] ?? 0}%
                 </p>
               </div>
@@ -6345,12 +6346,7 @@ function ATDJCenter() {
           const cueValue = cue[deck] ?? "";
           const seconds = cueValue.split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0);
           const audio = audioRefs.current[deck];
-          if (
-            !cueValue.trim() ||
-            !Number.isFinite(seconds) ||
-            seconds < 0 ||
-            !audio
-          ) {
+          if (!cueValue.trim() || !Number.isFinite(seconds) || seconds < 0 || !audio) {
             setError("Enter a cue time such as 00:32 after loading a track.");
             return;
           }
@@ -8203,7 +8199,9 @@ function DictionaryCenter() {
           ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "")
           : undefined;
         const artist = meta.Artist?.value
-          ? String(meta.Artist.value).replace(/<[^>]*>/g, "").slice(0, 180)
+          ? String(meta.Artist.value)
+              .replace(/<[^>]*>/g, "")
+              .slice(0, 180)
           : undefined;
         return [
           {
@@ -9453,11 +9451,10 @@ function EducationCenter() {
                 !recordFields.name.trim() ||
                 !recordFields.course.trim() ||
                 !recordFields.result.trim()
-              )
-                {
-                  toast.error("Complete all learning record fields.");
-                  return;
-                }
+              ) {
+                toast.error("Complete all learning record fields.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 records: [

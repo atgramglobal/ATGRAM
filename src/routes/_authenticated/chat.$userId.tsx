@@ -226,14 +226,14 @@ function Chat() {
         const { error: attachmentError } = await pendingAttachmentSchemaClient
           .from("direct_message_attachments")
           .insert({
-          message_id: data.id,
-          sender_id: userId,
-          recipient_id: otherId,
-          storage_path: uploadedPath,
-          file_name: file.name.slice(0, 180),
-          mime_type: normalizedFileType,
-          file_size: file.size,
-        });
+            message_id: data.id,
+            sender_id: userId,
+            recipient_id: otherId,
+            storage_path: uploadedPath,
+            file_name: file.name.slice(0, 180),
+            mime_type: normalizedFileType,
+            file_size: file.size,
+          });
         if (attachmentError) throw attachmentError;
       }
       setBody("");

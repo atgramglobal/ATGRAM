@@ -1025,14 +1025,22 @@ function Settings() {
               A private checklist to help you make safer choices online. Your progress is saved on
               this device.
             </p>
-            {([
-              ["privacy", "Review who can see your profile and posts."],
-              ["requests", "Only accept message and follow requests from people you know."],
-              ["personal", "Never share passwords, verification codes or private contact details."],
-              ["trusted", "Know how to contact a trusted person if something online feels unsafe."],
-              ["report", "Block and report bullying, impersonation or inappropriate content."],
-              ["breaks", "Take regular breaks and use quiet time when needed."],
-            ] as const).map(([key, label]) => (
+            {(
+              [
+                ["privacy", "Review who can see your profile and posts."],
+                ["requests", "Only accept message and follow requests from people you know."],
+                [
+                  "personal",
+                  "Never share passwords, verification codes or private contact details.",
+                ],
+                [
+                  "trusted",
+                  "Know how to contact a trusted person if something online feels unsafe.",
+                ],
+                ["report", "Block and report bullying, impersonation or inappropriate content."],
+                ["breaks", "Take regular breaks and use quiet time when needed."],
+              ] as const
+            ).map(([key, label]) => (
               <label
                 key={key}
                 className="flex items-start gap-3 border-t border-ink/10 py-3 text-sm"

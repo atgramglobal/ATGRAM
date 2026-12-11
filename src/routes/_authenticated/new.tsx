@@ -125,9 +125,7 @@ function NewPost() {
     queryFn: async () => {
       const audioPath = selectedSound?.audio_path;
       if (!audioPath) return null;
-      const { data, error } = await supabase.storage
-        .from("media")
-        .createSignedUrl(audioPath, 600);
+      const { data, error } = await supabase.storage.from("media").createSignedUrl(audioPath, 600);
       if (error) throw error;
       return data.signedUrl;
     },

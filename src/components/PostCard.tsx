@@ -63,12 +63,7 @@ export const POST_SELECT =
   "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
 type PendingPostRelation =
-  | "post_music"
-  | "post_media"
-  | "post_reposts"
-  | "saved_posts"
-  | "hidden_posts"
-  | "comment_reports";
+  "post_music" | "post_media" | "post_reposts" | "saved_posts" | "hidden_posts" | "comment_reports";
 type PostMediaReference = { media_path: string; position: number };
 
 function fromPendingPostRelation(table: PendingPostRelation) {
@@ -490,8 +485,10 @@ export function PostCard({
 
   async function hidePost() {
     if (post.user_id === meId) return;
-    const { error } = await fromPendingPostRelation("hidden_posts")
-      .insert({ user_id: meId, post_id: post.id });
+    const { error } = await fromPendingPostRelation("hidden_posts").insert({
+      user_id: meId,
+      post_id: post.id,
+    });
     if (error) {
       if (error.code === "23505") {
         toast.success("This post is already hidden");

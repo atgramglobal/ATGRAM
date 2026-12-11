@@ -1265,15 +1265,17 @@ function ProfilePage() {
                   <Palette className="h-3.5 w-3.5" /> Profile theme
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {([
-                    ["default", "ATFUN Red"],
-                    ["ocean", "Ocean"],
-                    ["sunset", "Sunset"],
-                    ["forest", "Forest"],
-                    ["royal", "Royal"],
-                    ["rose", "Rose"],
-                    ["midnight", "Midnight"],
-                  ] as const).map(([value, label]) => (
+                  {(
+                    [
+                      ["default", "ATFUN Red"],
+                      ["ocean", "Ocean"],
+                      ["sunset", "Sunset"],
+                      ["forest", "Forest"],
+                      ["royal", "Royal"],
+                      ["rose", "Rose"],
+                      ["midnight", "Midnight"],
+                    ] as const
+                  ).map(([value, label]) => (
                     <button
                       key={value}
                       type="button"
@@ -1290,11 +1292,13 @@ function ProfilePage() {
                   <LayoutGrid className="h-3.5 w-3.5" /> Profile layout
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {([
-                    ["classic", "Classic"],
-                    ["centered", "Centered"],
-                    ["compact", "Compact"],
-                  ] as const).map(([value, label]) => (
+                  {(
+                    [
+                      ["classic", "Classic"],
+                      ["centered", "Centered"],
+                      ["compact", "Compact"],
+                    ] as const
+                  ).map(([value, label]) => (
                     <button
                       key={value}
                       type="button"
