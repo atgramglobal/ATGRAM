@@ -15,8 +15,15 @@ export const Route = createFileRoute("/_authenticated/reels")({
       { title: "Reels — ATFUN" },
       {
         name: "description",
-        content: "Discover photo, video and text posts from the ATFUN community.",
+        content: "Watch short videos, photos and posts from the ATFUN community.",
       },
+      { property: "og:title", content: "Reels — ATFUN" },
+      {
+        property: "og:description",
+        content: "Watch short videos, photos and posts from the ATFUN community.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ReelsPage,

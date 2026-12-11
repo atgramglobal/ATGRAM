@@ -10,7 +10,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/groups")({
-  head: () => ({ meta: [{ title: "Groups — ATFUN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Groups — ATFUN" },
+      { name: "description", content: "Manage your ATFUN group conversations and invitations." },
+      { property: "og:title", content: "Groups — ATFUN" },
+      {
+        property: "og:description",
+        content: "Manage your ATFUN group conversations and invitations.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Groups,
 });
 

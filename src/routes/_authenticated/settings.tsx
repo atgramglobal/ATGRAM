@@ -16,6 +16,13 @@ export const Route = createFileRoute("/_authenticated/settings")({
     meta: [
       { title: "Settings — ATFUN" },
       { name: "description", content: "Manage your ATFUN account, privacy and app preferences." },
+      { property: "og:title", content: "Settings — ATFUN" },
+      {
+        property: "og:description",
+        content: "Manage your ATFUN account, privacy and app preferences.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Settings,
@@ -102,6 +109,10 @@ function Settings() {
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences);
   const [theme, setTheme] = useState<Theme>("dark");
   const [busy, setBusy] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
@@ -337,7 +348,7 @@ function Settings() {
       ),
     ].slice(0, 10);
     setBusy(true);
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from("profiles")
       .update({
         username: clean,
@@ -485,7 +496,10 @@ function Settings() {
       );
       if (!clean.length) throw new Error("No restorable ATFUN data was found.");
       if (clean.length > 2000) throw new Error("The backup contains too many records.");
-      const bytes = clean.reduce((total, entry) => total + entry[0].length + entry[1].length, 0);
+      const bytes = clean.reduce(
+        (total: number, entry: [string, string]) => total + entry[0].length + entry[1].length,
+        0,
+      );
       if (bytes > 20 * 1024 * 1024)
         throw new Error("Restored data exceeds the 20 MB safety limit.");
       const approved = window.confirm(
@@ -638,7 +652,7 @@ function Settings() {
                 onClick={() => updatePrefs({ textScale: item })}
                 className={`${settingButton} ${prefs.textScale === item ? "bg-emerald-700 text-white" : ""}`}
               >
-                {item === "normal" ? "Default" : item[0].toUpperCase() + item.slice(1)}
+                {item === "normal" ? "Default" : item.slice(0, 1).toUpperCase() + item.slice(1)}
               </button>
             ))}
           </div>
@@ -1011,14 +1025,14 @@ function Settings() {
               A private checklist to help you make safer choices online. Your progress is saved on
               this device.
             </p>
-            {[
+            {([
               ["privacy", "Review who can see your profile and posts."],
               ["requests", "Only accept message and follow requests from people you know."],
               ["personal", "Never share passwords, verification codes or private contact details."],
               ["trusted", "Know how to contact a trusted person if something online feels unsafe."],
               ["report", "Block and report bullying, impersonation or inappropriate content."],
               ["breaks", "Take regular breaks and use quiet time when needed."],
-            ].map(([key, label]) => (
+            ] as const).map(([key, label]) => (
               <label
                 key={key}
                 className="flex items-start gap-3 border-t border-ink/10 py-3 text-sm"

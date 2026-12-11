@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Bell, RefreshCw } from "lucide-react";
+import { Bell, Check, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
 import { timeAgo } from "@/lib/atfun";
@@ -101,13 +101,13 @@ function Notifications() {
     () =>
       data.filter((event) => {
         if (dismissedIds.includes(event.event_id)) return false;
-        if (event.kind === "like") return preferences.likes !== false;
-        if (event.kind === "comment") return preferences.comments !== false;
+        if (event.kind === "like") return preferences["likes"] !== false;
+        if (event.kind === "comment") return preferences["comments"] !== false;
         if (event.kind === "reply" || event.kind === "comment_reply")
-          return preferences.replies !== false;
+          return preferences["replies"] !== false;
         if (event.kind === "follow" || event.kind === "request")
-          return preferences.followers !== false;
-        if (event.kind === "story_reaction") return preferences.stories !== false;
+          return preferences["followers"] !== false;
+        if (event.kind === "story_reaction") return preferences["stories"] !== false;
         return true;
       }),
     [data, preferences, dismissedIds],

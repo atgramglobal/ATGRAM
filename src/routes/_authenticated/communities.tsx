@@ -23,12 +23,17 @@ type Membership = {
   status: "active" | "pending";
   profiles?: { username: string } | null;
 };
+const pendingCommunitySchemaClient = supabase as any;
 
 export const Route = createFileRoute("/_authenticated/communities")({
   head: () => ({
     meta: [
       { title: "Groups & Communities — ATFUN" },
       { name: "description", content: "Find and create ATFUN communities." },
+      { property: "og:title", content: "Groups & Communities — ATFUN" },
+      { property: "og:description", content: "Find and create ATFUN communities." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Communities,
@@ -41,16 +46,19 @@ function Communities() {
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<"public" | "private">("public");
   const [busy, setBusy] = useState(false);
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery<{
+    groups: Community[];
+    members: Membership[];
+  }>({
     queryKey: ["communities", userId],
     queryFn: async () => {
       const [groups, memberRows] = await Promise.all([
-        supabase
+        pendingCommunitySchemaClient
           .from("communities")
           .select("*")
           .order("created_at", { ascending: false })
           .limit(100),
-        supabase
+        pendingCommunitySchemaClient
           .from("community_members")
           .select("community_id,user_id,role,status,profiles(username)")
           .limit(500),
@@ -72,7 +80,7 @@ function Communities() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase
+    const { error } = await pendingCommunitySchemaClient
       .from("communities")
       .insert({ owner_id: userId, name: cleanName, description: description.trim(), visibility });
     setBusy(false);
@@ -91,7 +99,7 @@ function Communities() {
     const key = ["communities", userId];
     if (current?.role === "owner") return;
     if (current) {
-      const { error } = await supabase
+      const { error } = await pendingCommunitySchemaClient
         .from("community_members")
         .delete()
         .eq("community_id", group.id)
@@ -102,7 +110,7 @@ function Communities() {
       }
       toast.success(current.status === "pending" ? "Request cancelled" : "You left the community");
     } else {
-      const { error } = await supabase.from("community_members").insert({
+      const { error } = await pendingCommunitySchemaClient.from("community_members").insert({
         community_id: group.id,
         user_id: userId,
         role: "member",
@@ -120,7 +128,7 @@ function Communities() {
   }
 
   async function approveRequest(member: Membership) {
-    const { error } = await supabase
+    const { error } = await pendingCommunitySchemaClient
       .from("community_members")
       .update({ status: "active" })
       .eq("community_id", member.community_id)

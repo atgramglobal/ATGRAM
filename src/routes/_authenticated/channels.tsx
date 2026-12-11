@@ -51,6 +51,7 @@ type ChannelComment = {
   created_at: string;
 };
 type ChannelProfile = { id: string; username: string; avatar_url: string | null };
+const pendingChannelSchemaClient = supabase as any;
 
 export const Route = createFileRoute("/_authenticated/channels")({
   head: () => ({
@@ -60,6 +61,13 @@ export const Route = createFileRoute("/_authenticated/channels")({
         name: "description",
         content: "Discover public ATFUN channels and follow their broadcasts.",
       },
+      { property: "og:title", content: "Public Channels — ATFUN" },
+      {
+        property: "og:description",
+        content: "Discover public ATFUN channels and follow their broadcasts.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PublicChannels,
@@ -90,16 +98,16 @@ function PublicChannels() {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  const channels = useQuery({
+  const channels = useQuery<Channel[]>({
     queryKey: ["public-channels"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingChannelSchemaClient
         .from("channels")
         .select("id,owner_id,handle,name,about,avatar_path,created_at")
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
-      const rows = data ?? [];
+      const rows = (data ?? []) as Channel[];
       const paths = rows.flatMap((channel) => (channel.avatar_path ? [channel.avatar_path] : []));
       const signed = paths.length
         ? await supabase.storage.from("media").createSignedUrls(paths, 60 * 60)
@@ -112,10 +120,10 @@ function PublicChannels() {
       })) as Channel[];
     },
   });
-  const follows = useQuery({
+  const follows = useQuery<ChannelFollow[]>({
     queryKey: ["channel-follows"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingChannelSchemaClient
         .from("channel_follows")
         .select("channel_id,follower_id")
         .limit(5000);
@@ -139,18 +147,19 @@ function PublicChannels() {
     );
   }, [channels.data, search]);
 
-  const posts = useQuery({
+  const posts = useQuery<ChannelPost[]>({
     queryKey: ["channel-posts", activeChannelId],
     enabled: !!activeChannelId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      if (!activeChannelId) return [];
+      const { data, error } = await pendingChannelSchemaClient
         .from("channel_posts")
         .select("id,channel_id,author_id,body,media_path,media_type,created_at")
-        .eq("channel_id", activeChannelId!)
+        .eq("channel_id", activeChannelId)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      const rows = data ?? [];
+      const rows = (data ?? []) as ChannelPost[];
       const paths = rows.flatMap((post) => (post.media_path ? [post.media_path] : []));
       const signed = paths.length
         ? await supabase.storage.from("media").createSignedUrls(paths, 60 * 60)
@@ -163,14 +172,15 @@ function PublicChannels() {
       })) as ChannelPost[];
     },
   });
-  const comments = useQuery({
+  const comments = useQuery<ChannelComment[]>({
     queryKey: ["channel-comments", activeChannelId],
     enabled: !!activeChannelId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      if (!activeChannelId) return [];
+      const { data, error } = await pendingChannelSchemaClient
         .from("channel_post_comments")
         .select("id,post_id,channel_id,user_id,body,created_at")
-        .eq("channel_id", activeChannelId!)
+        .eq("channel_id", activeChannelId)
         .order("created_at", { ascending: true })
         .limit(500);
       if (error) throw error;
@@ -250,7 +260,7 @@ function PublicChannels() {
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase
+    const { data, error } = await pendingChannelSchemaClient
       .from("channels")
       .insert({ owner_id: userId, handle, name, about: channelAbout.trim().slice(0, 160) })
       .select("id")
@@ -293,7 +303,7 @@ function PublicChannels() {
       toast.error(uploadError.message);
       return;
     }
-    const { error: updateError } = await supabase
+    const { error: updateError } = await pendingChannelSchemaClient
       .from("channels")
       .update({ avatar_path: path })
       .eq("id", activeChannel.id)
@@ -341,7 +351,7 @@ function PublicChannels() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase
+    const { error } = await pendingChannelSchemaClient
       .from("channels")
       .update({ name, handle, about })
       .eq("id", activeChannel.id)
@@ -367,7 +377,7 @@ function PublicChannels() {
       const mediaPaths: string[] = activeChannel.avatar_path ? [activeChannel.avatar_path] : [];
       // Read every broadcast page before deleting the channel so its media can be cleaned up too.
       for (let start = 0; ; start += 1000) {
-        const { data, error } = await supabase
+        const { data, error } = await pendingChannelSchemaClient
           .from("channel_posts")
           .select("media_path")
           .eq("channel_id", activeChannel.id)
@@ -378,7 +388,7 @@ function PublicChannels() {
         }
         if (!data || data.length < 1000) break;
       }
-      const { error: deleteError } = await supabase
+      const { error: deleteError } = await pendingChannelSchemaClient
         .from("channels")
         .delete()
         .eq("id", activeChannel.id)
@@ -412,12 +422,12 @@ function PublicChannels() {
       (follow) => follow.channel_id === channel.id && follow.follower_id === userId,
     );
     const result = existing
-      ? await supabase
+      ? await pendingChannelSchemaClient
           .from("channel_follows")
           .delete()
           .eq("channel_id", channel.id)
           .eq("follower_id", userId)
-      : await supabase
+      : await pendingChannelSchemaClient
           .from("channel_follows")
           .insert({ channel_id: channel.id, follower_id: userId });
     if (result.error) {
@@ -457,7 +467,7 @@ function PublicChannels() {
           });
         if (uploadError) throw uploadError;
       }
-      const { error } = await supabase.from("channel_posts").insert({
+      const { error } = await pendingChannelSchemaClient.from("channel_posts").insert({
         channel_id: activeChannel.id,
         author_id: userId,
         body,
@@ -536,7 +546,7 @@ function PublicChannels() {
   async function deleteBroadcast(post: ChannelPost) {
     if (!activeChannel || activeChannel.owner_id !== userId) return;
     if (!window.confirm("Delete this channel broadcast?")) return;
-    const { error } = await supabase
+    const { error } = await pendingChannelSchemaClient
       .from("channel_posts")
       .delete()
       .eq("id", post.id)
@@ -558,7 +568,7 @@ function PublicChannels() {
     const confirmed = window.confirm("Delete this channel comment?");
     if (!confirmed) return;
     setBusy(true);
-    const { error } = await supabase
+    const { error } = await pendingChannelSchemaClient
       .from("channel_post_comments")
       .delete()
       .eq("id", comment.id)
@@ -579,7 +589,7 @@ function PublicChannels() {
     const body = (commentDrafts[postId] ?? "").trim();
     if (!activeChannel || !body || busy) return;
     setBusy(true);
-    const { error } = await supabase
+    const { error } = await pendingChannelSchemaClient
       .from("channel_post_comments")
       .insert({ post_id: postId, channel_id: activeChannel.id, user_id: userId, body });
     setBusy(false);

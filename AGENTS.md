@@ -20,6 +20,7 @@
 - Public share pages expose only owner-published metadata and the bundled brand image, never signed private-media URLs.
 - Social suggestions share one component across Feed and Explore; refresh profile, people and post queries after follow changes to keep navigation consistent.
 - Theme changes reuse the validated auth query and report account-write failures rather than silently implying cross-device persistence.
+- Keep browser queries under RLS; when a relation is absent from generated types, isolate a local type boundary rather than changing authorization, so schema gaps do not weaken access controls.
 - Account activity is derived by the security-invoker notification_activity function with recipient-owned read markers; use a shared query so bell counts and the activity page stay consistent without fabricating events.
 - Text-only posts use post_type='text' with an empty media path; shared text rendering handles feed, previews and grids without requesting private media URLs.
 - Keep externally-authored standalone ATFUN HTML under a preview-only path with isolated browser storage; port features into the native app using existing ATFUN sign-in and server-validated roles because prototype sessions and founder checks are client-side.

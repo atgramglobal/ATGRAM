@@ -28,6 +28,13 @@ type StorySticker = {
   options: string[];
   correct_option: number | null;
 };
+type StoryStickerResponse = {
+  sticker_id: string;
+  user_id?: string;
+  choice_index: number | null;
+  answer: string | null;
+  created_at?: string;
+};
 type Story = {
   id: string;
   user_id: string;
@@ -39,7 +46,10 @@ type Story = {
   profiles: Profile | null;
   seen?: boolean;
 };
+type StoryRow = Omit<Story, "profiles" | "seen">;
+type StoryViewRow = { story_id: string };
 const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
+const pendingStorySchemaClient = supabase as any;
 
 function StoryItem({
   story,
@@ -119,23 +129,27 @@ function StoryViewer({
   const { data: media } = useMediaUrl(story?.media_path);
   const [stickerAnswer, setStickerAnswer] = useState("");
   const [stickerBusy, setStickerBusy] = useState(false);
-  const { data: stickers = [] } = useQuery({
+  const { data: stickers = [] } = useQuery<StorySticker[]>({
     queryKey: ["story-stickers", story?.id],
     enabled: !!story?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
+      if (!story) return [];
+      const { data, error } = await pendingStorySchemaClient
         .from("story_stickers")
         .select("*")
-        .eq("story_id", story!.id)
+        .eq("story_id", story.id)
         .order("created_at");
       if (error) throw error;
-      return (data ?? []).map((row) => ({
+      const rows = (data ?? []) as Array<Omit<StorySticker, "options"> & { options: unknown }>;
+      return rows.map((row) => ({
         ...row,
-        options: Array.isArray(row.options) ? (row.options as string[]) : [],
-      })) as StorySticker[];
+        options: Array.isArray(row.options)
+          ? row.options.filter((option): option is string => typeof option === "string")
+          : [],
+      }));
     },
   });
-  const { data: myStickerResponses = [] } = useQuery({
+  const { data: myStickerResponses = [] } = useQuery<StoryStickerResponse[]>({
     queryKey: [
       "story-sticker-responses",
       story?.id,
@@ -144,7 +158,7 @@ function StoryViewer({
     ],
     enabled: !!story?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingStorySchemaClient
         .from("story_sticker_responses")
         .select("sticker_id,choice_index,answer")
         .eq("user_id", viewerId)
@@ -156,7 +170,7 @@ function StoryViewer({
       return data ?? [];
     },
   });
-  const { data: ownerStickerResponses = [] } = useQuery({
+  const { data: ownerStickerResponses = [] } = useQuery<StoryStickerResponse[]>({
     queryKey: [
       "story-sticker-owner-responses",
       story?.id,
@@ -164,7 +178,7 @@ function StoryViewer({
     ],
     enabled: !!story?.id && story.user_id === viewerId && stickers.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingStorySchemaClient
         .from("story_sticker_responses")
         .select("sticker_id,user_id,choice_index,answer,created_at")
         .in(
@@ -246,7 +260,7 @@ function StoryViewer({
     setPhotoPaused(false);
     setMediaFull(false);
     void (async () => {
-      const { error } = await supabase
+      const { error } = await pendingStorySchemaClient
         .from("story_views")
         .insert({ story_id: story.id, viewer_id: viewerId });
       if (error && error.code !== "23505")
@@ -254,11 +268,11 @@ function StoryViewer({
       if (story.user_id === viewerId) {
         const [{ count: viewCount, error: viewError }, { count: replyCount, error: replyError }] =
           await Promise.all([
-            supabase
+            pendingStorySchemaClient
               .from("story_views")
               .select("story_id", { count: "exact", head: true })
               .eq("story_id", story.id),
-            supabase
+            pendingStorySchemaClient
               .from("story_replies")
               .select("id", { count: "exact", head: true })
               .eq("story_id", story.id),
@@ -267,13 +281,13 @@ function StoryViewer({
         if (active && !replyError) setReplies(replyCount ?? 0);
       }
     })();
-    void supabase
+    void pendingStorySchemaClient
       .from("story_reactions")
       .select("emoji")
       .eq("story_id", story.id)
       .eq("user_id", viewerId)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data }: { data: { emoji: string } | null }) => {
         if (active) setMyReaction(data?.emoji ?? null);
       });
     return () => {
@@ -296,7 +310,7 @@ function StoryViewer({
     if (!story || !body || sendingReply || story.user_id === viewerId) return;
     setSendingReply(true);
     try {
-      const { error } = await supabase
+      const { error } = await pendingStorySchemaClient
         .from("story_replies")
         .insert({ story_id: story.id, sender_id: viewerId, body });
       if (error) throw error;
@@ -344,7 +358,7 @@ function StoryViewer({
       }
     }
     setStickerBusy(true);
-    const { error } = await supabase.from("story_stickers").insert({
+    const { error } = await pendingStorySchemaClient.from("story_stickers").insert({
       story_id: story.id,
       owner_id: viewerId,
       kind,
@@ -368,7 +382,7 @@ function StoryViewer({
   ) {
     if (!story || story.user_id === viewerId || stickerBusy) return;
     setStickerBusy(true);
-    const { error } = await supabase
+    const { error } = await pendingStorySchemaClient
       .from("story_sticker_responses")
       .upsert(
         { sticker_id: sticker.id, user_id: viewerId, choice_index: choiceIndex, answer },
@@ -405,7 +419,7 @@ function StoryViewer({
         .from("media")
         .copy(story.media_path, destination);
       if (copyError) throw copyError;
-      const { error } = await supabase.from("story_highlights").insert({
+      const { error } = await pendingStorySchemaClient.from("story_highlights").insert({
         user_id: viewerId,
         title,
         media_path: destination,
@@ -427,7 +441,7 @@ function StoryViewer({
     if (!window.confirm("Delete this story? This cannot be undone.")) return;
     setDeleting(true);
     try {
-      const { error } = await supabase
+      const { error } = await pendingStorySchemaClient
         .from("stories")
         .delete()
         .eq("id", story.id)
@@ -452,14 +466,14 @@ function StoryViewer({
     setReacting(true);
     try {
       if (myReaction) {
-        const { error } = await supabase
+        const { error } = await pendingStorySchemaClient
           .from("story_reactions")
           .delete()
           .eq("story_id", story.id)
           .eq("user_id", viewerId);
         if (error) throw error;
       }
-      const { error } = await supabase
+      const { error } = await pendingStorySchemaClient
         .from("story_reactions")
         .insert({ story_id: story.id, user_id: viewerId, emoji });
       if (error) throw error;
@@ -873,30 +887,31 @@ export function StoryRail({ userId }: { userId: string }) {
     isError,
     error,
     refetch,
-  } = useQuery({
+  } = useQuery<Story[]>({
     queryKey: ["stories", userId],
     queryFn: async () => {
       // Fetch stories and profiles separately so a missing/stale PostgREST
       // relationship cache cannot break the entire Stories rail.
-      const { data: rows, error: storyError } = await supabase
+      const { data: rows, error: storyError } = await pendingStorySchemaClient
         .from("stories")
         .select("id, user_id, media_path, media_type, caption, created_at, expires_at")
         .gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: true });
       if (storyError) throw storyError;
-      const storyRows = rows ?? [];
+      const storyRows = (rows ?? []) as StoryRow[];
       const storyIds = storyRows.map((story) => story.id);
       const { data: viewedRows, error: viewsError } =
         storyIds.length > 0
-          ? await supabase
+          ? await pendingStorySchemaClient
               .from("story_views")
               .select("story_id")
               .eq("viewer_id", userId)
               .in("story_id", storyIds)
-          : { data: [], error: null };
+          : { data: [] as StoryViewRow[], error: null };
       if (viewsError) throw viewsError;
-      const viewedIds = new Set((viewedRows ?? []).map((view) => view.story_id));
-      const ownerIds = [...new Set(storyRows.map((story) => story.user_id))];
+      const viewRows = (viewedRows ?? []) as StoryViewRow[];
+      const viewedIds = new Set(viewRows.map((view) => view.story_id));
+      const ownerIds = [...new Set<string>(storyRows.map((story) => story.user_id))];
       let profilesById = new Map<string, Profile>();
       if (ownerIds.length > 0) {
         const { data: profiles, error: profileError } = await supabase
@@ -910,7 +925,7 @@ export function StoryRail({ userId }: { userId: string }) {
         ...story,
         profiles: profilesById.get(story.user_id) ?? null,
         seen: viewedIds.has(story.id),
-      })) as Story[];
+      }));
     },
     refetchInterval: 60_000,
   });
@@ -969,7 +984,7 @@ export function StoryRail({ userId }: { userId: string }) {
         throw new Error("Add both poll options or clear the poll question.");
       if (quizQuestion.trim() && quizOptions.length !== 3)
         throw new Error("Add all three quiz choices or clear the quiz question.");
-      const { data: storyRow, error } = await supabase
+      const { data: storyRow, error } = await pendingStorySchemaClient
         .from("stories")
         .insert({
           user_id: userId,
@@ -1014,7 +1029,7 @@ export function StoryRail({ userId }: { userId: string }) {
       ];
       let stickerSaveFailed = false;
       if (stickers.length > 0) {
-        const { error: stickerError } = await supabase
+        const { error: stickerError } = await pendingStorySchemaClient
           .from("story_stickers")
           .insert(
             stickers.map((sticker) => ({ story_id: storyRow.id, owner_id: userId, ...sticker })),

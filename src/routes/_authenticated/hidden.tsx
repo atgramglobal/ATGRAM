@@ -8,11 +8,20 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Button } from "@/components/ui/button";
 
+const pendingHiddenPostsClient = supabase as any;
+
 export const Route = createFileRoute("/_authenticated/hidden")({
   head: () => ({
     meta: [
       { title: "Hidden posts — ATFUN" },
       { name: "description", content: "Manage posts hidden from your ATFUN feed." },
+      { property: "og:title", content: "Hidden posts — ATFUN" },
+      {
+        property: "og:description",
+        content: "Manage posts hidden from your ATFUN feed.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HiddenPosts,
@@ -28,10 +37,10 @@ function HiddenPosts() {
     isLoading,
     isError,
     refetch,
-  } = useQuery({
+  } = useQuery<PostRow[]>({
     queryKey: ["hidden-posts", userId],
     queryFn: async () => {
-      const { data: hidden, error: hiddenError } = await supabase
+      const { data: hidden, error: hiddenError } = await pendingHiddenPostsClient
         .from("hidden_posts")
         .select("post_id, created_at")
         .eq("user_id", userId)
@@ -40,17 +49,19 @@ function HiddenPosts() {
       // rest of the app usable on projects that have not applied it yet.
       const hiddenTableMissing = hiddenError?.code === "42P01" || hiddenError?.code === "PGRST205";
       if (hiddenError && !hiddenTableMissing) throw hiddenError;
-      const ids = (hidden ?? []).map((row) => row.post_id);
+      const hiddenRows = (hidden ?? []) as Array<{ post_id: string }>;
+      const ids = hiddenRows.map((row) => row.post_id);
       if (!ids.length) return [] as PostRow[];
       const { data, error } = await supabase.from("posts").select(POST_SELECT).in("id", ids);
       if (error) throw error;
-      const byId = new Map(((data ?? []) as unknown as PostRow[]).map((post) => [post.id, post]));
+      const postRows = (data ?? []) as unknown as PostRow[];
+      const byId = new Map(postRows.map((post) => [post.id, post]));
       return ids.map((id) => byId.get(id)).filter((post): post is PostRow => !!post);
     },
   });
 
   async function unhide(postId: string) {
-    const { error } = await supabase
+    const { error } = await pendingHiddenPostsClient
       .from("hidden_posts")
       .delete()
       .eq("user_id", userId)

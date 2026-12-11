@@ -146,7 +146,7 @@ export async function readVault(): Promise<SavedAccount[]> {
     if (!Array.isArray(raw)) return [];
     if (raw.length === 0) return [];
     const first = raw[0] as Record<string, unknown>;
-    if (typeof first.refresh_token === "string") {
+    if (typeof first["refresh_token"] === "string") {
       // One-time migration from the old plaintext format to device-key encryption.
       const legacy = raw as LegacyRecord[];
       await writeVault(legacy);

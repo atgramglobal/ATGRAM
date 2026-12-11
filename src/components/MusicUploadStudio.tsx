@@ -102,10 +102,18 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
 
   async function submitSound(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) return toast.error("Choose an audio file first.");
-    if (!title.trim()) return toast.error("Enter a sound title.");
-    if (!rightsConfirmed)
-      return toast.error("Confirm that you have permission to upload and license this sound.");
+    if (!file) {
+      toast.error("Choose an audio file first.");
+      return;
+    }
+    if (!title.trim()) {
+      toast.error("Enter a sound title.");
+      return;
+    }
+    if (!rightsConfirmed) {
+      toast.error("Confirm that you have permission to upload and license this sound.");
+      return;
+    }
     const allowed = new Set([
       "audio/mpeg",
       "audio/mp3",
@@ -118,9 +126,14 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
       "audio/aac",
       "audio/flac",
     ]);
-    if (!allowed.has(file.type))
-      return toast.error("Choose an MP3, M4A, WAV, OGG, WebM, AAC or FLAC audio file.");
-    if (file.size > 20 * 1024 * 1024) return toast.error("Audio uploads must be 20 MB or smaller.");
+    if (!allowed.has(file.type)) {
+      toast.error("Choose an MP3, M4A, WAV, OGG, WebM, AAC or FLAC audio file.");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Audio uploads must be 20 MB or smaller.");
+      return;
+    }
     setUploading(true);
     let uploadedPath = "";
     try {
@@ -168,7 +181,10 @@ export function MusicUploadStudio({ userId }: { userId: string }) {
     if (!window.confirm("Delete this pending sound upload?")) return;
     const db = supabase as any;
     const { error } = await db.from("sounds").delete().eq("id", sound.id).eq("user_id", userId);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await db.storage.from("media").remove([sound.audio_path]);
     setUploads((old) => old.filter((item) => item.id !== sound.id));
     toast.success("Pending sound deleted.");

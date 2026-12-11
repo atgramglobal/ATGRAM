@@ -60,7 +60,7 @@
 
 The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened and inventoried. The source audit found 288 distinct extracted screen headings, 743 delegated action occurrences across 526 distinct action names, and 60 browser-storage key patterns. The detailed feature-family inventory and porting tracker is in `docs/ATFUN-v1.1.4-source-inventory.md`; the security/migration plan is in `docs/ATFUN-v1.1.4-migration.md`.
 
-### Native source changes committed (not yet build-verified)
+### Native source changes committed (latest build verified; live feature checks pending)
 
 - [x] Profile post viewer: tapping any visible profile grid item opens a full-screen, vertically snapping viewer positioned at that post; swipe/scroll up advances to the next post and down returns to the previous post. Each item occupies a full-height snap page.
 - [x] Profile grid immersive post viewer.
@@ -70,7 +70,7 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [ ] Story replies, reshares, highlights, polls, quizzes, question stickers, pause/resume, and scheduled deletion of expired media.
 - [ ] Reels feed tabs, creator/sound discovery, remix/duet, creator studio, publishing tools, and analytics.
 
-**Verification gate:** Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied. No successful current build, lint, automated test, RLS test, or Android/desktop end-to-end result has yet been recorded for these new commits. Do not mark the full v1.1.4 migration complete until the remaining feature families in the source inventory are ported or explicitly provider-gated and verified.
+**Verification gate:** Story migrations `0014_stories.sql` and `0015_story_engagement.sql` must be applied. The latest preview build passed on December 11, 2026; live story data, RLS, automated tests, and Android/desktop end-to-end behavior remain unverified. Do not mark the full v1.1.4 migration complete until the remaining feature families in the source inventory are ported or explicitly provider-gated and verified.
 
 - [x] Security correction: saved account refresh tokens encrypted at rest with a non-extractable device key; account switching now uses asynchronous secure vault operations.
 - [x] Upload correction: allowlisted media MIME types, generated safe extensions and upload-size limits; video paths with query strings remain recognized in the Reels feed.
@@ -310,3 +310,7 @@ The complete uploaded `ATFUN-v1.1.4-HOME-STORY-CIRCLES.html` has been reopened a
 - [x] Comment authors can delete their own comments; channel owners can remove any comment on their channel.
 - [x] The UI exposes delete controls only to the comment author or channel owner; the existing database DELETE policy independently enforces the same permissions.
 - [ ] Verify author/owner/non-owner deletion with multiple accounts and realtime refresh after applying channel migrations `0039`–`0041`.
+
+
+## Preview typecheck repair — December 11, 2026
+- [x] Resolved preview compiler errors across the affected app screens; the latest build passed and the signed-in AI voice controls were verified without sending a message.

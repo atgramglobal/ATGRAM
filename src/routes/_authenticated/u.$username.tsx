@@ -41,6 +41,8 @@ import { PeopleListDialog } from "@/components/PeopleListDialog";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
+const pendingProfileFeatureClient = supabase as any;
+
 function ProfileShareDialog({
   open,
   onOpenChange,
@@ -327,10 +329,10 @@ function StoryHighlights({
   const [newFile, setNewFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { data: highlights = [] } = useQuery({
+  const { data: highlights = [] } = useQuery<HighlightRow[]>({
     queryKey: ["story-highlights", profileId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingProfileFeatureClient
         .from("story_highlights")
         .select("*")
         .eq("user_id", profileId)
@@ -342,7 +344,7 @@ function StoryHighlights({
   const { data: selectedUrl } = useMediaUrl(selected?.media_path);
   async function remove(item: HighlightRow) {
     if (!isOwner || !confirm(`Remove "${item.title}" from highlights?`)) return;
-    const { error } = await supabase
+    const { error } = await pendingProfileFeatureClient
       .from("story_highlights")
       .delete()
       .eq("id", item.id)
@@ -376,7 +378,7 @@ function StoryHighlights({
     let mediaPath: string | null = null;
     try {
       mediaPath = await uploadMedia(viewerId, newFile);
-      const { error } = await supabase.from("story_highlights").insert({
+      const { error } = await pendingProfileFeatureClient.from("story_highlights").insert({
         user_id: viewerId,
         title,
         media_path: mediaPath,
@@ -1044,17 +1046,20 @@ function ProfilePage() {
     data: repostedPosts = [],
     isLoading: repostsLoading,
     error: repostsError,
-  } = useQuery({
+  } = useQuery<PostRow[]>({
     queryKey: ["profile-reposts", data?.profile.id],
     enabled: !!data?.profile.id && profileTab === "reposts",
     queryFn: async () => {
-      const { data: repostRows, error: repostError } = await supabase
+      const profileId = data?.profile.id;
+      if (!profileId) return [];
+      const { data: repostRows, error: repostError } = await pendingProfileFeatureClient
         .from("post_reposts")
         .select("post_id,created_at")
-        .eq("user_id", data!.profile.id)
+        .eq("user_id", profileId)
         .order("created_at", { ascending: false });
       if (repostError) throw repostError;
-      const ids = (repostRows ?? []).map((row) => row.post_id);
+      const repostRecords = (repostRows ?? []) as Array<{ post_id: string }>;
+      const ids = repostRecords.map((row) => row.post_id);
       if (!ids.length) return [];
       const { data: posts, error: postsError } = await supabase
         .from("posts")
@@ -1065,17 +1070,20 @@ function ProfilePage() {
       return ids.map((id) => byId.get(id)).filter((post): post is PostRow => !!post);
     },
   });
-  const { data: featuredPostIds = [], refetch: refetchFeatured } = useQuery({
+  const { data: featuredPostIds = [], refetch: refetchFeatured } = useQuery<string[]>({
     queryKey: ["profile-featured-posts", data?.profile.id],
     enabled: !!data?.profile.id,
     queryFn: async () => {
-      const { data: rows, error } = await supabase
+      const profileId = data?.profile.id;
+      if (!profileId) return [];
+      const { data: rows, error } = await pendingProfileFeatureClient
         .from("profile_featured_posts")
         .select("post_id, position")
-        .eq("user_id", data!.profile.id)
+        .eq("user_id", profileId)
         .order("position", { ascending: true });
       if (error) throw error;
-      return (rows ?? []).map((row) => row.post_id);
+      const featuredRows = (rows ?? []) as Array<{ post_id: string }>;
+      return featuredRows.map((row) => row.post_id);
     },
   });
   const featuredPosts = useMemo(
@@ -1090,7 +1098,7 @@ function ProfilePage() {
       const profileId = data?.profile.id;
       if (!profileId || !isMe) throw new Error("Only the profile owner can feature posts.");
       if (featuredPostIds.includes(postId)) {
-        const { error } = await supabase
+        const { error } = await pendingProfileFeatureClient
           .from("profile_featured_posts")
           .delete()
           .eq("user_id", profileId)
@@ -1100,7 +1108,7 @@ function ProfilePage() {
       }
       if (featuredPostIds.length >= 3)
         throw new Error("You can feature up to 3 posts. Remove one first.");
-      const { error } = await supabase
+      const { error } = await pendingProfileFeatureClient
         .from("profile_featured_posts")
         .insert({ user_id: profileId, post_id: postId, position: featuredPostIds.length });
       if (error) throw error;
@@ -1257,7 +1265,7 @@ function ProfilePage() {
                   <Palette className="h-3.5 w-3.5" /> Profile theme
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {[
+                  {([
                     ["default", "ATFUN Red"],
                     ["ocean", "Ocean"],
                     ["sunset", "Sunset"],
@@ -1265,7 +1273,7 @@ function ProfilePage() {
                     ["royal", "Royal"],
                     ["rose", "Rose"],
                     ["midnight", "Midnight"],
-                  ].map(([value, label]) => (
+                  ] as const).map(([value, label]) => (
                     <button
                       key={value}
                       type="button"
@@ -1282,11 +1290,11 @@ function ProfilePage() {
                   <LayoutGrid className="h-3.5 w-3.5" /> Profile layout
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {[
+                  {([
                     ["classic", "Classic"],
                     ["centered", "Centered"],
                     ["compact", "Compact"],
-                  ].map(([value, label]) => (
+                  ] as const).map(([value, label]) => (
                     <button
                       key={value}
                       type="button"

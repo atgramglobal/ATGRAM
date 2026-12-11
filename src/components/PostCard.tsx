@@ -62,6 +62,19 @@ export type PostRow = {
 export const POST_SELECT =
   "*, profiles!posts_user_id_fkey(*), sub_profiles(username, display_name), likes(user_id), comments(count)";
 
+type PendingPostRelation =
+  | "post_music"
+  | "post_media"
+  | "post_reposts"
+  | "saved_posts"
+  | "hidden_posts"
+  | "comment_reports";
+type PostMediaReference = { media_path: string; position: number };
+
+function fromPendingPostRelation(table: PendingPostRelation) {
+  return (supabase as any).from(table);
+}
+
 export function PostCard({
   post,
   meId,
@@ -102,8 +115,7 @@ export function PostCard({
     queryKey: ["post-music", post.id],
     enabled: !!post.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("post_music")
+      const { data, error } = await fromPendingPostRelation("post_music")
         .select("track_title, artist_name")
         .eq("post_id", post.id)
         .maybeSingle();
@@ -175,12 +187,11 @@ export function PostCard({
     : musicCredit
       ? `${musicCredit.track_title} · ${musicCredit.artist_name}`
       : null;
-  const { data: postMedia = [] } = useQuery({
+  const { data: postMedia = [] } = useQuery<PostMediaReference[]>({
     queryKey: ["post-media", post.id],
     enabled: !!post.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("post_media")
+      const { data, error } = await fromPendingPostRelation("post_media")
         .select("media_path, position")
         .eq("post_id", post.id)
         .order("position", { ascending: true });
@@ -337,7 +348,7 @@ export function PostCard({
   function updateEditCaption(value: string) {
     setEditCaption(value.slice(0, 2200));
     const match = value.match(/(?:^|\s)@([a-zA-Z0-9_]{0,20})$/);
-    setEditMentionTerm(match ? match[1] : null);
+    setEditMentionTerm(match?.[1] ?? null);
   }
 
   function insertEditMention(username: string) {
@@ -356,8 +367,7 @@ export function PostCard({
     queryKey: ["post-repost", meId, post.id],
     enabled: !!meId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("post_reposts")
+      const { data, error } = await fromPendingPostRelation("post_reposts")
         .select("post_id")
         .eq("user_id", meId)
         .eq("post_id", post.id)
@@ -372,8 +382,11 @@ export function PostCard({
     const next = !isReposted;
     setRepostOverride(next);
     const result = next
-      ? await supabase.from("post_reposts").insert({ user_id: meId, post_id: post.id })
-      : await supabase.from("post_reposts").delete().eq("user_id", meId).eq("post_id", post.id);
+      ? await fromPendingPostRelation("post_reposts").insert({ user_id: meId, post_id: post.id })
+      : await fromPendingPostRelation("post_reposts")
+          .delete()
+          .eq("user_id", meId)
+          .eq("post_id", post.id);
     if (result.error) {
       setRepostOverride(null);
       toast.error(result.error.message);
@@ -389,8 +402,7 @@ export function PostCard({
     queryKey: ["saved-post", meId, post.id],
     enabled: !!meId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("saved_posts")
+      const { data, error } = await fromPendingPostRelation("saved_posts")
         .select("post_id")
         .eq("user_id", meId)
         .eq("post_id", post.id)
@@ -405,8 +417,11 @@ export function PostCard({
     const next = !isSaved;
     setSavedOverride(next);
     const result = next
-      ? await supabase.from("saved_posts").insert({ user_id: meId, post_id: post.id })
-      : await supabase.from("saved_posts").delete().eq("user_id", meId).eq("post_id", post.id);
+      ? await fromPendingPostRelation("saved_posts").insert({ user_id: meId, post_id: post.id })
+      : await fromPendingPostRelation("saved_posts")
+          .delete()
+          .eq("user_id", meId)
+          .eq("post_id", post.id);
     if (result.error) {
       setSavedOverride(null);
       toast.error(result.error.message);
@@ -475,8 +490,7 @@ export function PostCard({
 
   async function hidePost() {
     if (post.user_id === meId) return;
-    const { error } = await supabase
-      .from("hidden_posts")
+    const { error } = await fromPendingPostRelation("hidden_posts")
       .insert({ user_id: meId, post_id: post.id });
     if (error) {
       if (error.code === "23505") {
@@ -1265,7 +1279,7 @@ function PostShareDialog({
   meId: string;
   mediaUrls: string[];
   isReel: boolean;
-  musicLabel?: string;
+  musicLabel?: string | undefined;
 }) {
   const [files, setFiles] = useState<File[]>([]);
   const [preparing, setPreparing] = useState(false);
@@ -1306,7 +1320,8 @@ function PostShareDialog({
           if (!response.ok) continue;
           const blob = await response.blob();
           const mime = blob.type || "image/jpeg";
-          const extension = (mime.split("/")[1] || "jpg").split(";")[0].replace("jpeg", "jpg");
+          const subtype = mime.split("/")[1] ?? "jpg";
+          const extension = (subtype.split(";")[0] ?? "jpg").replace("jpeg", "jpg");
           ready.push(
             new File([blob], `ATFUN-post-${post.id.slice(0, 8)}-${index + 1}.${extension}`, {
               type: mime,
@@ -1609,7 +1624,7 @@ function Comments({
     const next = value.slice(0, 5000);
     setBody(next);
     const match = next.match(/(?:^|\\s)@([a-zA-Z0-9_]{0,20})$/);
-    setMentionTerm(match ? match[1] : null);
+    setMentionTerm(match?.[1] ?? null);
   }
 
   function insertCommentMention(username: string) {
@@ -2255,7 +2270,7 @@ function Comments({
                   .filter(Boolean)
                   .join("\\n\\n")
                   .slice(0, 500);
-                const { error } = await supabase.from("comment_reports").insert({
+                const { error } = await fromPendingPostRelation("comment_reports").insert({
                   comment_id: reportingComment.id,
                   post_id: postId,
                   reporter_id: meId,

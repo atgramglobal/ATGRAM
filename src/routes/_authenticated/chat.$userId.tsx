@@ -31,6 +31,18 @@ type Msg = {
   body: string;
   created_at: string;
 };
+type DirectMessageAttachment = {
+  id: string;
+  message_id: string;
+  sender_id: string;
+  recipient_id: string;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  signedUrl?: string | null;
+};
+const pendingAttachmentSchemaClient = supabase as any;
 
 function Chat() {
   const { userId: otherId } = Route.useParams();
@@ -65,18 +77,18 @@ function Chat() {
       return data as Profile | null;
     },
   });
-  const attachments = useQuery({
+  const attachments = useQuery<DirectMessageAttachment[]>({
     queryKey: ["direct-message-attachments", userId, otherId],
     enabled: otherId !== userId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await pendingAttachmentSchemaClient
         .from("direct_message_attachments")
         .select("id,message_id,sender_id,recipient_id,storage_path,file_name,mime_type,file_size")
         .or(
           `and(sender_id.eq.${userId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${userId})`,
         );
       if (error) throw error;
-      const rows = data ?? [];
+      const rows = (data ?? []) as DirectMessageAttachment[];
       if (!rows.length) return [];
       const { data: signed, error: signedError } = await supabase.storage
         .from("media")
@@ -188,7 +200,8 @@ function Chat() {
         "audio/mp4",
         "application/pdf",
       ]);
-      if (file && !allowed.has(file.type.split(";")[0]))
+      const normalizedFileType = file?.type.split(";")[0] ?? file?.type ?? "";
+      if (file && !allowed.has(normalizedFileType))
         throw new Error("Choose an image, video, audio file or PDF.");
       if (file && file.size > 20 * 1024 * 1024)
         throw new Error("Attachments must be 20 MB or smaller.");
@@ -210,13 +223,15 @@ function Chat() {
           .from("media")
           .upload(uploadedPath, file, { contentType: file.type, upsert: false });
         if (uploadError) throw uploadError;
-        const { error: attachmentError } = await db.from("direct_message_attachments").insert({
+        const { error: attachmentError } = await pendingAttachmentSchemaClient
+          .from("direct_message_attachments")
+          .insert({
           message_id: data.id,
           sender_id: userId,
           recipient_id: otherId,
           storage_path: uploadedPath,
           file_name: file.name.slice(0, 180),
-          mime_type: file.type.split(";")[0],
+          mime_type: normalizedFileType,
           file_size: file.size,
         });
         if (attachmentError) throw attachmentError;
@@ -297,7 +312,7 @@ function Chat() {
         setRecording(false);
       };
       activeRecorder.onstop = () => {
-        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0];
+        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0] ?? "audio/webm";
         const blob = new Blob(chunks, { type: mime });
         if (blob.size > 20 * 1024 * 1024) {
           toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");

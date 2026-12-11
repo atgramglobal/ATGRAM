@@ -40,6 +40,15 @@ export const Route = createFileRoute("/_authenticated/new")({
   component: NewPost,
 });
 
+type ComposerSound = {
+  id: string;
+  title: string;
+  sound_type: string;
+  audio_path: string;
+  is_original: boolean;
+  user_id: string;
+};
+
 function NewPost() {
   const { userId } = Route.useRouteContext();
   const navigate = useNavigate();
@@ -91,7 +100,7 @@ function NewPost() {
   const [musicTitle, setMusicTitle] = useState("");
   const [musicArtist, setMusicArtist] = useState("");
   const [selectedSoundId, setSelectedSoundId] = useState("");
-  const { data: availableSounds = [], isLoading: soundsLoading } = useQuery({
+  const { data: availableSounds = [], isLoading: soundsLoading } = useQuery<ComposerSound[]>({
     queryKey: ["approved-sounds-for-composer", userId],
     queryFn: async () => {
       const db = supabase as any;
@@ -105,18 +114,20 @@ function NewPost() {
         if (error.code === "42P01" || error.code === "PGRST205") return [];
         throw error;
       }
-      return data ?? [];
+      return (data ?? []) as ComposerSound[];
     },
     retry: false,
   });
   const selectedSound = availableSounds.find((sound) => sound.id === selectedSoundId);
-  const { data: selectedSoundUrl } = useQuery({
+  const { data: selectedSoundUrl } = useQuery<string | null>({
     queryKey: ["composer-sound-preview", selectedSoundId],
     enabled: !!selectedSound?.audio_path,
     queryFn: async () => {
+      const audioPath = selectedSound?.audio_path;
+      if (!audioPath) return null;
       const { data, error } = await supabase.storage
         .from("media")
-        .createSignedUrl(selectedSound!.audio_path, 600);
+        .createSignedUrl(audioPath, 600);
       if (error) throw error;
       return data.signedUrl;
     },
@@ -160,7 +171,7 @@ function NewPost() {
   function updateCaption(value: string) {
     setCaption(value);
     const match = value.match(/(?:^|\s)@([a-zA-Z0-9_]{0,20})$/);
-    setMentionTerm(match ? match[1] : null);
+    setMentionTerm(match?.[1] ?? null);
   }
 
   function insertMention(username: string) {
@@ -330,7 +341,7 @@ function NewPost() {
         }
       }
       if (musicTitle.trim() && musicArtist.trim()) {
-        const { error: musicError } = await supabase.from("post_music").insert({
+        const { error: musicError } = await (supabase as any).from("post_music").insert({
           post_id: created.id,
           track_title: musicTitle.trim(),
           artist_name: musicArtist.trim(),
@@ -349,7 +360,7 @@ function NewPost() {
         }
       }
       if (uploaded.length > 1) {
-        const { error: mediaError } = await supabase
+        const { error: mediaError } = await (supabase as any)
           .from("post_media")
           .insert(
             uploaded.map((media_path, position) => ({ post_id: created.id, media_path, position })),
@@ -470,7 +481,8 @@ function NewPost() {
                 return;
               }
               if (selected.length === 1) {
-                void choosePhoto(selected[0]);
+                const firstSelected = selected[0];
+                if (firstSelected) void choosePhoto(firstSelected);
                 return;
               }
               const version = ++selection.current;
@@ -483,11 +495,21 @@ function NewPost() {
               Promise.all(selected.map((item) => preparePhoto(item)))
                 .then((prepared) => {
                   if (version !== selection.current) return;
+                  const firstPrepared = prepared[0];
+                  if (!firstPrepared) {
+                    toast.error("Could not prepare the selected photos.");
+                    return;
+                  }
                   const urls = prepared.map((item) => URL.createObjectURL(item));
+                  const firstPreview = urls[0];
+                  if (!firstPreview) {
+                    toast.error("Could not create a preview for the selected photos.");
+                    return;
+                  }
                   setFiles(prepared);
-                  setFile(prepared[0]);
+                  setFile(firstPrepared);
                   setPreviews(urls);
-                  setPreview(urls[0]);
+                  setPreview(firstPreview);
                 })
                 .catch((error) => toast.error((error as Error).message))
                 .finally(() => {

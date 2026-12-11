@@ -215,11 +215,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         preferences = {};
       }
       const root = document.documentElement;
-      root.classList.toggle("atfun-high-contrast", preferences.highContrast === true);
-      root.classList.toggle("atfun-underline-links", preferences.underlineLinks === true);
-      root.classList.toggle("atfun-reduce-motion", preferences.reduceMotion === true);
-      const textScale = preferences.textScale;
-      root.dataset.atfunTextSize =
+      root.classList.toggle("atfun-high-contrast", preferences["highContrast"] === true);
+      root.classList.toggle("atfun-underline-links", preferences["underlineLinks"] === true);
+      root.classList.toggle("atfun-reduce-motion", preferences["reduceMotion"] === true);
+      const textScale = preferences["textScale"];
+      root.dataset["atfunTextSize"] =
         textScale === "small" || textScale === "large" ? textScale : "normal";
     };
     applyAccessibility();

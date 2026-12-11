@@ -16,12 +16,26 @@ type GroupPost = {
   created_at: string;
   profiles: { username: string } | null;
 };
+type Community = {
+  id: string;
+  owner_id: string;
+  name: string;
+  description: string;
+  visibility: "public" | "private";
+  created_at: string;
+};
+type CommunityMembership = { role: string; status: "active" | "pending" };
+const pendingCommunitySchemaClient = supabase as any;
 
 export const Route = createFileRoute("/_authenticated/communities/$communityId")({
   head: () => ({
     meta: [
       { title: "Community — ATFUN" },
       { name: "description", content: "Community discussions on ATFUN." },
+      { property: "og:title", content: "Community — ATFUN" },
+      { property: "og:description", content: "Community discussions on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CommunityPage,
@@ -33,18 +47,26 @@ function CommunityPage() {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery<{
+    community: Community | null;
+    membership: CommunityMembership | null;
+    posts: GroupPost[];
+  }>({
     queryKey: ["community-detail", communityId, userId],
     queryFn: async () => {
       const [community, membership, posts] = await Promise.all([
-        supabase.from("communities").select("*").eq("id", communityId).maybeSingle(),
-        supabase
+        pendingCommunitySchemaClient
+          .from("communities")
+          .select("*")
+          .eq("id", communityId)
+          .maybeSingle(),
+        pendingCommunitySchemaClient
           .from("community_members")
           .select("role,status")
           .eq("community_id", communityId)
           .eq("user_id", userId)
           .maybeSingle(),
-        supabase
+        pendingCommunitySchemaClient
           .from("community_posts")
           .select("*, profiles!community_posts_user_id_fkey(username)")
           .eq("community_id", communityId)
@@ -55,9 +77,9 @@ function CommunityPage() {
       if (membership.error) throw membership.error;
       if (posts.error) throw posts.error;
       return {
-        community: community.data,
-        membership: membership.data,
-        posts: (posts.data ?? []) as unknown as GroupPost[],
+        community: (community.data ?? null) as Community | null,
+        membership: (membership.data ?? null) as CommunityMembership | null,
+        posts: (posts.data ?? []) as GroupPost[],
       };
     },
   });
@@ -67,7 +89,7 @@ function CommunityPage() {
     const clean = body.trim();
     if (!clean || sending) return;
     setSending(true);
-    const { error } = await supabase
+    const { error } = await pendingCommunitySchemaClient
       .from("community_posts")
       .insert({ community_id: communityId, user_id: userId, body: clean });
     setSending(false);
@@ -82,7 +104,10 @@ function CommunityPage() {
 
   async function remove(postId: string) {
     if (!confirm("Delete this discussion post?")) return;
-    const { error } = await supabase.from("community_posts").delete().eq("id", postId);
+    const { error } = await pendingCommunitySchemaClient
+      .from("community_posts")
+      .delete()
+      .eq("id", postId);
     if (error) {
       toast.error(error.message);
       return;

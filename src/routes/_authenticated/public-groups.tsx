@@ -17,12 +17,17 @@ type PublicGroup = {
   created_at: string;
 };
 type Member = { community_id: string; user_id: string; role: string; status: "active" | "pending" };
+const pendingCommunitySchemaClient = supabase as any;
 
 export const Route = createFileRoute("/_authenticated/public-groups")({
   head: () => ({
     meta: [
       { title: "Public Groups — ATFUN" },
       { name: "description", content: "Discover and join public ATFUN groups." },
+      { property: "og:title", content: "Public Groups — ATFUN" },
+      { property: "og:description", content: "Discover and join public ATFUN groups." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PublicGroups,
@@ -34,17 +39,20 @@ function PublicGroups() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
-  const query = useQuery({
+  const query = useQuery<{ groups: PublicGroup[]; members: Member[] }>({
     queryKey: ["public-groups", userId],
     queryFn: async () => {
       const [groups, members] = await Promise.all([
-        supabase
+        pendingCommunitySchemaClient
           .from("communities")
           .select("id,owner_id,name,description,visibility,created_at")
           .eq("visibility", "public")
           .order("created_at", { ascending: false })
           .limit(100),
-        supabase.from("community_members").select("community_id,user_id,role,status").limit(1000),
+        pendingCommunitySchemaClient
+          .from("community_members")
+          .select("community_id,user_id,role,status")
+          .limit(1000),
       ]);
       if (groups.error) throw groups.error;
       if (members.error) throw members.error;
@@ -63,7 +71,7 @@ function PublicGroups() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.from("communities").insert({
+    const { error } = await pendingCommunitySchemaClient.from("communities").insert({
       owner_id: userId,
       name: cleanName,
       description: description.trim(),
@@ -83,7 +91,7 @@ function PublicGroups() {
   async function toggleMembership(group: PublicGroup, current?: Member) {
     if (current?.role === "owner") return;
     if (current) {
-      const { error } = await supabase
+      const { error } = await pendingCommunitySchemaClient
         .from("community_members")
         .delete()
         .eq("community_id", group.id)
@@ -94,7 +102,7 @@ function PublicGroups() {
       }
       toast.success("You left the group");
     } else {
-      const { error } = await supabase
+      const { error } = await pendingCommunitySchemaClient
         .from("community_members")
         .insert({ community_id: group.id, user_id: userId, role: "member", status: "active" });
       if (error) {

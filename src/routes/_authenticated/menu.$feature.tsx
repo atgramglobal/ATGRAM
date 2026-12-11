@@ -4,6 +4,22 @@ import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
+  head: ({ params }) => {
+    const feature = features[params.feature];
+    const title = feature ? `${feature.title} — ATFUN` : "ATFUN Menu — ATFUN";
+    const description =
+      feature?.description ?? "Explore tools and services available across ATFUN.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
   component: MenuFeature,
 });
 
@@ -335,20 +351,33 @@ function ShoppingCenter() {
       contact: sellerContact.trim().slice(0, 100),
       country: sellerCountry.trim().slice(0, 60),
     };
-    if (!seller.name) return toast.error("Enter your shop or business name.");
+    if (!seller.name) {
+      toast.error("Enter your shop or business name.");
+      return;
+    }
     if (persist({ ...state, seller })) toast.success("Seller profile saved on this device.");
   }
   function saveProductListing() {
     const amount = Number(price);
-    if (!name.trim()) return toast.error("Enter a product name.");
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999)
-      return toast.error("Enter a valid product price.");
-    if (imageUrl.trim()) {
+    if (!name.trim()) {
+      toast.error("Enter a product name.");
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
+      toast.error("Enter a valid product price.");
+      return;
+    }
+    const image = imageUrl.trim();
+    if (image) {
       try {
-        const u = new URL(imageUrl.trim());
-        if (u.protocol !== "https:") return toast.error("Product image links must use HTTPS.");
+        const u = new URL(image);
+        if (u.protocol !== "https:") {
+          toast.error("Product image links must use HTTPS.");
+          return;
+        }
       } catch {
-        return toast.error("Enter a valid HTTPS image URL.");
+        toast.error("Enter a valid HTTPS image URL.");
+        return;
       }
     }
     const existing = editingId ? state.products.find((p) => p.id === editingId) : undefined;
@@ -360,7 +389,7 @@ function ShoppingCenter() {
       priceValue: amount,
       currency,
       emoji: "📦",
-      image: imageUrl.trim() || undefined,
+      ...(image ? { image } : {}),
       sellerId: String(userId),
       sellerName: state.seller.name || "My shop",
       status: "active",
@@ -390,19 +419,29 @@ function ShoppingCenter() {
     setTab("sell");
   }
   function checkout() {
-    if (!cartRows.length) return toast.error("Your basket is empty.");
-    if (!deliveryAddress.trim() || !deliveryPhone.trim())
-      return toast.error("Enter a delivery address and contact phone for this local test order.");
+    if (!cartRows.length) {
+      toast.error("Your basket is empty.");
+      return;
+    }
+    if (!deliveryAddress.trim() || !deliveryPhone.trim()) {
+      toast.error("Enter a delivery address and contact phone for this local test order.");
+      return;
+    }
     const currencies = [...new Set(cartRows.map((x) => x.product.currency))];
-    if (currencies.length !== 1)
-      return toast.error(
-        "Your basket has multiple currencies. Place separate orders for each currency.",
-      );
+    if (currencies.length !== 1) {
+      toast.error("Your basket has multiple currencies. Place separate orders for each currency.");
+      return;
+    }
+    const orderCurrency = currencies[0];
+    if (!orderCurrency) {
+      toast.error("Choose a currency before placing this order.");
+      return;
+    }
     const order: ShopOrder = {
       id: crypto.randomUUID().slice(0, 8).toUpperCase(),
       createdAt: Date.now(),
       total: cartTotal,
-      currency: currencies[0],
+      currency: orderCurrency,
       items: cartRows.map((x) => ({
         name: x.product.name,
         quantity: x.quantity,
@@ -823,8 +862,8 @@ function ShoppingCenter() {
             <div className="space-y-3 rounded-xl border border-border bg-card p-4">
               <b className="text-lg">
                 Estimated total:{" "}
-                {cartRows.every((x) => x.product.currency === cartRows[0].product.currency)
-                  ? cartRows[0].product.currency
+                {cartRows.every((x) => x.product.currency === cartRows[0]?.product.currency)
+                  ? (cartRows[0]?.product.currency ?? "Multiple currencies")
                   : "Multiple currencies"}{" "}
                 {cartTotal.toLocaleString()}
               </b>
@@ -1245,6 +1284,7 @@ function BibleCenter() {
   }
   const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
   if (!loaded) return <section className="p-4">Loading Bible reading area…</section>;
+  if (!passage) return <section className="p-4">No Bible reading selections are available.</section>;
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="rounded-2xl bg-gradient-to-br from-violet-950 via-violet-800 to-indigo-600 p-4 text-white shadow-lg">
@@ -2203,8 +2243,10 @@ function MusicCenter() {
   function playQueue(index: number) {
     if (!queue.length) return;
     const safeIndex = Math.max(0, Math.min(index, queue.length - 1));
+    const track = queue[safeIndex];
+    if (!track) return;
     setQueueIndex(safeIndex);
-    setCurrent(queue[safeIndex]);
+    setCurrent(track);
   }
 
   function nextTrack() {
@@ -2218,7 +2260,8 @@ function MusicCenter() {
     }
     if (shuffle && queue.length > 1) {
       const choices = queue.map((_, index) => index).filter((index) => index !== queueIndex);
-      playQueue(choices[Math.floor(Math.random() * choices.length)]);
+      const choice = choices[Math.floor(Math.random() * choices.length)];
+      if (choice !== undefined) playQueue(choice);
       return;
     }
     const next = queueIndex + 1;
@@ -2233,10 +2276,17 @@ function MusicCenter() {
 
   function createPlaylist() {
     const name = playlistName.trim().slice(0, 40);
-    if (!name) return toast.error("Enter a playlist name.");
-    if (playlists.length >= 50) return toast.error("You can create up to 50 playlists.");
+    if (!name) {
+      toast.error("Enter a playlist name.");
+      return;
+    }
+    if (playlists.length >= 50) {
+      toast.error("You can create up to 50 playlists.");
+      return;
+    }
     if (playlists.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
-      return toast.error("A playlist with that name already exists.");
+      toast.error("A playlist with that name already exists.");
+      return;
     }
     const next = [...playlists, { id: "playlist_" + Date.now(), name, tracks: [] }];
     if (persist(next, liked)) {
@@ -2246,7 +2296,10 @@ function MusicCenter() {
   }
 
   function saveToPlaylist(track: MusicTrack) {
-    if (!selectedPlaylist) return toast.error("Choose a playlist first.");
+    if (!selectedPlaylist) {
+      toast.error("Choose a playlist first.");
+      return;
+    }
     const next = playlists.map((playlist) =>
       playlist.id === selectedPlaylist
         ? {
@@ -3016,7 +3069,10 @@ function NewsUpdatesCenter() {
 
   function saveSearch() {
     const clean = query.trim();
-    if (!clean) return toast.error("Enter a topic, event or keyword first.");
+    if (!clean) {
+      toast.error("Enter a topic, event or keyword first.");
+      return;
+    }
     const next = [
       { id: "news_" + Date.now(), query: clean, category, createdAt: Date.now() },
       ...savedSearches.filter((item) => item.query.toLowerCase() !== clean.toLowerCase()),
@@ -5256,15 +5312,15 @@ function WeatherForecastCenter() {
                   })}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {weatherDescription(daily.weather_code[index])} · Rain chance{" "}
+                      {weatherDescription(daily.weather_code[index] ?? 0)} · Rain chance{" "}
                   {daily.precipitation_probability_max[index] ?? 0}%
                 </p>
               </div>
-              <span className="text-2xl">{weatherIcon(daily.weather_code[index])}</span>
+              <span className="text-2xl">{weatherIcon(daily.weather_code[index] ?? 0)}</span>
               <div className="text-right text-sm font-black">
-                {weatherTemp(daily.temperature_2m_max[index])}{" "}
+                {weatherTemp(daily.temperature_2m_max[index] ?? 0)}{" "}
                 <span className="text-muted-foreground">
-                  {weatherTemp(daily.temperature_2m_min[index])}
+                  {weatherTemp(daily.temperature_2m_min[index] ?? 0)}
                 </span>
               </div>
             </article>
@@ -6097,7 +6153,7 @@ function ATDJCenter() {
     const fade = crossfade / 100;
     return Math.max(
       0,
-      Math.min(1, volumes[deck] * masterVolume * (deck === 0 ? 1 - fade : fade) * 2),
+      Math.min(1, (volumes[deck] ?? 0) * masterVolume * (deck === 0 ? 1 - fade : fade) * 2),
     );
   };
   useEffect(() => {
@@ -6259,14 +6315,14 @@ function ATDJCenter() {
         </button>
       </div>
       <label className="block text-xs font-semibold">
-        Deck volume · {Math.round(volumes[deck] * 100)}%
+        Deck volume · {Math.round((volumes[deck] ?? 0) * 100)}%
         <input
           aria-label={"Deck " + (deck + 1) + " volume"}
           type="range"
           min="0"
           max="1"
           step="0.01"
-          value={volumes[deck]}
+          value={volumes[deck] ?? 0}
           onChange={(e) =>
             setVolumes((old) => old.map((x, i) => (i === deck ? Number(e.target.value) : x)))
           }
@@ -6276,7 +6332,7 @@ function ATDJCenter() {
       <label className="block text-xs font-semibold">
         Cue point (optional)
         <input
-          value={cue[deck]}
+          value={cue[deck] ?? ""}
           onChange={(e) => setCue((old) => old.map((x, i) => (i === deck ? e.target.value : x)))}
           placeholder="e.g. 00:32"
           maxLength={12}
@@ -6286,17 +6342,19 @@ function ATDJCenter() {
       <button
         type="button"
         onClick={() => {
-          const seconds = cue[deck].split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0);
+          const cueValue = cue[deck] ?? "";
+          const seconds = cueValue.split(":").reduce((n, part) => n * 60 + (Number(part) || 0), 0);
+          const audio = audioRefs.current[deck];
           if (
-            !cue[deck].trim() ||
+            !cueValue.trim() ||
             !Number.isFinite(seconds) ||
             seconds < 0 ||
-            !audioRefs.current[deck]
+            !audio
           ) {
             setError("Enter a cue time such as 00:32 after loading a track.");
             return;
           }
-          audioRefs.current[deck]!.currentTime = seconds;
+          audio.currentTime = seconds;
           void playDeck(deck);
         }}
         disabled={!loaded[deck]}
@@ -6516,6 +6574,7 @@ function ATGamesCenter() {
       if (available.includes(4) && !b[4]) choice = 4;
       else if (choice === undefined) choice = available[0];
     }
+    if (choice === undefined) return b;
     const next = [...b];
     next[choice] = "O";
     return next;
@@ -8140,19 +8199,19 @@ function DictionaryCenter() {
         const info = page.imageinfo?.[0];
         if (!info?.thumburl && !info?.url) return [];
         const meta = info.extmetadata || {};
+        const license = meta.LicenseShortName?.value
+          ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "")
+          : undefined;
+        const artist = meta.Artist?.value
+          ? String(meta.Artist.value).replace(/<[^>]*>/g, "").slice(0, 180)
+          : undefined;
         return [
           {
             title: String(page.title || "Wikimedia Commons image").replace(/^File:/, ""),
             thumb: info.thumburl || info.url,
             page: info.descriptionurl || "https://commons.wikimedia.org/",
-            license: meta.LicenseShortName?.value
-              ? String(meta.LicenseShortName.value).replace(/<[^>]*>/g, "")
-              : undefined,
-            artist: meta.Artist?.value
-              ? String(meta.Artist.value)
-                  .replace(/<[^>]*>/g, "")
-                  .slice(0, 180)
-              : undefined,
+            ...(license ? { license } : {}),
+            ...(artist ? { artist } : {}),
           },
         ];
       });
@@ -8235,8 +8294,10 @@ function DictionaryCenter() {
       .replace(/[^a-z]/g, "")
       .slice(0, 12);
     if (!clean) return;
+    const firstLetter = clean[0];
+    if (!firstLetter) return;
     setMode("browse");
-    setActiveLetter(clean[0].toUpperCase());
+    setActiveLetter(firstLetter.toUpperCase());
     setActivePrefix(clean);
     setPrefixInput(clean);
     setLoading(true);
@@ -8250,13 +8311,16 @@ function DictionaryCenter() {
       );
       if (!response.ok) throw new Error("Alphabetical browsing is temporarily unavailable.");
       const data = await response.json();
-      const raw = Array.isArray(data)
+      const raw: unknown[] = Array.isArray(data)
         ? data
         : data?.results || data?.words || data?.entries || data?.items || [];
       const words = raw
-        .map((item: any) =>
-          typeof item === "string" ? item : item?.word || item?.title || item?.name,
-        )
+        .map((item: unknown): unknown => {
+          if (typeof item === "string") return item;
+          if (!item || typeof item !== "object") return null;
+          const entry = item as Record<string, unknown>;
+          return entry["word"] ?? entry["title"] ?? entry["name"];
+        })
         .filter(
           (item: unknown): item is string =>
             typeof item === "string" &&
@@ -9016,7 +9080,7 @@ function EducationCenter() {
     rows.length ? (
       rows.map((item, index) => (
         <article key={index} className={rowCard}>
-          <div className="font-bold">{item[keys[0]] || label}</div>
+          <div className="font-bold">{item[keys[0] ?? ""] || label}</div>
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">
             {keys
               .slice(1)
@@ -9247,7 +9311,10 @@ function EducationCenter() {
           <button
             className={button}
             onClick={() => {
-              if (!classFields.name.trim()) return toast.error("Enter a class name.");
+              if (!classFields.name.trim()) {
+                toast.error("Enter a class name.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 classes: [
@@ -9299,7 +9366,10 @@ function EducationCenter() {
           <button
             className={button}
             onClick={() => {
-              if (!assignmentFields.title.trim()) return toast.error("Enter an assignment title.");
+              if (!assignmentFields.title.trim()) {
+                toast.error("Enter an assignment title.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 assignments: [
@@ -9338,8 +9408,10 @@ function EducationCenter() {
           <button
             className={button}
             onClick={() => {
-              if (!examFields.title.trim() || !examFields.questions.trim())
-                return toast.error("Enter an assessment title and questions.");
+              if (!examFields.title.trim() || !examFields.questions.trim()) {
+                toast.error("Enter an assessment title and questions.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 exams: [{ ...examFields, created: new Date().toISOString() }, ...suite.exams].slice(
@@ -9382,7 +9454,10 @@ function EducationCenter() {
                 !recordFields.course.trim() ||
                 !recordFields.result.trim()
               )
-                return toast.error("Complete all learning record fields.");
+                {
+                  toast.error("Complete all learning record fields.");
+                  return;
+                }
               persistSuite({
                 ...suite,
                 records: [
@@ -9397,9 +9472,9 @@ function EducationCenter() {
           </button>
           {suite.records.map((record, i) => (
             <article key={i} className={rowCard}>
-              <b>{record.course}</b>
+              <b>{record["course"]}</b>
               <p className="text-sm">
-                {record.name} · {record.result}
+                {record["name"]} · {record["result"]}
               </p>
               <p className="text-xs text-muted-foreground">
                 Personal record · not an accredited qualification
@@ -9410,7 +9485,7 @@ function EducationCenter() {
                   onClick={() =>
                     download(
                       "ATFUN-certificate-draft.txt",
-                      `CERTIFICATE DRAFT — NOT AN ACCREDITED QUALIFICATION\nLearner: ${record.name}\nAchievement: ${record.course}\nResult: ${record.result}\nRecorded: ${record.created}\n`,
+                      `CERTIFICATE DRAFT — NOT AN ACCREDITED QUALIFICATION\nLearner: ${record["name"]}\nAchievement: ${record["course"]}\nResult: ${record["result"]}\nRecorded: ${record["created"]}\n`,
                     )
                   }
                 >
@@ -9441,7 +9516,10 @@ function EducationCenter() {
           <button
             className={button}
             onClick={() => {
-              if (!projectFields.name.trim()) return toast.error("Enter a project name.");
+              if (!projectFields.name.trim()) {
+                toast.error("Enter a project name.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 projects: [
@@ -9477,8 +9555,10 @@ function EducationCenter() {
           <button
             className={button}
             onClick={() => {
-              if (!docFields.title.trim() || !docFields.body.trim())
-                return toast.error("Enter a document title and some text.");
+              if (!docFields.title.trim() || !docFields.body.trim()) {
+                toast.error("Enter a document title and some text.");
+                return;
+              }
               persistSuite({
                 ...suite,
                 docs: [{ ...docFields, updated: new Date().toISOString() }, ...suite.docs].slice(
@@ -9493,12 +9573,12 @@ function EducationCenter() {
           </button>
           {suite.docs.map((doc, i) => (
             <article key={i} className={rowCard}>
-              <b>{doc.title}</b>
-              <p className="whitespace-pre-wrap text-sm">{doc.body}</p>
+              <b>{doc["title"] ?? "Untitled"}</b>
+              <p className="whitespace-pre-wrap text-sm">{doc["body"] ?? ""}</p>
               <div className="flex gap-2">
                 <button
                   className={secondary}
-                  onClick={() => download("ATFUN-document.txt", doc.body)}
+                  onClick={() => download("ATFUN-document.txt", doc["body"] ?? "")}
                 >
                   Download .txt
                 </button>
@@ -9625,7 +9705,10 @@ function OfficeCenter() {
     setActive("word");
   }
   function addProject() {
-    if (!projectTitle.trim()) return toast.error("Enter a project or task name.");
+    if (!projectTitle.trim()) {
+      toast.error("Enter a project or task name.");
+      return;
+    }
     const next = {
       ...state,
       projects: [
@@ -9650,7 +9733,9 @@ function OfficeCenter() {
     persist({
       ...state,
       projects: state.projects.map((p) =>
-        p.id === id ? { ...p, status: order[(order.indexOf(p.status) + 1) % order.length] } : p,
+        p.id === id
+          ? { ...p, status: order[(order.indexOf(p.status) + 1) % order.length] ?? "Planned" }
+          : p,
       ),
     });
   }
@@ -9658,7 +9743,10 @@ function OfficeCenter() {
     if (persist({ ...state, spreadsheet: csvDraft })) toast.success("Spreadsheet saved.");
   }
   function addRecord() {
-    if (!recordDraft.trim()) return toast.error("Enter at least one record.");
+    if (!recordDraft.trim()) {
+      toast.error("Enter at least one record.");
+      return;
+    }
     const next = {
       ...state,
       tableName: tableDraft.trim().slice(0, 80) || "My table",
@@ -9682,7 +9770,7 @@ function OfficeCenter() {
   const field = "min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm";
   const label = "mb-1 block text-sm font-semibold";
   if (!loaded) return <section className="p-4">Loading ATFUN Office…</section>;
-  const tabs = [
+  const tabs: [string, string][] = [
     ["word", "📝 Word"],
     ["excel", "📊 Excel"],
     ["planner", "🗓️ Project Planner"],

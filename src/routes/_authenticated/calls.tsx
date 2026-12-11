@@ -3,7 +3,16 @@ import { Phone, Video, Mic } from "lucide-react";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 
 export const Route = createFileRoute("/_authenticated/calls")({
-  head: () => ({ meta: [{ title: "Calls — ATFUN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Voice & Video Calls — ATFUN" },
+      { name: "description", content: "Voice and video calling on ATFUN." },
+      { property: "og:title", content: "Voice & Video Calls — ATFUN" },
+      { property: "og:description", content: "Voice and video calling on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Calls,
 });
 

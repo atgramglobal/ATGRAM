@@ -24,7 +24,16 @@ import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 
 export const Route = createFileRoute("/_authenticated/group-chat/$groupId")({
-  head: () => ({ meta: [{ title: "Group chat — ATFUN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Group Chat — ATFUN" },
+      { name: "description", content: "Private group messaging on ATFUN." },
+      { property: "og:title", content: "Group Chat — ATFUN" },
+      { property: "og:description", content: "Private group messaging on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: GroupChat,
 });
 
@@ -336,7 +345,7 @@ function GroupChat() {
         setRecording(false);
       };
       activeRecorder.onstop = () => {
-        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0];
+        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0] ?? "audio/webm";
         const blob = new Blob(chunks, { type: mime });
         if (blob.size > 20 * 1024 * 1024) {
           toast.error("Voice notes must be 20 MB or smaller. Please record a shorter note.");
@@ -397,7 +406,7 @@ function GroupChat() {
           "audio/mp4",
           "application/pdf",
         ]);
-        const normalizedMime = file.type.split(";")[0];
+        const normalizedMime = file.type.split(";")[0] ?? file.type;
         if (!allowed.has(normalizedMime))
           throw new Error("Choose an image, video, audio file or PDF.");
         if (file.size > 20 * 1024 * 1024)

@@ -207,6 +207,13 @@ export const regenerateAiResponse = createServerFn({ method: "POST" })
       };
     }
     const latest = rows[0];
+    if (!latest) {
+      return {
+        conversationId: data.conversationId,
+        reply: null,
+        error: "Couldn't load this response. Please try again.",
+      };
+    }
     if (latest.role !== "assistant") {
       return {
         conversationId: data.conversationId,
@@ -221,7 +228,8 @@ export const regenerateAiResponse = createServerFn({ method: "POST" })
         role: r.role as "user" | "assistant",
         content: r.content,
       }));
-    if (!history.length || history[history.length - 1].role !== "user") {
+    const lastHistoryMessage = history[history.length - 1];
+    if (!lastHistoryMessage || lastHistoryMessage.role !== "user") {
       return {
         conversationId: data.conversationId,
         reply: null,

@@ -7,11 +7,17 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { Button } from "@/components/ui/button";
 
+const pendingSavedPostsClient = supabase as any;
+
 export const Route = createFileRoute("/_authenticated/saved")({
   head: () => ({
     meta: [
       { title: "Saved posts — ATFUN" },
       { name: "description", content: "Posts you saved on ATFUN." },
+      { property: "og:title", content: "Saved posts — ATFUN" },
+      { property: "og:description", content: "Posts you saved on ATFUN." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SavedPosts,
@@ -26,20 +32,22 @@ function SavedPosts() {
     isLoading,
     isError,
     refetch,
-  } = useQuery({
+  } = useQuery<PostRow[]>({
     queryKey: ["saved-posts", userId],
     queryFn: async () => {
-      const { data: saved, error: savedError } = await supabase
+      const { data: saved, error: savedError } = await pendingSavedPostsClient
         .from("saved_posts")
         .select("post_id, created_at")
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (savedError) throw savedError;
-      const ids = (saved ?? []).map((row) => row.post_id);
+      const savedRows = (saved ?? []) as Array<{ post_id: string }>;
+      const ids = savedRows.map((row) => row.post_id);
       if (!ids.length) return [] as PostRow[];
       const { data, error } = await supabase.from("posts").select(POST_SELECT).in("id", ids);
       if (error) throw error;
-      const byId = new Map(((data ?? []) as unknown as PostRow[]).map((post) => [post.id, post]));
+      const postRows = (data ?? []) as unknown as PostRow[];
+      const byId = new Map(postRows.map((post) => [post.id, post]));
       return ids.map((id) => byId.get(id)).filter((post): post is PostRow => !!post);
     },
   });

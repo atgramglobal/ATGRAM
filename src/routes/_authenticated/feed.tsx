@@ -11,6 +11,8 @@ import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 
+const pendingHiddenPostsClient = supabase as any;
+
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
     meta: [
@@ -40,7 +42,7 @@ function Feed() {
         const to = from + pageSize - 1;
         const [follows, hidden] = await Promise.all([
           supabase.from("follows").select("following_id").eq("follower_id", userId),
-          supabase.from("hidden_posts").select("post_id").eq("user_id", userId),
+          pendingHiddenPostsClient.from("hidden_posts").select("post_id").eq("user_id", userId),
         ]);
         if (follows.error) throw follows.error;
         // Older Supabase projects may not yet have migration 0025 applied.
@@ -48,7 +50,8 @@ function Feed() {
         const hiddenTableMissing =
           hidden.error?.code === "42P01" || hidden.error?.code === "PGRST205";
         if (hidden.error && !hiddenTableMissing) throw hidden.error;
-        const hiddenIds = new Set((hidden.data ?? []).map((row) => row.post_id));
+        const hiddenRows = (hidden.data ?? []) as Array<{ post_id: string }>;
+        const hiddenIds = new Set(hiddenRows.map((row) => row.post_id));
         let discover = pageParam.discover;
         let source: { id: string; user_id: string }[] = [];
         if (discover !== true) {
