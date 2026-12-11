@@ -47,11 +47,12 @@ function FormattedMessage({ content }: { content: string }) {
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     if (line.trim().startsWith("```")) {
+      const language = line.trim().slice(3).trim();
       const code: string[] = [];
       i++;
       while (i < lines.length && !lines[i].trim().startsWith("```")) code.push(lines[i++]);
       if (i < lines.length) i++;
-      blocks.push({ type: "code", text: code.join("\n") });
+      blocks.push({ type: "code", text: code.join("\n"), language });
       continue;
     }
     const heading = line.match(/^#{1,3}\s+(.+)$/);
@@ -96,12 +97,30 @@ function FormattedMessage({ content }: { content: string }) {
       {blocks.map((block, i) => {
         if (block.type === "code")
           return (
-            <pre
-              key={i}
-              className="overflow-x-auto rounded-xl border border-border bg-muted/70 p-4 text-xs leading-6"
-            >
-              <code className="font-mono">{block.text}</code>
-            </pre>
+            <div key={i} className="overflow-hidden rounded-xl border border-border bg-muted/70">
+              <div className="flex items-center justify-between border-b border-border/70 px-3 py-2">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {block.language || "Code"}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 rounded-md px-2 text-[11px]"
+                  onClick={() =>
+                    navigator.clipboard
+                      .writeText(block.text)
+                      .then(() => toast.success("Code copied"))
+                      .catch(() => toast.error("Couldn't copy code"))
+                  }
+                >
+                  <Copy className="mr-1 h-3 w-3" /> Copy code
+                </Button>
+              </div>
+              <pre className="max-w-full overflow-x-auto p-4 text-xs leading-6">
+                <code className="font-mono">{block.text}</code>
+              </pre>
+            </div>
           );
         if (block.type === "heading")
           return (
