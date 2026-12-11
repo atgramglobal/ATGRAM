@@ -159,7 +159,7 @@ function Notifications() {
   }
 
   return (
-    <section className="min-h-[calc(100dvh-150px)] rounded-[18px] bg-[linear-gradient(155deg,#24103f_0%,#321653_55%,#251044_100%)] p-3 text-white sm:p-4">
+    <section className="min-h-[calc(100dvh-120px)] w-full rounded-none bg-[linear-gradient(155deg,#24103f_0%,#321653_55%,#251044_100%)] p-3 text-white sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="m-0 text-xl font-extrabold sm:text-2xl">Notifications &amp; Activity</h1>
         <div className="flex shrink-0 items-center gap-2">
