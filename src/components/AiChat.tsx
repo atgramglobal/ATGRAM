@@ -70,7 +70,7 @@ function InlineText({ text }: { text: string }) {
 }
 
 function messageContentParts(content: string) {
-  const marker = "\\\\n\\\\n<ATFUN_ATTACHMENTS>";
+  const marker = "\\n\\n<ATFUN_ATTACHMENTS>";
   const start = content.lastIndexOf(marker);
   const endTag = "</ATFUN_ATTACHMENTS>";
   if (start < 0 || !content.endsWith(endTag))
