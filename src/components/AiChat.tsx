@@ -69,11 +69,22 @@ function InlineText({ text }: { text: string }) {
   );
 }
 
+function messageContentParts(content: string) {
+  const marker = "\\\\n\\\\n<ATFUN_ATTACHMENTS>";
+  const start = content.lastIndexOf(marker);
+  const endTag = "</ATFUN_ATTACHMENTS>";
+  if (start < 0 || !content.endsWith(endTag))
+    return { text: content, files: [] as Array<{ name: string; kind: string }> };
+  try {
+    const files = JSON.parse(content.slice(start + marker.length, -endTag.length)) as Array<{ name: string; kind: string }>;
+    return { text: content.slice(0, start).trimEnd(), files };
+  } catch {
+    return { text: content, files: [] as Array<{ name: string; kind: string }> };
+  }
+}
+
 function FormattedMessage({ content }: { content: string }) {
-  const cleanContent = content
-    .replace(/\\n\\n<ATFUN_ATTACHMENTS>\\[.*?\\]<\\/AAACEFHMNNSTTTTU_ > $ / s, "")
-    .trimEnd();
-  const lines = cleanContent.split("\n");
+  const lines = messageContentParts(content).text.split("\n");
   const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] =
     [];
   for (let i = 0; i < lines.length;) {
