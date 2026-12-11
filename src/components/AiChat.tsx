@@ -6,6 +6,10 @@ import {
   Bot,
   Copy,
   ImagePlus,
+  Paperclip,
+  FileText,
+  Video,
+  X,
   Mic,
   Pause,
   Pencil,
@@ -206,6 +210,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [chatFolders, setChatFolders] = useState<string[]>([]);
   const [threadFolders, setThreadFolders] = useState<Record<string, string>>({});
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [messageSearch, setMessageSearch] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
@@ -392,12 +400,27 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [list.length]);
 
+  function addAttachments(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    const incoming = Array.from(fileList);
+    const allowed = incoming.filter((file) => file.size <= 20 * 1024 * 1024);
+    if (allowed.length !== incoming.length) toast.error("Each attachment must be 20 MB or smaller");
+    setAttachments((current) => {
+      const next = [...current, ...allowed].slice(0, 5);
+      if (current.length + allowed.length > 5) toast.error("You can attach up to 5 files per message");
+      return next;
+    });
+  }
+
   async function submit(value = text) {
     const v = value.trim();
-    if (!v || pending) return;
+    if ((!v && !attachments.length) || pending) return;
+    const chosenFiles = [...attachments];
     setText("");
+    setAttachments([]);
     setError(null);
-    setPending(v);
+    setPending(v || chosenFiles.map((file) => file.name).join(", "));
+
     try {
       if (editingMessageId && threadId) {
         const res = await editMessage({
@@ -411,6 +434,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         if (res.error) {
           setError(res.error);
           setText(v);
+          setAttachments(chosenFiles);
         } else {
           setEditingMessageId(null);
           await qc.invalidateQueries({ queryKey: ["ai-messages", threadId] });
@@ -419,7 +443,24 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         }
         return;
       }
-      const res = await send({ data: { conversationId: threadId, text: v } });
+      let messageText = v;
+      if (chosenFiles.length) {
+        const uploadedRefs: string[] = [];
+        for (const file of chosenFiles) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+          const path = `${userId}/ai-attachments/${crypto.randomUUID()}-${safeName}`;
+          const { error: uploadError } = await supabase.storage.from("media").upload(path, file, {
+            contentType: file.type || "application/octet-stream",
+            upsert: false,
+          });
+          if (uploadError) throw uploadError;
+          const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
+          if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Could not create an attachment link");
+          uploadedRefs.push(`${file.name}: ${signed.signedUrl}`);
+        }
+        messageText = [v, "Attachments:", ...uploadedRefs].filter(Boolean).join("\n");
+      }
+      const res = await send({ data: { conversationId: threadId, text: messageText } });
       if (res.error) {
         setError(res.error);
         setText(v);
@@ -433,6 +474,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     } catch {
       setError("Couldn't reach ATFUN AI. Your message is still here—please try again.");
       setText(v);
+      setAttachments(chosenFiles);
     } finally {
       setPending(null);
     }
@@ -1123,7 +1165,31 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               }}
               className="mx-auto w-full max-w-[760px]"
             >
+              <input ref={photoInputRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={(event) => { addAttachments(event.target.files); event.target.value = ""; }} />
+              <input ref={fileInputRef} type="file" multiple className="hidden" onChange={(event) => { addAttachments(event.target.files); event.target.value = ""; }} />
+              {attachments.length > 0 && (
+                <div className="mb-2 flex flex-wrap gap-2">
+                  {attachments.map((file, index) => (
+                    <span key={`${file.name}-${index}`} className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-muted/60 px-2.5 py-1.5 text-xs">
+                      {file.type.startsWith("image/") ? <ImagePlus className="h-3.5 w-3.5 shrink-0" /> : file.type.startsWith("video/") ? <Video className="h-3.5 w-3.5 shrink-0" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
+                      <span className="max-w-[150px] truncate">{file.name}</span>
+                      <button type="button" onClick={() => setAttachments((current) => current.filter((_, i) => i !== index))} aria-label={`Remove ${file.name}`}><X className="h-3 w-3" /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="flex items-end gap-2 rounded-[24px] border border-border bg-card px-3 py-2 shadow-sm focus-within:border-foreground/40">
+                <div className="relative mb-0.5 shrink-0">
+                  <Button type="button" variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label="Add attachments" title="Add photos, videos or files" onClick={() => setAttachMenuOpen((open) => !open)} disabled={!!pending}>
+                    <Plus className="h-5 w-5" />
+                  </Button>
+                  {attachMenuOpen && (
+                    <div className="absolute bottom-12 left-0 z-30 min-w-[190px] rounded-xl border border-border bg-card p-1.5 shadow-xl">
+                      <button type="button" onClick={() => { setAttachMenuOpen(false); photoInputRef.current?.click(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><ImagePlus className="h-4 w-4" />Photos and videos</button>
+                      <button type="button" onClick={() => { setAttachMenuOpen(false); fileInputRef.current?.click(); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted"><Paperclip className="h-4 w-4" />Upload files</button>
+                    </div>
+                  )}
+                </div>
                 <textarea
                   ref={inputRef}
                   value={text}
@@ -1155,7 +1221,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   type="submit"
                   size="icon"
                   className="mb-0.5 h-9 w-9 shrink-0 rounded-full"
-                  disabled={!text.trim() || !!pending}
+                  disabled={(!text.trim() && !attachments.length) || !!pending}
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />
