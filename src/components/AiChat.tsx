@@ -8,6 +8,7 @@ import {
   ImagePlus,
   Mic,
   Pause,
+  Pencil,
   Plus,
   Search,
   Send,
@@ -347,9 +348,41 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             <Bot className="h-[18px] w-[18px]" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold tracking-tight">
-              {currentTitle || "ATFUN AI"}
-            </h1>
+            <div className="flex min-w-0 items-center gap-1">
+              <h1 className="truncate text-sm font-semibold tracking-tight">
+                {currentTitle || "ATFUN AI"}
+              </h1>
+              {threadId && (
+                <button
+                  type="button"
+                  aria-label="Rename conversation"
+                  title="Rename conversation"
+                  className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  onClick={async () => {
+                    const proposed = window.prompt("Rename this conversation", currentTitle || "");
+                    if (proposed === null) return;
+                    const title = proposed.trim().slice(0, 80);
+                    if (!title) {
+                      toast.error("Conversation title cannot be empty");
+                      return;
+                    }
+                    if (title === currentTitle) return;
+                    const { error } = await supabase
+                      .from("ai_conversations")
+                      .update({ title, updated_at: new Date().toISOString() })
+                      .eq("id", threadId);
+                    if (error) {
+                      toast.error("Couldn't rename this conversation");
+                      return;
+                    }
+                    await qc.invalidateQueries({ queryKey: ["ai-threads", userId] });
+                    toast.success("Conversation renamed");
+                  }}
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
+              )}
+            </div>
             <p className="text-[10px] text-muted-foreground">Your everyday assistant</p>
           </div>
         </div>
