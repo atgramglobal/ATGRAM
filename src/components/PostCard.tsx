@@ -1124,8 +1124,8 @@ export function PostCard({
         {post.caption && post.post_type !== "text" && (
           <p className="text-sm">
             <Link to="/u/$username" params={{ username: post.profiles?.username ?? "" }} className="font-bold">{post.profiles?.username}</Link>{" "}
-            {post.caption.split(/(https?:\/\//[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) =>
-              /^https?:\/\///i.test(part) || /^www\./i.test(part) ? (
+            {post.caption.split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) =>
+              /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
                 <a key={index} href={part.startsWith("www.") ? `https://${part}` : part} target="_blank" rel="noopener noreferrer">{part}</a>
               ) : part.startsWith("#") ? (
                 <Link
@@ -1870,8 +1870,8 @@ function Comments({
           {comment.deleted_at ? (
             <span className="italic text-emerald-200/60">Comment deleted</span>
           ) : (
-            comment.body.split(/(https?:\/\//[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g).map((part, index) =>
-              /^https?:\/\///i.test(part) || /^www\./i.test(part) ? (
+            {comment.body.split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g).map((part, index) =>
+              /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
                 <a key={index} href={part.startsWith("www.") ? `https://${part}` : part} target="_blank" rel="noopener noreferrer">{part}</a>
               ) : part.startsWith("#") ? (
                 <Link
