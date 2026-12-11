@@ -239,7 +239,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     setPending(v);
     try {
       if (editingMessageId && threadId) {
-        const res = await editMessage({ data: { conversationId: threadId, messageId: editingMessageId, text: v } });
+        const res = await editMessage({
+          data: { conversationId: threadId, messageId: editingMessageId, text: v },
+        });
         if (res.error) {
           setError(res.error);
           setText(v);
@@ -510,7 +512,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                               disabled={regenerating || !!pending}
                               onClick={regenerateLastAnswer}
                             >
-                              <span className={cn("mr-1 inline-flex", regenerating && "animate-spin")}>↻</span>
+                              <span
+                                className={cn("mr-1 inline-flex", regenerating && "animate-spin")}
+                              >
+                                ↻
+                              </span>
                               {regenerating ? "Regenerating…" : "Regenerate"}
                             </Button>
                           )}
@@ -577,7 +583,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
-                <span className="font-medium">Editing previous message — sending will replace the later conversation.</span>
+                <span className="font-medium">
+                  Editing previous message — sending will replace the later conversation.
+                </span>
                 <Button
                   type="button"
                   variant="ghost"
