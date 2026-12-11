@@ -781,7 +781,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
       <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
-        <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to ATFUN" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-white/10">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/feed" })}
+          aria-label="Back to ATFUN"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-white/10"
+        >
           <ArrowLeft className="h-7 w-7 stroke-[3]" />
         </button>
         <div className="flex min-w-0 items-center gap-2">
@@ -1572,7 +1577,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
         </main>
       </div>
-      <div className="flex h-5 shrink-0 items-center justify-center border-t border-border/60 bg-black text-[9px] font-semibold tracking-[0.16em] text-white/70" aria-label="ATFUN AI navigation bar">
+      <div
+        className="flex h-5 shrink-0 items-center justify-center border-t border-border/60 bg-black text-[9px] font-semibold tracking-[0.16em] text-white/70"
+        aria-label="ATFUN AI navigation bar"
+      >
         ATFUN AI
       </div>
     </div>
