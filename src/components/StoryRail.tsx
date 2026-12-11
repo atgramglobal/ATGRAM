@@ -67,7 +67,7 @@ function StoryItem({
       aria-label={`View ${count} stories by ${label}`}
     >
       <span
-        className={`block h-[68px] w-[68px] rounded-full p-[3px] ${isSeen ? "bg-[#8a8aa8]" : "bg-gradient-to-tr from-yellow-300 via-orange-500 to-fuchsia-600"}`}
+        className="block h-[68px] w-[68px] rounded-full border-[4px] border-[#1877f2] p-[2px]"
       >
         <span className="relative block h-full w-full overflow-hidden rounded-full bg-background">
           {media ? (
