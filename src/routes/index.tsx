@@ -40,7 +40,9 @@ function Index() {
       }
       setCheckingSession(false);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [navigate]);
 
   if (checkingSession) {
