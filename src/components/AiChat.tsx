@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Copy, ImagePlus, Plus, Search, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
+import { editAiMessage, regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -170,9 +170,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const navigate = useNavigate();
   const send = useServerFn(sendAiMessage);
   const regenerate = useServerFn(regenerateAiResponse);
+  const editMessage = useServerFn(editAiMessage);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -227,6 +229,19 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     setError(null);
     setPending(v);
     try {
+      if (editingMessageId && threadId) {
+        const res = await editMessage({ data: { conversationId: threadId, messageId: editingMessageId, text: v } });
+        if (res.error) {
+          setError(res.error);
+          setText(v);
+        } else {
+          setEditingMessageId(null);
+          await qc.invalidateQueries({ queryKey: ["ai-messages", threadId] });
+          qc.invalidateQueries({ queryKey: ["ai-threads", userId] });
+          toast.success("Message updated and resent");
+        }
+        return;
+      }
       const res = await send({ data: { conversationId: threadId, text: v } });
       if (res.error) {
         setError(res.error);
@@ -456,7 +471,25 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                       {m.role === "assistant" ? (
                         <FormattedMessage content={m.content} />
                       ) : (
-                        <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content}</p>
+                        <div>
+                          <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content}</p>
+                          <div className="mt-1 flex justify-end">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 rounded-lg px-2 text-[11px]"
+                              disabled={!!pending || regenerating}
+                              onClick={() => {
+                                setEditingMessageId(m.id);
+                                setText(m.content);
+                                inputRef.current?.focus();
+                              }}
+                            >
+                              Edit
+                            </Button>
+                          </div>
+                        </div>
                       )}
                       {m.role === "assistant" && (
                         <div className="mt-3 flex flex-wrap items-center gap-1">
@@ -533,6 +566,23 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
+            {editingMessageId && (
+              <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
+                <span className="font-medium">Editing previous message — sending will replace the later conversation.</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2"
+                  onClick={() => {
+                    setEditingMessageId(null);
+                    setText("");
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
