@@ -210,7 +210,7 @@ function RootComponent() {
                   style={{
                     left: `${2 + ((index * 37) % 96)}%`,
                     animationDelay: `${-((index * 7) % 19) / 10}s`,
-                    animationDuration: `${0.85 + (index % 7) * 0.13}s`,
+                    animationDuration: `${2.8 + (index % 7) * 0.35}s`,
                   }}
                 >
                   {emoji}
