@@ -297,7 +297,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <header
-        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-16 border-b-[3px] border-[#0b315c] bg-[#071b36] text-white`}
+        className={`${isReels ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-16 border-b-[3px] border-black bg-black text-white`}
       >
         <div className="mx-auto flex h-16 w-full max-w-[480px] items-center gap-2 px-3">
           <button
@@ -489,7 +489,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!isReels && (
         <nav
           aria-label="Main navigation"
-          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-[#0b315c] bg-[#071b36]"
+          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-black bg-black"
         >
           <div className="mx-auto grid min-h-[76px] w-full max-w-[480px] grid-cols-7 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
