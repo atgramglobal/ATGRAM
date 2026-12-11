@@ -888,30 +888,88 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               />
             </div>
             <div className="mb-4 border-b border-white/30 pb-4">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white">Organize chats</p>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white">
+                Organize chats
+              </p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold">
-                <button type="button" onClick={() => setSelectedFolder(null)} className={cn("py-1", selectedFolder === null ? "text-white underline underline-offset-4" : "text-white/75")}>All chats</button>
-                <button type="button" onClick={() => setSelectedFolder("Unfiled")} className={cn("py-1", selectedFolder === "Unfiled" ? "text-white underline underline-offset-4" : "text-white/75")}>Unfiled</button>
-                <button type="button" onClick={createChatFolder} className="flex items-center gap-1 py-1 text-white"><FolderPlus className="h-3.5 w-3.5" /> New folder</button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFolder(null)}
+                  className={cn(
+                    "py-1",
+                    selectedFolder === null
+                      ? "text-white underline underline-offset-4"
+                      : "text-white/75",
+                  )}
+                >
+                  All chats
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFolder("Unfiled")}
+                  className={cn(
+                    "py-1",
+                    selectedFolder === "Unfiled"
+                      ? "text-white underline underline-offset-4"
+                      : "text-white/75",
+                  )}
+                >
+                  Unfiled
+                </button>
+                <button
+                  type="button"
+                  onClick={createChatFolder}
+                  className="flex items-center gap-1 py-1 text-white"
+                >
+                  <FolderPlus className="h-3.5 w-3.5" /> New folder
+                </button>
               </div>
               {chatFolders.length > 0 && (
                 <div className="mt-2 space-y-1">
                   {chatFolders.map((folder) => (
                     <div key={folder} className="flex items-center gap-2 py-1 text-xs font-bold">
-                      <button type="button" onClick={() => setSelectedFolder(folder)} className="min-w-0 flex-1 truncate text-left">{folder}</button>
-                      <button type="button" onClick={() => manageChatFolder(folder)} aria-label={"Manage " + folder + " folder"} className="p-1"><Pencil className="h-3.5 w-3.5" /></button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFolder(folder)}
+                        className="min-w-0 flex-1 truncate text-left"
+                      >
+                        {folder}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => manageChatFolder(folder)}
+                        aria-label={"Manage " + folder + " folder"}
+                        className="p-1"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   ))}
                 </div>
               )}
             </div>
             <div className="mb-4 border-b border-white/30 pb-4">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white">Find in this chat</p>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white">
+                Find in this chat
+              </p>
               <div className="flex items-center gap-2 border-b border-white/40 px-1 py-2">
                 <Search className="h-4 w-4 shrink-0 text-white/80" />
-                <input value={messageSearch} onChange={(event) => setMessageSearch(event.target.value)} placeholder="Search messages" className="min-w-0 flex-1 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/70" />
+                <input
+                  value={messageSearch}
+                  onChange={(event) => setMessageSearch(event.target.value)}
+                  placeholder="Search messages"
+                  className="min-w-0 flex-1 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/70"
+                />
               </div>
-              {messageSearch && <button type="button" onClick={() => setMessageSearch("")} className="mt-2 text-xs font-bold text-white underline">Clear message search</button>}
+              {messageSearch && (
+                <button
+                  type="button"
+                  onClick={() => setMessageSearch("")}
+                  className="mt-2 text-xs font-bold text-white underline"
+                >
+                  Clear message search
+                </button>
+              )}
             </div>
             <div className="mb-4 space-y-2 border-b border-white/30 pb-4">
               <p className="text-[10px] font-bold uppercase tracking-wider text-white">
