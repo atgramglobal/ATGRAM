@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Copy, ImagePlus, Mic, Plus, Search, Send, Square, Trash2 } from "lucide-react";
+import { Bot, Copy, ImagePlus, Mic, Pause, Plus, Search, Send, Square, Trash2, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { editAiMessage, regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
@@ -185,6 +185,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
   const [listening, setListening] = useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -521,6 +522,19 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                             </Button>
                           )}
                           <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 rounded-lg px-2 text-xs"
+                            onClick={() => toggleReadAloud(m)}
+                          >
+                            {speakingMessageId === m.id ? (
+                              <><Pause className="mr-1 h-3.5 w-3.5" /> Stop</>
+                            ) : (
+                              <><Volume2 className="mr-1 h-3.5 w-3.5" /> Read aloud</>
+                            )}
+                          </Button>
+                          <Button
                             variant="ghost"
                             size="sm"
                             className="h-8 rounded-lg px-2 text-xs"
@@ -528,6 +542,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                               navigator.clipboard
                                 .writeText(m.content)
                                 .then(() => toast.success("Copied"))
+                                .catch(() => toast.error("Couldn't copy"))
                             }
                           >
                             <Copy className="mr-1 h-3.5 w-3.5" /> Copy
