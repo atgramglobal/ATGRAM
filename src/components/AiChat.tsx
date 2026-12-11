@@ -258,7 +258,18 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       </header>
 
       {threads.data && threads.data.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto border-b border-border/70 px-3 py-2 md:hidden">
+        <div className="space-y-2 border-b border-border/70 px-3 py-2 md:hidden">
+          <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <input
+              value={chatSearch}
+              onChange={(e) => setChatSearch(e.target.value)}
+              placeholder="Search your chats"
+              aria-label="Search conversations"
+              className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+            />
+          </div>
+          <div className="flex gap-2 overflow-x-auto">
           {visibleThreads.slice(0, 12).map((t) => (
             <div
               key={t.id}
@@ -279,6 +290,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               </button>
             </div>
           ))}
+          {!visibleThreads.length && (
+            <p className="py-2 text-xs text-muted-foreground">No chats match your search.</p>
+          )}
+          </div>
         </div>
       )}
       <div className="flex min-h-0 flex-1">
@@ -333,6 +348,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               <p className="px-2 py-3 text-xs text-muted-foreground">
                 Your conversations will appear here.
               </p>
+            )}
+            {!!threads.data?.length && !visibleThreads.length && (
+              <p className="px-2 py-3 text-xs text-muted-foreground">No chats match your search.</p>
             )}
           </div>
           <div className="border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
