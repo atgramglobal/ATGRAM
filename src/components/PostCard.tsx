@@ -934,9 +934,12 @@ export function PostCard({
                 </span>
               </span>
             ) : (
-              <span className="flex items-center gap-1 font-bold">
-                {post.profiles.username}
-                <VerifiedBadge verified={post.profiles.is_verified} />
+              <span className="flex flex-col leading-tight">
+                <span className="flex items-center gap-1 font-bold">
+                  {post.profiles.display_name || post.profiles.username}
+                  <VerifiedBadge verified={post.profiles.is_verified} />
+                </span>
+                <span className="text-xs text-muted-foreground">@{post.profiles.username}</span>
               </span>
             )}
           </Link>
