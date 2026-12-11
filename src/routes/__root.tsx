@@ -211,7 +211,9 @@ function RootComponent() {
             ))}
           </div>
           <div className="atfun-startup-stage">
-            <div className="atfun-startup-symbol" aria-label="@" role="img">@</div>
+            <div className="atfun-startup-symbol" aria-label="@" role="img">
+              @
+            </div>
             <div className="atfun-startup-wordmark" aria-label="atfun">
               atfun
             </div>
