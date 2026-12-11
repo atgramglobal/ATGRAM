@@ -239,7 +239,7 @@ export const editAiMessage = createServerFn({ method: "POST" })
       content: row.content,
     }));
     const { askAssistant } = await import("./ai-assistant.server");
-    const result = await askAssistant(getRequest(), history);
+    const result = await askAssistant(getRequest(), history, data.language);
     if (!result.text) return fail(result.error ?? "ATFUN AI couldn't answer the edited message.");
 
     const { error: saveError } = await supabase.from("ai_messages").insert({
