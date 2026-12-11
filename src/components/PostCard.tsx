@@ -1135,7 +1135,7 @@ export function PostCard({
             params={{ username: post.profiles.username }}
             className="flex items-center gap-3"
           >
-            <UserAvatar profile={post.profiles} size={38} ring showOnline />
+            <UserAvatar profile={post.profiles} size={38} showOnline />
             {post.sub_profiles ? (
               <span className="flex flex-col leading-tight">
                 <span className="font-bold">
