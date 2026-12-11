@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   Send,
+  Share2,
   Square,
   Trash2,
   Volume2,
@@ -559,6 +560,33 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                                 <Volume2 className="mr-1 h-3.5 w-3.5" /> Read aloud
                               </>
                             )}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 rounded-lg px-2 text-xs"
+                            onClick={async () => {
+                              const shareText = m.content + "\\n\\n— ATFUN AI";
+                              try {
+                                if (navigator.share) {
+                                  await navigator.share({ title: "ATFUN AI answer", text: shareText });
+                                } else {
+                                  await navigator.clipboard.writeText(shareText);
+                                  toast.success("Answer copied. You can paste it into any app.");
+                                }
+                              } catch (shareError) {
+                                if (shareError instanceof Error && shareError.name === "AbortError") return;
+                                try {
+                                  await navigator.clipboard.writeText(shareText);
+                                  toast.success("Answer copied. You can paste it into any app.");
+                                } catch {
+                                  toast.error("Couldn't share this answer.");
+                                }
+                              }
+                            }}
+                          >
+                            <Share2 className="mr-1 h-3.5 w-3.5" /> Share
                           </Button>
                           <Button
                             variant="ghost"
