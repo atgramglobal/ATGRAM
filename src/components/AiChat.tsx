@@ -616,7 +616,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
             {availableVoices.length > 0 && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-end gap-2">
-                <label htmlFor="atfun-ai-voice" className="text-[11px] text-muted-foreground">Read-aloud voice</label>
+                <label htmlFor="atfun-ai-voice" className="text-[11px] text-muted-foreground">
+                  Read-aloud voice
+                </label>
                 <select
                   id="atfun-ai-voice"
                   value={selectedVoiceURI}
@@ -626,7 +628,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   <option value="">Device default</option>
                   {availableVoices.map((voice) => (
                     <option key={voice.voiceURI} value={voice.voiceURI}>
-                      {voice.name}{voice.default ? " (Default)" : ""} · {voice.lang}
+                      {voice.name}
+                      {voice.default ? " (Default)" : ""} · {voice.lang}
                     </option>
                   ))}
                 </select>
