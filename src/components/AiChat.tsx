@@ -198,6 +198,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
+  const [messageSearch, setMessageSearch] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -238,6 +239,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()),
   );
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
+  const matchingMessages = messageSearch.trim()
+    ? list.filter((message) => message.content.toLowerCase().includes(messageSearch.trim().toLowerCase()))
+    : list;
   const list: Msg[] = [
     ...(messages.data ?? []),
     ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
@@ -516,8 +520,34 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   <div className="h-16 w-full animate-pulse rounded-xl bg-muted" />
                 </div>
               )}
+              {threadId && !messages.isLoading && (messages.data?.length ?? 0) > 0 && (
+                <div className="mb-5 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+                  <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <input
+                    value={messageSearch}
+                    onChange={(event) => setMessageSearch(event.target.value)}
+                    placeholder="Search messages in this conversation"
+                    aria-label="Search messages in this conversation"
+                    className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                  />
+                  {messageSearch.trim() && (
+                    <>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {matchingMessages.length} {matchingMessages.length === 1 ? "match" : "matches"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMessageSearch("")}
+                        className="shrink-0 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
+                      >
+                        Clear
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               <div className="space-y-8">
-                {list.map((m) => (
+                {matchingMessages.map((m) => (
                   <article
                     key={m.id}
                     className={cn("flex gap-3", m.role === "user" && "justify-end")}
