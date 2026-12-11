@@ -66,9 +66,7 @@ function StoryItem({
       className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
       aria-label={`View ${count} stories by ${label}`}
     >
-      <span
-        className="block h-[68px] w-[68px] rounded-full border-[4px] border-[#1877f2] p-[2px]"
-      >
+      <span className="block h-[68px] w-[68px] rounded-full border-[4px] border-[#1877f2] p-[2px]">
         <span className="relative block h-full w-full overflow-hidden rounded-full bg-background">
           {media ? (
             story.media_type === "video" ? (
