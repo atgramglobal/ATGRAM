@@ -900,14 +900,44 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             />
           </div>
           <div className="mb-3 space-y-2 rounded-lg border border-border p-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Response language</p>
-            <select id="atfun-ai-language" value={responseLanguage} onChange={(event) => setResponseLanguage(event.target.value)} className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground">
-              <option value="auto">Auto-detect</option><option value="English">English</option><option value="Kiswahili">Kiswahili</option><option value="French">French</option><option value="Spanish">Spanish</option><option value="Arabic">Arabic</option><option value="Portuguese">Portuguese</option><option value="German">German</option><option value="Hindi">Hindi</option><option value="Chinese">Chinese</option><option value="Japanese">Japanese</option>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Response language
+            </p>
+            <select
+              id="atfun-ai-language"
+              value={responseLanguage}
+              onChange={(event) => setResponseLanguage(event.target.value)}
+              className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground"
+            >
+              <option value="auto">Auto-detect</option>
+              <option value="English">English</option>
+              <option value="Kiswahili">Kiswahili</option>
+              <option value="French">French</option>
+              <option value="Spanish">Spanish</option>
+              <option value="Arabic">Arabic</option>
+              <option value="Portuguese">Portuguese</option>
+              <option value="German">German</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Chinese">Chinese</option>
+              <option value="Japanese">Japanese</option>
             </select>
-            <p className="pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Read-aloud voice</p>
-            <select id="atfun-ai-voice" value={selectedVoiceURI} onChange={(event) => setSelectedVoiceURI(event.target.value)} className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground" disabled={!availableVoices.length}>
+            <p className="pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Read-aloud voice
+            </p>
+            <select
+              id="atfun-ai-voice"
+              value={selectedVoiceURI}
+              onChange={(event) => setSelectedVoiceURI(event.target.value)}
+              className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground"
+              disabled={!availableVoices.length}
+            >
               <option value="">Device default</option>
-              {availableVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name}{voice.default ? " (Default)" : ""} · {voice.lang}</option>)}
+              {availableVoices.map((voice) => (
+                <option key={voice.voiceURI} value={voice.voiceURI}>
+                  {voice.name}
+                  {voice.default ? " (Default)" : ""} · {voice.lang}
+                </option>
+              ))}
             </select>
           </div>
           <div className="space-y-1">
