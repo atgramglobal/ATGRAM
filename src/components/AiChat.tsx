@@ -247,6 +247,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
   ];
   useEffect(() => {
+    setMessageSearch("");
+  }, [threadId]);
+
+  useEffect(() => {
     inputRef.current?.focus();
   }, [threadId, pending]);
   useEffect(() => {
@@ -694,6 +698,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                     </div>
                   </article>
                 ))}
+                {messageSearch.trim() && matchingMessages.length === 0 && (
+                  <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                    No messages contain “{messageSearch.trim()}”.
+                  </div>
+                )}
               </div>
               {pending && (
                 <div className="mt-8 flex items-center gap-3 text-sm text-muted-foreground">
