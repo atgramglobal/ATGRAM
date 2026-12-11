@@ -487,7 +487,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {!isReels && (
+      {!isReels && !isAi && (
         <nav
           aria-label="Main navigation"
           className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-black bg-black"
