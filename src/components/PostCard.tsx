@@ -2004,7 +2004,13 @@ function Comments({
         {isError && (
           <p role="alert" className="py-8 text-center text-sm text-emerald-100">
             Comments couldn’t load. Check your connection and try again.
-            <button type="button" onClick={() => void refetch()} className="ml-2 underline underline-offset-2">Retry</button>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="ml-2 underline underline-offset-2"
+            >
+              Retry
+            </button>
           </p>
         )}
         {!isLoading && !isError && ordered.length === 0 && (
