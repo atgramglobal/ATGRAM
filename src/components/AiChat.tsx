@@ -1641,7 +1641,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   title={listening ? "Stop recording" : "Speak your message"}
                   disabled={!!pending}
                 >
-                  {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-6 w-6 stroke-[3]" />}
+                  {listening ? (
+                    <Square className="h-3.5 w-3.5" />
+                  ) : (
+                    <Mic className="h-6 w-6 stroke-[3]" />
+                  )}
                 </Button>
                 <Button
                   type="submit"
