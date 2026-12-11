@@ -504,7 +504,8 @@ export function PostCard({
         <div
           ref={reelMediaContainer}
           className={cn(
-            "relative min-h-0 flex-1 overflow-hidden bg-black",
+            "relative min-h-0 flex-1 overflow-hidden bg-black transition-[height] duration-300",
+            showComments && !reelFullScreen && "h-[calc(33.333dvh-40px)] flex-none",
             reelFullScreen && "h-[100dvh] w-screen flex-none",
             reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100]",
           )}
@@ -810,17 +811,19 @@ export function PostCard({
             </div>
           </div>
         </div>
-        <Dialog open={showComments} onOpenChange={setShowComments}>
-          <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
-            <DialogTitle className="sr-only">Comments</DialogTitle>
+        {showComments && (
+          <section
+            aria-label="Comments"
+            className="h-[66.666dvh] min-h-0 w-full flex-none overflow-hidden rounded-t-[20px] border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] text-emerald-50 shadow-2xl"
+          >
             <Comments
               postId={post.id}
               postOwnerId={post.user_id}
               pinnedId={post.pinned_comment_id ?? null}
               meId={meId}
             />
-          </DialogContent>
-        </Dialog>
+          </section>
+        )}
         <PostShareDialog
           open={shareOpen}
           onOpenChange={setShareOpen}
