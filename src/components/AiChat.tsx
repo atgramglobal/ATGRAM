@@ -884,106 +884,122 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       </div>
       {aiMenuOpen && (
         <div className="fixed inset-0 z-[100] md:hidden">
-          <button type="button" aria-label="Close ATFUN AI menu" onClick={() => setAiMenuOpen(false)} className="absolute inset-0 bg-black/45" />
+          <button
+            type="button"
+            aria-label="Close ATFUN AI menu"
+            onClick={() => setAiMenuOpen(false)}
+            className="absolute inset-0 bg-black/45"
+          />
           <aside className="absolute left-0 top-0 flex h-[100dvh] w-[min(82vw,320px)] flex-col overflow-y-auto bg-blue-700 px-4 pb-6 pt-[max(env(safe-area-inset-top),1rem)] text-white shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
               <span className="text-base font-bold">ATFUN AI</span>
-              <button type="button" onClick={() => setAiMenuOpen(false)} aria-label="Close menu" className="p-1 text-xl font-bold">×</button>
+              <button
+                type="button"
+                onClick={() => setAiMenuOpen(false)}
+                aria-label="Close menu"
+                className="p-1 text-xl font-bold"
+              >
+                ×
+              </button>
             </div>
-            <Link to="/ai" onClick={() => setAiMenuOpen(false)} className="mb-4 flex items-center gap-2 py-2 text-sm font-bold">
+            <Link
+              to="/ai"
+              onClick={() => setAiMenuOpen(false)}
+              className="mb-4 flex items-center gap-2 py-2 text-sm font-bold"
+            >
               <Plus className="h-4 w-4" /> New chat
             </Link>
-          <div className="mb-2 flex items-center gap-2 border-b border-white/40 px-2 py-2">
-            <Search className="h-4 w-4 text-muted-foreground" />
-            <input
-              value={chatSearch}
-              onChange={(event) => setChatSearch(event.target.value)}
-              placeholder="Search conversations"
-              className="min-w-0 flex-1 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/75"
-            />
-          </div>
-          <div className="mb-4 space-y-2 border-b border-white/30 pb-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white">
-              Response language
-            </p>
-            <select
-              id="atfun-ai-language"
-              value={responseLanguage}
-              onChange={(event) => setResponseLanguage(event.target.value)}
-              className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
-            >
-              <option value="auto">Auto-detect</option>
-              <option value="English">English</option>
-              <option value="Kiswahili">Kiswahili</option>
-              <option value="French">French</option>
-              <option value="Spanish">Spanish</option>
-              <option value="Arabic">Arabic</option>
-              <option value="Portuguese">Portuguese</option>
-              <option value="German">German</option>
-              <option value="Hindi">Hindi</option>
-              <option value="Chinese">Chinese</option>
-              <option value="Japanese">Japanese</option>
-            </select>
-            <p className="pt-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              Read-aloud voice
-            </p>
-            <select
-              id="atfun-ai-voice"
-              value={selectedVoiceURI}
-              onChange={(event) => setSelectedVoiceURI(event.target.value)}
-              className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
-              disabled={!availableVoices.length}
-            >
-              <option value="">Device default</option>
-              {availableVoices.map((voice) => (
-                <option key={voice.voiceURI} value={voice.voiceURI}>
-                  {voice.name}
-                  {voice.default ? " (Default)" : ""} · {voice.lang}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1">
-            {visibleThreads.map((chat) => (
-              <div
-                key={chat.id}
-                className="flex items-center gap-2 px-2 py-2 text-xs font-bold hover:bg-white/15"
+            <div className="mb-2 flex items-center gap-2 border-b border-white/40 px-2 py-2">
+              <Search className="h-4 w-4 text-muted-foreground" />
+              <input
+                value={chatSearch}
+                onChange={(event) => setChatSearch(event.target.value)}
+                placeholder="Search conversations"
+                className="min-w-0 flex-1 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/75"
+              />
+            </div>
+            <div className="mb-4 space-y-2 border-b border-white/30 pb-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-white">
+                Response language
+              </p>
+              <select
+                id="atfun-ai-language"
+                value={responseLanguage}
+                onChange={(event) => setResponseLanguage(event.target.value)}
+                className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
               >
-                <Link
-                  to="/ai/$threadId"
-                  params={{ threadId: chat.id }}
-                  onClick={() => setAiMenuOpen(false)}
-                  className="min-w-0 flex-1 truncate font-bold"
+                <option value="auto">Auto-detect</option>
+                <option value="English">English</option>
+                <option value="Kiswahili">Kiswahili</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+                <option value="Arabic">Arabic</option>
+                <option value="Portuguese">Portuguese</option>
+                <option value="German">German</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Chinese">Chinese</option>
+                <option value="Japanese">Japanese</option>
+              </select>
+              <p className="pt-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                Read-aloud voice
+              </p>
+              <select
+                id="atfun-ai-voice"
+                value={selectedVoiceURI}
+                onChange={(event) => setSelectedVoiceURI(event.target.value)}
+                className="w-full border-b border-white/50 bg-transparent px-1 py-2 text-xs font-bold text-white"
+                disabled={!availableVoices.length}
+              >
+                <option value="">Device default</option>
+                {availableVoices.map((voice) => (
+                  <option key={voice.voiceURI} value={voice.voiceURI}>
+                    {voice.name}
+                    {voice.default ? " (Default)" : ""} · {voice.lang}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              {visibleThreads.map((chat) => (
+                <div
+                  key={chat.id}
+                  className="flex items-center gap-2 px-2 py-2 text-xs font-bold hover:bg-white/15"
                 >
-                  {chat.title}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => togglePinnedThread(chat.id)}
-                  aria-label="Pin or unpin conversation"
-                >
-                  <Pin className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveChatToFolder(chat.id)}
-                  aria-label="Move conversation to folder"
-                >
-                  <Folder className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => remove(chat.id)}
-                  aria-label="Delete conversation"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-            {!visibleThreads.length && (
-              <p className="px-2 py-3 text-xs font-bold text-white/80">No conversations found.</p>
-            )}
-          </div>
+                  <Link
+                    to="/ai/$threadId"
+                    params={{ threadId: chat.id }}
+                    onClick={() => setAiMenuOpen(false)}
+                    className="min-w-0 flex-1 truncate font-bold"
+                  >
+                    {chat.title}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => togglePinnedThread(chat.id)}
+                    aria-label="Pin or unpin conversation"
+                  >
+                    <Pin className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveChatToFolder(chat.id)}
+                    aria-label="Move conversation to folder"
+                  >
+                    <Folder className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(chat.id)}
+                    aria-label="Delete conversation"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+              {!visibleThreads.length && (
+                <p className="px-2 py-3 text-xs font-bold text-white/80">No conversations found.</p>
+              )}
+            </div>
           </aside>
         </div>
       )}
