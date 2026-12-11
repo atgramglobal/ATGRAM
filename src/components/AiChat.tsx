@@ -32,13 +32,20 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+};
 type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
   start: () => void;
   stop: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
 };
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
 const STARTERS = [
   "Write 3 captions for a sunset rooftop photo",
@@ -88,36 +95,54 @@ function messageContentParts(content: string) {
 
 function FormattedMessage({ content }: { content: string }) {
   const lines = messageContentParts(content).text.split("\n");
-  const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] =
-    [];
+  const blocks: {
+    type: "code" | "heading" | "ul" | "ol" | "p";
+    text: string;
+    items?: string[];
+    language?: string;
+  }[] = [];
   for (let i = 0; i < lines.length;) {
-    const line = lines[i];
+    const line = lines[i] ?? "";
     if (line.trim().startsWith("```")) {
       const language = line.trim().slice(3).trim();
       const code: string[] = [];
       i++;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) code.push(lines[i++]);
+      while (i < lines.length) {
+        const codeLine = lines[i];
+        if (codeLine === undefined || codeLine.trim().startsWith("```")) break;
+        code.push(codeLine);
+        i++;
+      }
       if (i < lines.length) i++;
       blocks.push({ type: "code", text: code.join("\n"), language });
       continue;
     }
     const heading = line.match(/^#{1,3}\s+(.+)$/);
-    if (heading) {
-      blocks.push({ type: "heading", text: heading[1] });
+    const headingText = heading?.[1];
+    if (headingText) {
+      blocks.push({ type: "heading", text: headingText });
       i++;
       continue;
     }
     if (/^\s*[-*•]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i]))
-        items.push(lines[i++].replace(/^\s*[-*•]\s+/, ""));
+      while (i < lines.length) {
+        const itemLine = lines[i];
+        if (itemLine === undefined || !/^\s*[-*•]\s+/.test(itemLine)) break;
+        items.push(itemLine.replace(/^\s*[-*•]\s+/, ""));
+        i++;
+      }
       blocks.push({ type: "ul", text: "", items });
       continue;
     }
     if (/^\s*\d+[.)]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i]))
-        items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      while (i < lines.length) {
+        const itemLine = lines[i];
+        if (itemLine === undefined || !/^\s*\d+[.)]\s+/.test(itemLine)) break;
+        items.push(itemLine.replace(/^\s*\d+[.)]\s+/, ""));
+        i++;
+      }
       blocks.push({ type: "ol", text: "", items });
       continue;
     }
@@ -127,15 +152,20 @@ function FormattedMessage({ content }: { content: string }) {
     }
     const paragraph: string[] = [line];
     i++;
-    while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !/^#{1,3}\s+/.test(lines[i]) &&
-      !/^\s*[-*•]\s+/.test(lines[i]) &&
-      !/^\s*\d+[.)]\s+/.test(lines[i]) &&
-      !lines[i].trim().startsWith("```")
-    )
-      paragraph.push(lines[i++]);
+    while (i < lines.length) {
+      const nextLine = lines[i];
+      if (
+        nextLine === undefined ||
+        !nextLine.trim() ||
+        /^#{1,3}\s+/.test(nextLine) ||
+        /^\s*[-*•]\s+/.test(nextLine) ||
+        /^\s*\d+[.)]\s+/.test(nextLine) ||
+        nextLine.trim().startsWith("```")
+      )
+        break;
+      paragraph.push(nextLine);
+      i++;
+    }
     blocks.push({ type: "p", text: paragraph.join(" ") });
   }
   return (
@@ -285,8 +315,30 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [selectedVoiceURI, setSelectedVoiceURI] = useState("");
   const [responseLanguage, setResponseLanguage] = useState("auto");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      recognition?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) return;
+    const synthesis = window.speechSynthesis;
+    const updateVoices = () => setAvailableVoices(synthesis.getVoices());
+    updateVoices();
+    synthesis.addEventListener("voiceschanged", updateVoices);
+    return () => {
+      synthesis.removeEventListener("voiceschanged", updateVoices);
+      synthesis.cancel();
+      speechUtteranceRef.current = null;
+    };
+  }, []);
 
   const threads = useQuery({
     queryKey: ["ai-threads", userId],
@@ -363,9 +415,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     const name = window.prompt("Name your new folder");
     if (name === null) return;
     const cleanName = name.trim().slice(0, 32);
-    if (!cleanName) return toast.error("Folder name cannot be empty");
-    if (chatFolders.some((folder) => folder.toLowerCase() === cleanName.toLowerCase()))
-      return toast.error("A folder with that name already exists");
+    if (!cleanName) {
+      toast.error("Folder name cannot be empty");
+      return;
+    }
+    if (chatFolders.some((folder) => folder.toLowerCase() === cleanName.toLowerCase())) {
+      toast.error("A folder with that name already exists");
+      return;
+    }
     saveFolders([...chatFolders, cleanName], threadFolders);
     setSelectedFolder(cleanName);
     toast.success("Folder created");
@@ -381,13 +438,18 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       const nextName = window.prompt("Enter the new folder name", folder);
       if (nextName === null) return;
       const cleanName = nextName.trim().slice(0, 32);
-      if (!cleanName) return toast.error("Folder name cannot be empty");
+      if (!cleanName) {
+        toast.error("Folder name cannot be empty");
+        return;
+      }
       if (
         chatFolders.some(
           (item) => item !== folder && item.toLowerCase() === cleanName.toLowerCase(),
         )
-      )
-        return toast.error("A folder with that name already exists");
+      ) {
+        toast.error("A folder with that name already exists");
+        return;
+      }
       const nextFolders = chatFolders.map((item) => (item === folder ? cleanName : item));
       const nextAssignments = Object.fromEntries(
         Object.entries(threadFolders).map(([id, value]) => [
@@ -416,7 +478,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   }
 
   function moveChatToFolder(id: string) {
-    if (!chatFolders.length) return toast("Create a folder first");
+    if (!chatFolders.length) {
+      toast("Create a folder first");
+      return;
+    }
     const current = threadFolders[id] || "Unfiled";
     const choice = window.prompt(
       `Move conversation to a folder. Available: Unfiled, ${chatFolders.join(", ")}`,
@@ -432,7 +497,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       return;
     }
     const folder = chatFolders.find((item) => item.toLowerCase() === cleanChoice.toLowerCase());
-    if (!folder) return toast.error("That folder doesn't exist");
+    if (!folder) {
+      toast.error("That folder doesn't exist");
+      return;
+    }
     saveFolders(chatFolders, { ...threadFolders, [id]: folder });
     toast.success(`Moved to ${folder}`);
   }
@@ -448,6 +516,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     ...(messages.data ?? []),
     ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
   ];
+  const lastAssistantId = [...(messages.data ?? [])]
+    .reverse()
+    .find((message) => message.role === "assistant")?.id;
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
         message.content.toLowerCase().includes(messageSearch.trim().toLowerCase()),
@@ -463,6 +534,106 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [list.length]);
+
+  function toggleVoiceInput() {
+    const activeRecognition = recognitionRef.current;
+    if (activeRecognition) {
+      activeRecognition.stop();
+      return;
+    }
+
+    const speechWindow = window as Window & {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      toast.error("Voice input isn't supported in this browser");
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = navigator.language || "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const latestResult = event.results[event.results.length - 1];
+      const transcript = latestResult?.[0]?.transcript?.trim();
+      if (transcript) {
+        setText((current) => `${current}${current.trim() ? " " : ""}${transcript}`);
+      }
+    };
+    recognition.onerror = () => {
+      recognitionRef.current = null;
+      setListening(false);
+      toast.error("Voice input stopped. Check microphone permissions and try again.");
+    };
+    recognition.onend = () => {
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      toast.error("Couldn't start voice input. Check microphone permissions and try again.");
+    }
+  }
+
+  function toggleReadAloud(message: Msg) {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+      toast.error("Read aloud isn't supported in this browser");
+      return;
+    }
+
+    const synthesis = window.speechSynthesis;
+    if (speakingMessageId === message.id) {
+      speechUtteranceRef.current = null;
+      synthesis.cancel();
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    speechUtteranceRef.current = null;
+    synthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message.content);
+    const selectedVoice = availableVoices.find((voice) => voice.voiceURI === selectedVoiceURI);
+    if (selectedVoice) utterance.voice = selectedVoice;
+    const spokenLanguageByResponse: Record<string, string> = {
+      English: "en",
+      Kiswahili: "sw",
+      French: "fr",
+      Spanish: "es",
+      Arabic: "ar",
+      Portuguese: "pt",
+      German: "de",
+      Hindi: "hi",
+      Chinese: "zh",
+      Japanese: "ja",
+    };
+    const spokenLanguage = spokenLanguageByResponse[responseLanguage];
+    if (!selectedVoice && spokenLanguage) utterance.lang = spokenLanguage;
+    const finishSpeaking = () => {
+      if (speechUtteranceRef.current !== utterance) return;
+      speechUtteranceRef.current = null;
+      setSpeakingMessageId(null);
+    };
+    utterance.onend = finishSpeaking;
+    utterance.onerror = finishSpeaking;
+    speechUtteranceRef.current = utterance;
+    try {
+      synthesis.speak(utterance);
+      setSpeakingMessageId(message.id);
+    } catch {
+      speechUtteranceRef.current = null;
+      setSpeakingMessageId(null);
+      toast.error("Couldn't read this answer aloud");
+    }
+  }
 
   function addAttachments(fileList: FileList | null) {
     if (!fileList?.length) return;
