@@ -352,9 +352,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             onClick={() => {
               const title = (currentTitle || "ATFUN AI conversation").replace(/[\\/:*?"<>|]/g, "-");
               const transcript = (messages.data ?? []).map((message) =>
-                (message.role === "user" ? "YOU" : "ATFUN AI") + "\\n" + message.content
-              ).join("\\n\\n------------------------------\\n\\n");
-              const file = new Blob([title + "\\n\\n" + transcript + "\\n\\nExported from ATFUN AI"], { type: "text/plain;charset=utf-8" });
+                (message.role === "user" ? "YOU" : "ATFUN AI") + "\n" + message.content
+              ).join("\n\n------------------------------\n\n");
+              const file = new Blob([title + "\n\n" + transcript + "\n\nExported from ATFUN AI"], { type: "text/plain;charset=utf-8" });
               const url = URL.createObjectURL(file);
               const link = document.createElement("a");
               link.href = url;
