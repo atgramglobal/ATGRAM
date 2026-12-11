@@ -1028,7 +1028,17 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                         <FormattedMessage content={m.content} />
                       ) : (
                         <div>
-                          <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content}</p>
+                          <p className="whitespace-pre-wrap text-[14px] leading-7">{messageContentParts(m.content).text}</p>
+                          {messageContentParts(m.content).files.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {messageContentParts(m.content).files.filter((file) => file.kind !== "video-frame").map((file, index) => (
+                                <span key={`${file.name}-${index}`} className="inline-flex max-w-[190px] items-center gap-1.5 rounded-lg border border-border/70 bg-background/60 px-2 py-1 text-[10px] text-muted-foreground">
+                                  {file.kind === "image" ? <ImagePlus className="h-3 w-3" /> : file.kind === "video" ? <Video className="h-3 w-3" /> : <FileText className="h-3 w-3" />}
+                                  <span className="truncate">{file.name}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                           <div className="mt-1 flex justify-end">
                             <Button
                               type="button"
