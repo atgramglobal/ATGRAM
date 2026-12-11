@@ -5,7 +5,21 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const AI_DAILY_MESSAGE_LIMIT = 50;
 
-const languageSchema = z.enum(["auto", "English", "Kiswahili", "French", "Spanish", "Arabic", "Portuguese", "German", "Hindi", "Chinese", "Japanese"]).default("auto");
+const languageSchema = z
+  .enum([
+    "auto",
+    "English",
+    "Kiswahili",
+    "French",
+    "Spanish",
+    "Arabic",
+    "Portuguese",
+    "German",
+    "Hindi",
+    "Chinese",
+    "Japanese",
+  ])
+  .default("auto");
 
 const input = z.object({
   conversationId: z.string().uuid().nullable(),
@@ -89,7 +103,9 @@ export const sendAiMessage = createServerFn({ method: "POST" })
 
 export const regenerateAiResponse = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid(), language: languageSchema }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ conversationId: z.string().uuid(), language: languageSchema }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: rows, error } = await supabase

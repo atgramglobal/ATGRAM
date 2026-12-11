@@ -256,7 +256,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     try {
       if (editingMessageId && threadId) {
         const res = await editMessage({
-          data: { conversationId: threadId, messageId: editingMessageId, text: v, language: responseLanguage },
+          data: {
+            conversationId: threadId,
+            messageId: editingMessageId,
+            text: v,
+            language: responseLanguage,
+          },
         });
         if (res.error) {
           setError(res.error);
@@ -293,7 +298,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     setRegenerating(true);
     setError(null);
     try {
-      const res = await regenerate({ data: { conversationId: threadId, language: responseLanguage } });
+      const res = await regenerate({
+        data: { conversationId: threadId, language: responseLanguage },
+      });
       if (res.error) {
         setError(res.error);
         toast.error(res.error);
@@ -616,8 +623,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
             <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between gap-2">
-              <label htmlFor="atfun-ai-language" className="text-[11px] text-muted-foreground">Response language</label>
-              <select id="atfun-ai-language" value={responseLanguage} onChange={(event) => setResponseLanguage(event.target.value)} className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground">
+              <label htmlFor="atfun-ai-language" className="text-[11px] text-muted-foreground">
+                Response language
+              </label>
+              <select
+                id="atfun-ai-language"
+                value={responseLanguage}
+                onChange={(event) => setResponseLanguage(event.target.value)}
+                className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground"
+              >
                 <option value="auto">Auto-detect</option>
                 <option value="English">English</option>
                 <option value="Kiswahili">Kiswahili</option>

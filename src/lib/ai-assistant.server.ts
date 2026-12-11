@@ -15,8 +15,14 @@ export async function askAssistant(request: Request, history: ModelMessage[], la
       { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key, model: "openai/gpt-6-astra" },
       history,
       language === "auto"
-        ? INSTRUCTIONS + "\n\nReply in the same language as the member’s latest message. If they mix languages, follow the language they primarily use."
-        : INSTRUCTIONS + "\n\nReply in " + language + ". Keep the response in " + language + " unless the member explicitly requests another language.",
+        ? INSTRUCTIONS +
+            "\n\nReply in the same language as the member’s latest message. If they mix languages, follow the language they primarily use."
+        : INSTRUCTIONS +
+            "\n\nReply in " +
+            language +
+            ". Keep the response in " +
+            language +
+            " unless the member explicitly requests another language.",
     );
     const text = (await result.text).trim();
     if (!text) return { text: null, error: "ATFUN AI couldn't answer that one." };
