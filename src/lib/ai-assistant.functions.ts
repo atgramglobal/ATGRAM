@@ -21,11 +21,32 @@ const languageSchema = z
   ])
   .default("auto");
 
+const attachmentSchema = z.object({
+  path: z.string().min(1).max(500),
+  name: z.string().min(1).max(180),
+  mimeType: z.string().max(150),
+  size: z.number().int().nonnegative().max(20 * 1024 * 1024),
+  kind: z.enum(["image", "pdf", "text", "video", "video-frame", "other"]),
+});
+const attachmentMarker = /\\n\\n<ATFUN_ATTACHMENTS>(\\[.*?\\])<\\/ATFUN_ATTACHMENTS>$/s;
+function splitStoredAttachments(content: string) {
+  const match = content.match(attachmentMarker);
+  if (!match) return { text: content, attachments: [] as z.infer<typeof attachmentSchema>[] };
+  try {
+    return {
+      text: content.slice(0, match.index).trimEnd(),
+      attachments: z.array(attachmentSchema).parse(JSON.parse(match[1])),
+    };
+  } catch {
+    return { text: content, attachments: [] as z.infer<typeof attachmentSchema>[] };
+  }
+}
 const input = z.object({
   conversationId: z.string().uuid().nullable(),
-  text: z.string().trim().min(1).max(4000),
+  text: z.string().trim().max(4000).default(""),
+  attachments: z.array(attachmentSchema).max(10).default([]),
   language: languageSchema,
-});
+}).refine((value) => value.text.length > 0 || value.attachments.length > 0, "Write a message or attach a file.");
 
 export const sendAiMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -68,7 +89,7 @@ export const sendAiMessage = createServerFn({ method: "POST" })
       conversation_id: conversationId,
       user_id: userId,
       role: "user",
-      content: data.text,
+      content: data.text + (data.attachments.length ? `\\n\\n<ATFUN_ATTACHMENTS>${JSON.stringify(data.attachments)}</ATFUN_ATTACHMENTS>` : ""),
     });
     if (insErr) return fail("Couldn't save your message.", conversationId);
 
@@ -79,9 +100,34 @@ export const sendAiMessage = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(30);
     if (histErr) return fail("Couldn't load this chat.", conversationId);
-    const history = (rows ?? [])
-      .reverse()
-      .map((r) => ({ role: r.role as "user" | "assistant", content: r.content }));
+    const history = await Promise.all((rows ?? []).reverse().map(async (row) => {
+      const parsed = splitStoredAttachments(row.content);
+      if (row.role !== "user" || !parsed.attachments.length)
+        return { role: row.role as "user" | "assistant", content: parsed.text };
+      const parts: Array<Record<string, unknown>> = [{ type: "text", text: parsed.text || "Please inspect the attached files." }];
+      for (const attachment of parsed.attachments) {
+        if (!attachment.path.startsWith(`${userId}/ai-attachments/`)) continue;
+        const { data: signed, error: signedError } = await supabase.storage
+          .from("media").createSignedUrl(attachment.path, 60 * 15);
+        if (signedError || !signed?.signedUrl) continue;
+        if (attachment.kind === "image" || attachment.kind === "video-frame") {
+          parts.push({ type: "image", image: signed.signedUrl });
+        } else if (attachment.kind === "pdf") {
+          parts.push({ type: "file", data: signed.signedUrl, mediaType: "application/pdf", filename: attachment.name });
+        } else if (attachment.kind === "text") {
+          const response = await fetch(signed.signedUrl);
+          if (response.ok) {
+            const fileText = (await response.text()).slice(0, 30000);
+            parts.push({ type: "text", text: `\\n\\nContents of ${attachment.name}:\\n${fileText}` });
+          }
+        } else if (attachment.kind === "video") {
+          parts.push({ type: "text", text: `\\n[Video attached: ${attachment.name}. The model is given sampled frames from this video where available.]` });
+        } else {
+          parts.push({ type: "text", text: `\\n[Attached file: ${attachment.name} (${attachment.mimeType}); this format is stored but not directly readable by the assistant.]` });
+        }
+      }
+      return { role: "user" as const, content: parts as never };
+    }));
 
     const { askAssistant } = await import("./ai-assistant.server");
     const result = await askAssistant(getRequest(), history, data.language);
