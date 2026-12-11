@@ -6,7 +6,7 @@ You help members: answer questions, write catchy captions (offer 2-4 options wit
 Keep replies concise and well formatted with short lists. When you give a caption the member can use directly, put each caption on its own line starting with "Caption: ".
 Never claim to see the member's photos, account stats or private data. Never promise followers, reach or engagement. Refuse harmful, harassing or deceptive requests politely.`;
 
-export async function askAssistant(request: Request, history: ModelMessage[]) {
+export async function askAssistant(request: Request, history: ModelMessage[], language = "auto") {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) return { text: null, error: "ATFUN AI is not configured yet." };
   try {
@@ -14,7 +14,9 @@ export async function askAssistant(request: Request, history: ModelMessage[]) {
       request,
       { baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key, model: "openai/gpt-6-astra" },
       history,
-      INSTRUCTIONS,
+      language === "auto"
+        ? INSTRUCTIONS + "\n\nReply in the same language as the member’s latest message. If they mix languages, follow the language they primarily use."
+        : INSTRUCTIONS + "\n\nReply in " + language + ". Keep the response in " + language + " unless the member explicitly requests another language.",
     );
     const text = (await result.text).trim();
     if (!text) return { text: null, error: "ATFUN AI couldn't answer that one." };
