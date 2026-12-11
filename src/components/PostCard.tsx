@@ -25,7 +25,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
+import { REPORT_CATEGORIES, timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
 import { getReelEffect } from "@/lib/reel-effects";
 
 import { VerifiedBadge } from "./VerifiedBadge";
@@ -1576,6 +1576,10 @@ function Comments({
   const [mentionMatches, setMentionMatches] = useState<
     { id: string; username: string; display_name: string | null }[]
   >([]);
+  const [reportingComment, setReportingComment] = useState<CommentRow | null>(null);
+  const [reportCategory, setReportCategory] = useState<string>("abuse");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
   const isOwner = meId === postOwnerId;
 
   useEffect(() => {
@@ -1889,6 +1893,19 @@ function Comments({
                     {isPinned ? "Unpin" : "Pin"}
                   </button>
                 )}
+                {comment.user_id !== meId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReportingComment(comment);
+                      setReportCategory("abuse");
+                      setReportDetails("");
+                    }}
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-200 hover:bg-emerald-800"
+                  >
+                    Report comment
+                  </button>
+                )}
               </div>
             </details>
           </div>
@@ -2135,6 +2152,92 @@ function Comments({
         </form>
         <p className="mt-1 text-right text-[10px] text-emerald-100/65">{body.length}/5000</p>
       </footer>
+      <Dialog
+        open={Boolean(reportingComment)}
+        onOpenChange={(open) => {
+          if (!open && !reportBusy) setReportingComment(null);
+        }}
+      >
+        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl border-emerald-700 bg-[#064e3b] text-emerald-50">
+          <DialogTitle className="text-lg font-extrabold">Report comment</DialogTitle>
+          <p className="text-sm text-emerald-100/80">
+            Your report is private and will be sent to ATFUN moderators for review.
+          </p>
+          {reportingComment && (
+            <div className="rounded-xl border border-emerald-300/30 bg-[#145c43] p-3">
+              <p className="mb-1 text-xs font-bold text-emerald-200">
+                @{reportingComment.profiles?.username ?? "member"}'s comment
+              </p>
+              <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm">
+                {reportingComment.body}
+              </p>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            {REPORT_CATEGORIES.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setReportCategory(value)}
+                aria-pressed={reportCategory === value}
+                className={cn(
+                  "rounded-xl border px-3 py-2 text-left text-xs font-semibold",
+                  reportCategory === value
+                    ? "border-emerald-200 bg-emerald-700 text-white"
+                    : "border-emerald-300/40 bg-[#145c43] text-emerald-100",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={reportDetails}
+            onChange={(event) => setReportDetails(event.target.value.slice(0, 500))}
+            rows={3}
+            maxLength={500}
+            placeholder="Add details (optional)"
+            className="w-full rounded-xl border border-emerald-300/50 bg-[#145c43] px-3 py-2 text-sm text-white outline-none placeholder:text-emerald-100/60"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={reportBusy}
+              onClick={() => setReportingComment(null)}
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-emerald-100 hover:bg-emerald-800"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={reportBusy || !reportingComment}
+              onClick={async () => {
+                if (!reportingComment || reportBusy) return;
+                setReportBusy(true);
+                const context = `Reported comment ${reportingComment.id}: ${reportingComment.body}`;
+                const reason = [context, reportDetails.trim()].filter(Boolean).join("\\n\\n").slice(0, 500);
+                const { error } = await supabase.from("reports").insert({
+                  post_id: postId,
+                  reporter_id: meId,
+                  category: reportCategory,
+                  reason,
+                });
+                setReportBusy(false);
+                if (error && error.code !== "23505") {
+                  toast.error(error.message);
+                  return;
+                }
+                toast.success("Comment report sent to moderators");
+                setReportingComment(null);
+                setReportDetails("");
+              }}
+              className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-extrabold text-emerald-950 disabled:opacity-50"
+            >
+              {reportBusy ? "Sending…" : "Submit report"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
