@@ -975,7 +975,10 @@ export function PostCard({
                 <img
                   src={activeMedia}
                   alt={post.alt_text || post.caption || "Post"}
-                  className={cn("block w-full", immersive ? "h-full object-contain" : "h-auto object-contain")}
+                  className={cn(
+                    "block w-full",
+                    immersive ? "h-full object-contain" : "h-auto object-contain",
+                  )}
                   loading="lazy"
                   decoding="async"
                 />
