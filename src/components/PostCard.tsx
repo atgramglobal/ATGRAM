@@ -899,7 +899,7 @@ export function PostCard({
     <article
       id={`post-${encodeURIComponent(post.id)}`}
       className={cn(
-        "-mx-0 overflow-hidden border-x-0 border-t-0 border-b-[3px] border-b-[#20cf79] bg-[#061936] text-white md:mx-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b-[3px]",
+        "-mx-0 overflow-hidden border-0 bg-[#061936] text-white md:mx-0 md:rounded-none md:border-0",
         immersive &&
           "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
       )}
