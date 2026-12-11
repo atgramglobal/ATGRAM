@@ -88,7 +88,10 @@ export const sendAiMessage = createServerFn({ method: "POST" })
     if (!conversationId) {
       const { data: conv, error } = await supabase
         .from("ai_conversations")
-        .insert({ user_id: userId, title: (data.text || data.attachments.map((file) => file.name).join(", ")).slice(0, 60) })
+        .insert({
+          user_id: userId,
+          title: (data.text || data.attachments.map((file) => file.name).join(", ")).slice(0, 60),
+        })
         .select("id")
         .single();
       if (error) return fail("Couldn't start a new chat.", null);
