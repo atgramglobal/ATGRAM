@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import {
   Bot,
+  ArrowLeft,
   Copy,
   ImagePlus,
   Paperclip,
@@ -778,11 +779,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   }
 
   return (
-    <div className="relative -mx-3 -mt-3 flex min-h-[calc(100dvh-96px)] flex-col overflow-hidden bg-background text-foreground sm:-mx-4 sm:-mt-4 md:min-h-[calc(100dvh-72px)]">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
+    <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
+        <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back to ATFUN" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-white/10">
+          <ArrowLeft className="h-7 w-7 stroke-[3]" />
+        </button>
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background">
-            <Bot className="h-[18px] w-[18px]" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black">
+            <Bot className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1">
@@ -820,7 +824,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 </button>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground">Your everyday assistant</p>
+            <p className="text-[9px] text-white/65">Your everyday assistant</p>
           </div>
         </div>
         {threadId && (messages.data?.length ?? 0) > 0 && (
@@ -1567,6 +1571,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </form>
           </div>
         </main>
+      </div>
+      <div className="flex h-5 shrink-0 items-center justify-center border-t border-border/60 bg-black text-[9px] font-semibold tracking-[0.16em] text-white/70" aria-label="ATFUN AI navigation bar">
+        ATFUN AI
       </div>
     </div>
   );
