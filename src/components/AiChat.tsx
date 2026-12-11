@@ -1491,7 +1491,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background">
                     <Bot className="h-4 w-4" />
                   </div>
-                  <span className="animate-pulse font-semibold text-foreground">ATFUN AI is thinking…</span>
+                  <span className="animate-pulse font-semibold text-foreground">
+                    ATFUN AI is thinking…
+                  </span>
                 </div>
               )}
               {error && (
