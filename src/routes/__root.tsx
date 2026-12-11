@@ -199,15 +199,16 @@ function RootComponent() {
               "🌺",
               "⚡",
               "🎈",
-            ].map((emoji, index) => (
+            ].flatMap((emoji, index) =>
+              [0, 1, 2].map((copy) => ({ emoji, index: copy * 36 + index })),
+            ).map(({ emoji, index }) => (
               <span
                 key={index}
-                className="atfun-startup-emoji-cloud-item"
+                className={`atfun-startup-emoji-cloud-item ${index % 2 === 0 ? "atfun-emoji-up" : "atfun-emoji-down"}`}
                 style={{
-                  left: `${8 + ((index * 17) % 84)}%`,
-                  top: `${12 + ((index * 23) % 76)}%`,
-                  animationDelay: `${-((index % 9) * 0.22)}s`,
-                  animationDuration: `${2.4 + (index % 5) * 0.35}s`,
+                  left: `${2 + ((index * 37) % 96)}%`,
+                  animationDelay: `${-((index * 7) % 19) / 10}s`,
+                  animationDuration: `${0.85 + (index % 7) * 0.13}s`,
                 }}
               >
                 {emoji}
