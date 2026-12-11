@@ -5,9 +5,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const AI_DAILY_MESSAGE_LIMIT = 50;
 
+const languageSchema = z.enum(["auto", "English", "Kiswahili", "French", "Spanish", "Arabic", "Portuguese", "German", "Hindi", "Chinese", "Japanese"]).default("auto");
+
 const input = z.object({
   conversationId: z.string().uuid().nullable(),
   text: z.string().trim().min(1).max(4000),
+  language: languageSchema,
 });
 
 export const sendAiMessage = createServerFn({ method: "POST" })
@@ -67,7 +70,7 @@ export const sendAiMessage = createServerFn({ method: "POST" })
       .map((r) => ({ role: r.role as "user" | "assistant", content: r.content }));
 
     const { askAssistant } = await import("./ai-assistant.server");
-    const result = await askAssistant(getRequest(), history);
+    const result = await askAssistant(getRequest(), history, data.language);
     if (!result.text) return fail(result.error ?? "ATFUN AI couldn't answer.", conversationId);
 
     const { error: saveErr } = await supabase.from("ai_messages").insert({
@@ -86,7 +89,7 @@ export const sendAiMessage = createServerFn({ method: "POST" })
 
 export const regenerateAiResponse = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid(), language: languageSchema }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: rows, error } = await supabase
@@ -174,6 +177,7 @@ export const editAiMessage = createServerFn({ method: "POST" })
         conversationId: z.string().uuid(),
         messageId: z.string().uuid(),
         text: z.string().trim().min(1).max(4000),
+        language: languageSchema,
       })
       .parse(d),
   )
