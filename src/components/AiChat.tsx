@@ -9,6 +9,7 @@ import {
   Mic,
   Pause,
   Pencil,
+  Pin,
   Plus,
   Search,
   Send,
@@ -199,6 +200,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
+  const [pinnedThreadIds, setPinnedThreadIds] = useState<string[]>([]);
   const [messageSearch, setMessageSearch] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
@@ -236,9 +238,30 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     },
   });
 
-  const visibleThreads = (threads.data ?? []).filter((t) =>
-    t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()),
-  );
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(`atfun-ai-pinned-${userId}`);
+      setPinnedThreadIds(stored ? (JSON.parse(stored) as string[]) : []);
+    } catch {
+      setPinnedThreadIds([]);
+    }
+  }, [userId]);
+
+  function togglePinnedThread(id: string) {
+    setPinnedThreadIds((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      try {
+        localStorage.setItem(`atfun-ai-pinned-${userId}`, JSON.stringify(next));
+      } catch {
+        toast.error("Couldn't save pinned conversations on this device");
+      }
+      return next;
+    });
+  }
+
+  const visibleThreads = (threads.data ?? [])
+    .filter((t) => t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()))
+    .sort((a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)));
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
@@ -449,6 +472,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   {t.title}
                 </Link>
                 <button
+                  type="button"
+                  onClick={() => togglePinnedThread(t.id)}
+                  aria-label={pinnedThreadIds.includes(t.id) ? "Unpin chat " + t.title : "Pin chat " + t.title}
+                  title={pinnedThreadIds.includes(t.id) ? "Unpin conversation" : "Pin conversation"}
+                  className={cn("ml-1 shrink-0", pinnedThreadIds.includes(t.id) ? "text-foreground" : "text-muted-foreground")}
+                >
+                  <Pin className="h-3 w-3" />
+                </button>
+                <button
                   onClick={() => remove(t.id)}
                   aria-label={"Delete chat " + t.title}
                   className="ml-2 shrink-0 text-muted-foreground hover:text-destructive"
@@ -502,6 +534,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 >
                   {t.title}
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => togglePinnedThread(t.id)}
+                  aria-label={pinnedThreadIds.includes(t.id) ? `Unpin chat ${t.title}` : `Pin chat ${t.title}`}
+                  title={pinnedThreadIds.includes(t.id) ? "Unpin conversation" : "Pin conversation"}
+                  className={cn("rounded p-1", pinnedThreadIds.includes(t.id) ? "text-foreground" : "text-muted-foreground opacity-0 group-hover:opacity-100")}
+                >
+                  <Pin className="h-3.5 w-3.5" />
+                </button>
                 <button
                   onClick={() => remove(t.id)}
                   aria-label={`Delete chat ${t.title}`}
