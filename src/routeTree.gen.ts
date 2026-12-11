@@ -16,16 +16,27 @@ import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedCallsRouteImport } from './routes/_authenticated/calls'
+import { Route as AuthenticatedChannelsRouteImport } from './routes/_authenticated/channels'
+import { Route as AuthenticatedCommunitiesRouteImport } from './routes/_authenticated/communities'
 import { Route as AuthenticatedExploreRouteImport } from './routes/_authenticated/explore'
 import { Route as AuthenticatedFeedRouteImport } from './routes/_authenticated/feed'
+import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
+import { Route as AuthenticatedHiddenRouteImport } from './routes/_authenticated/hidden'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedNewRouteImport } from './routes/_authenticated/new'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedPublicGroupsRouteImport } from './routes/_authenticated/public-groups'
+import { Route as AuthenticatedReelsRouteImport } from './routes/_authenticated/reels'
+import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ShareShareIdRouteImport } from './routes/share.$shareId'
 import { Route as AuthenticatedAiIndexRouteImport } from './routes/_authenticated/ai.index'
 import { Route as AuthenticatedAiThreadIdRouteImport } from './routes/_authenticated/ai.$threadId'
 import { Route as AuthenticatedChatUserIdRouteImport } from './routes/_authenticated/chat.$userId'
+import { Route as AuthenticatedCommunitiesCommunityIdRouteImport } from './routes/_authenticated/communities.$communityId'
+import { Route as AuthenticatedGroupChatGroupIdRouteImport } from './routes/_authenticated/group-chat.$groupId'
+import { Route as AuthenticatedMenuFeatureRouteImport } from './routes/_authenticated/menu.$feature'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -62,6 +73,22 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCallsRoute = AuthenticatedCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedChannelsRoute = AuthenticatedChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCommunitiesRoute =
+  AuthenticatedCommunitiesRouteImport.update({
+    id: '/communities',
+    path: '/communities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedExploreRoute = AuthenticatedExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
@@ -70,6 +97,16 @@ const AuthenticatedExploreRoute = AuthenticatedExploreRouteImport.update({
 const AuthenticatedFeedRoute = AuthenticatedFeedRouteImport.update({
   id: '/feed',
   path: '/feed',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGroupsRoute = AuthenticatedGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHiddenRoute = AuthenticatedHiddenRouteImport.update({
+  id: '/hidden',
+  path: '/hidden',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
@@ -88,6 +125,22 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPublicGroupsRoute =
+  AuthenticatedPublicGroupsRouteImport.update({
+    id: '/public-groups',
+    path: '/public-groups',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReelsRoute = AuthenticatedReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSavedRoute = AuthenticatedSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -113,6 +166,24 @@ const AuthenticatedChatUserIdRoute = AuthenticatedChatUserIdRouteImport.update({
   path: '/chat/$userId',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCommunitiesCommunityIdRoute =
+  AuthenticatedCommunitiesCommunityIdRouteImport.update({
+    id: '/$communityId',
+    path: '/$communityId',
+    getParentRoute: () => AuthenticatedCommunitiesRoute,
+  } as any)
+const AuthenticatedGroupChatGroupIdRoute =
+  AuthenticatedGroupChatGroupIdRouteImport.update({
+    id: '/group-chat/$groupId',
+    path: '/group-chat/$groupId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMenuFeatureRoute =
+  AuthenticatedMenuFeatureRouteImport.update({
+    id: '/menu/$feature',
+    path: '/menu/$feature',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUUsernameRoute = AuthenticatedUUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -126,15 +197,26 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/calls': typeof AuthenticatedCallsRoute
+  '/channels': typeof AuthenticatedChannelsRoute
+  '/communities': typeof AuthenticatedCommunitiesRouteWithChildren
   '/explore': typeof AuthenticatedExploreRoute
   '/feed': typeof AuthenticatedFeedRoute
+  '/groups': typeof AuthenticatedGroupsRoute
+  '/hidden': typeof AuthenticatedHiddenRoute
   '/inbox': typeof AuthenticatedInboxRoute
   '/new': typeof AuthenticatedNewRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/public-groups': typeof AuthenticatedPublicGroupsRoute
+  '/reels': typeof AuthenticatedReelsRoute
+  '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/share/$shareId': typeof ShareShareIdRoute
   '/ai/$threadId': typeof AuthenticatedAiThreadIdRoute
   '/chat/$userId': typeof AuthenticatedChatUserIdRoute
+  '/communities/$communityId': typeof AuthenticatedCommunitiesCommunityIdRoute
+  '/group-chat/$groupId': typeof AuthenticatedGroupChatGroupIdRoute
+  '/menu/$feature': typeof AuthenticatedMenuFeatureRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/ai/': typeof AuthenticatedAiIndexRoute
 }
@@ -145,15 +227,26 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/calls': typeof AuthenticatedCallsRoute
+  '/channels': typeof AuthenticatedChannelsRoute
+  '/communities': typeof AuthenticatedCommunitiesRouteWithChildren
   '/explore': typeof AuthenticatedExploreRoute
   '/feed': typeof AuthenticatedFeedRoute
+  '/groups': typeof AuthenticatedGroupsRoute
+  '/hidden': typeof AuthenticatedHiddenRoute
   '/inbox': typeof AuthenticatedInboxRoute
   '/new': typeof AuthenticatedNewRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/public-groups': typeof AuthenticatedPublicGroupsRoute
+  '/reels': typeof AuthenticatedReelsRoute
+  '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/share/$shareId': typeof ShareShareIdRoute
   '/ai/$threadId': typeof AuthenticatedAiThreadIdRoute
   '/chat/$userId': typeof AuthenticatedChatUserIdRoute
+  '/communities/$communityId': typeof AuthenticatedCommunitiesCommunityIdRoute
+  '/group-chat/$groupId': typeof AuthenticatedGroupChatGroupIdRoute
+  '/menu/$feature': typeof AuthenticatedMenuFeatureRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/ai': typeof AuthenticatedAiIndexRoute
 }
@@ -166,15 +259,26 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/calls': typeof AuthenticatedCallsRoute
+  '/_authenticated/channels': typeof AuthenticatedChannelsRoute
+  '/_authenticated/communities': typeof AuthenticatedCommunitiesRouteWithChildren
   '/_authenticated/explore': typeof AuthenticatedExploreRoute
   '/_authenticated/feed': typeof AuthenticatedFeedRoute
+  '/_authenticated/groups': typeof AuthenticatedGroupsRoute
+  '/_authenticated/hidden': typeof AuthenticatedHiddenRoute
   '/_authenticated/inbox': typeof AuthenticatedInboxRoute
   '/_authenticated/new': typeof AuthenticatedNewRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/public-groups': typeof AuthenticatedPublicGroupsRoute
+  '/_authenticated/reels': typeof AuthenticatedReelsRoute
+  '/_authenticated/saved': typeof AuthenticatedSavedRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/share/$shareId': typeof ShareShareIdRoute
   '/_authenticated/ai/$threadId': typeof AuthenticatedAiThreadIdRoute
   '/_authenticated/chat/$userId': typeof AuthenticatedChatUserIdRoute
+  '/_authenticated/communities/$communityId': typeof AuthenticatedCommunitiesCommunityIdRoute
+  '/_authenticated/group-chat/$groupId': typeof AuthenticatedGroupChatGroupIdRoute
+  '/_authenticated/menu/$feature': typeof AuthenticatedMenuFeatureRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
   '/_authenticated/ai/': typeof AuthenticatedAiIndexRoute
 }
@@ -187,15 +291,26 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/admin'
+    | '/calls'
+    | '/channels'
+    | '/communities'
     | '/explore'
     | '/feed'
+    | '/groups'
+    | '/hidden'
     | '/inbox'
     | '/new'
     | '/notifications'
+    | '/public-groups'
+    | '/reels'
+    | '/saved'
     | '/settings'
     | '/share/$shareId'
     | '/ai/$threadId'
     | '/chat/$userId'
+    | '/communities/$communityId'
+    | '/group-chat/$groupId'
+    | '/menu/$feature'
     | '/u/$username'
     | '/ai/'
   fileRoutesByTo: FileRoutesByTo
@@ -206,15 +321,26 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/admin'
+    | '/calls'
+    | '/channels'
+    | '/communities'
     | '/explore'
     | '/feed'
+    | '/groups'
+    | '/hidden'
     | '/inbox'
     | '/new'
     | '/notifications'
+    | '/public-groups'
+    | '/reels'
+    | '/saved'
     | '/settings'
     | '/share/$shareId'
     | '/ai/$threadId'
     | '/chat/$userId'
+    | '/communities/$communityId'
+    | '/group-chat/$groupId'
+    | '/menu/$feature'
     | '/u/$username'
     | '/ai'
   id:
@@ -226,15 +352,26 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/_authenticated/calls'
+    | '/_authenticated/channels'
+    | '/_authenticated/communities'
     | '/_authenticated/explore'
     | '/_authenticated/feed'
+    | '/_authenticated/groups'
+    | '/_authenticated/hidden'
     | '/_authenticated/inbox'
     | '/_authenticated/new'
     | '/_authenticated/notifications'
+    | '/_authenticated/public-groups'
+    | '/_authenticated/reels'
+    | '/_authenticated/saved'
     | '/_authenticated/settings'
     | '/share/$shareId'
     | '/_authenticated/ai/$threadId'
     | '/_authenticated/chat/$userId'
+    | '/_authenticated/communities/$communityId'
+    | '/_authenticated/group-chat/$groupId'
+    | '/_authenticated/menu/$feature'
     | '/_authenticated/u/$username'
     | '/_authenticated/ai/'
   fileRoutesById: FileRoutesById
@@ -300,6 +437,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/calls': {
+      id: '/_authenticated/calls'
+      path: '/calls'
+      fullPath: '/calls'
+      preLoaderRoute: typeof AuthenticatedCallsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/channels': {
+      id: '/_authenticated/channels'
+      path: '/channels'
+      fullPath: '/channels'
+      preLoaderRoute: typeof AuthenticatedChannelsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/communities': {
+      id: '/_authenticated/communities'
+      path: '/communities'
+      fullPath: '/communities'
+      preLoaderRoute: typeof AuthenticatedCommunitiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/explore': {
       id: '/_authenticated/explore'
       path: '/explore'
@@ -312,6 +470,20 @@ declare module '@tanstack/react-router' {
       path: '/feed'
       fullPath: '/feed'
       preLoaderRoute: typeof AuthenticatedFeedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/groups': {
+      id: '/_authenticated/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof AuthenticatedGroupsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hidden': {
+      id: '/_authenticated/hidden'
+      path: '/hidden'
+      fullPath: '/hidden'
+      preLoaderRoute: typeof AuthenticatedHiddenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inbox': {
@@ -333,6 +505,27 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/public-groups': {
+      id: '/_authenticated/public-groups'
+      path: '/public-groups'
+      fullPath: '/public-groups'
+      preLoaderRoute: typeof AuthenticatedPublicGroupsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reels': {
+      id: '/_authenticated/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof AuthenticatedReelsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/saved': {
+      id: '/_authenticated/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof AuthenticatedSavedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings': {
@@ -370,6 +563,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChatUserIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/communities/$communityId': {
+      id: '/_authenticated/communities/$communityId'
+      path: '/$communityId'
+      fullPath: '/communities/$communityId'
+      preLoaderRoute: typeof AuthenticatedCommunitiesCommunityIdRouteImport
+      parentRoute: typeof AuthenticatedCommunitiesRoute
+    }
+    '/_authenticated/group-chat/$groupId': {
+      id: '/_authenticated/group-chat/$groupId'
+      path: '/group-chat/$groupId'
+      fullPath: '/group-chat/$groupId'
+      preLoaderRoute: typeof AuthenticatedGroupChatGroupIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/menu/$feature': {
+      id: '/_authenticated/menu/$feature'
+      path: '/menu/$feature'
+      fullPath: '/menu/$feature'
+      preLoaderRoute: typeof AuthenticatedMenuFeatureRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/u/$username': {
       id: '/_authenticated/u/$username'
       path: '/u/$username'
@@ -380,30 +594,65 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedCommunitiesRouteChildren {
+  AuthenticatedCommunitiesCommunityIdRoute: typeof AuthenticatedCommunitiesCommunityIdRoute
+}
+
+const AuthenticatedCommunitiesRouteChildren: AuthenticatedCommunitiesRouteChildren =
+  {
+    AuthenticatedCommunitiesCommunityIdRoute:
+      AuthenticatedCommunitiesCommunityIdRoute,
+  }
+
+const AuthenticatedCommunitiesRouteWithChildren =
+  AuthenticatedCommunitiesRoute._addFileChildren(
+    AuthenticatedCommunitiesRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedCallsRoute: typeof AuthenticatedCallsRoute
+  AuthenticatedChannelsRoute: typeof AuthenticatedChannelsRoute
+  AuthenticatedCommunitiesRoute: typeof AuthenticatedCommunitiesRouteWithChildren
   AuthenticatedExploreRoute: typeof AuthenticatedExploreRoute
   AuthenticatedFeedRoute: typeof AuthenticatedFeedRoute
+  AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRoute
+  AuthenticatedHiddenRoute: typeof AuthenticatedHiddenRoute
   AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
   AuthenticatedNewRoute: typeof AuthenticatedNewRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedPublicGroupsRoute: typeof AuthenticatedPublicGroupsRoute
+  AuthenticatedReelsRoute: typeof AuthenticatedReelsRoute
+  AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedAiThreadIdRoute: typeof AuthenticatedAiThreadIdRoute
   AuthenticatedChatUserIdRoute: typeof AuthenticatedChatUserIdRoute
+  AuthenticatedGroupChatGroupIdRoute: typeof AuthenticatedGroupChatGroupIdRoute
+  AuthenticatedMenuFeatureRoute: typeof AuthenticatedMenuFeatureRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
   AuthenticatedAiIndexRoute: typeof AuthenticatedAiIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedCallsRoute: AuthenticatedCallsRoute,
+  AuthenticatedChannelsRoute: AuthenticatedChannelsRoute,
+  AuthenticatedCommunitiesRoute: AuthenticatedCommunitiesRouteWithChildren,
   AuthenticatedExploreRoute: AuthenticatedExploreRoute,
   AuthenticatedFeedRoute: AuthenticatedFeedRoute,
+  AuthenticatedGroupsRoute: AuthenticatedGroupsRoute,
+  AuthenticatedHiddenRoute: AuthenticatedHiddenRoute,
   AuthenticatedInboxRoute: AuthenticatedInboxRoute,
   AuthenticatedNewRoute: AuthenticatedNewRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedPublicGroupsRoute: AuthenticatedPublicGroupsRoute,
+  AuthenticatedReelsRoute: AuthenticatedReelsRoute,
+  AuthenticatedSavedRoute: AuthenticatedSavedRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedAiThreadIdRoute: AuthenticatedAiThreadIdRoute,
   AuthenticatedChatUserIdRoute: AuthenticatedChatUserIdRoute,
+  AuthenticatedGroupChatGroupIdRoute: AuthenticatedGroupChatGroupIdRoute,
+  AuthenticatedMenuFeatureRoute: AuthenticatedMenuFeatureRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
   AuthenticatedAiIndexRoute: AuthenticatedAiIndexRoute,
 }
