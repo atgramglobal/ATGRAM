@@ -49,7 +49,7 @@ const input = z
   .object({
     conversationId: z.string().uuid().nullable(),
     text: z.string().trim().max(4000).default(""),
-    attachments: z.array(attachmentSchema).max(10).default([]),
+    attachments: z.array(attachmentSchema).max(20).default([]),
     language: languageSchema,
   })
   .refine(
@@ -88,7 +88,7 @@ export const sendAiMessage = createServerFn({ method: "POST" })
     if (!conversationId) {
       const { data: conv, error } = await supabase
         .from("ai_conversations")
-        .insert({ user_id: userId, title: data.text.slice(0, 60) })
+        .insert({ user_id: userId, title: (data.text || data.attachments.map((file) => file.name).join(", ")).slice(0, 60) })
         .select("id")
         .single();
       if (error) return fail("Couldn't start a new chat.", null);
