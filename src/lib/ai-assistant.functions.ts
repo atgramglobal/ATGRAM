@@ -132,3 +132,83 @@ export const regenerateAiResponse = createServerFn({ method: "POST" })
     await supabase.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", data.conversationId);
     return { conversationId: data.conversationId, reply: result.text, error: null as string | null };
   });
+
+
+export const editAiMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({
+      conversationId: z.string().uuid(),
+      messageId: z.string().uuid(),
+      text: z.string().trim().min(1).max(4000),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const fail = (error: string) => ({ conversationId: data.conversationId, reply: null as string | null, error });
+    const { data: conversation } = await supabase
+      .from("ai_conversations")
+      .select("id")
+      .eq("id", data.conversationId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!conversation) return fail("This conversation could not be found.");
+
+    const { data: target, error: targetError } = await supabase
+      .from("ai_messages")
+      .select("id, role, created_at")
+      .eq("id", data.messageId)
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (targetError || !target || target.role !== "user") return fail("That message cannot be edited.");
+
+    const { data: state } = await supabase.from("ai_gateway_state").select("blocked").maybeSingle();
+    if (state?.blocked) return fail("ATFUN AI is temporarily unavailable. Please try again later.");
+
+    const { error: deleteError } = await supabase
+      .from("ai_messages")
+      .delete()
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId)
+      .gt("created_at", target.created_at);
+    if (deleteError) return fail("Couldn't update the conversation. Please try again.");
+
+    const { error: updateError } = await supabase
+      .from("ai_messages")
+      .update({ content: data.text })
+      .eq("id", target.id)
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId);
+    if (updateError) return fail("Couldn't save your edited message.");
+
+    const { data: rows, error: historyError } = await supabase
+      .from("ai_messages")
+      .select("role, content")
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: true })
+      .limit(30);
+    if (historyError) return fail("Couldn't prepare the updated conversation.");
+
+    const history = (rows ?? []).map((row) => ({
+      role: row.role as "user" | "assistant",
+      content: row.content,
+    }));
+    const { askAssistant } = await import("./ai-assistant.server");
+    const result = await askAssistant(getRequest(), history);
+    if (!result.text) return fail(result.error ?? "ATFUN AI couldn't answer the edited message.");
+
+    const { error: saveError } = await supabase.from("ai_messages").insert({
+      conversation_id: data.conversationId,
+      user_id: userId,
+      role: "assistant",
+      content: result.text,
+    });
+    if (saveError) return fail("The new answer couldn't be saved. Please try again.");
+    await supabase.from("ai_conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", data.conversationId)
+      .eq("user_id", userId);
+    return { conversationId: data.conversationId, reply: result.text, error: null as string | null };
+  });
