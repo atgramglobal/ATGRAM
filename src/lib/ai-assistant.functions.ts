@@ -83,3 +83,52 @@ export const sendAiMessage = createServerFn({ method: "POST" })
       .eq("id", conversationId);
     return { conversationId, reply: result.text, error: null as string | null };
   });
+
+
+export const regenerateAiResponse = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ conversationId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: rows, error } = await supabase
+      .from("ai_messages")
+      .select("id, role, content")
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error || !rows?.length) {
+      return { conversationId: data.conversationId, reply: null, error: "Couldn't load this response. Please try again." };
+    }
+    const latest = rows[0];
+    if (latest.role !== "assistant") {
+      return { conversationId: data.conversationId, reply: null, error: "There is no assistant response to regenerate yet." };
+    }
+    const history = rows.slice(1).reverse().map((r) => ({
+      role: r.role as "user" | "assistant",
+      content: r.content,
+    }));
+    if (!history.length || history[history.length - 1].role !== "user") {
+      return { conversationId: data.conversationId, reply: null, error: "The previous question could not be found." };
+    }
+    const { data: state } = await supabase.from("ai_gateway_state").select("blocked").maybeSingle();
+    if (state?.blocked) {
+      return { conversationId: data.conversationId, reply: null, error: "ATFUN AI is temporarily unavailable. Please try again later." };
+    }
+    const { askAssistant } = await import("./ai-assistant.server");
+    const result = await askAssistant(getRequest(), history);
+    if (!result.text) {
+      return { conversationId: data.conversationId, reply: null, error: result.error ?? "ATFUN AI couldn't regenerate this answer." };
+    }
+    const { error: updateError } = await supabase
+      .from("ai_messages")
+      .update({ content: result.text })
+      .eq("id", latest.id)
+      .eq("conversation_id", data.conversationId)
+      .eq("user_id", userId);
+    if (updateError) {
+      return { conversationId: data.conversationId, reply: null, error: "Couldn't save the regenerated answer." };
+    }
+    await supabase.from("ai_conversations").update({ updated_at: new Date().toISOString() }).eq("id", data.conversationId);
+    return { conversationId: data.conversationId, reply: result.text, error: null as string | null };
+  });
