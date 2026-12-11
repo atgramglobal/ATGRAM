@@ -566,16 +566,3 @@ html.atfun-reduce-motion *::after {
 }
 
 
-/* Consistent interactive link treatment across ATFUN. */
-a {
-  color: #1687f8 !important;
-  text-decoration-line: underline !important;
-  text-decoration-color: #1687f8 !important;
-  text-decoration-thickness: 1px !important;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-a:hover, a:focus-visible {
-  color: #55a8ff !important;
-  text-decoration-thickness: 1px !important;
-}
