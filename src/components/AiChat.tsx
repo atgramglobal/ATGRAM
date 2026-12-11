@@ -570,13 +570,17 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                               const shareText = m.content + "\n\n— ATFUN AI";
                               try {
                                 if (navigator.share) {
-                                  await navigator.share({ title: "ATFUN AI answer", text: shareText });
+                                  await navigator.share({
+                                    title: "ATFUN AI answer",
+                                    text: shareText,
+                                  });
                                 } else {
                                   await navigator.clipboard.writeText(shareText);
                                   toast.success("Answer copied. You can paste it into any app.");
                                 }
                               } catch (shareError) {
-                                if (shareError instanceof Error && shareError.name === "AbortError") return;
+                                if (shareError instanceof Error && shareError.name === "AbortError")
+                                  return;
                                 try {
                                   await navigator.clipboard.writeText(shareText);
                                   toast.success("Answer copied. You can paste it into any app.");
