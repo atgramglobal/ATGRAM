@@ -444,15 +444,15 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       (a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)),
     );
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
+  const list: Msg[] = [
+    ...(messages.data ?? []),
+    ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
+  ];
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
         message.content.toLowerCase().includes(messageSearch.trim().toLowerCase()),
       )
     : list;
-  const list: Msg[] = [
-    ...(messages.data ?? []),
-    ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
-  ];
   useEffect(() => {
     setMessageSearch("");
   }, [threadId]);
