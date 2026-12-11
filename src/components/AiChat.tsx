@@ -261,7 +261,9 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   const visibleThreads = (threads.data ?? [])
     .filter((t) => t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()))
-    .sort((a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)));
+    .sort(
+      (a, b) => Number(pinnedThreadIds.includes(b.id)) - Number(pinnedThreadIds.includes(a.id)),
+    );
   const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const matchingMessages = messageSearch.trim()
     ? list.filter((message) =>
@@ -474,9 +476,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 <button
                   type="button"
                   onClick={() => togglePinnedThread(t.id)}
-                  aria-label={pinnedThreadIds.includes(t.id) ? "Unpin chat " + t.title : "Pin chat " + t.title}
+                  aria-label={
+                    pinnedThreadIds.includes(t.id) ? "Unpin chat " + t.title : "Pin chat " + t.title
+                  }
                   title={pinnedThreadIds.includes(t.id) ? "Unpin conversation" : "Pin conversation"}
-                  className={cn("ml-1 shrink-0", pinnedThreadIds.includes(t.id) ? "text-foreground" : "text-muted-foreground")}
+                  className={cn(
+                    "ml-1 shrink-0",
+                    pinnedThreadIds.includes(t.id) ? "text-foreground" : "text-muted-foreground",
+                  )}
                 >
                   <Pin className="h-3 w-3" />
                 </button>
@@ -537,9 +544,16 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 <button
                   type="button"
                   onClick={() => togglePinnedThread(t.id)}
-                  aria-label={pinnedThreadIds.includes(t.id) ? `Unpin chat ${t.title}` : `Pin chat ${t.title}`}
+                  aria-label={
+                    pinnedThreadIds.includes(t.id) ? `Unpin chat ${t.title}` : `Pin chat ${t.title}`
+                  }
                   title={pinnedThreadIds.includes(t.id) ? "Unpin conversation" : "Pin conversation"}
-                  className={cn("rounded p-1", pinnedThreadIds.includes(t.id) ? "text-foreground" : "text-muted-foreground opacity-0 group-hover:opacity-100")}
+                  className={cn(
+                    "rounded p-1",
+                    pinnedThreadIds.includes(t.id)
+                      ? "text-foreground"
+                      : "text-muted-foreground opacity-0 group-hover:opacity-100",
+                  )}
                 >
                   <Pin className="h-3.5 w-3.5" />
                 </button>
