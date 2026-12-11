@@ -111,154 +111,109 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-primary-foreground">
-          <Bot className="h-6 w-6" />
-        </div>
-        <div className="flex-1">
-          <h1 className="font-display text-2xl font-extrabold">ATFUN AI</h1>
-          <p className="text-xs text-muted-foreground">
-            Answers, captions and post ideas. AI can make mistakes.
-          </p>
-        </div>
-        <Button asChild variant="popOutline" size="sm">
-          <Link to="/ai">
-            <Plus className="h-4 w-4" /> New
-          </Link>
-        </Button>
-      </div>
-
-      {!!threads.data?.length && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {threads.data.map((t) => (
-            <div
-              key={t.id}
-              className={cn(
-                "flex shrink-0 items-center rounded-full border-2 border-ink text-sm",
-                t.id === threadId && "border-primary bg-accent",
-              )}
-            >
-              <Link
-                to="/ai/$threadId"
-                params={{ threadId: t.id }}
-                className="max-w-[12rem] truncate py-1.5 pl-3 pr-1"
-              >
-                {t.title}
-              </Link>
-              <button
-                onClick={() => remove(t.id)}
-                aria-label={`Delete chat ${t.title}`}
-                className="p-1.5 pr-2 text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="min-h-[40vh] space-y-4 rounded-3xl border-2 border-ink bg-card p-4">
-        {!threadId && !pending && (
-          <div className="grid gap-2 sm:grid-cols-2">
-            {STARTERS.map((s) => (
-              <button
-                key={s}
-                onClick={() => submit(s)}
-                className="rounded-2xl border-2 border-ink p-3 text-left text-sm hover:border-primary"
-              >
-                {s}
-              </button>
-            ))}
+    <div className="relative -mx-3 -mt-3 flex min-h-[calc(100dvh-96px)] flex-col overflow-hidden bg-background text-foreground sm:-mx-4 sm:-mt-4 md:min-h-[calc(100dvh-72px)]">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/70 px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background">
+            <Bot className="h-[18px] w-[18px]" />
           </div>
-        )}
-        {threadId && messages.isLoading && (
-          <div className="h-20 animate-pulse rounded-2xl bg-muted" />
-        )}
-        {list.map((m) => (
-          <div key={m.id} className={cn("flex", m.role === "user" && "justify-end")}>
-            {m.role === "user" ? (
-              <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-primary-foreground">
-                {m.content}
-              </p>
-            ) : (
-              <div className="max-w-full space-y-2">
-                <p className="whitespace-pre-wrap text-sm leading-relaxed">
-                  {m.content.replace(/\*\*/g, "")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      navigator.clipboard.writeText(m.content).then(() => toast.success("Copied"))
-                    }
-                  >
-                    <Copy className="h-4 w-4" /> Copy
-                  </Button>
-                  {captionsIn(m.content)
-                    .slice(0, 4)
-                    .map((c, i) => (
-                      <Button key={i} asChild variant="popOutline" size="sm">
-                        <Link
-                          to="/new"
-                          search={{ caption: c.replace(/\*\*/g, "").replace(/^["“]|["”]$/g, "") }}
-                        >
-                          <ImagePlus className="h-4 w-4" /> Use caption {i + 1}
-                        </Link>
-                      </Button>
-                    ))}
-                </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-semibold tracking-tight">ATFUN AI</h1>
+            <p className="text-[10px] text-muted-foreground">Your everyday assistant</p>
+          </div>
+        </div>
+        <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3">
+          <Link to="/ai"><Plus className="mr-1 h-4 w-4" /> New chat</Link>
+        </Button>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <aside className="hidden w-[248px] shrink-0 flex-col border-r border-border/70 bg-muted/20 p-3 md:flex">
+          <Button asChild variant="outline" className="mb-4 h-10 justify-start rounded-xl border-border bg-background">
+            <Link to="/ai"><Plus className="mr-2 h-4 w-4" /> New chat</Link>
+          </Button>
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recent chats</p>
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+            {(threads.data ?? []).map((t) => (
+              <div key={t.id} className={cn("group flex items-center gap-1 rounded-lg px-2 py-2 text-sm hover:bg-muted", t.id === threadId && "bg-muted")}>
+                <Link to="/ai/$threadId" params={{ threadId: t.id }} className="min-w-0 flex-1 truncate">{t.title}</Link>
+                <button onClick={() => remove(t.id)} aria-label={`Delete chat ${t.title}`} className="rounded p-1 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
-            )}
+            ))}
+            {!threads.data?.length && <p className="px-2 py-3 text-xs text-muted-foreground">Your conversations will appear here.</p>}
           </div>
-        ))}
-        {pending && (
-          <p className="animate-pulse text-sm text-muted-foreground">ATFUN AI is thinking…</p>
-        )}
-        {error && (
-          <p
-            role="alert"
-            className="rounded-xl border-2 border-destructive p-3 text-sm text-destructive"
-          >
-            {error}
-          </p>
-        )}
-        <div ref={endRef} />
-      </div>
+          <div className="border-t border-border/70 pt-3 text-[11px] text-muted-foreground">ATFUN AI · AI can make mistakes</div>
+        </aside>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-        className="flex items-end gap-2"
-      >
-        <textarea
-          ref={inputRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              submit();
-            }
-          }}
-          placeholder="Ask ATFUN AI…"
-          rows={2}
-          maxLength={4000}
-          className="flex-1 resize-none rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
-        />
-        <Button
-          variant="pop"
-          size="icon"
-          className="h-12 w-12"
-          disabled={!text.trim() || !!pending}
-          aria-label="Send"
-        >
-          <Send className="h-5 w-5" />
-        </Button>
-      </form>
+        <main className="flex min-w-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-6">
+            <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col">
+              {!threadId && !pending && (
+                <div className="my-auto flex flex-col items-center justify-center py-12 text-center">
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
+                    <Bot className="h-7 w-7" />
+                  </div>
+                  <h2 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">What can I help you with?</h2>
+                  <p className="mb-8 max-w-md text-sm text-muted-foreground">Ask ATFUN AI anything, brainstorm ideas, or create something new.</p>
+                  <div className="grid w-full gap-2 sm:grid-cols-2">
+                    {STARTERS.map((starter) => (
+                      <button key={starter} onClick={() => submit(starter)} className="rounded-xl border border-border bg-card p-3 text-left text-sm transition-colors hover:bg-muted">
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {threadId && messages.isLoading && <div className="space-y-5 py-6"><div className="h-4 w-2/3 animate-pulse rounded bg-muted" /><div className="h-16 w-full animate-pulse rounded-xl bg-muted" /></div>}
+              <div className="space-y-8">
+                {list.map((m) => (
+                  <article key={m.id} className={cn("flex gap-3", m.role === "user" && "justify-end")}>
+                    {m.role === "assistant" && <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground text-background"><Bot className="h-4 w-4" /></div>}
+                    <div className={cn("min-w-0", m.role === "user" ? "max-w-[85%] rounded-2xl bg-muted px-4 py-3" : "max-w-full flex-1")}>
+                      <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content.replace(/\*\*/g, "")}</p>
+                      {m.role === "assistant" && (
+                        <div className="mt-3 flex flex-wrap items-center gap-1">
+                          <Button variant="ghost" size="sm" className="h-8 rounded-lg px-2 text-xs" onClick={() => navigator.clipboard.writeText(m.content).then(() => toast.success("Copied"))}><Copy className="mr-1 h-3.5 w-3.5" /> Copy</Button>
+                          {captionsIn(m.content).slice(0, 4).map((caption, i) => (
+                            <Button key={i} asChild variant="ghost" size="sm" className="h-8 rounded-lg px-2 text-xs">
+                              <Link to="/new" search={{ caption: caption.replace(/\*\*/g, "").replace(/^["“]|["”]$/g, "") }}><ImagePlus className="mr-1 h-3.5 w-3.5" /> Use caption {i + 1}</Link>
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {pending && <div className="mt-8 flex items-center gap-3 text-sm text-muted-foreground"><div className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background"><Bot className="h-4 w-4" /></div><span className="animate-pulse">ATFUN AI is thinking…</span></div>}
+              {error && <p role="alert" className="mt-6 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+              <div ref={endRef} />
+            </div>
+          </div>
+
+          <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
+            <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="mx-auto w-full max-w-[760px]">
+              <div className="flex items-end gap-2 rounded-[24px] border border-border bg-card px-3 py-2 shadow-sm focus-within:border-foreground/40">
+                <textarea
+                  ref={inputRef}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
+                  placeholder="Message ATFUN AI"
+                  rows={1}
+                  maxLength={4000}
+                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm leading-6 outline-none placeholder:text-muted-foreground"
+                />
+                <Button type="submit" size="icon" className="mb-0.5 h-9 w-9 shrink-0 rounded-full" disabled={!text.trim() || !!pending} aria-label="Send message"><Send className="h-4 w-4" /></Button>
+              </div>
+              <p className="mt-2 text-center text-[10px] text-muted-foreground">ATFUN AI can make mistakes. Check important information.</p>
+            </form>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
