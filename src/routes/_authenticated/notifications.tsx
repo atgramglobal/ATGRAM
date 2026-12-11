@@ -185,8 +185,8 @@ function Notifications() {
       >
         <summary className="cursor-pointer font-bold text-white">Notification preferences</summary>
         <p className="my-2 text-sm text-purple-100">
-          Choose which activity appears in this account’s notification centre. These preferences
-          are saved on this device.
+          Choose which activity appears in this account’s notification centre. These preferences are
+          saved on this device.
         </p>
         {preferenceRows.map(([key, label]) => (
           <div
@@ -275,7 +275,10 @@ function Notifications() {
                     </span>
                   </Link>
                   {!event.is_read ? (
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-fuchsia-300" aria-label="Unread" />
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-fuchsia-300"
+                      aria-label="Unread"
+                    />
                   ) : (
                     <button
                       type="button"
