@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bot, Copy, ImagePlus, Plus, Search, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { sendAiMessage } from "@/lib/ai-assistant.functions";
+import { regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -169,8 +169,10 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const qc = useQueryClient();
   const navigate = useNavigate();
   const send = useServerFn(sendAiMessage);
+  const regenerate = useServerFn(regenerateAiResponse);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -241,6 +243,27 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       setText(v);
     } finally {
       setPending(null);
+    }
+  }
+
+  async function regenerateLastAnswer() {
+    if (!threadId || regenerating || pending) return;
+    setRegenerating(true);
+    setError(null);
+    try {
+      const res = await regenerate({ data: { conversationId: threadId } });
+      if (res.error) {
+        setError(res.error);
+        toast.error(res.error);
+      } else {
+        await qc.invalidateQueries({ queryKey: ["ai-messages", threadId] });
+        toast.success("A new answer is ready");
+      }
+    } catch {
+      setError("Couldn't regenerate this answer. Please try again.");
+      toast.error("Couldn't regenerate this answer");
+    } finally {
+      setRegenerating(false);
     }
   }
 
@@ -437,6 +460,18 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                       )}
                       {m.role === "assistant" && (
                         <div className="mt-3 flex flex-wrap items-center gap-1">
+                          {m.id === lastAssistantId && threadId && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 rounded-lg px-2 text-xs"
+                              disabled={regenerating || !!pending}
+                              onClick={regenerateLastAnswer}
+                            >
+                              <span className={cn("mr-1 inline-flex", regenerating && "animate-spin")}>↻</span>
+                              {regenerating ? "Regenerating…" : "Regenerate"}
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
