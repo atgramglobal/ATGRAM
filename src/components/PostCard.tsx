@@ -1144,9 +1144,11 @@ export function PostCard({
         </p>
         {post.caption && post.post_type !== "text" && (
           <p className="text-sm">
-            <span className="font-bold">{post.profiles?.username}</span>{" "}
-            {post.caption.split(/(#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) =>
-              part.startsWith("#") ? (
+            <Link to="/u/$username" params={{ username: post.profiles?.username ?? "" }} className="font-bold">{post.profiles?.username}</Link>{" "}
+            {post.caption.split(/(https?:\\/\\/[^\\s]+|www\\.[^\\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g).map((part, index) =>
+              /^https?:\\/\\//i.test(part) || /^www\\./i.test(part) ? (
+                <a key={index} href={part.startsWith("www.") ? `https://${part}` : part} target="_blank" rel="noopener noreferrer">{part}</a>
+              ) : part.startsWith("#") ? (
                 <Link
                   key={index}
                   to="/explore"
@@ -1848,9 +1850,9 @@ function Comments({
       >
         <div className="flex min-h-9 items-center gap-2">
           <UserAvatar profile={profile} size={38} />
-          <span className="max-w-[52%] truncate text-sm font-extrabold text-emerald-100">
+          <Link to="/u/$username" params={{ username: profile?.username ?? "" }} className="max-w-[52%] truncate text-sm font-extrabold">
             {profile?.username ?? "member"}
-          </span>
+          </Link>
           <span className="shrink-0 text-[11px] text-emerald-200/75">
             {timeAgo(comment.created_at)}
           </span>
@@ -1864,8 +1866,10 @@ function Comments({
           {comment.deleted_at ? (
             <span className="italic text-emerald-200/60">Comment deleted</span>
           ) : (
-            comment.body.split(/(#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g).map((part, index) =>
-              part.startsWith("#") ? (
+            comment.body.split(/(https?:\\/\\/[^\\s]+|www\\.[^\\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g).map((part, index) =>
+              /^https?:\\/\\//i.test(part) || /^www\\./i.test(part) ? (
+                <a key={index} href={part.startsWith("www.") ? `https://${part}` : part} target="_blank" rel="noopener noreferrer">{part}</a>
+              ) : part.startsWith("#") ? (
                 <Link
                   key={index}
                   to="/explore"
