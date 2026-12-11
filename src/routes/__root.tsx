@@ -168,7 +168,7 @@ function RootComponent() {
             draggable={false}
           />
         </div>
-      )}}
+      )}
     </QueryClientProvider>
   );
 }
