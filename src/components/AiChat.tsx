@@ -782,7 +782,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="sticky top-0 z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
+      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
@@ -840,7 +840,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </Link>
         </Button>
       </header>
-      <div className="sticky top-10 z-50 flex h-9 shrink-0 items-center border-b border-border/60 bg-background px-2 md:hidden">
+      <div className="relative z-50 flex h-9 shrink-0 items-center border-b border-border/60 bg-background px-2 md:hidden">
         <button
           type="button"
           onClick={() => setAiMenuOpen((open) => !open)}
