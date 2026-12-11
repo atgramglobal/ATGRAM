@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Copy, ImagePlus, Plus, Send, Trash2 } from "lucide-react";
+import { Bot, Copy, ImagePlus, Plus, Search, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sendAiMessage } from "@/lib/ai-assistant.functions";
@@ -32,6 +32,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [chatSearch, setChatSearch] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -62,6 +63,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
     },
   });
 
+  const visibleThreads = (threads.data ?? []).filter((t) => t.title.toLowerCase().includes(chatSearch.trim().toLowerCase()));
+  const currentTitle = threads.data?.find((t) => t.id === threadId)?.title;
   const list: Msg[] = [
     ...(messages.data ?? []),
     ...(pending ? [{ id: "pending", role: "user" as const, content: pending }] : []),
@@ -118,7 +121,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             <Bot className="h-[18px] w-[18px]" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold tracking-tight">ATFUN AI</h1>
+            <h1 className="truncate text-sm font-semibold tracking-tight">{currentTitle || "ATFUN AI"}</h1>
             <p className="text-[10px] text-muted-foreground">Your everyday assistant</p>
           </div>
         </div>
@@ -131,7 +134,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
       {threads.data && threads.data.length > 0 && (
         <div className="flex gap-2 overflow-x-auto border-b border-border/70 px-3 py-2 md:hidden">
-          {threads.data.slice(0, 12).map((t) => (
+          {visibleThreads.slice(0, 12).map((t) => (
             <div
               key={t.id}
               className={cn(
@@ -164,11 +167,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               <Plus className="mr-2 h-4 w-4" /> New chat
             </Link>
           </Button>
+          <div className="mb-3 flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-2"><Search className="h-4 w-4 shrink-0 text-muted-foreground" /><input value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder="Search chats" className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground" /></div>
           <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Recent chats
           </p>
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-            {(threads.data ?? []).map((t) => (
+            {visibleThreads.map((t) => (
               <div
                 key={t.id}
                 className={cn(
