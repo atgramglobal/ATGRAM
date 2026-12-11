@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import logo from "@/assets/atfun-logo.webp";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,10 +27,25 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [signedIn, setSignedIn] = useState(false);
+  const navigate = useNavigate();
+  const [checkingSession, setCheckingSession] = useState(true);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-  }, []);
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data.session) {
+        void navigate({ to: "/feed", replace: true });
+      } else {
+        void navigate({ to: "/auth", replace: true });
+      }
+      setCheckingSession(false);
+    });
+    return () => { active = false; };
+  }, [navigate]);
+
+  if (checkingSession) {
+    return <div className="min-h-screen bg-background" aria-label="Opening ATFUN" />;
+  }
 
   return (
     <div className="min-h-screen overflow-hidden bg-welcome">
