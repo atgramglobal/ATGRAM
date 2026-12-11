@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Copy, ImagePlus, Plus, Search, Send, Trash2 } from "lucide-react";
+import { Bot, Copy, ImagePlus, Mic, Plus, Search, Send, Square, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { editAiMessage, regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
@@ -177,6 +177,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<{ start: () => void; stop: () => void; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -606,6 +608,18 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   maxLength={4000}
                   className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm leading-6 outline-none placeholder:text-muted-foreground"
                 />
+                <Button
+                  type="button"
+                  variant={listening ? "destructive" : "ghost"}
+                  size="icon"
+                  className="mb-0.5 h-9 w-9 shrink-0 rounded-full"
+                  onClick={toggleVoiceInput}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  title={listening ? "Stop recording" : "Speak your message"}
+                  disabled={!!pending}
+                >
+                  {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
+                </Button>
                 <Button
                   type="submit"
                   size="icon"
