@@ -899,6 +899,17 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               className="min-w-0 flex-1 bg-transparent text-xs outline-none"
             />
           </div>
+          <div className="mb-3 space-y-2 rounded-lg border border-border p-2">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Response language</p>
+            <select id="atfun-ai-language" value={responseLanguage} onChange={(event) => setResponseLanguage(event.target.value)} className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground">
+              <option value="auto">Auto-detect</option><option value="English">English</option><option value="Kiswahili">Kiswahili</option><option value="French">French</option><option value="Spanish">Spanish</option><option value="Arabic">Arabic</option><option value="Portuguese">Portuguese</option><option value="German">German</option><option value="Hindi">Hindi</option><option value="Chinese">Chinese</option><option value="Japanese">Japanese</option>
+            </select>
+            <p className="pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Read-aloud voice</p>
+            <select id="atfun-ai-voice" value={selectedVoiceURI} onChange={(event) => setSelectedVoiceURI(event.target.value)} className="w-full rounded-lg border border-border bg-card px-2 py-2 text-xs text-foreground" disabled={!availableVoices.length}>
+              <option value="">Device default</option>
+              {availableVoices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name}{voice.default ? " (Default)" : ""} · {voice.lang}</option>)}
+            </select>
+          </div>
           <div className="space-y-1">
             {visibleThreads.map((chat) => (
               <div
@@ -1446,50 +1457,6 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
 
           <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-white/15 bg-black px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
-            <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between gap-2">
-              <label htmlFor="atfun-ai-language" className="text-[11px] text-muted-foreground">
-                Response language
-              </label>
-              <select
-                id="atfun-ai-language"
-                value={responseLanguage}
-                onChange={(event) => setResponseLanguage(event.target.value)}
-                className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground"
-              >
-                <option value="auto">Auto-detect</option>
-                <option value="English">English</option>
-                <option value="Kiswahili">Kiswahili</option>
-                <option value="French">French</option>
-                <option value="Spanish">Spanish</option>
-                <option value="Arabic">Arabic</option>
-                <option value="Portuguese">Portuguese</option>
-                <option value="German">German</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Chinese">Chinese</option>
-                <option value="Japanese">Japanese</option>
-              </select>
-            </div>
-            {availableVoices.length > 0 && (
-              <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-end gap-2">
-                <label htmlFor="atfun-ai-voice" className="text-[11px] text-muted-foreground">
-                  Read-aloud voice
-                </label>
-                <select
-                  id="atfun-ai-voice"
-                  value={selectedVoiceURI}
-                  onChange={(event) => setSelectedVoiceURI(event.target.value)}
-                  className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground"
-                >
-                  <option value="">Device default</option>
-                  {availableVoices.map((voice) => (
-                    <option key={voice.voiceURI} value={voice.voiceURI}>
-                      {voice.name}
-                      {voice.default ? " (Default)" : ""} · {voice.lang}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                 <span className="font-medium">
