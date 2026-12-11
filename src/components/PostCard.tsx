@@ -1627,13 +1627,39 @@ function Comments({
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["comments", postId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // Fetch comments first, then hydrate profiles and likes separately.
+      // This avoids PostgREST relationship-join failures from blocking the
+      // entire comment list when a project's FK relationship cache is stale.
+      const { data: rows, error } = await supabase
         .from("comments")
-        .select("*, profiles(*), comment_likes(user_id)")
+        .select("*")
         .eq("post_id", postId)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as unknown as CommentRow[];
+      const comments = rows ?? [];
+      if (comments.length === 0) return [] as CommentRow[];
+
+      const userIds = [...new Set(comments.map((comment) => comment.user_id))];
+      const commentIds = comments.map((comment) => comment.id);
+      const [profilesResult, likesResult] = await Promise.all([
+        supabase.from("profiles").select("*").in("id", userIds),
+        supabase.from("comment_likes").select("comment_id, user_id").in("comment_id", commentIds),
+      ]);
+      if (profilesResult.error) throw profilesResult.error;
+      if (likesResult.error) throw likesResult.error;
+
+      const profilesById = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile]));
+      const likesByComment = new Map<string, { user_id: string }[]>();
+      for (const like of likesResult.data ?? []) {
+        const likes = likesByComment.get(like.comment_id) ?? [];
+        likes.push({ user_id: like.user_id });
+        likesByComment.set(like.comment_id, likes);
+      }
+      return comments.map((comment) => ({
+        ...comment,
+        profiles: profilesById.get(comment.user_id) ?? null,
+        comment_likes: likesByComment.get(comment.id) ?? [],
+      })) as unknown as CommentRow[];
     },
   });
 
@@ -1643,14 +1669,18 @@ function Comments({
   };
 
   useEffect(() => {
+    const refreshComments = () => {
+      void qc.invalidateQueries({ queryKey: ["comments", postId] });
+      void qc.invalidateQueries({ queryKey: ["posts"] });
+    };
     const channel = supabase
       .channel(`post-comments-${postId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "comments", filter: `post_id=eq.${postId}` },
-        refresh,
+        refreshComments,
       )
-      .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, refreshComments)
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
