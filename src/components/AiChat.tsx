@@ -47,13 +47,6 @@ type SpeechRecognitionLike = {
 };
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
-const STARTERS = [
-  "Write 3 captions for a sunset rooftop photo",
-  "Suggest 5 post ideas for an art and design page",
-  "Give me a fun question to ask my followers",
-  "How can I grow my audience honestly?",
-];
-
 function InlineText({ text }: { text: string }) {
   return (
     <>
@@ -1136,23 +1129,6 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 <div className="my-auto flex flex-col items-center justify-center py-12 text-center">
                   <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                     <Bot className="h-7 w-7" />
-                  </div>
-                  <h2 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                    What can I help you with?
-                  </h2>
-                  <p className="mb-8 max-w-md text-sm text-muted-foreground">
-                    Ask ATFUN AI anything, brainstorm ideas, or create something new.
-                  </p>
-                  <div className="grid w-full gap-2 sm:grid-cols-2">
-                    {STARTERS.map((starter) => (
-                      <button
-                        key={starter}
-                        onClick={() => submit(starter)}
-                        className="rounded-xl border border-border bg-card p-3 text-left text-sm transition-colors hover:bg-muted"
-                      >
-                        {starter}
-                      </button>
-                    ))}
                   </div>
                 </div>
               )}
