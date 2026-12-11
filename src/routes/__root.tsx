@@ -162,22 +162,59 @@ function RootComponent() {
       {showStartupSplash && (
         <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
           <div className="atfun-startup-emoji-cloud" aria-hidden="true">
-          {["😂","😍","🥳","😎","❤️","🔥","🌟","🎉","🤣","😘","💖","✨","🤩","🌈","💯","👏","🥰","🚀","🎶","🌍","😇","💫","🦋","💥","🌸","🙌","😁","💙","⭐","🎊","😜","💚","🤗","🌺","⚡","🎈"].map((emoji, index) => (
-            <span
-              key={index}
-              className="atfun-startup-emoji-cloud-item"
-              style={{
-                left: `${8 + ((index * 17) % 84)}%`,
-                top: `${12 + ((index * 23) % 76)}%`,
-                animationDelay: `${-((index % 9) * 0.22)}s`,
-                animationDuration: `${2.4 + (index % 5) * 0.35}s`,
-              }}
-            >
-              {emoji}
-            </span>
-          ))}
-        </div>
-        <img className="atfun-startup-image" src={startupArtwork} alt="ATFUN" draggable={false} />
+            {[
+              "😂",
+              "😍",
+              "🥳",
+              "😎",
+              "❤️",
+              "🔥",
+              "🌟",
+              "🎉",
+              "🤣",
+              "😘",
+              "💖",
+              "✨",
+              "🤩",
+              "🌈",
+              "💯",
+              "👏",
+              "🥰",
+              "🚀",
+              "🎶",
+              "🌍",
+              "😇",
+              "💫",
+              "🦋",
+              "💥",
+              "🌸",
+              "🙌",
+              "😁",
+              "💙",
+              "⭐",
+              "🎊",
+              "😜",
+              "💚",
+              "🤗",
+              "🌺",
+              "⚡",
+              "🎈",
+            ].map((emoji, index) => (
+              <span
+                key={index}
+                className="atfun-startup-emoji-cloud-item"
+                style={{
+                  left: `${8 + ((index * 17) % 84)}%`,
+                  top: `${12 + ((index * 23) % 76)}%`,
+                  animationDelay: `${-((index % 9) * 0.22)}s`,
+                  animationDuration: `${2.4 + (index % 5) * 0.35}s`,
+                }}
+              >
+                {emoji}
+              </span>
+            ))}
+          </div>
+          <img className="atfun-startup-image" src={startupArtwork} alt="ATFUN" draggable={false} />
         </div>
       )}
     </QueryClientProvider>
