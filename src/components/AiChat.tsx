@@ -198,6 +198,8 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [chatSearch, setChatSearch] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -612,6 +614,24 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </div>
 
           <div className="shrink-0 px-3 pb-3 pt-2 sm:px-5">
+            {availableVoices.length > 0 && (
+              <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-end gap-2">
+                <label htmlFor="atfun-ai-voice" className="text-[11px] text-muted-foreground">Read-aloud voice</label>
+                <select
+                  id="atfun-ai-voice"
+                  value={selectedVoiceURI}
+                  onChange={(event) => setSelectedVoiceURI(event.target.value)}
+                  className="max-w-[190px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs text-foreground"
+                >
+                  <option value="">Device default</option>
+                  {availableVoices.map((voice) => (
+                    <option key={voice.voiceURI} value={voice.voiceURI}>
+                      {voice.name}{voice.default ? " (Default)" : ""} · {voice.lang}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                 <span className="font-medium">
