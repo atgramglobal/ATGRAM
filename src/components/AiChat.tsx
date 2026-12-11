@@ -10,6 +10,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };
+type SpeechRecognitionLike = {
+  start: () => void;
+  stop: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+};
 
 const STARTERS = [
   "Write 3 captions for a sunset rooftop photo",
@@ -178,7 +185,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   const [error, setError] = useState<string | null>(null);
   const [chatSearch, setChatSearch] = useState("");
   const [listening, setListening] = useState(false);
-  const recognitionRef = useRef<{ start: () => void; stop: () => void; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null } | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
