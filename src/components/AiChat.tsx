@@ -567,7 +567,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                             size="sm"
                             className="h-8 rounded-lg px-2 text-xs"
                             onClick={async () => {
-                              const shareText = m.content + "\\n\\n— ATFUN AI";
+                              const shareText = m.content + "\n\n— ATFUN AI";
                               try {
                                 if (navigator.share) {
                                   await navigator.share({ title: "ATFUN AI answer", text: shareText });
