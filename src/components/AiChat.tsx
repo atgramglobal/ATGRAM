@@ -300,28 +300,43 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   }
 
   function manageChatFolder(folder: string) {
-    const action = window.prompt(`Folder: ${folder}\nType R to rename or D to delete this folder.`, "R");
+    const action = window.prompt(
+      `Folder: ${folder}\nType R to rename or D to delete this folder.`,
+      "R",
+    );
     if (action === null) return;
     if (action.trim().toLowerCase() === "r") {
       const nextName = window.prompt("Enter the new folder name", folder);
       if (nextName === null) return;
       const cleanName = nextName.trim().slice(0, 32);
       if (!cleanName) return toast.error("Folder name cannot be empty");
-      if (chatFolders.some((item) => item !== folder && item.toLowerCase() === cleanName.toLowerCase()))
+      if (
+        chatFolders.some(
+          (item) => item !== folder && item.toLowerCase() === cleanName.toLowerCase(),
+        )
+      )
         return toast.error("A folder with that name already exists");
-      const nextFolders = chatFolders.map((item) => item === folder ? cleanName : item);
-      const nextAssignments = Object.fromEntries(Object.entries(threadFolders).map(([id, value]) => [id, value === folder ? cleanName : value]));
+      const nextFolders = chatFolders.map((item) => (item === folder ? cleanName : item));
+      const nextAssignments = Object.fromEntries(
+        Object.entries(threadFolders).map(([id, value]) => [
+          id,
+          value === folder ? cleanName : value,
+        ]),
+      );
       saveFolders(nextFolders, nextAssignments);
-      setSelectedFolder((current) => current === folder ? cleanName : current);
+      setSelectedFolder((current) => (current === folder ? cleanName : current));
       toast.success("Folder renamed");
       return;
     }
     if (action.trim().toLowerCase() === "d") {
-      if (!window.confirm(`Delete "${folder}"? Conversations inside it will move to Unfiled.`)) return;
+      if (!window.confirm(`Delete "${folder}"? Conversations inside it will move to Unfiled.`))
+        return;
       const nextFolders = chatFolders.filter((item) => item !== folder);
-      const nextAssignments = Object.fromEntries(Object.entries(threadFolders).filter(([, value]) => value !== folder));
+      const nextAssignments = Object.fromEntries(
+        Object.entries(threadFolders).filter(([, value]) => value !== folder),
+      );
       saveFolders(nextFolders, nextAssignments);
-      setSelectedFolder((current) => current === folder ? null : current);
+      setSelectedFolder((current) => (current === folder ? null : current));
       toast.success("Folder deleted; conversations moved to Unfiled");
       return;
     }
@@ -575,9 +590,25 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               Unfiled
             </button>
             {chatFolders.map((folder) => (
-              <span key={folder} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1", selectedFolder === folder ? "border-foreground/40 bg-muted" : "border-border")}>
-                <button type="button" onClick={() => setSelectedFolder(folder)} className="text-xs">{folder}</button>
-                <button type="button" onClick={() => manageChatFolder(folder)} aria-label={`Manage ${folder} folder`} title="Rename or delete folder" className="text-muted-foreground hover:text-foreground"><Pencil className="h-3 w-3" /></button>
+              <span
+                key={folder}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1",
+                  selectedFolder === folder ? "border-foreground/40 bg-muted" : "border-border",
+                )}
+              >
+                <button type="button" onClick={() => setSelectedFolder(folder)} className="text-xs">
+                  {folder}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => manageChatFolder(folder)}
+                  aria-label={`Manage ${folder} folder`}
+                  title="Rename or delete folder"
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
               </span>
             ))}
             <button
@@ -681,13 +712,33 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
               Unfiled <span>{(threads.data ?? []).filter((t) => !threadFolders[t.id]).length}</span>
             </button>
             {chatFolders.map((folder) => (
-              <div key={folder} className={cn("flex items-center gap-1 rounded-lg px-2 py-1", selectedFolder === folder ? "bg-muted font-medium" : "hover:bg-muted")}>
-                <button type="button" onClick={() => setSelectedFolder(folder)} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-xs">
+              <div
+                key={folder}
+                className={cn(
+                  "flex items-center gap-1 rounded-lg px-2 py-1",
+                  selectedFolder === folder ? "bg-muted font-medium" : "hover:bg-muted",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedFolder(folder)}
+                  className="flex min-w-0 flex-1 items-center gap-2 py-1 text-xs"
+                >
                   <Folder className="h-3.5 w-3.5 shrink-0" />
                   <span className="min-w-0 flex-1 truncate text-left">{folder}</span>
-                  <span>{(threads.data ?? []).filter((t) => threadFolders[t.id] === folder).length}</span>
+                  <span>
+                    {(threads.data ?? []).filter((t) => threadFolders[t.id] === folder).length}
+                  </span>
                 </button>
-                <button type="button" onClick={() => manageChatFolder(folder)} aria-label={`Manage ${folder} folder`} title="Rename or delete folder" className="rounded p-1 text-muted-foreground hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></button>
+                <button
+                  type="button"
+                  onClick={() => manageChatFolder(folder)}
+                  aria-label={`Manage ${folder} folder`}
+                  title="Rename or delete folder"
+                  className="rounded p-1 text-muted-foreground hover:text-foreground"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
               </div>
             ))}
             <button
