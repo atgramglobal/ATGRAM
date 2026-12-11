@@ -443,3 +443,29 @@ html.atfun-reduce-motion *::after {
   box-shadow: none;
   animation: none;
 }
+
+.atfun-startup-splash { position: fixed; }
+.atfun-startup-emoji-cloud {
+  position: absolute;
+  inset: 8% 4%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.atfun-startup-emoji-cloud-item {
+  position: absolute;
+  display: block;
+  font-size: clamp(30px, 8vw, 68px);
+  line-height: 1;
+  opacity: 0;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.35));
+  animation: atfun-startup-emoji-float 3s ease-in-out infinite alternate;
+}
+.atfun-startup-image {
+  position: relative;
+  z-index: 2;
+}
+@keyframes atfun-startup-emoji-float {
+  0% { opacity: .35; transform: translate3d(-8px, 16px, 0) rotate(-18deg) scale(.88); }
+  100% { opacity: 1; transform: translate3d(12px, -14px, 0) rotate(18deg) scale(1.12); }
+}
