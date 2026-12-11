@@ -888,7 +888,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       )}
 
       {threads.data && threads.data.length > 0 && (
-        <div className="space-y-2 border-b border-border/70 px-3 py-2 md:hidden">
+        <div className="hidden">
           <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
