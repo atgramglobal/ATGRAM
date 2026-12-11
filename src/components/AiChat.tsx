@@ -70,7 +70,8 @@ function InlineText({ text }: { text: string }) {
 }
 
 function FormattedMessage({ content }: { content: string }) {
-  const lines = content.split("\n");
+  const cleanContent = content.replace(/\\n\\n<ATFUN_ATTACHMENTS>\\[.*?\\]<\\/ATFUN_ATTACHMENTS>$/s, "").trimEnd();
+  const lines = cleanContent.split("\n");
   const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] =
     [];
   for (let i = 0; i < lines.length;) {
@@ -185,6 +186,46 @@ function FormattedMessage({ content }: { content: string }) {
       })}
     </div>
   );
+}
+
+async function sampleVideoFrames(file: File): Promise<File[]> {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.preload = "metadata";
+  video.muted = true;
+  video.playsInline = true;
+  video.src = url;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadedmetadata = () => resolve();
+      video.onerror = () => reject(new Error("Could not read this video"));
+    });
+    const duration = Number.isFinite(video.duration) ? video.duration : 0;
+    if (!duration) return [];
+    const times = [...new Set([Math.min(0.5, duration / 4), duration / 2, Math.max(0, duration - 0.5)])];
+    const frames: File[] = [];
+    for (const [index, time] of times.entries()) {
+      video.currentTime = time;
+      await new Promise<void>((resolve, reject) => {
+        video.onseeked = () => resolve();
+        video.onerror = () => reject(new Error("Could not sample this video"));
+      });
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) continue;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (blob) frames.push(new File([blob], `${file.name}-frame-${index + 1}.jpg`, { type: "image/jpeg" }));
+    }
+    return frames;
+  } finally {
+    URL.revokeObjectURL(url);
+    video.removeAttribute("src");
+    video.load();
+  }
 }
 
 function captionsIn(text: string) {
@@ -444,27 +485,29 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
         }
         return;
       }
-      let messageText = v;
-      if (chosenFiles.length) {
-        const uploadedRefs: string[] = [];
-        for (const file of chosenFiles) {
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
-          const path = `${userId}/ai-attachments/${crypto.randomUUID()}-${safeName}`;
-          const { error: uploadError } = await supabase.storage.from("media").upload(path, file, {
-            contentType: file.type || "application/octet-stream",
-            upsert: false,
-          });
-          if (uploadError) throw uploadError;
-          const { data: signed, error: signedError } = await supabase.storage
-            .from("media")
-            .createSignedUrl(path, 60 * 60 * 24 * 7);
-          if (signedError || !signed?.signedUrl)
-            throw signedError ?? new Error("Could not create an attachment link");
-          uploadedRefs.push(`${file.name}: ${signed.signedUrl}`);
+      const uploadedAttachments: Array<{path:string;name:string;mimeType:string;size:number;kind:"image"|"pdf"|"text"|"video"|"video-frame"|"other"}> = [];
+      for (const file of chosenFiles) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+        const path = `${userId}/ai-attachments/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("media").upload(path, file, {
+          contentType: file.type || "application/octet-stream",
+          upsert: false,
+        });
+        if (uploadError) throw uploadError;
+        const mimeType = file.type || "application/octet-stream";
+        const kind = mimeType.startsWith("image/") ? "image" : mimeType === "application/pdf" ? "pdf" : mimeType.startsWith("text/") || /\\.(txt|md|csv|json|xml)$/i.test(file.name) ? "text" : mimeType.startsWith("video/") ? "video" : "other";
+        uploadedAttachments.push({ path, name: file.name, mimeType, size: file.size, kind });
+        if (kind === "video") {
+          const frames = await sampleVideoFrames(file);
+          for (const frame of frames) {
+            const framePath = `${userId}/ai-attachments/${crypto.randomUUID()}-${frame.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const { error: frameError } = await supabase.storage.from("media").upload(framePath, frame, { contentType: "image/jpeg", upsert: false });
+            if (frameError) throw frameError;
+            uploadedAttachments.push({ path: framePath, name: frame.name, mimeType: "image/jpeg", size: frame.size, kind: "video-frame" });
+          }
         }
-        messageText = [v, "Attachments:", ...uploadedRefs].filter(Boolean).join("\n");
       }
-      const res = await send({ data: { conversationId: threadId, text: messageText } });
+      const res = await send({ data: { conversationId: threadId, text: v || "Please review my attachments.", attachments: uploadedAttachments } });
       if (res.error) {
         setError(res.error);
         setText(v);
