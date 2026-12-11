@@ -32,14 +32,17 @@ const attachmentSchema = z.object({
     .max(20 * 1024 * 1024),
   kind: z.enum(["image", "pdf", "text", "video", "video-frame", "other"]),
 });
-const attachmentMarker = /\\n\\n<ATFUN_ATTACHMENTS>(\\[.*?\\])<\\/AAACEFHMNNSTTTTU_ > $ / s;
 function splitStoredAttachments(content: string) {
-  const match = content.match(attachmentMarker);
-  if (!match) return { text: content, attachments: [] as z.infer<typeof attachmentSchema>[] };
+  const marker = "\\\\n\\\\n<ATFUN_ATTACHMENTS>";
+  const start = content.lastIndexOf(marker);
+  const endTag = "</ATFUN_ATTACHMENTS>";
+  if (start < 0 || !content.endsWith(endTag))
+    return { text: content, attachments: [] as z.infer<typeof attachmentSchema>[] };
   try {
+    const raw = content.slice(start + marker.length, -endTag.length);
     return {
-      text: content.slice(0, match.index).trimEnd(),
-      attachments: z.array(attachmentSchema).parse(JSON.parse(match[1])),
+      text: content.slice(0, start).trimEnd(),
+      attachments: z.array(attachmentSchema).parse(JSON.parse(raw)),
     };
   } catch {
     return { text: content, attachments: [] as z.infer<typeof attachmentSchema>[] };
