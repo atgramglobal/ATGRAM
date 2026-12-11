@@ -132,9 +132,21 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
       {threads.data && threads.data.length > 0 && (
         <div className="flex gap-2 overflow-x-auto border-b border-border/70 px-3 py-2 md:hidden">
           {threads.data.slice(0, 12).map((t) => (
-            <div key={t.id} className={cn("flex max-w-[190px] shrink-0 items-center rounded-full border border-border px-3 py-1.5 text-xs", t.id === threadId && "bg-muted border-foreground/30")}>
-              <Link to="/ai/$threadId" params={{ threadId: t.id }} className="truncate">{t.title}</Link>
-              <button onClick={() => remove(t.id)} aria-label={"Delete chat " + t.title} className="ml-2 shrink-0 text-muted-foreground hover:text-destructive">
+            <div
+              key={t.id}
+              className={cn(
+                "flex max-w-[190px] shrink-0 items-center rounded-full border border-border px-3 py-1.5 text-xs",
+                t.id === threadId && "bg-muted border-foreground/30",
+              )}
+            >
+              <Link to="/ai/$threadId" params={{ threadId: t.id }} className="truncate">
+                {t.title}
+              </Link>
+              <button
+                onClick={() => remove(t.id)}
+                aria-label={"Delete chat " + t.title}
+                className="ml-2 shrink-0 text-muted-foreground hover:text-destructive"
+              >
                 <Trash2 className="h-3 w-3" />
               </button>
             </div>
