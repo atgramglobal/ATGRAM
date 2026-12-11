@@ -2219,14 +2219,20 @@ function Comments({
                   .filter(Boolean)
                   .join("\\n\\n")
                   .slice(0, 500);
-                const { error } = await supabase.from("reports").insert({
+                const { error } = await supabase.from("comment_reports").insert({
+                  comment_id: reportingComment.id,
                   post_id: postId,
                   reporter_id: meId,
                   category: reportCategory,
                   reason,
                 });
                 setReportBusy(false);
-                if (error && error.code !== "23505") {
+                if (error?.code === "23505") {
+                  toast.info("You have already reported this comment");
+                  setReportingComment(null);
+                  return;
+                }
+                if (error) {
                   toast.error(error.message);
                   return;
                 }
