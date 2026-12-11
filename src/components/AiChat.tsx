@@ -2,7 +2,19 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Copy, ImagePlus, Mic, Pause, Plus, Search, Send, Square, Trash2, Volume2 } from "lucide-react";
+import {
+  Bot,
+  Copy,
+  ImagePlus,
+  Mic,
+  Pause,
+  Plus,
+  Search,
+  Send,
+  Square,
+  Trash2,
+  Volume2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { editAiMessage, regenerateAiResponse, sendAiMessage } from "@/lib/ai-assistant.functions";
@@ -529,9 +541,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                             onClick={() => toggleReadAloud(m)}
                           >
                             {speakingMessageId === m.id ? (
-                              <><Pause className="mr-1 h-3.5 w-3.5" /> Stop</>
+                              <>
+                                <Pause className="mr-1 h-3.5 w-3.5" /> Stop
+                              </>
                             ) : (
-                              <><Volume2 className="mr-1 h-3.5 w-3.5" /> Read aloud</>
+                              <>
+                                <Volume2 className="mr-1 h-3.5 w-3.5" /> Read aloud
+                              </>
                             )}
                           </Button>
                           <Button
