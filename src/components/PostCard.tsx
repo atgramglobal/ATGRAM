@@ -945,27 +945,6 @@ export function PostCard({
           </Link>
         )}
         <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
-        {post.user_id === meId && (
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={() => {
-                setEditCaption(post.caption ?? "");
-                setEditOpen(true);
-              }}
-              className="p-1 text-muted-foreground hover:text-primary"
-              aria-label="Edit post"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-            <button
-              onClick={remove}
-              className="p-1 text-muted-foreground hover:text-destructive"
-              aria-label="Delete post"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        )}
         {post.user_id !== meId && (
           <button
             onClick={() => setReporting(true)}
@@ -1182,6 +1161,31 @@ export function PostCard({
               ? `View all ${commentCount} comments`
               : "Add a comment"}
         </button>
+        {post.user_id === meId && (
+          <div className="flex items-center justify-end gap-4 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                setEditCaption(post.caption ?? "");
+                setEditOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-primary hover:bg-accent"
+              aria-label="Edit post"
+            >
+              <Pencil className="h-4 w-4" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => void remove()}
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-destructive hover:bg-accent"
+              aria-label="Delete post"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
+            </button>
+          </div>
+        )}
         <Dialog open={showComments} onOpenChange={setShowComments}>
           <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
             <DialogTitle className="sr-only">Comments</DialogTitle>
