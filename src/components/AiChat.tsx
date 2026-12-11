@@ -19,16 +19,31 @@ const STARTERS = [
 ];
 
 function InlineText({ text }: { text: string }) {
-  return <>{text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) => {
-    if (part.startsWith("`") && part.endsWith("`")) return <code key={i} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">{part.slice(1, -1)}</code>;
-    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
-    return <span key={i}>{part}</span>;
-  })}</>;
+  return (
+    <>
+      {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) => {
+        if (part.startsWith("`") && part.endsWith("`"))
+          return (
+            <code key={i} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
+              {part.slice(1, -1)}
+            </code>
+          );
+        if (part.startsWith("**") && part.endsWith("**"))
+          return (
+            <strong key={i} className="font-semibold">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        return <span key={i}>{part}</span>;
+      })}
+    </>
+  );
 }
 
 function FormattedMessage({ content }: { content: string }) {
   const lines = content.split("\n");
-  const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] = [];
+  const blocks: { type: "code" | "heading" | "ul" | "ol" | "p"; text: string; items?: string[] }[] =
+    [];
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
     if (line.trim().startsWith("```")) {
@@ -40,32 +55,88 @@ function FormattedMessage({ content }: { content: string }) {
       continue;
     }
     const heading = line.match(/^#{1,3}\s+(.+)$/);
-    if (heading) { blocks.push({ type: "heading", text: heading[1] }); i++; continue; }
+    if (heading) {
+      blocks.push({ type: "heading", text: heading[1] });
+      i++;
+      continue;
+    }
     if (/^\s*[-*•]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, ""));
-      blocks.push({ type: "ul", text: "", items }); continue;
+      while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i]))
+        items.push(lines[i++].replace(/^\s*[-*•]\s+/, ""));
+      blocks.push({ type: "ul", text: "", items });
+      continue;
     }
     if (/^\s*\d+[.)]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
-      blocks.push({ type: "ol", text: "", items }); continue;
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i]))
+        items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+      blocks.push({ type: "ol", text: "", items });
+      continue;
     }
-    if (!line.trim()) { i++; continue; }
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
     const paragraph: string[] = [line];
     i++;
-    while (i < lines.length && lines[i].trim() && !/^#{1,3}\s+/.test(lines[i]) && !/^\s*[-*•]\s+/.test(lines[i]) && !/^\s*\d+[.)]\s+/.test(lines[i]) && !lines[i].trim().startsWith("```")) paragraph.push(lines[i++]);
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^#{1,3}\s+/.test(lines[i]) &&
+      !/^\s*[-*•]\s+/.test(lines[i]) &&
+      !/^\s*\d+[.)]\s+/.test(lines[i]) &&
+      !lines[i].trim().startsWith("```")
+    )
+      paragraph.push(lines[i++]);
     blocks.push({ type: "p", text: paragraph.join(" ") });
   }
-  return <div className="space-y-3 text-[14px] leading-7">
-    {blocks.map((block, i) => {
-      if (block.type === "code") return <pre key={i} className="overflow-x-auto rounded-xl border border-border bg-muted/70 p-4 text-xs leading-6"><code className="font-mono">{block.text}</code></pre>;
-      if (block.type === "heading") return <h3 key={i} className="pt-1 text-base font-semibold"><InlineText text={block.text} /></h3>;
-      if (block.type === "ul") return <ul key={i} className="list-disc space-y-1 pl-6">{block.items?.map((item, j) => <li key={j}><InlineText text={item} /></li>)}</ul>;
-      if (block.type === "ol") return <ol key={i} className="list-decimal space-y-1 pl-6">{block.items?.map((item, j) => <li key={j}><InlineText text={item} /></li>)}</ol>;
-      return <p key={i} className="whitespace-pre-wrap"><InlineText text={block.text} /></p>;
-    })}
-  </div>;
+  return (
+    <div className="space-y-3 text-[14px] leading-7">
+      {blocks.map((block, i) => {
+        if (block.type === "code")
+          return (
+            <pre
+              key={i}
+              className="overflow-x-auto rounded-xl border border-border bg-muted/70 p-4 text-xs leading-6"
+            >
+              <code className="font-mono">{block.text}</code>
+            </pre>
+          );
+        if (block.type === "heading")
+          return (
+            <h3 key={i} className="pt-1 text-base font-semibold">
+              <InlineText text={block.text} />
+            </h3>
+          );
+        if (block.type === "ul")
+          return (
+            <ul key={i} className="list-disc space-y-1 pl-6">
+              {block.items?.map((item, j) => (
+                <li key={j}>
+                  <InlineText text={item} />
+                </li>
+              ))}
+            </ul>
+          );
+        if (block.type === "ol")
+          return (
+            <ol key={i} className="list-decimal space-y-1 pl-6">
+              {block.items?.map((item, j) => (
+                <li key={j}>
+                  <InlineText text={item} />
+                </li>
+              ))}
+            </ol>
+          );
+        return (
+          <p key={i} className="whitespace-pre-wrap">
+            <InlineText text={block.text} />
+          </p>
+        );
+      })}
+    </div>
+  );
 }
 
 function captionsIn(text: string) {
@@ -322,7 +393,11 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                           : "max-w-full flex-1",
                       )}
                     >
-                      {m.role === "assistant" ? <FormattedMessage content={m.content} /> : <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content}</p>}
+                      {m.role === "assistant" ? (
+                        <FormattedMessage content={m.content} />
+                      ) : (
+                        <p className="whitespace-pre-wrap text-[14px] leading-7">{m.content}</p>
+                      )}
                       {m.role === "assistant" && (
                         <div className="mt-3 flex flex-wrap items-center gap-1">
                           <Button
