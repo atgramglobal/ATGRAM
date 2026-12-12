@@ -1237,7 +1237,9 @@ export function PostCard({
           </div>
         )}
         <Dialog open={showComments} onOpenChange={setShowComments}>
-          <DialogContent className={`!top-auto ${immersive ? "!bottom-0" : "!bottom-[calc(56px+env(safe-area-inset-bottom))]"} !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !h-[75dvh] !max-h-[75dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}>
+          <DialogContent
+            className={`!top-auto ${immersive ? "!bottom-0" : "!bottom-[calc(56px+env(safe-area-inset-bottom))]"} !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !h-[75dvh] !max-h-[75dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
+          >
             <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
               postId={post.id}
