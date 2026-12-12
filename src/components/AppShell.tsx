@@ -17,7 +17,6 @@ import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
-import { AccountSwitcher } from "./AccountSwitcher";
 
 const bottomCls =
   "flex min-w-0 min-h-[44px] flex-col items-center justify-center gap-px px-px py-0.5 text-center text-[9px] font-medium leading-none text-white transition-colors hover:text-white";
@@ -340,11 +339,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Settings className="h-5 w-5" />
             </Link>
-            <AccountSwitcher
-              meId={userId}
-              username={me?.username}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
-            />
           </div>
         </div>
         {mobileMenuOpen && (
