@@ -1451,11 +1451,11 @@ function ProfilePage() {
             >
               <div className="flex h-full flex-col overflow-y-auto px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
                 <div className="mb-8 flex items-center justify-between">
-                  <DialogTitle className="text-2xl font-black text-white">PROFILE MENU</DialogTitle>
+                  <DialogTitle className="text-2xl font-black text-white">SETTINGS</DialogTitle>
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Close profile menu"
+                    aria-label="Close settings"
                     onClick={() => setProfileMenuOpen(false)}
                     className="h-12 w-12 text-white hover:bg-white/15"
                   >
