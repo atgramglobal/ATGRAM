@@ -1468,19 +1468,22 @@ function ProfilePage() {
                 </p>
               </div>
             )}
-            <div className="flex gap-2">
+            <div className="flex w-full flex-nowrap gap-2">
               {isMe ? (
                 <>
-                  <Button asChild variant="secondary" className="flex-1">
-                    <Link to="/settings">Edit profile</Link>
+                  <Button
+                    asChild
+                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-green-700 bg-green-600 px-2 font-extrabold text-white hover:bg-green-700"
+                  >
+                    <Link to="/settings">EDIT PROFILE</Link>
                   </Button>
                   <Button
-                    variant="outline"
-                    size="icon"
+                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-green-700 bg-green-600 px-2 font-extrabold text-white hover:bg-green-700"
                     aria-label="Share profile"
                     onClick={() => setProfileShareOpen(true)}
                   >
-                    <Share2 className="h-5 w-5" />
+                    <Share2 className="mr-1 h-4 w-4 shrink-0" />
+                    SHARE PROFILE
                   </Button>
                 </>
               ) : isBlocked ? (
