@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
@@ -1299,7 +1299,7 @@ function ProfilePage() {
                   backgroundImage: `linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${profileHeaderImageUrl}")`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
-                } as React.CSSProperties
+                } as CSSProperties
               : {
                   "--profile-header-foreground": getProfileHeaderForeground(profileHeaderColor),
                   color: getProfileHeaderForeground(profileHeaderColor),
