@@ -45,6 +45,7 @@ function ReelsPage() {
       const { data, error } = await supabase
         .from("posts")
         .select(POST_SELECT)
+        .or("image_url.ilike.%.mp4,image_url.ilike.%.webm,image_url.ilike.%.mov")
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -101,11 +102,11 @@ function ReelsPage() {
     )
     .sort((a, b) => {
       if (feedMode === "popular")
-        return b.likes.length - a.likes.length || b.created_at.localeCompare(a.created_at);
+        return (b.likes?.length ?? 0) - (a.likes?.length ?? 0) || b.created_at.localeCompare(a.created_at);
       if (feedMode === "for-you") {
         const score = (post: PostRow) =>
-          post.likes.length * 3 +
-          post.comments.reduce((sum, item) => sum + item.count, 0) * 2 +
+          (post.likes?.length ?? 0) * 3 +
+          (post.comments ?? []).reduce((sum, item) => sum + (item.count ?? 0), 0) * 2 +
           Math.max(0, 48 - (Date.now() - new Date(post.created_at).getTime()) / 3_600_000);
         return score(b) - score(a) || b.created_at.localeCompare(a.created_at);
       }
