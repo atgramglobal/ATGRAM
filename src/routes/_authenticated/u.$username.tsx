@@ -1550,7 +1550,10 @@ function ProfilePage() {
             </section>
           )}
           {!isBlocked && !locked && (
-            <nav aria-label="Profile content" className="atfun-profile-tabs grid grid-cols-5 items-stretch">
+            <nav
+              aria-label="Profile content"
+              className="atfun-profile-tabs grid grid-cols-5 items-stretch"
+            >
               <button
                 type="button"
                 aria-label="All posts"
@@ -1560,7 +1563,9 @@ function ProfilePage() {
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "posts" ? "bg-white/10 text-white" : "text-white/75"}`}
               >
                 <Grid3X3 className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">ALL POSTS</span>
+                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                  ALL POSTS
+                </span>
               </button>
               <button
                 type="button"
@@ -1582,7 +1587,9 @@ function ProfilePage() {
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}
               >
                 <Repeat2 className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">REPOSTS</span>
+                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                  REPOSTS
+                </span>
               </button>
               <button
                 type="button"
@@ -1593,7 +1600,9 @@ function ProfilePage() {
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}
               >
                 <ImageIcon className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">PICTURES</span>
+                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                  PICTURES
+                </span>
               </button>
               <button
                 type="button"
@@ -1603,7 +1612,9 @@ function ProfilePage() {
                 className="flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 text-white/75"
               >
                 <Bookmark className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">SAVED POSTS</span>
+                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                  SAVED POSTS
+                </span>
               </button>
             </nav>
           )}
