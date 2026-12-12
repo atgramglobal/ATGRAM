@@ -1814,7 +1814,13 @@ function Comments({
     setMentionMatches([]);
   }
 
-  const { data, isLoading, isError, error: commentsError, refetch } = useQuery({
+  const {
+    data,
+    isLoading,
+    isError,
+    error: commentsError,
+    refetch,
+  } = useQuery({
     queryKey: ["comments", postId],
     retry: false,
     queryFn: async () => {
@@ -2288,7 +2294,8 @@ function Comments({
             role="alert"
             className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300"
           >
-            Comments couldn’t load: {commentsError instanceof Error ? commentsError.message : "Unknown database error"}.
+            Comments couldn’t load:{" "}
+            {commentsError instanceof Error ? commentsError.message : "Unknown database error"}.
             <button
               type="button"
               onClick={() => void refetch()}
