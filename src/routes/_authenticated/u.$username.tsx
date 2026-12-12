@@ -1631,6 +1631,15 @@ function ProfilePage() {
                     <Share2 className="mr-1 h-4 w-4 shrink-0" />
                     SHARE PROFILE
                   </Button>
+                  <Button
+                    asChild
+                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-red-700 bg-red-600 px-2 font-extrabold text-white hover:bg-red-700"
+                  >
+                    <Link to="/menu/$feature" params={{ feature: "atfun-live" }}>
+                      <span className="mr-1 inline-block h-2 w-2 shrink-0 rounded-full bg-white" />
+                      GO LIVE
+                    </Link>
+                  </Button>
                 </>
               ) : isBlocked ? (
                 <Button
