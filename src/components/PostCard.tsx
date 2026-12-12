@@ -2121,22 +2121,22 @@ function Comments({
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-white text-neutral-950 dark:bg-black dark:text-white">
-      <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 pb-1.5 pt-1">
-        <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-neutral-400 dark:bg-neutral-600" />
+    <section className="flex h-full min-h-0 flex-col border-2 border-blue-600 bg-white text-neutral-950 dark:bg-black dark:text-white">
+      <header className="shrink-0 border-b-2 border-blue-500 bg-blue-700 px-3 pb-1.5 pt-1 text-white">
+        <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-white/80" />
         <div className="flex min-h-8 items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white">
+          <h2 className="text-lg font-extrabold text-white">
             Comments{" "}
-            <span className="ml-1 text-[15px] text-neutral-500 dark:text-neutral-400">
+            <span className="ml-1 text-[15px] text-blue-100">
               {all.length}
             </span>
           </h2>
-          <label className="flex items-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-300">
+          <label className="flex items-center gap-2 text-xs font-bold text-white">
             Sort
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as "newest" | "oldest" | "top")}
-              className="rounded-full border border-neutral-300 bg-neutral-100 px-3 py-2 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white outline-none"
+              className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-900 outline-none"
               aria-label="Sort comments"
             >
               <option value="newest">Newest</option>
@@ -2151,7 +2151,7 @@ function Comments({
           onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
           placeholder="Search comments or members…"
           aria-label="Search comments"
-          className="mt-1.5 h-8 w-full rounded-lg border border-neutral-300 bg-neutral-100 px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
+          className="mt-1.5 h-7 w-full rounded-lg border border-blue-200 bg-white px-3 text-xs font-bold text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-blue-300"
         />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
@@ -2189,7 +2189,7 @@ function Comments({
           <CommentItem key={comment.id} comment={comment} />
         ))}
       </div>
-      <footer className="shrink-0 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5">
+      <footer className="shrink-0 border-t-2 border-blue-500 bg-blue-700 px-3 pb-[max(4px,env(safe-area-inset-bottom))] pt-1 text-white">
         {(replyTo || editingComment) && (
           <div className="mb-2 flex items-center justify-between rounded-xl bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-950 dark:text-white">
             <span>
