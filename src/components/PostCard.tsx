@@ -2202,7 +2202,7 @@ function Comments({
                 "Editing your comment"
               ) : (
                 <>
-                  Replying to <b>@{replyTo?.profiles?.username ?? "member"}</b>
+                  Replying to <b className="text-blue-600 dark:text-blue-400">@{replyTo?.profiles?.username ?? "member"}</b>
                 </>
               )}
             </span>
