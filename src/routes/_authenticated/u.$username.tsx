@@ -22,6 +22,8 @@ import {
   Clapperboard,
   Globe,
   Grid3X3,
+  Image as ImageIcon,
+  Bookmark,
   Lock,
   MapPin,
   Repeat2,
@@ -819,7 +821,7 @@ function ProfilePage() {
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileShareOpen, setProfileShareOpen] = useState(false);
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
-  const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
+  const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts" | "pictures">("posts");
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
   const [interestsSaving, setInterestsSaving] = useState(false);
@@ -1127,7 +1129,11 @@ function ProfilePage() {
           )
         : profileTab === "reposts"
           ? repostedPosts
-          : (data?.posts ?? []),
+          : profileTab === "pictures"
+            ? (data?.posts ?? []).filter((post) =>
+                !/\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""),
+              )
+            : (data?.posts ?? []),
     [data?.posts, profileTab, repostedPosts],
   );
   useEffect(() => {
@@ -1240,7 +1246,7 @@ function ProfilePage() {
     <div
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
-      <style>{`.atfun-profile-prototype{background:#000;color:#fff;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:#000;min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:#000}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:#000}.atfun-profile-prototype.profile-theme-forest{background:#000}.atfun-profile-prototype.profile-theme-royal{background:#000}.atfun-profile-prototype.profile-theme-rose{background:#000}.atfun-profile-prototype.profile-theme-midnight{background:#000}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:static;top:auto;z-index:auto;isolation:auto;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto;padding-bottom:10px;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:none;display:block}.atfun-profile-prototype .atfun-profile-sticky>header{padding-top:6px;padding-bottom:6px}.atfun-profile-prototype .atfun-profile-sticky>section{gap:8px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:8px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:40px;min-height:40px;font-size:14px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:24px;height:24px}`}</style>
+      <style>{`.atfun-profile-prototype{background:#000;color:#fff;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:#000;min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:#000}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:#000}.atfun-profile-prototype.profile-theme-forest{background:#000}.atfun-profile-prototype.profile-theme-royal{background:#000}.atfun-profile-prototype.profile-theme-rose{background:#000}.atfun-profile-prototype.profile-theme-midnight{background:#000}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs{border:0!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff;border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px;border:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:static;top:auto;z-index:auto;isolation:auto;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto;padding-bottom:10px;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:none;display:block}.atfun-profile-prototype .atfun-profile-sticky>header{padding-top:6px;padding-bottom:6px}.atfun-profile-prototype .atfun-profile-sticky>section{gap:8px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:8px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:40px;min-height:40px;font-size:14px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:24px;height:24px}`}</style>
       <div className="atfun-profile-content">
         <div className="atfun-profile-sticky">
           <header className="flex items-center justify-between gap-3 py-1">
@@ -1546,34 +1552,22 @@ function ProfilePage() {
           {!isBlocked && !locked && (
             <nav
               aria-label="Profile content"
-              className="atfun-profile-tabs grid grid-cols-3 border-y border-border"
+              className="atfun-profile-tabs grid grid-cols-5"
             >
-              <button
-                type="button"
-                aria-label="Posts"
-                aria-pressed={profileTab === "posts"}
-                onClick={() => setProfileTab("posts")}
-                className={`flex justify-center border-b-2 py-3 ${profileTab === "posts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-              >
+              <button type="button" aria-label="All posts" title="All posts" aria-pressed={profileTab === "posts"} onClick={() => setProfileTab("posts")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "posts" ? "bg-white/10 text-white" : "text-white/75"}`}>
                 <Grid3X3 className="h-6 w-6" />
               </button>
-              <button
-                type="button"
-                aria-label="Reels"
-                aria-pressed={profileTab === "reels"}
-                onClick={() => setProfileTab("reels")}
-                className={`flex justify-center border-b-2 py-3 ${profileTab === "reels" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-              >
+              <button type="button" aria-label="Reels" title="Reels" aria-pressed={profileTab === "reels"} onClick={() => setProfileTab("reels")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "reels" ? "bg-white/10 text-white" : "text-white/75"}`}>
                 <Clapperboard className="h-6 w-6" />
               </button>
-              <button
-                type="button"
-                aria-label="Reposts"
-                aria-pressed={profileTab === "reposts"}
-                onClick={() => setProfileTab("reposts")}
-                className={`flex justify-center border-b-2 py-3 ${profileTab === "reposts" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}
-              >
+              <button type="button" aria-label="Reposts" title="Reposts" aria-pressed={profileTab === "reposts"} onClick={() => setProfileTab("reposts")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}>
                 <Repeat2 className="h-6 w-6" />
+              </button>
+              <button type="button" aria-label="Pictures" title="Pictures" aria-pressed={profileTab === "pictures"} onClick={() => setProfileTab("pictures")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}>
+                <ImageIcon className="h-6 w-6" />
+              </button>
+              <button type="button" aria-label="Saved posts" title="Saved posts" onClick={() => void navigate({ to: "/saved" })} className="flex items-center justify-center border-0 py-3 text-white/75">
+                <Bookmark className="h-6 w-6" />
               </button>
             </nav>
           )}
