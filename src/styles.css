@@ -273,7 +273,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #061b33;
+  background: #073bff;
   isolation: isolate;
 }
 .atfun-startup-stage {
@@ -429,18 +429,25 @@ html.atfun-reduce-motion *::after {
   padding: 0;
 }
 .atfun-startup-image {
+  position: relative;
+  z-index: 2;
   display: block;
-  width: min(54vw, 420px);
+  width: min(88vw, 560px);
   height: auto;
-  max-width: 72vw;
-  max-height: 58vh;
+  max-width: 88vw;
+  max-height: 78vh;
+  aspect-ratio: auto;
   object-fit: contain;
   object-position: center;
   margin: 0 auto;
   padding: 0;
   border: 0;
   border-radius: 0;
+  outline: 0;
+  background: transparent;
   box-shadow: none;
+  filter: none;
+  transform: none;
   animation: none;
 }
 
