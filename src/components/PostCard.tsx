@@ -2122,10 +2122,10 @@ function Comments({
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-white text-neutral-950 dark:bg-black dark:text-white">
-      <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 pb-3 pt-2">
-        <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-neutral-400 dark:bg-neutral-600" />
-        <div className="flex min-h-10 items-center justify-between gap-3">
-          <h2 className="text-xl font-extrabold text-neutral-950 dark:text-white">
+      <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 pb-1.5 pt-1">
+        <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-neutral-400 dark:bg-neutral-600" />
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-neutral-950 dark:text-white">
             Comments{" "}
             <span className="ml-1 text-[15px] text-neutral-500 dark:text-neutral-400">
               {all.length}
@@ -2151,7 +2151,7 @@ function Comments({
           onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
           placeholder="Search comments or members…"
           aria-label="Search comments"
-          className="mt-3 h-10 w-full rounded-xl border border-neutral-300 bg-neutral-100 px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
+          className="mt-1.5 h-8 w-full rounded-lg border border-neutral-300 bg-neutral-100 px-3 text-xs text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
         />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
@@ -2189,7 +2189,7 @@ function Comments({
           <CommentItem key={comment.id} comment={comment} />
         ))}
       </div>
-      <footer className="shrink-0 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+      <footer className="shrink-0 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-3 pb-[max(5px,env(safe-area-inset-bottom))] pt-1.5">
         {(replyTo || editingComment) && (
           <div className="mb-2 flex items-center justify-between rounded-xl bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-950 dark:text-white">
             <span>
@@ -2217,14 +2217,14 @@ function Comments({
           </div>
         )}
         {!editingComment && (
-          <div className="mb-2 flex flex-wrap items-center gap-2">
+          <div className="mb-1 flex flex-wrap items-center gap-1.5">
             {["❤️", "😂", "👏", "🔥", "😍", "🙏"].map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => setBody((current) => (current + emoji).slice(0, 5000))}
                 aria-label={`Insert ${emoji}`}
-                className="grid h-8 w-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-base hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                className="grid h-6 w-6 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-sm hover:bg-neutral-200 dark:hover:bg-neutral-700"
               >
                 {emoji}
               </button>
@@ -2281,12 +2281,12 @@ function Comments({
             aria-label={
               editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"
             }
-            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-neutral-300 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
+            className="min-h-9 max-h-24 min-w-0 flex-1 resize-y rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
           />
           <button
             type="submit"
             disabled={!body.trim() || add.isPending || editComment.isPending}
-            className="h-11 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-4 text-sm font-extrabold text-white dark:border-white dark:bg-white dark:text-black shadow-sm disabled:opacity-40"
+            className="h-9 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-3 text-sm font-extrabold text-white dark:border-white dark:bg-white dark:text-black shadow-sm disabled:opacity-40"
           >
             {editingComment
               ? editComment.isPending
@@ -2297,7 +2297,7 @@ function Comments({
                 : "Send"}
           </button>
         </form>
-        <p className="mt-1 text-right text-[10px] text-neutral-700 dark:text-neutral-300/65">
+        <p className="mt-0.5 text-right text-[9px] text-neutral-700 dark:text-neutral-300/65">
           {body.length}/5000
         </p>
       </footer>
