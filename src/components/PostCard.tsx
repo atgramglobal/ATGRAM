@@ -2053,7 +2053,13 @@ function Comments({
             {!comment.deleted_at && (
               <button
                 type="button"
-                onClick={() => setReplyTo(comment)}
+                onClick={() => {
+                  setReplyTo(comment);
+                  setEditingComment(null);
+                  setBody(`@${comment.profiles?.username ?? "member"} `);
+                  setMentionTerm(null);
+                  setMentionMatches([]);
+                }}
                 className="hover:text-neutral-950 dark:hover:text-white"
               >
                 Reply
