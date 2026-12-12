@@ -18,13 +18,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   ArrowLeft,
-  Bell,
   Clapperboard,
   Globe,
   Grid3X3,
   Lock,
   MapPin,
-  MoreHorizontal,
   Repeat2,
   Share2,
   BookmarkPlus,
@@ -1328,9 +1326,7 @@ function ProfilePage() {
               <VerifiedBadge verified={profile.is_verified} size={19} />
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <Link to="/notifications" aria-label="Notifications" className="p-1">
-                <Bell className="h-6 w-6" />
-              </Link>
+              
               {!isMe && !isBlocked && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1359,14 +1355,20 @@ function ProfilePage() {
                 </DropdownMenu>
               )}
               {isMe && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Share profile"
-                  onClick={() => setProfileShareOpen(true)}
-                >
-                  <MoreHorizontal className="h-6 w-6" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="Profile options" className="h-10 w-10">
+                      <span className="text-2xl font-black leading-none tracking-[-3px]">☰</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-52">
+                    <DropdownMenuItem onClick={() => setProfileShareOpen(true)}>Share profile</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setCustomizeOpen((open) => !open)}>Customize profile</DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link to="/settings">Edit profile</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link to="/settings">Account settings</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link to="/saved">Saved posts</Link></DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           </header>
@@ -1430,7 +1432,7 @@ function ProfilePage() {
                   onClick={() => setAvatarPreviewOpen(true)}
                   className="block rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  <UserAvatar profile={profile} size={76} ring />
+                  <UserAvatar profile={profile} size={76} />
                 </button>
                 {isMe && (
                   <>
