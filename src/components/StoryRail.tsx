@@ -108,7 +108,7 @@ function StoryItem({
           )}
         </span>
       </span>
-      <span className="w-full truncate text-[11px] font-medium leading-[15px]">{label}</span>
+      <span className="w-full truncate text-[11px] font-bold leading-[15px]">{label}</span>
     </button>
   );
 }
