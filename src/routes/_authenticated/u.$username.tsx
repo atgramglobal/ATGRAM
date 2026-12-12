@@ -1404,16 +1404,49 @@ function ProfilePage() {
                 </div>
                 <nav className="flex flex-col gap-1">
                   {[
-                    { label: "Accessibility", action: () => navigate({ to: "/settings", search: { section: "accessibility" } }) },
-                    { label: "Account", action: () => navigate({ to: "/settings", search: { section: "account" } }) },
-                    { label: "Account and safety", action: () => navigate({ to: "/settings", search: { section: "privacy" } }) },
-                    { label: "Appearance", action: () => navigate({ to: "/settings", search: { section: "appearance" } }) },
-                    { label: "Backup and restore", action: () => navigate({ to: "/settings", search: { section: "backup" } }) },
-                    { label: "Customize profile background", action: () => setProfileAppearanceOpen(true) },
-                    { label: "Digital well-being", action: () => navigate({ to: "/settings", search: { section: "wellbeing" } }) },
-                    { label: "Notifications settings", action: () => navigate({ to: "/settings", search: { section: "notifications" } }) },
-                    { label: "Quick actions", action: () => navigate({ to: "/settings", search: { section: "quick" } }) },
-                    { label: "Tools and services", action: () => navigate({ to: "/settings", search: { section: "more" } }) },
+                    {
+                      label: "Accessibility",
+                      action: () =>
+                        navigate({ to: "/settings", search: { section: "accessibility" } }),
+                    },
+                    {
+                      label: "Account",
+                      action: () => navigate({ to: "/settings", search: { section: "account" } }),
+                    },
+                    {
+                      label: "Account and safety",
+                      action: () => navigate({ to: "/settings", search: { section: "privacy" } }),
+                    },
+                    {
+                      label: "Appearance",
+                      action: () =>
+                        navigate({ to: "/settings", search: { section: "appearance" } }),
+                    },
+                    {
+                      label: "Backup and restore",
+                      action: () => navigate({ to: "/settings", search: { section: "backup" } }),
+                    },
+                    {
+                      label: "Customize profile background",
+                      action: () => setProfileAppearanceOpen(true),
+                    },
+                    {
+                      label: "Digital well-being",
+                      action: () => navigate({ to: "/settings", search: { section: "wellbeing" } }),
+                    },
+                    {
+                      label: "Notifications settings",
+                      action: () =>
+                        navigate({ to: "/settings", search: { section: "notifications" } }),
+                    },
+                    {
+                      label: "Quick actions",
+                      action: () => navigate({ to: "/settings", search: { section: "quick" } }),
+                    },
+                    {
+                      label: "Tools and services",
+                      action: () => navigate({ to: "/settings", search: { section: "more" } }),
+                    },
                   ].map((item) => (
                     <button
                       key={item.label}
