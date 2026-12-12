@@ -41,7 +41,6 @@ import {
   Plus,
   Trash2,
   X,
-  Star,
 } from "lucide-react";
 import { uploadMedia, useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -1853,7 +1852,7 @@ function ProfilePage() {
             <section className="space-y-2 rounded-xl border border-border bg-card p-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-extrabold">
-                  <Star className="h-4 w-4 text-amber-500" /> Featured posts
+                  Featured posts
                 </h3>
                 <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
               </div>
@@ -1980,23 +1979,6 @@ function ProfilePage() {
                 <button type="button" onClick={() => setOpenPost(p.id)} className="block w-full">
                   <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
                 </button>
-                {isMe && profileTab === "posts" && (
-                  <button
-                    type="button"
-                    aria-label={
-                      featuredPostIds.includes(p.id) ? "Remove featured post" : "Feature post"
-                    }
-                    title={featuredPostIds.includes(p.id) ? "Remove featured post" : "Feature post"}
-                    disabled={toggleFeaturedPost.isPending}
-                    onClick={() => toggleFeaturedPost.mutate(p.id)}
-                    className={`absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/70 shadow-md disabled:opacity-50 ${featuredPostIds.includes(p.id) ? "bg-amber-400 text-black" : "bg-black/65 text-white"}`}
-                  >
-                    <Star
-                      className="h-4 w-4"
-                      fill={featuredPostIds.includes(p.id) ? "currentColor" : "none"}
-                    />
-                  </button>
-                )}
               </div>
             ))}
           </div>
