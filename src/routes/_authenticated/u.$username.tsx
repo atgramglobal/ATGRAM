@@ -1451,9 +1451,13 @@ function ProfilePage() {
                     <button
                       key={item.label}
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         setProfileMenuOpen(false);
-                        void item.action();
+                        try {
+                          await item.action();
+                        } catch {
+                          toast.error("Could not open this menu option. Please try again.");
+                        }
                       }}
                       className="w-full rounded-lg px-3 py-4 text-left text-lg font-black text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
