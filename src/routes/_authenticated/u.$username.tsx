@@ -1619,12 +1619,12 @@ function ProfilePage() {
                 <>
                   <Button
                     asChild
-                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-green-700 bg-green-600 px-1 text-xs font-extrabold text-white hover:bg-green-700"
+                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)] bg-green-600 px-1 text-xs font-extrabold text-white hover:bg-green-700"
                   >
                     <Link to="/settings">EDIT PROFILE</Link>
                   </Button>
                   <Button
-                    className="h-10 min-w-0 flex-1 justify-center gap-0.5 whitespace-nowrap border border-green-700 bg-green-600 px-0.5 text-[10px] font-extrabold tracking-tight text-white hover:bg-green-700"
+                    className="h-10 min-w-0 flex-1 justify-center gap-0.5 whitespace-nowrap border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)] bg-green-600 px-0.5 text-[10px] font-extrabold tracking-tight text-white hover:bg-green-700"
                     aria-label="Share profile"
                     onClick={() => setProfileShareOpen(true)}
                   >
@@ -1633,7 +1633,7 @@ function ProfilePage() {
                   </Button>
                   <Button
                     asChild
-                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-red-700 bg-red-600 px-1 text-xs font-extrabold text-white hover:bg-red-700"
+                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)] bg-red-600 px-1 text-xs font-extrabold text-white hover:bg-red-700"
                   >
                     <Link to="/menu/$feature" params={{ feature: "atfun-live" }}>
                       <span className="mr-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
