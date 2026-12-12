@@ -288,8 +288,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
+      {isHomePage && (
       <header
-        className={`${isHomePage ? "fixed" : "hidden"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white`}
+        className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"
       >
         <div className="mx-auto flex h-10 w-full max-w-[480px] items-center gap-1 px-2">
           <button
@@ -443,6 +444,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
       </header>
+      )}
 
       <main
         className={`${isHomePage ? "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]" : "min-h-[100dvh] pb-0 pt-0"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isHomePage ? "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]" : "md:pb-0 md:pt-0"}`}
