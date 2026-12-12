@@ -26,9 +26,6 @@ import {
   Repeat2,
   Share2,
   BookmarkPlus,
-  Camera,
-  Palette,
-  LayoutGrid,
   Trash2,
   X,
   Star,
@@ -823,7 +820,6 @@ function ProfilePage() {
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts">("posts");
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
-  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [interestsSaving, setInterestsSaving] = useState(false);
   const [photoEditor, setPhotoEditor] = useState<{ kind: ProfilePhotoKind; file: File } | null>(
     null,
@@ -1243,78 +1239,6 @@ function ProfilePage() {
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
       <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:sticky;top:0;z-index:40;background:inherit;box-shadow:0 6px 14px rgba(0,0,0,.16)}`}</style>
-      {isMe && (
-        <div className="atfun-profile-customizer">
-          <button
-            type="button"
-            className="flex w-full items-center justify-between"
-            aria-expanded={customizeOpen}
-            onClick={() => setCustomizeOpen((open) => !open)}
-          >
-            <span className="flex items-center gap-2 font-bold">
-              <Palette className="h-4 w-4" /> Customize profile
-            </span>
-            <span>{customizeOpen ? "−" : "+"}</span>
-          </button>
-          {customizeOpen && (
-            <div className="mt-3 space-y-3">
-              <div>
-                <p className="mb-2 flex items-center gap-2 text-xs font-bold">
-                  <Palette className="h-3.5 w-3.5" /> Profile theme
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ["default", "ATFUN Red"],
-                      ["ocean", "Ocean"],
-                      ["sunset", "Sunset"],
-                      ["forest", "Forest"],
-                      ["royal", "Royal"],
-                      ["rose", "Rose"],
-                      ["midnight", "Midnight"],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={profileTheme === value}
-                      onClick={() => setProfileTheme(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 flex items-center gap-2 text-xs font-bold">
-                  <LayoutGrid className="h-3.5 w-3.5" /> Profile layout
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ["classic", "Classic"],
-                      ["centered", "Centered"],
-                      ["compact", "Compact"],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={profileLayout === value}
-                      onClick={() => setProfileLayout(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p className="text-[11px] text-white/75">
-                Your theme and layout are saved on this device for your account.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
       <div className="atfun-profile-content">
         <div className="atfun-profile-sticky">
           <header className="flex items-center justify-between gap-3 py-1">
@@ -1368,9 +1292,6 @@ function ProfilePage() {
                   <DropdownMenuContent align="end" className="min-w-52">
                     <DropdownMenuItem onClick={() => setProfileShareOpen(true)}>
                       Share profile
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setCustomizeOpen((open) => !open)}>
-                      Customize profile
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link to="/settings">Edit profile</Link>
@@ -1450,16 +1371,6 @@ function ProfilePage() {
                 </button>
                 {isMe && (
                   <>
-                    <button
-                      type="button"
-                      aria-label="Change profile photo"
-                      title="Change profile photo"
-                      disabled={avatarUpload.isPending}
-                      onClick={() => avatarInputRef.current?.click()}
-                      className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-black/70 text-white shadow-lg disabled:opacity-60"
-                    >
-                      <Camera className="h-4 w-4" />
-                    </button>
                     <input
                       ref={avatarInputRef}
                       type="file"
