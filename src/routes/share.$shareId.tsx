@@ -50,13 +50,7 @@ function SharedPage() {
   const { share, image } = Route.useLoaderData();
   return (
     <main className="mx-auto max-w-xl space-y-5 px-5 py-10">
-      <img
-        src={image || logo}
-        width={1200}
-        height={630}
-        alt="ATFUN logo"
-        className="w-full"
-      />
+      <img src={image || logo} width={1200} height={630} alt="ATFUN logo" className="w-full" />
       <h1 className="text-2xl font-extrabold">{share?.title}</h1>
       <p className="whitespace-pre-wrap text-muted-foreground">{share?.description}</p>
       <Button asChild>
