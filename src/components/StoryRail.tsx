@@ -81,7 +81,7 @@ function StoryItem({
         <span className="relative block h-full w-full overflow-hidden rounded-full bg-background">
           {media ? (
             story.media_type === "video" ? (
-              <span className="relative block h-full w-full overflow-hidden rounded-full bg-slate-900">
+              <span className="relative block h-full w-full overflow-hidden rounded-full bg-black">
                 <video
                   src={media}
                   muted
