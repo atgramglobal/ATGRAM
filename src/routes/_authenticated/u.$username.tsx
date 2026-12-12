@@ -843,6 +843,7 @@ function ProfilePage() {
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileShareOpen, setProfileShareOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts" | "pictures">("posts");
@@ -1373,89 +1374,63 @@ function ProfilePage() {
                 </DropdownMenu>
               )}
               {isMe && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Profile options"
-                      className="h-10 w-10"
-                    >
-                      <span className="text-2xl font-black leading-none tracking-[-3px]">☰</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" sideOffset={8} className="z-[200] min-w-52">
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "accessibility" } })
-                      }
-                    >
-                      Accessibility
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "account" } })
-                      }
-                    >
-                      Account
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "privacy" } })
-                      }
-                    >
-                      Account and safety
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "appearance" } })
-                      }
-                    >
-                      Appearance
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "backup" } })
-                      }
-                    >
-                      Backup and restore
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setProfileAppearanceOpen(true)}>
-                      Customize profile background
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "wellbeing" } })
-                      }
-                    >
-                      Digital well-being
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "notifications" } })
-                      }
-                    >
-                      Notifications settings
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "quick" } })
-                      }
-                    >
-                      Quick actions
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "more" } })
-                      }
-                    >
-                      Tools and services
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Profile options"
+                  onClick={() => setProfileMenuOpen(true)}
+                  className="h-10 w-10"
+                >
+                  <span className="text-2xl font-black leading-none tracking-[-3px]">☰</span>
+                </Button>
               )}
             </div>
           </header>
+
+          <Dialog open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
+            <DialogContent className="fixed inset-0 z-[300] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-blue-700 p-0 text-white shadow-none sm:rounded-none">
+              <div className="flex h-full flex-col overflow-y-auto px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
+                <div className="mb-8 flex items-center justify-between">
+                  <DialogTitle className="text-2xl font-black text-white">PROFILE MENU</DialogTitle>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close profile menu"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="h-12 w-12 text-white hover:bg-white/15"
+                  >
+                    <X className="h-9 w-9 stroke-[4]" />
+                  </Button>
+                </div>
+                <nav className="flex flex-col gap-1">
+                  {[
+                    { label: "Accessibility", action: () => navigate({ to: "/settings", search: { section: "accessibility" } }) },
+                    { label: "Account", action: () => navigate({ to: "/settings", search: { section: "account" } }) },
+                    { label: "Account and safety", action: () => navigate({ to: "/settings", search: { section: "privacy" } }) },
+                    { label: "Appearance", action: () => navigate({ to: "/settings", search: { section: "appearance" } }) },
+                    { label: "Backup and restore", action: () => navigate({ to: "/settings", search: { section: "backup" } }) },
+                    { label: "Customize profile background", action: () => setProfileAppearanceOpen(true) },
+                    { label: "Digital well-being", action: () => navigate({ to: "/settings", search: { section: "wellbeing" } }) },
+                    { label: "Notifications settings", action: () => navigate({ to: "/settings", search: { section: "notifications" } }) },
+                    { label: "Quick actions", action: () => navigate({ to: "/settings", search: { section: "quick" } }) },
+                    { label: "Tools and services", action: () => navigate({ to: "/settings", search: { section: "more" } }) },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        void item.action();
+                      }}
+                      className="w-full rounded-lg px-3 py-4 text-left text-lg font-black text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            </DialogContent>
+          </Dialog>
 
           <ProfilePhotoEditor
             open={photoEditor !== null}
