@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "ATFUN",
+  "short_name": "ATFUN",
+  "description": "ATFUN is a social network to connect, create and discover.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#073bff",
+  "theme_color": "#073bff",
+  "icons": [
+    {
+      "src": "/atfun-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/atfun-emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
