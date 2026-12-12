@@ -297,7 +297,7 @@ function HighlightThumb({ item, onOpen }: { item: HighlightRow; onOpen: () => vo
       className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
       aria-label={`View highlight ${item.title}`}
     >
-      <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-2 border-primary bg-accent">
+      <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1687f8] bg-white/10 shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
         {url ? (
           <img src={url} alt="" className="h-full w-full object-cover" />
         ) : (
