@@ -1676,7 +1676,8 @@ function Comments({
       const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.${extension}`;
       const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
       if (error) throw error;
-      const { data: urlData } = supabase.storage.from("media").getPublicUrl(path);
+      const { data: urlData, error: urlError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
+      if (urlError) throw urlError;
       const label = kind === "sticker" ? "🖼️ Sticker" : "📷 Photo";
       setBody((current) => `${current}${current.trim() ? "\\n" : ""}${label}: ${urlData.publicUrl}`.slice(0, 5000));
       toast.success(kind === "sticker" ? "Sticker attached" : "Photo attached");
@@ -1702,8 +1703,9 @@ function Comments({
           const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.webm`;
           const { error } = await supabase.storage.from("media").upload(path, blob, { contentType: blob.type || "audio/webm", upsert: false });
           if (error) throw error;
-          const { data: urlData } = supabase.storage.from("media").getPublicUrl(path);
-          setBody((current) => `${current}${current.trim() ? "\\n" : ""}🎤 Voice note: ${urlData.publicUrl}`.slice(0, 5000));
+          const { data: urlData, error: urlError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
+          if (urlError) throw urlError;
+          setBody((current) => `${current}${current.trim() ? "\\n" : ""}🎤 Voice note: ${urlData.signedUrl}`.slice(0, 5000));
           toast.success("Voice note attached");
         } catch (error) { toast.error(error instanceof Error ? error.message : "Could not upload the voice note."); }
         finally { setAttachmentBusy(false); }
