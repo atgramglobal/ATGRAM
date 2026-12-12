@@ -1393,13 +1393,6 @@ function ProfilePage() {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() =>
-                        void navigate({ to: "/settings", search: { section: "profile" } })
-                      }
-                    >
-                      Edit profile
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() =>
                         void navigate({ to: "/settings", search: { section: "account" } })
                       }
                     >
@@ -1731,7 +1724,7 @@ function ProfilePage() {
                     asChild
                     className="h-10 min-w-0 flex-1 whitespace-nowrap border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)] bg-green-600 px-0.5 text-[10px] font-extrabold tracking-tight text-white hover:bg-green-700"
                   >
-                    <Link to="/settings">EDIT PROFILE</Link>
+                    <Link to="/settings" search={{ section: "profile" }}>EDIT PROFILE</Link>
                   </Button>
                   <Button
                     className="h-10 min-w-0 flex-[1.35] justify-center gap-0.5 whitespace-nowrap border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.55)] bg-green-600 px-0.5 text-[8px] font-extrabold tracking-[-0.04em] text-white hover:bg-green-700"
