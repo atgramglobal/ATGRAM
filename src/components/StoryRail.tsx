@@ -11,6 +11,7 @@ import {
   Vote,
   HelpCircle,
   MessageCircleQuestion,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -1070,10 +1071,8 @@ export function StoryRail({ userId }: { userId: string }) {
           className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
           aria-label="Create story"
         >
-          <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-white/70 bg-[#b5121b]">
-            <span className="absolute left-1/2 top-1/2 flex h-[27px] w-[27px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background bg-[#1877f2] text-lg font-bold leading-none text-white">
-              +
-            </span>
+          <span className="flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#1687f8] bg-[#1687f8] p-0 text-white shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
+            <Plus aria-hidden="true" className="block h-8 w-8 shrink-0 stroke-[3.5]" />
           </span>
           <span className="w-full truncate text-[11px] font-medium leading-[15px]">
             {uploading ? "Uploading…" : "Create story"}
