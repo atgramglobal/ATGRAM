@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicShare } from "@/lib/share.functions";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/atfun-logo.svg";
 
 export const Route = createFileRoute("/share/$shareId")({
   loader: async ({ params }) => {
@@ -50,10 +51,10 @@ function SharedPage() {
   return (
     <main className="mx-auto max-w-xl space-y-5 px-5 py-10">
       <img
-        src={image || "/atfun-share.jpg"}
+        src={image || logo}
         width={1200}
         height={630}
-        alt="ATFUN multicolor logo on a grey circle"
+        alt="ATFUN logo"
         className="w-full"
       />
       <h1 className="text-2xl font-extrabold">{share?.title}</h1>
