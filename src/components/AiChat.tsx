@@ -831,7 +831,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 </button>
               )}
             </div>
-            <p className="text-[9px] text-white/65">Your everyday assistant</p>
+            <p className="text-[9px] font-bold text-muted-foreground">Your everyday assistant</p>
           </div>
         </div>
         <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3">
