@@ -1488,13 +1488,13 @@ function ProfilePage() {
             meId={userId}
           />
           <Dialog open={avatarPreviewOpen} onOpenChange={setAvatarPreviewOpen}>
-            <DialogContent className="!fixed !inset-0 !left-0 !top-0 !z-[150] !m-0 !h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 overflow-hidden rounded-none border-0 bg-black p-0">
+            <DialogContent className="!fixed !inset-0 !left-0 !top-0 !z-[150] !m-0 !flex !h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 items-center justify-center overflow-hidden rounded-none border-0 bg-black p-4 [&>button]:!right-3 [&>button]:!top-3 [&>button]:!z-[160] [&>button]:!flex [&>button]:!h-12 [&>button]:!w-12 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:border-2 [&>button]:!border-[#1687f8] [&>button]:!bg-black [&>button]:!text-[#1687f8] [&>button]:!opacity-100 [&>button]:shadow-lg [&>button>svg]:!h-8 [&>button>svg]:!w-8 [&>button>svg]:!stroke-[3]">
               <DialogTitle className="sr-only">Profile photo</DialogTitle>
               {avatarPreviewUrl ? (
                 <img
                   src={avatarPreviewUrl}
                   alt={profile.display_name || profile.username}
-                  className="max-h-[86dvh] w-full rounded-lg object-contain"
+                  className="block max-h-[calc(100dvh-32px)] max-w-[calc(100vw-32px)] rounded-none border-4 border-black object-contain"
                 />
               ) : (
                 <p className="p-8 text-center text-white">No profile photo is available.</p>
