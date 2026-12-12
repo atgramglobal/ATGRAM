@@ -246,6 +246,25 @@ export function PostCard({
   const [reelPaused, setReelPaused] = useState(false);
   const reelVideo = useRef<HTMLVideoElement>(null);
   const reelMediaContainer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!immersive) return;
+    const video = reelVideo.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && entry.intersectionRatio >= 0.6 && !reelPaused) {
+          void video.play().catch(() => {
+            // Playback can be blocked until the viewer interacts with the page.
+          });
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: [0, 0.6, 1] },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [immersive, post.id, reelPaused]);
   const [reelFullScreen, setReelFullScreen] = useState(false);
   const [reelLandscapeFallback, setReelLandscapeFallback] = useState(false);
   const [reelNeedsLandscape, setReelNeedsLandscape] = useState(false);
@@ -534,7 +553,7 @@ export function PostCard({
               src={img ?? undefined}
               muted={reelMuted}
               playsInline
-              autoPlay={!reelPaused}
+              autoPlay={false}
               loop
               preload="metadata"
               onClick={() => {
