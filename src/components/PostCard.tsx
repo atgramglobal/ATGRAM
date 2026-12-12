@@ -1977,7 +1977,7 @@ function Comments({
                       .then(() => toast.success("Comment copied"))
                       .catch(() => toast.error("Could not copy comment"));
                   }}
-                  className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
+                  className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                 >
                   Copy
                 </button>
@@ -1991,7 +1991,7 @@ function Comments({
                       setMentionTerm(null);
                       setMentionMatches([]);
                     }}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                   >
                     Edit
                   </button>
@@ -2000,7 +2000,7 @@ function Comments({
                   <button
                     type="button"
                     onClick={() => softDelete.mutate(comment.id)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-200 hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
                   >
                     Delete
                   </button>
@@ -2009,7 +2009,7 @@ function Comments({
                   <button
                     type="button"
                     onClick={() => pin.mutate(isPinned ? null : comment.id)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                   >
                     {isPinned ? "Unpin" : "Pin"}
                   </button>
@@ -2022,7 +2022,7 @@ function Comments({
                       setReportCategory("abuse");
                       setReportDetails("");
                     }}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-200 hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
                   >
                     Report comment
                   </button>
@@ -2077,7 +2077,7 @@ function Comments({
                     : [...current, comment.id],
                 )
               }
-              className="ml-[46px] mt-2 rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 hover:bg-emerald-800/60"
+              className="ml-[46px] mt-2 rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
             >
               {collapsedReplies.includes(comment.id) ? "Show" : "Hide"}{" "}
               {
@@ -2132,7 +2132,7 @@ function Comments({
           onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
           placeholder="Search comments or members…"
           aria-label="Search comments"
-          className="mt-3 h-10 w-full rounded-xl border border-emerald-300/50 bg-neutral-100 dark:bg-neutral-800 px-3 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60 focus:border-emerald-200"
+          className="mt-3 h-10 w-full rounded-xl border border-neutral-300 bg-neutral-100 px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
         />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
@@ -2211,7 +2211,7 @@ function Comments({
           <div
             role="listbox"
             aria-label="Mention suggestions"
-            className="mb-2 max-h-36 overflow-y-auto rounded-xl border border-neutral-300 dark:border-neutral-700 bg-[#0b5a43] p-1 shadow-lg"
+            className="mb-2 max-h-36 overflow-y-auto rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white p-1 shadow-lg dark:bg-neutral-900"
           >
             {mentionMatches.map((person) => (
               <button
@@ -2220,7 +2220,7 @@ function Comments({
                 role="option"
                 aria-selected="false"
                 onClick={() => insertCommentMention(person.username)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-neutral-950 dark:text-white hover:bg-emerald-800"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
               >
                 <span className="font-bold">@{person.username}</span>
                 {person.display_name && (
@@ -2255,12 +2255,12 @@ function Comments({
             aria-label={
               editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"
             }
-            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60 focus:border-emerald-200"
+            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-neutral-300 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
           />
           <button
             type="submit"
             disabled={!body.trim() || add.isPending || editComment.isPending}
-            className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-neutral-100 dark:bg-neutral-800 px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
+            className="h-11 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-4 text-sm font-extrabold text-white dark:border-white dark:bg-white dark:text-black shadow-sm disabled:opacity-40"
           >
             {editingComment
               ? editComment.isPending
@@ -2279,13 +2279,13 @@ function Comments({
           if (!open && !reportBusy) setReportingComment(null);
         }}
       >
-        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl border-emerald-700 bg-white text-neutral-950 dark:bg-black dark:text-white">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl border-neutral-200 bg-white text-neutral-950 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
           <DialogTitle className="text-lg font-extrabold">Report comment</DialogTitle>
           <p className="text-sm text-neutral-700 dark:text-neutral-300/80">
             Your report is private and will be sent to ATFUN moderators for review.
           </p>
           {reportingComment && (
-            <div className="rounded-xl border border-emerald-300/30 bg-neutral-100 dark:bg-neutral-800 p-3">
+            <div className="rounded-xl border border-neutral-200 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 p-3">
               <p className="mb-1 text-xs font-bold text-neutral-500 dark:text-neutral-400">
                 @{reportingComment.profiles?.username ?? "member"}'s comment
               </p>
@@ -2318,14 +2318,14 @@ function Comments({
             rows={3}
             maxLength={500}
             placeholder="Add details (optional)"
-            className="w-full rounded-xl border border-emerald-300/50 bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60"
+            className="w-full rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               disabled={reportBusy}
               onClick={() => setReportingComment(null)}
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-emerald-800"
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>
