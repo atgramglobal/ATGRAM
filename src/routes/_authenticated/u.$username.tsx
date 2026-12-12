@@ -1211,15 +1211,29 @@ function ProfilePage() {
     let active = true;
     (supabase as any)
       .rpc("get_post_view_counts", { p_post_ids: postIds })
-      .then(({ data: rows, error }: { data: Array<{ post_id: string; view_count: number }> | null; error: unknown }) => {
-        if (error) throw error;
-        if (!active) return;
-        setPostViewCounts(Object.fromEntries((rows ?? []).map((row) => [row.post_id, Number(row.view_count) || 0])));
-      })
+      .then(
+        ({
+          data: rows,
+          error,
+        }: {
+          data: Array<{ post_id: string; view_count: number }> | null;
+          error: unknown;
+        }) => {
+          if (error) throw error;
+          if (!active) return;
+          setPostViewCounts(
+            Object.fromEntries(
+              (rows ?? []).map((row) => [row.post_id, Number(row.view_count) || 0]),
+            ),
+          );
+        },
+      )
       .catch(() => {
         // Keep the profile usable while migration 0050 is being applied.
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [data?.posts]);
 
   // Opening a post records one view per signed-in viewer (never the creator's own visit).
@@ -1237,7 +1251,9 @@ function ProfilePage() {
       .catch(() => {
         // The view counter becomes active once migration 0050 is applied.
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [openPost]);
 
   const { data: mutualFollowers = [] } = useQuery({
@@ -2020,7 +2036,10 @@ function ProfilePage() {
                 </button>
                 <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/65 px-1.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-sm">
                   <Eye className="h-3 w-3 stroke-[2.8]" />
-                  {new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(postViewCounts[p.id] ?? 0)}
+                  {new Intl.NumberFormat(undefined, {
+                    notation: "compact",
+                    maximumFractionDigits: 1,
+                  }).format(postViewCounts[p.id] ?? 0)}
                 </span>
               </div>
             ))}
