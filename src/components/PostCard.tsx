@@ -1835,15 +1835,21 @@ function Comments({
       // restricted comment_likes table must never prevent the comments panel
       // itself from opening and displaying the comments returned above.
       const [profilesResult, likesResult] = await Promise.all([
-        supabase.from("profiles").select("id, username, display_name, avatar_url, is_verified").in("id", userIds),
+        supabase
+          .from("profiles")
+          .select("id, username, display_name, avatar_url, is_verified")
+          .in("id", userIds),
         supabase.from("comment_likes").select("comment_id, user_id").in("comment_id", commentIds),
       ]);
 
       const profilesById = new Map(
-        (profilesResult.error ? [] : profilesResult.data ?? []).map((profile) => [profile.id, profile]),
+        (profilesResult.error ? [] : (profilesResult.data ?? [])).map((profile) => [
+          profile.id,
+          profile,
+        ]),
       );
       const likesByComment = new Map<string, { user_id: string }[]>();
-      for (const like of likesResult.error ? [] : likesResult.data ?? []) {
+      for (const like of likesResult.error ? [] : (likesResult.data ?? [])) {
         const likes = likesByComment.get(like.comment_id) ?? [];
         likes.push({ user_id: like.user_id });
         likesByComment.set(like.comment_id, likes);
