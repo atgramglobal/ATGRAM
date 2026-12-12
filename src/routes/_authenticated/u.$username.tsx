@@ -1385,14 +1385,14 @@ function ProfilePage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" sideOffset={8} className="z-[200] min-w-52">
+                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "accessibility" } })}>
+                      Accessibility
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "account" } })}>
                       Account
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "privacy" } })}>
                       Account and safety
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "accessibility" } })}>
-                      Accessibility
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "appearance" } })}>
                       Appearance
