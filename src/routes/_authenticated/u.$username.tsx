@@ -1295,10 +1295,18 @@ function ProfilePage() {
                     <DropdownMenuItem onSelect={() => setProfileShareOpen(true)}>
                       Share profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "profile" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "profile" } })
+                      }
+                    >
                       Edit profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "account" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "account" } })
+                      }
+                    >
                       Account settings
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => void navigate({ to: "/saved" })}>

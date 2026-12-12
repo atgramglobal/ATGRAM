@@ -13,7 +13,8 @@ import { saveTheme, useSyncedTheme, type Theme } from "@/components/ThemeToggle"
 
 export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (search: Record<string, unknown>) => ({
-    section: search.section === "account" || search.section === "profile" ? search.section : undefined,
+    section:
+      search.section === "account" || search.section === "profile" ? search.section : undefined,
   }),
   head: () => ({
     meta: [
