@@ -1831,18 +1831,19 @@ function Comments({
 
       const userIds = [...new Set(comments.map((comment) => comment.user_id))];
       const commentIds = comments.map((comment) => comment.id);
+      // Profile and reaction data are optional enhancements. A missing or
+      // restricted comment_likes table must never prevent the comments panel
+      // itself from opening and displaying the comments returned above.
       const [profilesResult, likesResult] = await Promise.all([
-        supabase.from("profiles").select("*").in("id", userIds),
+        supabase.from("profiles").select("id, username, display_name, avatar_url, is_verified").in("id", userIds),
         supabase.from("comment_likes").select("comment_id, user_id").in("comment_id", commentIds),
       ]);
-      if (profilesResult.error) throw profilesResult.error;
-      if (likesResult.error) throw likesResult.error;
 
       const profilesById = new Map(
-        (profilesResult.data ?? []).map((profile) => [profile.id, profile]),
+        (profilesResult.error ? [] : profilesResult.data ?? []).map((profile) => [profile.id, profile]),
       );
       const likesByComment = new Map<string, { user_id: string }[]>();
-      for (const like of likesResult.data ?? []) {
+      for (const like of likesResult.error ? [] : likesResult.data ?? []) {
         const likes = likesByComment.get(like.comment_id) ?? [];
         likes.push({ user_id: like.user_id });
         likesByComment.set(like.comment_id, likes);
@@ -2264,7 +2265,7 @@ function Comments({
             role="alert"
             className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300"
           >
-            Comments couldn’t load. Check your connection and try again.
+            Comments couldn’t load. Please check your connection and retry.
             <button
               type="button"
               onClick={() => void refetch()}
