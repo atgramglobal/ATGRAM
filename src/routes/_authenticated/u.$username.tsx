@@ -1560,7 +1560,7 @@ function ProfilePage() {
                 title="All posts"
                 aria-pressed={profileTab === "posts"}
                 onClick={() => setProfileTab("posts")}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "posts" ? "bg-white/10 text-white" : "text-white/75"}`}
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "posts" ? "bg-black/10 text-black dark:bg-white/10 dark:text-white" : "text-black/75 dark:text-white/75"}`}
               >
                 <Grid3X3 className="h-6 w-6 shrink-0" />
                 <span className="text-[10px] font-bold leading-none whitespace-nowrap">
@@ -1609,7 +1609,7 @@ function ProfilePage() {
                 aria-label="Saved posts"
                 title="Saved posts"
                 onClick={() => void navigate({ to: "/saved" })}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 text-white/75"
+                className="flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 text-black/75 dark:text-white/75"
               >
                 <Bookmark className="h-6 w-6 shrink-0" />
                 <span className="text-[10px] font-bold leading-none whitespace-nowrap">
