@@ -16,7 +16,11 @@ export function NotificationBell({ userId }: { userId: string }) {
     };
     read();
     window.addEventListener("atfun-wellbeing-update", read);
-    return () => window.removeEventListener("atfun-wellbeing-update", read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener("atfun-wellbeing-update", read);
+      window.removeEventListener("storage", read);
+    };
   }, [userId]);
   const unread = data?.filter((event) => !event.is_read).length ?? 0;
   return (
