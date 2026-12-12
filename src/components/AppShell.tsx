@@ -8,7 +8,6 @@ import {
   Bot,
   Clapperboard,
   Menu,
-  Settings,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -330,14 +329,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="flex h-7 w-7 items-center justify-center rounded-md text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
             >
               <Search className="h-5 w-5" />
-            </Link>
-            <Link
-              to="/settings"
-              aria-label="Settings"
-              title="Settings"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-            >
-              <Settings className="h-5 w-5" />
             </Link>
           </div>
         </div>
