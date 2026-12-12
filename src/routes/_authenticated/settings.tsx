@@ -196,7 +196,11 @@ function Settings() {
     };
     read();
     window.addEventListener("atfun-wellbeing-update", read);
-    return () => window.removeEventListener("atfun-wellbeing-update", read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener("atfun-wellbeing-update", read);
+      window.removeEventListener("storage", read);
+    };
   }, [userId]);
 
   function updateWellbeing(patch: Partial<typeof wellbeing>) {
