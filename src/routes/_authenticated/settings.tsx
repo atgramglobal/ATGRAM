@@ -651,8 +651,14 @@ function Settings() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Back to Settings"
-            onClick={() => setCategory(null)}
+            aria-label={category === "profile" ? "Back to profile" : "Back to Settings"}
+            onClick={() => {
+              if (category === "profile" && me.username) {
+                void navigate({ to: "/u/$username", params: { username: me.username } });
+                return;
+              }
+              setCategory(null);
+            }}
           >
             ←
           </Button>
