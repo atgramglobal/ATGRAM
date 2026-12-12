@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e50914" stroke="#ffd400" stroke-width="5"/><path d="M32 12 50 49h-8l-4-9H26l-4 9h-8L32 12Zm0 14-3 8h6l-3-8Z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+<title id="title">ATFUN 3D emblem</title>
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop stop-color="#111b31"/><stop offset="1" stop-color="#071023"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ff9b98"/><stop offset=".18" stop-color="#ff514f"/><stop offset=".48" stop-color="#a90008"/><stop offset=".72" stop-color="#ff4c50"/><stop offset="1" stop-color="#650006"/></linearGradient>
+ <radialGradient id="face" cx="34%" cy="24%" r="80%"><stop stop-color="#bcbcbc"/><stop offset=".45" stop-color="#777"/><stop offset="1" stop-color="#3e4145"/></radialGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#64d9f1"/><stop offset=".42" stop-color="#1266bd"/><stop offset="1" stop-color="#173b8c"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4ff8b"/><stop offset=".5" stop-color="#16c9a6"/><stop offset="1" stop-color="#087c91"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff49a"/><stop offset=".5" stop-color="#e9a72c"/><stop offset="1" stop-color="#8c4b08"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a9e"/><stop offset=".45" stop-color="#f02e61"/><stop offset="1" stop-color="#8e1244"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="512" cy="512" r="382" fill="#000" opacity=".55" filter="url(#soft)"/>
+<circle cx="512" cy="500" r="365" fill="url(#rim)" stroke="#510006" stroke-width="9" filter="url(#shadow)"/>
+<circle cx="512" cy="500" r="333" fill="#17191c" stroke="#4c1719" stroke-width="8"/>
+<circle cx="512" cy="500" r="321" fill="url(#face)" stroke="#d4d4d4" stroke-opacity=".65" stroke-width="5"/>
+<path d="M240 345 Q360 160 570 180" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="18" stroke-linecap="round" filter="url(#soft)"/>
+<g filter="url(#shadow)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M655 630 C610 690 508 715 420 676 C315 630 287 506 330 408 C374 309 481 258 585 283 C690 308 747 407 725 505" stroke="url(#blue)" stroke-width="48"/>
+ <path d="M648 630 C592 678 505 684 438 649 C363 609 337 526 359 452 C381 378 446 328 520 322 C586 317 647 348 678 398" stroke="url(#green)" stroke-width="48"/>
+ <path d="M525 493 C487 444 416 449 390 500 C366 548 392 608 444 619 C493 630 533 596 540 551 C545 519 531 495 512 480" stroke="url(#green)" stroke-width="48"/>
+ <path d="M574 515 C574 468 602 430 642 422 C682 414 716 440 719 478 C723 527 698 570 662 597 C630 620 593 607 579 579 C570 560 570 538 574 515" stroke="url(#gold)" stroke-width="46"/>
+ <path d="M560 478 C547 451 526 438 501 441 C470 445 448 473 449 510 C450 555 479 586 519 587 C550 588 576 565 586 537" stroke="url(#pink)" stroke-width="45"/>
+</g>
+<text x="512" y="795" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="132" font-weight="900" letter-spacing="-7" fill="#fff" stroke="#555" stroke-width="3" paint-order="stroke" filter="url(#shadow)">atfun</text>
+</svg>
