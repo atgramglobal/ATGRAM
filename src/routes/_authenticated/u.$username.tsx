@@ -407,7 +407,7 @@ function StoryHighlights({
             className="flex w-[76px] shrink-0 flex-col items-center gap-1.5"
             aria-expanded={adding}
           >
-            <span className="flex h-[66px] w-[66px] items-center justify-center rounded-full border-2 border-dashed border-white/80 bg-white/10 text-3xl font-light">
+            <span className="flex h-[66px] w-[66px] items-center justify-center rounded-full border-[3px] border-dashed border-[#1687f8] bg-white/10 text-3xl font-light shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
               +
             </span>
             <span className="w-full truncate text-center text-[11px] font-semibold">New</span>
