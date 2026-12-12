@@ -782,7 +782,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border bg-background px-2 text-foreground">
+      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border bg-white px-2 text-black dark:border-white/15 dark:bg-black dark:text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
@@ -1583,7 +1583,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </div>
           </div>
 
-          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-border bg-background px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-foreground shadow-[0_-8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
+          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-border bg-white px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-black dark:bg-black dark:text-white shadow-[0_-8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                 <span className="font-medium">
