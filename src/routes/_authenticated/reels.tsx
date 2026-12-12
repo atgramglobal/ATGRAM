@@ -79,8 +79,13 @@ function ReelsPage() {
     isError: mutesError,
     refetch: retryMutes,
   } = useMutedIds(userId);
+  // Reels is a video-only experience. Photos and text posts belong in the Home feed.
   const reelsPosts = (data ?? []).filter(
-    (post) => !blocked?.has(post.user_id) && !muted?.has(post.user_id),
+    (post) =>
+      /\\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") &&
+      post.post_type !== "text" &&
+      !blocked?.has(post.user_id) &&
+      !muted?.has(post.user_id),
   );
   const searched = reelsPosts.filter(
     (post) =>
@@ -126,7 +131,7 @@ function ReelsPage() {
     void retryMutes();
   };
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
+    <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
       <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
         <button
           type="button"
@@ -202,7 +207,7 @@ function ReelsPage() {
           <div>
             <h2 className="text-xl font-extrabold">No Reels yet</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Share a photo, video or text post to start the Reels feed.
+              Video posts you share will appear here. Photos and text posts stay in your Home feed.
             </p>
             <Button asChild variant="pop" className="mt-4">
               <Link to="/new">Create a post</Link>
