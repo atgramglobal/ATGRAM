@@ -29,6 +29,7 @@ import {
   Repeat2,
   Share2,
   BookmarkPlus,
+  Plus,
   Trash2,
   X,
   Star,
@@ -409,8 +410,8 @@ function StoryHighlights({
             className="flex w-[64px] shrink-0 flex-col items-center gap-1"
             aria-expanded={adding}
           >
-            <span className="flex h-[56px] w-[56px] items-center justify-center rounded-full border-[3px] border-[#1687f8] bg-[#1687f8] text-3xl font-black leading-none text-white shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
-              +
+            <span className="flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#1687f8] bg-[#1687f8] p-0 text-white shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
+              <Plus aria-hidden="true" className="block h-8 w-8 shrink-0 stroke-[3.5]" />
             </span>
             <span className="w-full truncate text-center text-[10px] font-semibold">New</span>
           </button>
