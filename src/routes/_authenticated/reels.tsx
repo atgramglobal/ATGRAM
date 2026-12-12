@@ -102,7 +102,10 @@ function ReelsPage() {
     )
     .sort((a, b) => {
       if (feedMode === "popular")
-        return (b.likes?.length ?? 0) - (a.likes?.length ?? 0) || b.created_at.localeCompare(a.created_at);
+        return (
+          (b.likes?.length ?? 0) - (a.likes?.length ?? 0) ||
+          b.created_at.localeCompare(a.created_at)
+        );
       if (feedMode === "for-you") {
         const score = (post: PostRow) =>
           (post.likes?.length ?? 0) * 3 +
