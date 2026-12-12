@@ -1326,7 +1326,6 @@ function ProfilePage() {
               <VerifiedBadge verified={profile.is_verified} size={19} />
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              
               {!isMe && !isBlocked && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1357,16 +1356,31 @@ function ProfilePage() {
               {isMe && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label="Profile options" className="h-10 w-10">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Profile options"
+                      className="h-10 w-10"
+                    >
                       <span className="text-2xl font-black leading-none tracking-[-3px]">☰</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-52">
-                    <DropdownMenuItem onClick={() => setProfileShareOpen(true)}>Share profile</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setCustomizeOpen((open) => !open)}>Customize profile</DropdownMenuItem>
-                    <DropdownMenuItem asChild><Link to="/settings">Edit profile</Link></DropdownMenuItem>
-                    <DropdownMenuItem asChild><Link to="/settings">Account settings</Link></DropdownMenuItem>
-                    <DropdownMenuItem asChild><Link to="/saved">Saved posts</Link></DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setProfileShareOpen(true)}>
+                      Share profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setCustomizeOpen((open) => !open)}>
+                      Customize profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings">Edit profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings">Account settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to="/saved">Saved posts</Link>
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}

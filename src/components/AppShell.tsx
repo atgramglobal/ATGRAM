@@ -502,10 +502,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Clapperboard className="h-[27px] w-[27px]" />
               <span>Reels</span>
             </Link>
-            {!isProfilePage && <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
-              <PlusSquare className="h-[27px] w-[27px]" />
-              <span>Create</span>
-            </Link>}
+            {!isProfilePage && (
+              <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
+                <PlusSquare className="h-[27px] w-[27px]" />
+                <span>Create</span>
+              </Link>
+            )}
             <Link
               to="/inbox"
               className={bottomCls}
@@ -519,15 +521,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bot className="h-[27px] w-[27px]" />
               <span>ATFUN AI</span>
             </Link>
-            {!isProfilePage && <Link
-              to="/notifications"
-              className={bottomCls}
-              activeProps={bottomActive}
-              aria-label="Notifications"
-            >
-              <NotificationBell userId={userId} />
-              <span>Notifications</span>
-            </Link>}
+            {!isProfilePage && (
+              <Link
+                to="/notifications"
+                className={bottomCls}
+                activeProps={bottomActive}
+                aria-label="Notifications"
+              >
+                <NotificationBell userId={userId} />
+                <span>Notifications</span>
+              </Link>
+            )}
             {me && (
               <Link
                 to="/u/$username"
