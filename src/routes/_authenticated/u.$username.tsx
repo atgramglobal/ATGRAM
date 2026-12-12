@@ -824,6 +824,12 @@ function ProfilePage() {
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts" | "pictures">("posts");
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
+  const [profileHeaderColor, setProfileHeaderColor] = useState("#b91c1c");
+  const [profileHeaderImage, setProfileHeaderImage] = useState("");
+  const [profileAppearanceOpen, setProfileAppearanceOpen] = useState(false);
+  const [headerImageSaving, setHeaderImageSaving] = useState(false);
+  const headerImageInputRef = useRef<HTMLInputElement>(null);
+  const { data: profileHeaderImageUrl } = useMediaUrl(profileHeaderImage || undefined);
   const [interestsSaving, setInterestsSaving] = useState(false);
   const [photoEditor, setPhotoEditor] = useState<{ kind: ProfilePhotoKind; file: File } | null>(
     null,
@@ -897,9 +903,13 @@ function ProfilePage() {
       setProfileLayout(
         ["classic", "centered", "compact"].includes(saved.layout) ? saved.layout : "classic",
       );
+      setProfileHeaderColor(/^#[0-9a-fA-F]{6}$/.test(saved.headerColor) ? saved.headerColor : "#b91c1c");
+      setProfileHeaderImage(typeof saved.headerImage === "string" ? saved.headerImage : "");
     } catch {
       setProfileTheme("default");
       setProfileLayout("classic");
+      setProfileHeaderColor("#b91c1c");
+      setProfileHeaderImage("");
     }
   }, [data?.profile.id, userId]);
 
@@ -908,12 +918,12 @@ function ProfilePage() {
     try {
       localStorage.setItem(
         `atfun_profile_presentation_v1_${userId}`,
-        JSON.stringify({ theme: profileTheme, layout: profileLayout }),
+        JSON.stringify({ theme: profileTheme, layout: profileLayout, headerColor: profileHeaderColor, headerImage: profileHeaderImage }),
       );
     } catch {
       toast.error("Could not save profile appearance on this device.");
     }
-  }, [data?.profile.id, profileLayout, profileTheme, userId]);
+  }, [data?.profile.id, profileHeaderColor, profileHeaderImage, profileLayout, profileTheme, userId]);
 
   const coverUpload = useMutation({
     mutationFn: async (file: File) => {
@@ -1248,7 +1258,7 @@ function ProfilePage() {
     >
       <style>{`.atfun-profile-prototype{background:hsl(var(--background));color:hsl(var(--foreground));font-weight:700;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:hsl(var(--background));color:hsl(var(--foreground));min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:hsl(var(--background))}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:hsl(var(--card))}.dark .atfun-profile-prototype .atfun-profile-content{background:#000;color:#fff}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#fff;color:#000}.dark .atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#000;color:#fff}.atfun-profile-prototype .text-muted-foreground{color:hsl(var(--muted-foreground))!important;font-weight:700!important}.atfun-profile-prototype .border-border{border-color:hsl(var(--border))!important}.atfun-profile-prototype .profile-theme-ocean{background:#000}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:#000}.atfun-profile-prototype.profile-theme-forest{background:#000}.atfun-profile-prototype.profile-theme-royal{background:#000}.atfun-profile-prototype.profile-theme-rose{background:#000}.atfun-profile-prototype.profile-theme-midnight{background:#000}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:hsl(var(--foreground))!important;font-weight:800!important}.atfun-profile-prototype .atfun-profile-tabs{border:0!important}.atfun-profile-prototype .atfun-profile-tabs button{color:hsl(var(--foreground));font-weight:800!important;border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px;border:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:static;top:auto;z-index:auto;isolation:auto;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto;padding-bottom:0;margin-bottom:0;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:none;display:block}.atfun-profile-prototype .atfun-profile-tabs{margin-bottom:0!important;padding-bottom:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{margin-top:0!important}.atfun-profile-prototype .atfun-profile-sticky>header{padding-top:6px;padding-bottom:6px}.atfun-profile-prototype .atfun-profile-sticky>section{gap:8px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:8px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:40px;min-height:40px;font-size:14px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:24px;height:24px}.atfun-profile-prototype :is(p,span,h1,h2,h3,h4,label,button,a,small,strong){font-weight:700}.atfun-profile-prototype :is(input,textarea,select){font-weight:700;color:hsl(var(--foreground));background:hsl(var(--card));border-color:hsl(var(--border))}.atfun-profile-prototype :is(input,textarea,select)::placeholder{color:hsl(var(--muted-foreground));opacity:1}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{background:hsl(var(--accent))!important;color:hsl(var(--accent-foreground))!important}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=false]{color:hsl(var(--foreground))!important;opacity:1}`}</style>
       <div className="atfun-profile-content">
-        <div className="atfun-profile-sticky">
+        <div className="atfun-profile-sticky" style={profileHeaderImageUrl ? { backgroundColor: profileHeaderColor, backgroundImage: `linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)), url("${profileHeaderImageUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : { backgroundColor: profileHeaderColor }}>
           <header className="flex items-center justify-between gap-3 py-1">
             <div className="flex min-w-0 items-center gap-3">
               <Link to="/feed" aria-label="Back to Home" className="shrink-0 p-1">
@@ -1315,6 +1325,9 @@ function ProfilePage() {
                     <DropdownMenuItem onSelect={() => setProfileShareOpen(true)}>
                       Share profile
                     </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setProfileAppearanceOpen(true)}>
+                      Customize profile background
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() =>
                         void navigate({ to: "/settings", search: { section: "profile" } })
@@ -1351,6 +1364,37 @@ function ProfilePage() {
               setPhotoEditor(null);
             }}
           />
+          <Dialog open={profileAppearanceOpen} onOpenChange={setProfileAppearanceOpen}>
+            <DialogContent className="z-[220] max-h-[85dvh] overflow-y-auto">
+              <DialogTitle>Customize profile background</DialogTitle>
+              <p className="text-sm text-muted-foreground">Choose a solid color or upload a picture for the red profile header area.</p>
+              <label className="block text-sm font-bold" htmlFor="profile-header-color">Background color</label>
+              <div className="flex items-center gap-3">
+                <input id="profile-header-color" type="color" value={profileHeaderColor} onChange={(event) => { setProfileHeaderColor(event.target.value); setProfileHeaderImage(""); }} className="h-12 w-16 cursor-pointer rounded border-0 bg-transparent" />
+                <span className="text-sm font-bold">{profileHeaderColor.toUpperCase()}</span>
+              </div>
+              <div className="space-y-2">
+                <Button type="button" variant="outline" className="w-full" disabled={headerImageSaving} onClick={() => headerImageInputRef.current?.click()}>{headerImageSaving ? "Uploading…" : "Upload a background picture"}</Button>
+                <input ref={headerImageInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (event) => {
+                  const file = event.target.files?.[0];
+                  event.currentTarget.value = "";
+                  if (!file) return;
+                  if (file.size > 10 * 1024 * 1024) { toast.error("Choose an image up to 10 MB."); return; }
+                  setHeaderImageSaving(true);
+                  try {
+                    const path = await uploadMedia(userId, file);
+                    setProfileHeaderImage(path);
+                  } catch (error) { toast.error((error as Error).message || "Could not upload the background picture."); }
+                  finally { setHeaderImageSaving(false); }
+                }} />
+                {profileHeaderImage && <Button type="button" variant="ghost" className="w-full" onClick={() => setProfileHeaderImage("")}>Remove background picture</Button>}
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setProfileAppearanceOpen(false)}>Close</Button>
+                <Button type="button" onClick={() => setProfileAppearanceOpen(false)}>Save appearance</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
           <ProfileShareDialog
             open={profileShareOpen}
             onOpenChange={setProfileShareOpen}
