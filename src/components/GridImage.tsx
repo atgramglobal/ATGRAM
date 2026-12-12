@@ -13,7 +13,7 @@ export function GridImage({
   const { data } = useMediaUrl(path);
   if (!path) return <TextPost text={text ?? ""} background={background} compact />;
   return (
-    <div className="aspect-square w-full overflow-hidden bg-muted">
+    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
       {data && (
         <img
           src={data}
