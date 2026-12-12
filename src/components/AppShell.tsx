@@ -2,7 +2,6 @@ import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-emblem.svg";
 import {
   Home,
-  Search,
   PlusSquare,
   MessageCircle,
   Bot,
@@ -381,14 +380,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <div className="ml-auto flex shrink-0 items-center gap-1">
-              <Link
-                to="/explore"
-                aria-label="Explore"
-                title="Explore"
-                className="flex h-7 w-7 items-center justify-center rounded-md text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-              >
-                <Search className="h-5 w-5" />
-              </Link>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((open) => !open)}
