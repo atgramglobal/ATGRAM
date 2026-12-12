@@ -910,12 +910,12 @@ export function PostCard({
     <article
       id={`post-${encodeURIComponent(post.id)}`}
       className={cn(
-        "-mx-0 overflow-hidden border-0 bg-[#061936] text-white md:mx-0 md:rounded-none md:border-0",
+        "-mx-0 overflow-hidden border-0 bg-background text-foreground md:mx-0 md:rounded-none md:border-0",
         immersive &&
           "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
       )}
     >
-      <div className={cn("flex items-center gap-3 p-3", immersive && "shrink-0 py-2")}>
+      <div className={cn("flex items-center gap-3 bg-background p-3 font-bold text-foreground", immersive && "shrink-0 py-2")}>
         {post.profiles && (
           <Link
             to="/u/$username"
@@ -944,7 +944,7 @@ export function PostCard({
             )}
           </Link>
         )}
-        <span className="text-sm text-muted-foreground">· {timeAgo(post.created_at)}</span>
+        <span className="text-sm font-bold text-muted-foreground">· {timeAgo(post.created_at)}</span>
         {post.user_id !== meId && (
           <button
             onClick={() => setReporting(true)}
@@ -966,10 +966,10 @@ export function PostCard({
         </Link>
       )}
       {soundAttribution && (
-        <div className="space-y-2 px-3 pb-3 pt-2 text-xs text-white/75">
+        <div className="space-y-2 bg-background px-3 pb-3 pt-2 text-xs font-bold text-foreground">
           <div className="flex items-center gap-1.5">
             <span aria-hidden="true">♫</span>
-            <span className="font-semibold text-white">{soundAttribution}</span>
+            <span className="font-extrabold text-foreground">{soundAttribution}</span>
           </div>
           {attachedSoundUrl && (
             <audio controls preload="none" src={attachedSoundUrl} className="h-9 w-full max-w-sm" />
@@ -1064,12 +1064,12 @@ export function PostCard({
           )}
         </div>
       )}
-      <div className={cn("space-y-3 px-4 py-4", immersive && "shrink-0 py-2")}>
+      <div className={cn("space-y-3 bg-background px-4 py-4 font-bold text-foreground", immersive && "shrink-0 py-2")}>
         <div className="flex items-center justify-start gap-5">
           <button
             onClick={() => toggleLike.mutate(!isLiked)}
             aria-label={isLiked ? "Unlike" : "Like"}
-            className="shrink-0 transition-transform active:scale-125 text-white"
+            className="shrink-0 text-foreground transition-transform active:scale-125"
           >
             <Heart
               className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-white")}
@@ -1078,9 +1078,9 @@ export function PostCard({
           <button
             onClick={() => setShowComments((s) => !s)}
             aria-label="Comments"
-            className="shrink-0 text-white"
+            className="shrink-0 text-foreground"
           >
-            <MessageCircle className="h-6 w-6 text-white" />
+            <MessageCircle className="h-6 w-6 text-foreground" />
           </button>
           <button
             onClick={toggleSaved}
@@ -1095,7 +1095,7 @@ export function PostCard({
           <button
             onClick={onShare}
             aria-label="Share post"
-            className="shrink-0 text-white transition-transform active:scale-110"
+            className="shrink-0 text-foreground transition-transform active:scale-110"
           >
             <Share2 className="h-6 w-6 text-white" />
           </button>
@@ -1112,7 +1112,7 @@ export function PostCard({
               onClick={() => void hidePost()}
               aria-label="Hide post"
               title="Hide post"
-              className="shrink-0 p-1 text-white/80 hover:text-white"
+              className="shrink-0 p-1 text-foreground hover:opacity-75"
             >
               <EyeOff className="h-[18px] w-[18px]" />
             </button>
