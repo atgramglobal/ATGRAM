@@ -225,13 +225,11 @@
 /* The new 3D logo artwork includes its own navy field and red metallic rim. */
 .atfun-logo-badge {
   display: block;
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  aspect-ratio: 1 / 1;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
+  flex-shrink: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   object-fit: contain;
 }
 
@@ -614,14 +612,6 @@ html.atfun-reduce-motion *::after {
   filter: none !important;
   transform: none !important;
   animation: none !important;
-}
-.atfun-logo-badge {
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline: 0 !important;
-  background: #073bff !important;
-  box-shadow: none !important;
-  object-fit: contain;
 }
 .atfun-startup-emoji-cloud,
 .atfun-startup-emojis,
