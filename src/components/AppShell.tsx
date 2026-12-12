@@ -1,6 +1,18 @@
 import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-emblem.svg";
-import { Home, Search, PlusSquare, MessageCircle, Bot, Clapperboard, Menu, X, Wifi, Signal, Gauge } from "lucide-react";
+import {
+  Home,
+  Search,
+  PlusSquare,
+  MessageCircle,
+  Bot,
+  Clapperboard,
+  Menu,
+  X,
+  Wifi,
+  Signal,
+  Gauge,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
@@ -204,7 +216,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       effectiveType?: string;
       saveData?: boolean;
     };
-    const nav = navigator as Navigator & { connection?: ConnectionInfo; mozConnection?: ConnectionInfo; webkitConnection?: ConnectionInfo };
+    const nav = navigator as Navigator & {
+      connection?: ConnectionInfo;
+      mozConnection?: ConnectionInfo;
+      webkitConnection?: ConnectionInfo;
+    };
     const connection = nav.connection ?? nav.mozConnection ?? nav.webkitConnection;
     const updateNetworkMode = () => {
       if (!navigator.onLine) {
@@ -328,16 +344,31 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="relative mx-auto flex h-10 w-full max-w-[480px] items-center justify-between px-2">
             <div className="flex min-w-0 items-center gap-1.5 text-[9px] font-black leading-none">
               {networkMode === "wifi" ? (
-                <><Wifi className="h-4 w-4 shrink-0" strokeWidth={3} /><span>WIFI</span></>
+                <>
+                  <Wifi className="h-4 w-4 shrink-0" strokeWidth={3} />
+                  <span>WIFI</span>
+                </>
               ) : networkMode === "basic" ? (
-                <><Gauge className="h-4 w-4 shrink-0" strokeWidth={3} /><span>BASIC MODE</span></>
+                <>
+                  <Gauge className="h-4 w-4 shrink-0" strokeWidth={3} />
+                  <span>BASIC MODE</span>
+                </>
               ) : networkMode === "offline" ? (
-                <><Signal className="h-4 w-4 shrink-0 opacity-60" strokeWidth={3} /><span>OFFLINE</span></>
+                <>
+                  <Signal className="h-4 w-4 shrink-0 opacity-60" strokeWidth={3} />
+                  <span>OFFLINE</span>
+                </>
               ) : (
-                <><Signal className="h-4 w-4 shrink-0" strokeWidth={3} /><span>DATA MODE</span></>
+                <>
+                  <Signal className="h-4 w-4 shrink-0" strokeWidth={3} />
+                  <span>DATA MODE</span>
+                </>
               )}
             </div>
-            <Link to="/feed" className="absolute left-1/2 flex h-9 -translate-x-1/2 items-center gap-1 overflow-hidden">
+            <Link
+              to="/feed"
+              className="absolute left-1/2 flex h-9 -translate-x-1/2 items-center gap-1 overflow-hidden"
+            >
               <img
                 src={logo}
                 alt="ATFUN"
