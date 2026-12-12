@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
 import { Button } from "@/components/ui/button";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { GridImage } from "@/components/GridImage";
@@ -1369,6 +1370,14 @@ function ProfilePage() {
                 >
                   <UserAvatar profile={profile} size={76} />
                 </button>
+                {isMe && (
+                  <AccountSwitcher
+                    meId={userId}
+                    username={profile.username}
+                    withLabel
+                    className="mt-1 flex min-h-7 items-center justify-center gap-1 rounded-full border border-white/60 bg-white/15 px-2 text-[10px] font-extrabold text-white hover:bg-white/25"
+                  />
+                )}
                 {isMe && (
                   <>
                     <input
