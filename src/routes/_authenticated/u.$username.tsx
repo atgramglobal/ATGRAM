@@ -1249,8 +1249,12 @@ function ProfilePage() {
                 <ArrowLeft className="h-7 w-7" />
               </Link>
               <div className="flex min-w-0 items-baseline gap-2">
-                <h1 className="truncate text-lg font-extrabold">{profile.display_name || profile.username}</h1>
-                <span className="truncate text-sm font-bold text-[#1687f8]">@{profile.username}</span>
+                <h1 className="truncate text-lg font-extrabold">
+                  {profile.display_name || profile.username}
+                </h1>
+                <span className="truncate text-sm font-bold text-[#1687f8]">
+                  @{profile.username}
+                </span>
               </div>
               <VerifiedBadge verified={profile.is_verified} size={19} />
             </div>
