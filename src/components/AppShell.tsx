@@ -19,8 +19,8 @@ import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
 
 const bottomCls =
-  "flex min-w-0 min-h-[44px] flex-col items-center justify-center gap-px px-px py-0.5 text-center text-[9px] font-medium leading-none text-white transition-colors hover:text-white";
-const bottomActive = { className: `${bottomCls} bg-white/25` };
+  "flex min-w-0 min-h-[44px] flex-col items-center justify-center gap-px px-px py-0.5 text-center text-[9px] font-extrabold leading-none text-black transition-colors hover:text-black dark:text-white dark:hover:text-white";
+const bottomActive = { className: `${bottomCls} bg-black/10 dark:bg-white/25` };
 
 const menuItems = [
   {
@@ -298,13 +298,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <header
-        className={`${isReels || isAi || isProfilePage ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-black border-black bg-black text-white`}
+        className={`${isReels || isAi || isProfilePage ? "hidden" : "fixed"} inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white`}
       >
         <div className="mx-auto flex h-10 w-full max-w-[480px] items-center gap-1 px-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#22c55e] hover:bg-white/10"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#22c55e] hover:bg-black/10 dark:hover:bg-white/10"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
           >
@@ -327,7 +327,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/explore"
               aria-label="Explore"
               title="Explore"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-white hover:bg-white/10"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
             >
               <Search className="h-5 w-5" />
             </Link>
@@ -335,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/settings"
               aria-label="Settings"
               title="Settings"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/10"
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
             >
               <Settings className="h-5 w-5" />
             </Link>
@@ -485,7 +485,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!isReels && !isAi && !isProfilePage && (
         <nav
           aria-label="Main navigation"
-          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-black bg-black"
+          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"
         >
           <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-7 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
