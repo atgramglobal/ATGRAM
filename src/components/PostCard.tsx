@@ -1949,18 +1949,7 @@ function Comments({
   const ordered = pinned
     ? [pinned, ...orderedRoots.filter((comment) => comment.id !== pinned.id)]
     : orderedRoots;
-  const normalizedSearch = commentSearch.trim().toLocaleLowerCase();
-  const matchesComment = (comment: CommentRow) =>
-    !normalizedSearch ||
-    comment.body.toLocaleLowerCase().includes(normalizedSearch) ||
-    (comment.profiles?.username ?? "").toLocaleLowerCase().includes(normalizedSearch);
-  const visibleOrdered = normalizedSearch
-    ? ordered.filter(
-        (comment) => matchesComment(comment) || repliesOf(comment.id).some(matchesComment),
-      )
-    : ordered;
-
-  function CommentItem({ comment, depth = 0 }: { comment: CommentRow; depth?: number }) {
+    function CommentItem({ comment, depth = 0 }: { comment: CommentRow; depth?: number }) {
     const liked = comment.comment_likes.some((like) => like.user_id === meId);
     const canDelete = comment.user_id === meId || isOwner;
     const isPinned = comment.id === pinnedId && !comment.deleted_at;
