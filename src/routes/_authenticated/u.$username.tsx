@@ -504,7 +504,9 @@ function StoryHighlights({
 function getProfileHeaderForeground(hex: string) {
   const value = hex.replace("#", "");
   const channels = [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16) / 255);
-  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
   const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
   return luminance > 0.42 ? "#111111" : "#ffffff";
 }
@@ -649,7 +651,9 @@ function ProfilePhotoEditor({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94dvh] w-[calc(100%-20px)] max-w-lg overflow-y-auto rounded-2xl p-4">
-        <DialogTitle>Adjust {isAvatar ? "profile photo" : isHeader ? "profile background" : "cover photo"}</DialogTitle>
+        <DialogTitle>
+          Adjust {isAvatar ? "profile photo" : isHeader ? "profile background" : "cover photo"}
+        </DialogTitle>
         <p className="text-xs text-muted-foreground">
           Drag the photo to reposition it, then adjust zoom, effects and decorations. The saved
           image uses this exact crop.
@@ -1292,19 +1296,19 @@ function ProfilePage() {
           className="atfun-profile-sticky"
           style={
             profileHeaderImageUrl
-              ? {
+              ? ({
                   "--profile-header-foreground": "#ffffff",
                   color: "#ffffff",
                   backgroundColor: profileHeaderColor,
                   backgroundImage: `linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${profileHeaderImageUrl}")`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
-                } as CSSProperties
-              : {
+                } as CSSProperties)
+              : ({
                   "--profile-header-foreground": getProfileHeaderForeground(profileHeaderColor),
                   color: getProfileHeaderForeground(profileHeaderColor),
                   backgroundColor: profileHeaderColor,
-                } as React.CSSProperties
+                } as React.CSSProperties)
           }
         >
           <header className="flex items-center justify-between gap-3 py-1">
@@ -1416,7 +1420,11 @@ function ProfilePage() {
                     setProfileHeaderImage(path);
                     toast.success("Profile background picture uploaded.");
                   })
-                  .catch((error) => toast.error((error as Error).message || "Could not upload the background picture."))
+                  .catch((error) =>
+                    toast.error(
+                      (error as Error).message || "Could not upload the background picture.",
+                    ),
+                  )
                   .finally(() => setHeaderImageSaving(false));
               }
               setPhotoEditor(null);
