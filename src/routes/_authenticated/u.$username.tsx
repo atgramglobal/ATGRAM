@@ -1445,7 +1445,10 @@ function ProfilePage() {
           </header>
 
           <Dialog open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
-            <DialogContent showCloseButton={false} className="fixed inset-0 z-[300] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-blue-700 p-0 text-white shadow-none sm:rounded-none">
+            <DialogContent
+              showCloseButton={false}
+              className="fixed inset-0 z-[300] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-blue-700 p-0 text-white shadow-none sm:rounded-none"
+            >
               <div className="flex h-full flex-col overflow-y-auto px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
                 <div className="mb-8 flex items-center justify-between">
                   <DialogTitle className="text-2xl font-black text-white">PROFILE MENU</DialogTitle>
