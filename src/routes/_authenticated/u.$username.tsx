@@ -42,6 +42,7 @@ import {
   Plus,
   Trash2,
   X,
+  Settings,
 } from "lucide-react";
 import { uploadMedia, useMediaUrl } from "@/lib/atfun";
 import { FollowRequests } from "@/components/FollowRequests";
@@ -1435,16 +1436,16 @@ function ProfilePage() {
                   size="icon"
                   aria-label="Profile options"
                   onClick={() => setProfileMenuOpen(true)}
-                  className="h-10 w-10"
+                  className="h-11 w-11"
                 >
-                  <span className="text-2xl font-black leading-none tracking-[-3px]">☰</span>
+                  <Settings className="h-7 w-7 stroke-[3]" />
                 </Button>
               )}
             </div>
           </header>
 
           <Dialog open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
-            <DialogContent className="fixed inset-0 z-[300] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-blue-700 p-0 text-white shadow-none sm:rounded-none">
+            <DialogContent showCloseButton={false} className="fixed inset-0 z-[300] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-blue-700 p-0 text-white shadow-none sm:rounded-none">
               <div className="flex h-full flex-col overflow-y-auto px-6 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
                 <div className="mb-8 flex items-center justify-between">
                   <DialogTitle className="text-2xl font-black text-white">PROFILE MENU</DialogTitle>
