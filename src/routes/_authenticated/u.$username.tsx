@@ -1411,9 +1411,7 @@ function ProfilePage() {
 
             {(profile.bio || site) && (
               <div className="space-y-1 text-sm">
-                {profile.bio && (
-                  <p className="whitespace-pre-line leading-snug">{profile.bio}</p>
-                )}
+                {profile.bio && <p className="whitespace-pre-line leading-snug">{profile.bio}</p>}
                 {site && (
                   <a
                     href={site}
