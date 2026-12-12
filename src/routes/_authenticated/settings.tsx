@@ -476,11 +476,20 @@ function Settings() {
   }
 
   function sendTestNotification() {
-    if (!("Notification" in window) || Notification.permission !== "granted") {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      toast.error("Browser notifications are not supported here.");
+      return;
+    }
+    if (window.Notification.permission !== "granted") {
       toast.error("Enable browser notifications first.");
       return;
     }
-    new Notification("ATFUN", { body: "Your browser notifications are working." });
+    try {
+      new window.Notification("ATFUN", { body: "Your browser notifications are working." });
+      toast.success("Test notification sent.");
+    } catch {
+      toast.error("Could not send a test notification in this browser.");
+    }
   }
 
   function isBackupEligibleKey(key: string) {
@@ -796,7 +805,9 @@ function Settings() {
             <h2 className="font-extrabold">Browser notifications</h2>
             <p className="mb-3 text-sm text-muted-foreground">
               Permission:{" "}
-              {typeof Notification === "undefined" ? "Not supported" : Notification.permission}.
+              {typeof window === "undefined" || !("Notification" in window)
+                ? "Not supported"
+                : window.Notification.permission}.
               Background push requires a configured push service.
             </p>
             <div className="flex flex-wrap gap-2">
