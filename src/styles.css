@@ -600,7 +600,7 @@ html.atfun-reduce-motion *::after {
   max-width: 88vw;
   max-height: 82vh;
   height: auto;
-  aspect-ratio: 384 / 470;
+  aspect-ratio: 384 / 430;
   object-fit: contain;
   margin: 0 auto;
   padding: 0;
