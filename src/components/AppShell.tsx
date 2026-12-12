@@ -304,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#22c55e] hover:bg-black/10 dark:hover:bg-white/10"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
           >
@@ -318,7 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               width={28}
               height={28}
             />
-            <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-white">
+            <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-black dark:text-white">
               atfun
             </span>
           </Link>
