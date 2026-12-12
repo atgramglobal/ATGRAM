@@ -462,7 +462,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main
-        className={`${isReels || isAi || isProfilePage ? "min-h-[100dvh] pb-0 pt-0" : "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isProfilePage || isReels || isAi ? "md:pb-0 md:pt-0" : "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]"`}
+        className={`${isReels || isAi || isProfilePage ? "min-h-[100dvh] pb-0 pt-0" : "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isProfilePage || isReels || isAi ? "md:pb-0 md:pt-0" : "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]"}`}
       >
         {restriction && (
           <div
