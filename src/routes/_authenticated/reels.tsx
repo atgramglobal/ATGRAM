@@ -28,7 +28,13 @@ export const Route = createFileRoute("/_authenticated/reels")({
   component: ReelsPage,
 });
 
-type ReelSound = { id: string; title: string; sound_type: string; audio_path: string; is_original: boolean };
+type ReelSound = {
+  id: string;
+  title: string;
+  sound_type: string;
+  audio_path: string;
+  is_original: boolean;
+};
 
 function ReelsPage() {
   const { userId } = Route.useRouteContext();
@@ -42,7 +48,11 @@ function ReelsPage() {
   const [search, setSearch] = useState("");
   const [soundPanelOpen, setSoundPanelOpen] = useState(false);
   const [selectedSoundId, setSelectedSoundId] = useState("");
-  const { data: availableSounds = [], isLoading: soundsLoading, isError: soundsError } = useQuery<ReelSound[]>({
+  const {
+    data: availableSounds = [],
+    isLoading: soundsLoading,
+    isError: soundsError,
+  } = useQuery<ReelSound[]>({
     queryKey: ["approved-reel-sounds", userId],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -145,7 +155,9 @@ function ReelsPage() {
     .filter(
       (post) =>
         (!selectedSoundId || selectedSoundPostIds.includes(post.id)) &&
-        (feedMode !== "following" || post.user_id === userId || followingIds.includes(post.user_id)),
+        (feedMode !== "following" ||
+          post.user_id === userId ||
+          followingIds.includes(post.user_id)),
     )
     .sort((a, b) => {
       if (feedMode === "popular")
@@ -210,7 +222,7 @@ function ReelsPage() {
             onClick={() => setSoundPanelOpen((value) => !value)}
             aria-label="Browse sounds"
             aria-expanded={soundPanelOpen}
-            className={`text-white/90 ${soundPanelOpen ? "text-blue-500" : ""}` }
+            className={`text-white/90 ${soundPanelOpen ? "text-blue-500" : ""}`}
           >
             <Music2 className="h-4 w-4" />
           </button>
@@ -247,10 +259,13 @@ function ReelsPage() {
             disabled={soundsLoading}
             className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm font-semibold"
           >
-            <option value="">{soundsLoading ? "Loading approved sounds…" : "All Reels — no sound filter"}</option>
+            <option value="">
+              {soundsLoading ? "Loading approved sounds…" : "All Reels — no sound filter"}
+            </option>
             {availableSounds.map((sound) => (
               <option key={sound.id} value={sound.id}>
-                {sound.is_original ? "ORIGINAL SOUND · " : ""}{sound.title} · {sound.sound_type}
+                {sound.is_original ? "ORIGINAL SOUND · " : ""}
+                {sound.title} · {sound.sound_type}
               </option>
             ))}
           </select>
@@ -261,7 +276,8 @@ function ReelsPage() {
           )}
           {!soundsLoading && !soundsError && availableSounds.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              No approved sounds are available yet. Sounds uploaded in Music Studio appear after review.
+              No approved sounds are available yet. Sounds uploaded in Music Studio appear after
+              review.
             </p>
           )}
           {selectedSound && selectedSoundUrl && (
