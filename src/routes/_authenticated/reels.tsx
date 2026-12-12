@@ -136,7 +136,7 @@ function ReelsPage() {
         >
           <span className="text-[23px] font-extralight leading-none">×</span>
         </button>
-        <span className="mr-auto ml-2 text-xs font-extrabold tracking-wide text-green-500">
+        <span className="mr-auto ml-2 text-xs font-extrabold tracking-wide text-black dark:text-white">
           REELS
         </span>
         <div className="flex items-center gap-2">
