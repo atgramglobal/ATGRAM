@@ -680,7 +680,9 @@ function Settings() {
   );
 
   return (
-    <main className={`relative z-10 min-h-[100dvh] w-full bg-background text-foreground ${shellClass}`}>
+    <main
+      className={`relative z-10 min-h-[100dvh] w-full bg-background text-foreground ${shellClass}`}
+    >
       <header className="flex items-center gap-3">
         {category && (
           <Button
