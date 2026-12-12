@@ -706,7 +706,6 @@ function Settings() {
           <h1 className="text-2xl font-black">{pageTitle}</h1>
         </div>
       </header>
-
       {category === "appearance" && (
         <section className={cardClass}>
           <p className="mb-4 text-sm text-muted-foreground">
