@@ -1851,9 +1851,7 @@ function ProfilePage() {
           {!isBlocked && !locked && featuredPosts.length > 0 && (
             <section className="space-y-2 rounded-xl border border-border bg-card p-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-extrabold">
-                  Featured posts
-                </h3>
+                <h3 className="flex items-center gap-2 text-sm font-extrabold">Featured posts</h3>
                 <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
