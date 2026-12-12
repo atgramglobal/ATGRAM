@@ -248,14 +248,14 @@ function ReelsPage() {
             </button>
           </div>
           <select
-            aria-label="Filter Reels by sound"
+            aria-label="Filter posts by sound"
             value={selectedSoundId}
             onChange={(event) => setSelectedSoundId(event.target.value)}
             disabled={soundsLoading}
             className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm font-semibold"
           >
             <option value="">
-              {soundsLoading ? "Loading approved sounds…" : "All Reels — no sound filter"}
+              {soundsLoading ? "Loading approved sounds…" : "All posts — no sound filter"}
             </option>
             {availableSounds.map((sound) => (
               <option key={sound.id} value={sound.id}>
@@ -302,7 +302,7 @@ function ReelsPage() {
           role="alert"
           className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-center"
         >
-          <p>Reels couldn’t load.</p>
+          <p>Posts couldn’t load.</p>
           <Button variant="outline" onClick={retry}>
             Try again
           </Button>
