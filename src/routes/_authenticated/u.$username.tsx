@@ -19,6 +19,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   ArrowLeft,
+  Instagram,
+  Youtube,
+  Facebook,
+  Linkedin,
+  Twitter,
+  Music2,
+  MessageCircle,
+  Camera,
+  Pin,
   Clapperboard,
   Globe,
   Grid3X3,
@@ -1604,8 +1613,9 @@ function ProfilePage() {
                     {profile.social_accounts.map((account, index) => {
                       const raw = account.url.trim();
                       const href = /^https?:\/\//i.test(raw) ? raw : "https://" + (account.platform.toLowerCase() === "instagram" ? "instagram.com/" : account.platform.toLowerCase() === "tiktok" ? "tiktok.com/@" : account.platform.toLowerCase() === "youtube" ? "youtube.com/" : account.platform.toLowerCase() === "facebook" ? "facebook.com/" : account.platform.toLowerCase() === "x" ? "x.com/" : account.platform.toLowerCase() === "threads" ? "threads.net/@" : account.platform.toLowerCase() === "linkedin" ? "linkedin.com/in/" : account.platform.toLowerCase() === "snapchat" ? "snapchat.com/add/" : account.platform.toLowerCase() === "pinterest" ? "pinterest.com/" : account.platform.toLowerCase() === "whatsapp" ? "wa.me/" : "") + raw.replace(/^@/, "");
-                      const initials = account.platform.slice(0, 1).toUpperCase();
-                      return <a key={index} href={href} target="_blank" rel="noopener noreferrer nofollow" aria-label={account.platform} title={account.platform} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 bg-card text-xs font-extrabold">{initials}</a>;
+                      const platform = account.platform.toLowerCase();
+                      const Icon = platform === "instagram" ? Instagram : platform === "youtube" ? Youtube : platform === "facebook" ? Facebook : platform === "linkedin" ? Linkedin : platform === "x" ? Twitter : platform === "tiktok" ? Music2 : platform === "snapchat" ? Camera : platform === "pinterest" ? Pin : platform === "threads" || platform === "whatsapp" ? MessageCircle : Globe;
+                      return <a key={index} href={href} target="_blank" rel="noopener noreferrer nofollow" aria-label={account.platform} title={account.platform} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 bg-card text-primary"><Icon className="h-5 w-5" /></a>;
                     })}
                   </div>
                 )}
