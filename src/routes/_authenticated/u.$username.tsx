@@ -1444,12 +1444,6 @@ function ProfilePage() {
                     >
                       Quick actions
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/saved" })}>
-                      Saved posts
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setProfileShareOpen(true)}>
-                      Share profile
-                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() =>
                         void navigate({ to: "/settings", search: { section: "more" } })
