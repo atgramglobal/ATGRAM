@@ -1629,11 +1629,13 @@ function Comments({
   postOwnerId,
   pinnedId,
   meId,
+  onClose,
 }: {
   postId: string;
   postOwnerId: string;
   pinnedId: string | null;
   meId: string;
+  onClose: () => void;
 }) {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
@@ -1651,6 +1653,18 @@ function Comments({
   const [reportDetails, setReportDetails] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
   const isOwner = meId === postOwnerId;
+  const dragStartY = useRef<number | null>(null);
+
+  function handleSheetTouchStart(event: TouchEvent<HTMLDivElement>) {
+    dragStartY.current = event.touches[0]?.clientY ?? null;
+  }
+
+  function handleSheetTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    if (dragStartY.current === null) return;
+    const distance = (event.changedTouches[0]?.clientY ?? dragStartY.current) - dragStartY.current;
+    dragStartY.current = null;
+    if (distance > 90) onClose();
+  }
 
   useEffect(() => {
     if (mentionTerm === null || mentionTerm.length > 20) {
@@ -1920,7 +1934,7 @@ function Comments({
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-medium leading-relaxed text-neutral-950 dark:text-white">
+        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-bold leading-relaxed text-neutral-950 dark:text-white">
           {comment.deleted_at ? (
             <span className="italic text-neutral-500 dark:text-neutral-400">Comment deleted</span>
           ) : (
@@ -1941,7 +1955,7 @@ function Comments({
                     key={index}
                     to="/explore"
                     search={{ hashtag: part.slice(1) }}
-                    className="font-semibold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
+                    className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
                   >
                     {part}
                   </Link>
@@ -1950,7 +1964,7 @@ function Comments({
                     key={index}
                     to="/u/$username"
                     params={{ username: part.slice(1) }}
-                    className="font-semibold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
+                    className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
                   >
                     {part}
                   </Link>
@@ -1978,7 +1992,7 @@ function Comments({
                       .then(() => toast.success("Comment copied"))
                       .catch(() => toast.error("Could not copy comment"));
                   }}
-                  className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
+                  className="rounded-lg px-3 py-2 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                 >
                   Copy
                 </button>
@@ -1992,7 +2006,7 @@ function Comments({
                       setMentionTerm(null);
                       setMentionMatches([]);
                     }}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                   >
                     Edit
                   </button>
@@ -2001,7 +2015,7 @@ function Comments({
                   <button
                     type="button"
                     onClick={() => softDelete.mutate(comment.id)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-bold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
                   >
                     Delete
                   </button>
@@ -2010,7 +2024,7 @@ function Comments({
                   <button
                     type="button"
                     onClick={() => pin.mutate(isPinned ? null : comment.id)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-bold text-neutral-900 hover:bg-neutral-100 dark:text-white dark:hover:bg-neutral-800"
                   >
                     {isPinned ? "Unpin" : "Pin"}
                   </button>
@@ -2023,7 +2037,7 @@ function Comments({
                       setReportCategory("abuse");
                       setReportDetails("");
                     }}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-bold text-rose-600 hover:bg-neutral-100 dark:text-rose-300 dark:hover:bg-neutral-800"
                   >
                     Report comment
                   </button>
@@ -2033,7 +2047,7 @@ function Comments({
           </div>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-bold text-neutral-500 dark:text-neutral-400">
           {!comment.deleted_at && (
             <>
               <button
@@ -2116,7 +2130,7 @@ function Comments({
               {all.length}
             </span>
           </h2>
-          <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+          <label className="flex items-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-300">
             Sort
             <select
               value={sort}
@@ -2315,7 +2329,7 @@ function Comments({
                 onClick={() => setReportCategory(value)}
                 aria-pressed={reportCategory === value}
                 className={cn(
-                  "rounded-xl border px-3 py-2 text-left text-xs font-semibold",
+                  "rounded-xl border px-3 py-2 text-left text-xs font-bold",
                   reportCategory === value
                     ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
                     : "border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
@@ -2338,7 +2352,7 @@ function Comments({
               type="button"
               disabled={reportBusy}
               onClick={() => setReportingComment(null)}
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              className="rounded-xl px-4 py-2 text-sm font-bold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>
