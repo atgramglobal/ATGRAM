@@ -1240,7 +1240,7 @@ function ProfilePage() {
     <div
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
-      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:#000;min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:sticky;top:0;z-index:20;isolation:isolate;max-height:none;overflow:visible;overscroll-behavior:contain;padding-bottom:10px;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:0 6px 14px rgba(0,0,0,.2)}.atfun-profile-prototype.profile-theme-ocean .atfun-profile-sticky{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset .atfun-profile-sticky{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest .atfun-profile-sticky{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal .atfun-profile-sticky{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose .atfun-profile-sticky{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight .atfun-profile-sticky{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}`}</style>
+      <style>{`.atfun-profile-prototype{background:#b91c1c;color:#fff;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:#000;min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .text-muted-foreground{color:#fecaca!important}.atfun-profile-prototype .border-border{border-color:rgba(255,255,255,.35)!important}.atfun-profile-prototype .profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:#fff!important}.atfun-profile-prototype .atfun-profile-tabs button{color:#fff}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{border-color:#fff!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:sticky;top:0;z-index:20;isolation:isolate;height:33dvh;max-height:33dvh;min-height:0;overflow:visible;overscroll-behavior:contain;padding-bottom:4px;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:0 6px 14px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:3px}.atfun-profile-prototype .atfun-profile-sticky>header{flex:0 0 34px;padding-top:0;padding-bottom:0}.atfun-profile-prototype .atfun-profile-sticky>section{gap:4px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky .atfun-ig-profile-top{gap:6px!important}.atfun-profile-prototype .atfun-profile-sticky .atfun-ig-avatar{width:64px!important;height:64px!important}.atfun-profile-prototype .atfun-profile-sticky .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:14px;line-height:1}.atfun-profile-prototype .atfun-profile-sticky .atfun-ig-profile-top .atfun-ig-stats{font-size:12px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:6px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:36px;min-height:36px;font-size:12px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:4px;padding-bottom:4px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:20px;height:20px}.atfun-profile-prototype .atfun-profile-sticky>nav{margin-top:auto;flex:0 0 34px}.atfun-profile-prototype.profile-theme-ocean .atfun-profile-sticky{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset .atfun-profile-sticky{background:linear-gradient(155deg,#7c2d12,#c2410c 52%,#9f1239)}.atfun-profile-prototype.profile-theme-forest .atfun-profile-sticky{background:linear-gradient(155deg,#052e16,#166534 52%,#14532d)}.atfun-profile-prototype.profile-theme-royal .atfun-profile-sticky{background:linear-gradient(155deg,#3b0764,#6b21a8 52%,#312e81)}.atfun-profile-prototype.profile-theme-rose .atfun-profile-sticky{background:linear-gradient(155deg,#831843,#be185d 52%,#9d174d)}.atfun-profile-prototype.profile-theme-midnight .atfun-profile-sticky{background:linear-gradient(155deg,#020617,#1e293b 55%,#111827)}`}</style>
       <div className="atfun-profile-content">
         <div className="atfun-profile-sticky">
           <header className="flex items-center justify-between gap-3 py-1">
@@ -1251,7 +1251,14 @@ function ProfilePage() {
               <h1 className="truncate text-xl font-extrabold">{profile.username}</h1>
               <VerifiedBadge verified={profile.is_verified} size={19} />
             </div>
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1">
+              {isMe && (
+                <AccountSwitcher
+                  meId={userId}
+                  username={profile.username}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/15"
+                />
+              )}
               {!isMe && !isBlocked && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1380,14 +1387,6 @@ function ProfilePage() {
                   <UserAvatar profile={profile} size={76} />
                 </button>
                 {isMe && (
-                  <AccountSwitcher
-                    meId={userId}
-                    username={profile.username}
-                    withLabel
-                    className="mt-1 flex min-h-7 items-center justify-center gap-1 rounded-full border border-white/60 bg-white/15 px-2 text-[10px] font-extrabold text-white hover:bg-white/25"
-                  />
-                )}
-                {isMe && (
                   <>
                     <input
                       ref={avatarInputRef}
@@ -1410,59 +1409,24 @@ function ProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-1">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold">
-                {profile.display_name || profile.username}
-                {profile.is_private && <Lock className="h-4 w-4" aria-label="Private account" />}
-              </h2>
-              <p className="text-sm text-muted-foreground">@{profile.username}</p>
-              {profile.bio && (
-                <p className="whitespace-pre-line text-sm leading-snug">{profile.bio}</p>
-              )}
-              {profile.location && (
-                <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <MapPin className="h-4 w-4" />
-                  {profile.location}
-                </span>
-              )}
-              {site && (
-                <a
-                  href={site}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="flex items-center gap-1 text-sm font-semibold text-primary"
-                >
-                  <Globe className="h-4 w-4" />
-                  {profile.website}
-                </a>
-              )}
-              {!!profile.interests?.length && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {profile.interests.map((i) => (
-                    <span
-                      key={i}
-                      className="rounded-full border border-white/40 bg-white/10 px-2.5 py-1 text-xs font-bold text-white"
-                    >
-                      #{i}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {isMe && (
-                <button
-                  type="button"
-                  disabled={interestsSaving}
-                  onClick={() => void editProfileInterests()}
-                  className="mt-1 rounded-full border border-white/55 bg-white/10 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
-                >
-                  {interestsSaving
-                    ? "Saving interests…"
-                    : profile.interests?.length
-                      ? "Edit interests"
-                      : "Add interests"}
-                </button>
-              )}
-            </div>
+            {(profile.bio || site) && (
+              <div className="space-y-1 text-sm">
+                {profile.bio && (
+                  <p className="whitespace-pre-line leading-snug">{profile.bio}</p>
+                )}
+                {site && (
+                  <a
+                    href={site}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="flex items-center gap-1 font-semibold text-primary"
+                  >
+                    <Globe className="h-4 w-4" />
+                    {profile.website}
+                  </a>
+                )}
+              </div>
+            )}
 
             {!isMe && mutualFollowers.length > 0 && (
               <div className="flex items-center gap-3 py-1">
