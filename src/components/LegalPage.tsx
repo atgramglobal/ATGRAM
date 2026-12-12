@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/atfun-logo.webp";
+import logo from "@/assets/atfun-logo.svg";
 import type { ReactNode } from "react";
 
 export function LegalPage({
