@@ -870,54 +870,6 @@ function Settings() {
               </select>
             </label>
           </div>
-          <div className="hidden">
-            <input className={inputCls} value={location} onChange={(e) => setLocation(e.target.value)} />
-            <input className={inputCls} value={website} onChange={(e) => setWebsite(e.target.value)} />
-            <input className={inputCls} value={interests} onChange={(e) => setInterests(e.target.value)} />
-          </div>
-          <div className="mt-4 space-y-3">
-            <input
-              className={inputCls}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
-            />
-            <input
-              className={inputCls}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Name"
-              maxLength={50}
-            />
-            <textarea
-              className={inputCls}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Bio"
-              rows={3}
-              maxLength={160}
-            />
-            <input
-              className={inputCls}
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Location"
-              maxLength={80}
-            />
-            <input
-              className={inputCls}
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="Website"
-              maxLength={200}
-            />
-            <input
-              className={inputCls}
-              value={interests}
-              onChange={(e) => setInterests(e.target.value)}
-              placeholder="Interests, separated by commas"
-            />
-          </div>
           <div className="mt-4 space-y-3">
             {toggle(
               "Private account",
