@@ -1130,8 +1130,8 @@ function ProfilePage() {
         : profileTab === "reposts"
           ? repostedPosts
           : profileTab === "pictures"
-            ? (data?.posts ?? []).filter((post) =>
-                !/\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""),
+            ? (data?.posts ?? []).filter(
+                (post) => !/\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? ""),
               )
             : (data?.posts ?? []),
     [data?.posts, profileTab, repostedPosts],
@@ -1550,23 +1550,54 @@ function ProfilePage() {
             </section>
           )}
           {!isBlocked && !locked && (
-            <nav
-              aria-label="Profile content"
-              className="atfun-profile-tabs grid grid-cols-5"
-            >
-              <button type="button" aria-label="All posts" title="All posts" aria-pressed={profileTab === "posts"} onClick={() => setProfileTab("posts")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "posts" ? "bg-white/10 text-white" : "text-white/75"}`}>
+            <nav aria-label="Profile content" className="atfun-profile-tabs grid grid-cols-5">
+              <button
+                type="button"
+                aria-label="All posts"
+                title="All posts"
+                aria-pressed={profileTab === "posts"}
+                onClick={() => setProfileTab("posts")}
+                className={`flex items-center justify-center border-0 py-3 ${profileTab === "posts" ? "bg-white/10 text-white" : "text-white/75"}`}
+              >
                 <Grid3X3 className="h-6 w-6" />
               </button>
-              <button type="button" aria-label="Reels" title="Reels" aria-pressed={profileTab === "reels"} onClick={() => setProfileTab("reels")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "reels" ? "bg-white/10 text-white" : "text-white/75"}`}>
+              <button
+                type="button"
+                aria-label="Reels"
+                title="Reels"
+                aria-pressed={profileTab === "reels"}
+                onClick={() => setProfileTab("reels")}
+                className={`flex items-center justify-center border-0 py-3 ${profileTab === "reels" ? "bg-white/10 text-white" : "text-white/75"}`}
+              >
                 <Clapperboard className="h-6 w-6" />
               </button>
-              <button type="button" aria-label="Reposts" title="Reposts" aria-pressed={profileTab === "reposts"} onClick={() => setProfileTab("reposts")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}>
+              <button
+                type="button"
+                aria-label="Reposts"
+                title="Reposts"
+                aria-pressed={profileTab === "reposts"}
+                onClick={() => setProfileTab("reposts")}
+                className={`flex items-center justify-center border-0 py-3 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}
+              >
                 <Repeat2 className="h-6 w-6" />
               </button>
-              <button type="button" aria-label="Pictures" title="Pictures" aria-pressed={profileTab === "pictures"} onClick={() => setProfileTab("pictures")} className={`flex items-center justify-center border-0 py-3 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}>
+              <button
+                type="button"
+                aria-label="Pictures"
+                title="Pictures"
+                aria-pressed={profileTab === "pictures"}
+                onClick={() => setProfileTab("pictures")}
+                className={`flex items-center justify-center border-0 py-3 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}
+              >
                 <ImageIcon className="h-6 w-6" />
               </button>
-              <button type="button" aria-label="Saved posts" title="Saved posts" onClick={() => void navigate({ to: "/saved" })} className="flex items-center justify-center border-0 py-3 text-white/75">
+              <button
+                type="button"
+                aria-label="Saved posts"
+                title="Saved posts"
+                onClick={() => void navigate({ to: "/saved" })}
+                className="flex items-center justify-center border-0 py-3 text-white/75"
+              >
                 <Bookmark className="h-6 w-6" />
               </button>
             </nav>
