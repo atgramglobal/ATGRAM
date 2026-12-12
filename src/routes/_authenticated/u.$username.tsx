@@ -38,6 +38,7 @@ import {
   Repeat2,
   Share2,
   BookmarkPlus,
+  Eye,
   Plus,
   Trash2,
   X,
@@ -841,6 +842,7 @@ function ProfilePage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
+  const [postViewCounts, setPostViewCounts] = useState<Record<string, number>>({});
   const [profileShareOpen, setProfileShareOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
@@ -1198,6 +1200,45 @@ function ProfilePage() {
     if (index < 0 || !scroller) return;
     scroller.scrollTo({ top: index * scroller.clientHeight, behavior: "instant" });
   }, [openPost, visiblePosts]);
+
+  // Load real, unique-viewer counts for every post type on the profile.
+  useEffect(() => {
+    const postIds = (data?.posts ?? []).map((post) => post.id);
+    if (!postIds.length) {
+      setPostViewCounts({});
+      return;
+    }
+    let active = true;
+    (supabase as any)
+      .rpc("get_post_view_counts", { p_post_ids: postIds })
+      .then(({ data: rows, error }: { data: Array<{ post_id: string; view_count: number }> | null; error: unknown }) => {
+        if (error) throw error;
+        if (!active) return;
+        setPostViewCounts(Object.fromEntries((rows ?? []).map((row) => [row.post_id, Number(row.view_count) || 0])));
+      })
+      .catch(() => {
+        // Keep the profile usable while migration 0050 is being applied.
+      });
+    return () => { active = false; };
+  }, [data?.posts]);
+
+  // Opening a post records one view per signed-in viewer (never the creator's own visit).
+  useEffect(() => {
+    if (!openPost) return;
+    let active = true;
+    (supabase as any)
+      .rpc("record_post_view", { p_post_id: openPost })
+      .then(({ data: count, error }: { data: number | null; error: unknown }) => {
+        if (error) throw error;
+        if (active && count !== null) {
+          setPostViewCounts((current) => ({ ...current, [openPost]: Number(count) || 0 }));
+        }
+      })
+      .catch(() => {
+        // The view counter becomes active once migration 0050 is applied.
+      });
+    return () => { active = false; };
+  }, [openPost]);
 
   const { data: mutualFollowers = [] } = useQuery({
     queryKey: ["profile-mutual-followers", userId, data?.profile.id],
@@ -1977,6 +2018,10 @@ function ProfilePage() {
                 <button type="button" onClick={() => setOpenPost(p.id)} className="block w-full">
                   <GridImage path={p.image_url} text={p.caption} background={p.bg_gradient} />
                 </button>
+                <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-black/65 px-1.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-sm">
+                  <Eye className="h-3 w-3 stroke-[2.8]" />
+                  {new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(postViewCounts[p.id] ?? 0)}
+                </span>
               </div>
             ))}
           </div>
