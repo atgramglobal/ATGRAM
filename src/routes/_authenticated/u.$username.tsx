@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -814,6 +814,7 @@ export const Route = createFileRoute("/_authenticated/u/$username")({
 function ProfilePage() {
   const { username } = Route.useParams();
   const { userId } = Route.useRouteContext();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [profileShareOpen, setProfileShareOpen] = useState(false);
@@ -1291,17 +1292,17 @@ function ProfilePage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-52">
-                    <DropdownMenuItem onClick={() => setProfileShareOpen(true)}>
+                    <DropdownMenuItem onSelect={() => setProfileShareOpen(true)}>
                       Share profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/settings">Edit profile</Link>
+                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings" })}>
+                      Edit profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/settings">Account settings</Link>
+                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings" })}>
+                      Account settings
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/saved">Saved posts</Link>
+                    <DropdownMenuItem onSelect={() => void navigate({ to: "/saved" })}>
+                      Saved posts
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
