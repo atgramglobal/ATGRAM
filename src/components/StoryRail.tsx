@@ -1062,8 +1062,8 @@ export function StoryRail({ userId }: { userId: string }) {
     }
   }
   return (
-    <section aria-label="Stories" className="mb-0 bg-[#d71920]">
-      <div className="flex items-start gap-[9px] overflow-x-auto bg-[#d71920] px-3 pb-[14px] pt-[10px] text-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section aria-label="Stories" className="mb-0 bg-background">
+      <div className="flex items-start gap-[9px] overflow-x-auto bg-background px-3 pb-[14px] pt-[10px] text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
