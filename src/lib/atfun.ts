@@ -17,6 +17,9 @@ export type Profile = {
   location?: string | null;
   website?: string | null;
   interests?: string[];
+  profile_links?: string[];
+  social_accounts?: { platform: string; url: string }[];
+  gender?: string | null;
 };
 
 export function useMe() {
