@@ -11,15 +11,15 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/reels")({
   head: () => ({
     meta: [
-      { title: "Reels — ATFUN" },
+      { title: "Posts — ATFUN" },
       {
         name: "description",
-        content: "Watch short videos, photos and posts from the ATFUN community.",
+        content: "Browse all posts from the ATFUN community in a full-screen vertical feed.",
       },
-      { property: "og:title", content: "Reels — ATFUN" },
+      { property: "og:title", content: "Posts — ATFUN" },
       {
         property: "og:description",
-        content: "Watch short videos, photos and posts from the ATFUN community.",
+        content: "Browse all posts from the ATFUN community in a full-screen vertical feed.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -101,7 +101,6 @@ function ReelsPage() {
       const { data, error } = await supabase
         .from("posts")
         .select(POST_SELECT)
-        .or("image_url.ilike.%.mp4,image_url.ilike.%.webm,image_url.ilike.%.mov")
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -136,13 +135,9 @@ function ReelsPage() {
     isError: mutesError,
     refetch: retryMutes,
   } = useMutedIds(userId);
-  // Reels is a video-only experience. Photos and text posts belong in the Home feed.
+  // The Posts tab includes every post type, not just short videos.
   const reelsPosts = (data ?? []).filter(
-    (post) =>
-      /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") &&
-      post.post_type !== "text" &&
-      !blocked?.has(post.user_id) &&
-      !muted?.has(post.user_id),
+    (post) => !blocked?.has(post.user_id) && !muted?.has(post.user_id),
   );
   const searched = reelsPosts.filter(
     (post) =>
@@ -199,7 +194,7 @@ function ReelsPage() {
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
-          aria-label="Close Reels"
+          aria-label="Close Posts"
           className="flex h-7 w-7 items-center justify-center rounded-full bg-black/5 text-black dark:bg-white/10 dark:text-white"
         >
           <span className="text-[23px] font-extralight leading-none">×</span>
@@ -211,7 +206,7 @@ function ReelsPage() {
           <button
             type="button"
             onClick={() => setSearchOpen((value) => !value)}
-            aria-label="Search Reels"
+            aria-label="Search posts"
             aria-expanded={searchOpen}
             className="text-black dark:text-white"
           >
@@ -220,7 +215,7 @@ function ReelsPage() {
           <button
             type="button"
             onClick={() => setSoundPanelOpen((value) => !value)}
-            aria-label="Browse sounds"
+            aria-label="Browse sounds used in posts"
             aria-expanded={soundPanelOpen}
             className={`text-white/90 ${soundPanelOpen ? "text-blue-500" : ""}`}
           >
@@ -287,7 +282,7 @@ function ReelsPage() {
             </div>
           )}
           {selectedSoundId && soundPostsLoading && (
-            <p className="text-xs text-muted-foreground">Finding Reels using this sound…</p>
+            <p className="text-xs text-muted-foreground">Finding posts using this sound…</p>
           )}
         </section>
       )}
@@ -319,9 +314,9 @@ function ReelsPage() {
       ) : ordered.length === 0 ? (
         <div className="flex min-h-0 flex-1 items-center justify-center p-8 text-center">
           <div>
-            <h2 className="text-xl font-extrabold">No Reels yet</h2>
+            <h2 className="text-xl font-extrabold">No posts yet</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Video posts you share will appear here. Photos and text posts stay in your Home feed.
+              Posts shared by you and the ATFUN community will appear here.
             </p>
             <Button asChild variant="pop" className="mt-4">
               <Link to="/new">Create a post</Link>
