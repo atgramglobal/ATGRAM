@@ -1624,12 +1624,12 @@ function ProfilePage() {
                     <Link to="/settings">EDIT PROFILE</Link>
                   </Button>
                   <Button
-                    className="h-10 min-w-0 flex-1 whitespace-nowrap border border-green-700 bg-green-600 px-1 text-xs font-extrabold text-white hover:bg-green-700"
+                    className="h-10 min-w-0 flex-1 justify-center gap-0.5 whitespace-nowrap border border-green-700 bg-green-600 px-0.5 text-[10px] font-extrabold tracking-tight text-white hover:bg-green-700"
                     aria-label="Share profile"
                     onClick={() => setProfileShareOpen(true)}
                   >
-                    <Share2 className="mr-1 h-3 w-3 shrink-0" />
-                    SHARE PROFILE
+                    <Share2 className="h-2.5 w-2.5 shrink-0" />
+                    <span className="min-w-0">SHARE PROFILE</span>
                   </Button>
                   <Button
                     asChild
