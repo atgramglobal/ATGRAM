@@ -501,7 +501,15 @@ function StoryHighlights({
   );
 }
 
-type ProfilePhotoKind = "avatar" | "cover";
+function getProfileHeaderForeground(hex: string) {
+  const value = hex.replace("#", "");
+  const channels = [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  return luminance > 0.42 ? "#111111" : "#ffffff";
+}
+
+type ProfilePhotoKind = "avatar" | "cover" | "header";
 const PROFILE_PHOTO_FILTERS = {
   none: "none",
   bright: "brightness(1.16) contrast(1.06) saturate(1.08)",
@@ -544,6 +552,7 @@ function ProfilePhotoEditor({
   const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const isAvatar = kind === "avatar";
+  const isHeader = kind === "header";
   const outputWidth = isAvatar ? 640 : 1200;
   const outputHeight = isAvatar ? 640 : 450;
 
@@ -640,7 +649,7 @@ function ProfilePhotoEditor({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94dvh] w-[calc(100%-20px)] max-w-lg overflow-y-auto rounded-2xl p-4">
-        <DialogTitle>Adjust {isAvatar ? "profile photo" : "cover photo"}</DialogTitle>
+        <DialogTitle>Adjust {isAvatar ? "profile photo" : isHeader ? "profile background" : "cover photo"}</DialogTitle>
         <p className="text-xs text-muted-foreground">
           Drag the photo to reposition it, then adjust zoom, effects and decorations. The saved
           image uses this exact crop.
@@ -1277,19 +1286,25 @@ function ProfilePage() {
     <div
       className={`atfun-profile atfun-profile-prototype profile-theme-${profileTheme} profile-layout-${profileLayout} w-full space-y-0 font-sans tracking-normal`}
     >
-      <style>{`.atfun-profile-prototype{background:hsl(var(--background));color:hsl(var(--foreground));font-weight:700;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:hsl(var(--background));color:hsl(var(--foreground));min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:hsl(var(--background))}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:hsl(var(--card))}.dark .atfun-profile-prototype .atfun-profile-content{background:#000;color:#fff}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#fff;color:#000}.dark .atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#000;color:#fff}.atfun-profile-prototype .text-muted-foreground{color:hsl(var(--muted-foreground))!important;font-weight:700!important}.atfun-profile-prototype .border-border{border-color:hsl(var(--border))!important}.atfun-profile-prototype .profile-theme-ocean{background:#000}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:#000}.atfun-profile-prototype.profile-theme-forest{background:#000}.atfun-profile-prototype.profile-theme-royal{background:#000}.atfun-profile-prototype.profile-theme-rose{background:#000}.atfun-profile-prototype.profile-theme-midnight{background:#000}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:hsl(var(--foreground))!important;font-weight:800!important}.atfun-profile-prototype .atfun-profile-tabs{border:0!important}.atfun-profile-prototype .atfun-profile-tabs button{color:hsl(var(--foreground));font-weight:800!important;border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px;border:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:static;top:auto;z-index:auto;isolation:auto;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto;padding-bottom:0;margin-bottom:0;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:none;display:block}.atfun-profile-prototype .atfun-profile-tabs{margin-bottom:0!important;padding-bottom:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{margin-top:0!important}.atfun-profile-prototype .atfun-profile-sticky>header{padding-top:6px;padding-bottom:6px}.atfun-profile-prototype .atfun-profile-sticky>section{gap:8px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:8px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:40px;min-height:40px;font-size:14px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:24px;height:24px}.atfun-profile-prototype :is(p,span,h1,h2,h3,h4,label,button,a,small,strong){font-weight:700}.atfun-profile-prototype :is(input,textarea,select){font-weight:700;color:hsl(var(--foreground));background:hsl(var(--card));border-color:hsl(var(--border))}.atfun-profile-prototype :is(input,textarea,select)::placeholder{color:hsl(var(--muted-foreground));opacity:1}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{background:hsl(var(--accent))!important;color:hsl(var(--accent-foreground))!important}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=false]{color:hsl(var(--foreground))!important;opacity:1}`}</style>
+      <style>{`.atfun-profile-prototype{background:hsl(var(--background));color:hsl(var(--foreground));font-weight:700;padding:0 0 18px;border-radius:0;overflow:visible}.atfun-profile-prototype .atfun-profile-content{background:hsl(var(--background));color:hsl(var(--foreground));min-height:100dvh}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:hsl(var(--background))}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:hsl(var(--card))}.dark .atfun-profile-prototype .atfun-profile-content{background:#000;color:#fff}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{background:#000}.dark .atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{background:#111}.atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#fff;color:#000}.dark .atfun-profile-prototype .atfun-profile-content .atfun-profile-tabs{background:#000;color:#fff}.atfun-profile-prototype .text-muted-foreground{color:hsl(var(--muted-foreground))!important;font-weight:700!important}.atfun-profile-prototype .border-border{border-color:hsl(var(--border))!important}.atfun-profile-prototype .profile-theme-ocean{background:#000}.atfun-profile-prototype.profile-theme-ocean{background:linear-gradient(155deg,#082f49,#0e7490 48%,#164e63)}.atfun-profile-prototype.profile-theme-sunset{background:#000}.atfun-profile-prototype.profile-theme-forest{background:#000}.atfun-profile-prototype.profile-theme-royal{background:#000}.atfun-profile-prototype.profile-theme-rose{background:#000}.atfun-profile-prototype.profile-theme-midnight{background:#000}.atfun-profile-prototype .atfun-ig-stat,.atfun-profile-prototype .atfun-ig-stat span{color:hsl(var(--foreground))!important;font-weight:800!important}.atfun-profile-prototype .atfun-profile-tabs{border:0!important}.atfun-profile-prototype .atfun-profile-tabs button{color:hsl(var(--foreground));font-weight:800!important;border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}.atfun-profile-prototype.profile-layout-centered .atfun-ig-profile-top{display:flex;flex-direction:column;align-items:center;text-align:center}.atfun-profile-prototype.profile-layout-centered .atfun-ig-identity{text-align:center}.atfun-profile-prototype.profile-layout-compact .atfun-ig-avatar{width:76px}.atfun-profile-prototype.profile-layout-compact .atfun-ig-profile-top{gap:9px}.atfun-profile-prototype .atfun-profile-content>section{gap:8px}.atfun-profile-prototype .atfun-ig-profile-top{gap:10px!important}.atfun-profile-prototype .atfun-ig-profile-top .atfun-ig-stats p:first-child{font-size:16px;line-height:1.1}.atfun-profile-prototype .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px;border:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{width:calc(100% + 16px);margin-left:-8px;gap:2px}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3>div{border-radius:0}.atfun-profile-prototype .atfun-profile-sticky{position:static;top:auto;z-index:auto;isolation:auto;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto;padding-bottom:0;margin-bottom:0;background:#b91c1c;border-bottom:3px solid #1687f8;box-shadow:none;display:block;color:var(--profile-header-foreground)}.atfun-profile-prototype .atfun-profile-sticky :is(h1,h2,h3,p,button,[role=button]){color:var(--profile-header-foreground)!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}.atfun-profile-prototype .atfun-profile-sticky :is(button,[role=button]) svg{color:var(--profile-header-foreground)!important}.atfun-profile-prototype .atfun-profile-tabs{margin-bottom:0!important;padding-bottom:0!important}.atfun-profile-prototype .atfun-profile-content>div.grid.grid-cols-3{margin-top:0!important}.atfun-profile-prototype .atfun-profile-sticky>header{padding-top:6px;padding-bottom:6px}.atfun-profile-prototype .atfun-profile-sticky>section{gap:8px!important;min-height:0}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap{gap:8px}.atfun-profile-prototype .atfun-profile-sticky>section>div.flex.w-full.flex-nowrap button{height:40px;min-height:40px;font-size:14px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs button{padding-top:8px;padding-bottom:8px}.atfun-profile-prototype .atfun-profile-sticky .atfun-profile-tabs svg{width:24px;height:24px}.atfun-profile-prototype :is(p,span,h1,h2,h3,h4,label,button,a,small,strong){font-weight:700}.atfun-profile-prototype :is(input,textarea,select){font-weight:700;color:hsl(var(--foreground));background:hsl(var(--card));border-color:hsl(var(--border))}.atfun-profile-prototype :is(input,textarea,select)::placeholder{color:hsl(var(--muted-foreground));opacity:1}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=true]{background:hsl(var(--accent))!important;color:hsl(var(--accent-foreground))!important}.atfun-profile-prototype .atfun-profile-tabs button[aria-pressed=false]{color:hsl(var(--foreground))!important;opacity:1}`}</style>
       <div className="atfun-profile-content">
         <div
           className="atfun-profile-sticky"
           style={
             profileHeaderImageUrl
               ? {
+                  "--profile-header-foreground": "#ffffff",
+                  color: "#ffffff",
                   backgroundColor: profileHeaderColor,
-                  backgroundImage: `linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)), url("${profileHeaderImageUrl}")`,
+                  backgroundImage: `linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${profileHeaderImageUrl}")`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
-                }
-              : { backgroundColor: profileHeaderColor }
+                } as React.CSSProperties
+              : {
+                  "--profile-header-foreground": getProfileHeaderForeground(profileHeaderColor),
+                  color: getProfileHeaderForeground(profileHeaderColor),
+                  backgroundColor: profileHeaderColor,
+                } as React.CSSProperties
           }
         >
           <header className="flex items-center justify-between gap-3 py-1">
@@ -1394,6 +1409,16 @@ function ProfilePage() {
             onApply={(editedFile) => {
               if (photoEditor?.kind === "cover") coverUpload.mutate(editedFile);
               else if (photoEditor?.kind === "avatar") avatarUpload.mutate(editedFile);
+              else if (photoEditor?.kind === "header") {
+                setHeaderImageSaving(true);
+                void uploadMedia(userId, editedFile)
+                  .then((path) => {
+                    setProfileHeaderImage(path);
+                    toast.success("Profile background picture uploaded.");
+                  })
+                  .catch((error) => toast.error((error as Error).message || "Could not upload the background picture."))
+                  .finally(() => setHeaderImageSaving(false));
+              }
               setPhotoEditor(null);
             }}
           />
@@ -1442,18 +1467,7 @@ function ProfilePage() {
                       toast.error("Choose an image up to 10 MB.");
                       return;
                     }
-                    setHeaderImageSaving(true);
-                    try {
-                      const path = await uploadMedia(userId, file);
-                      setProfileHeaderImage(path);
-                      toast.success("Profile background picture uploaded.");
-                    } catch (error) {
-                      toast.error(
-                        (error as Error).message || "Could not upload the background picture.",
-                      );
-                    } finally {
-                      setHeaderImageSaving(false);
-                    }
+                    setPhotoEditor({ kind: "header", file });
                   }}
                 />
                 {profileHeaderImage && (
