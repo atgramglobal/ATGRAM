@@ -200,6 +200,7 @@ const menuTools = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isProfilePage = pathname.startsWith("/u/");
   const { data: me } = useMe();
   useSyncedTheme(me?.theme_preference);
   const { data: isStaff } = useIsStaff(userId);
@@ -501,10 +502,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Clapperboard className="h-[27px] w-[27px]" />
               <span>Reels</span>
             </Link>
-            <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
+            {!isProfilePage && <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
               <PlusSquare className="h-[27px] w-[27px]" />
               <span>Create</span>
-            </Link>
+            </Link>}
             <Link
               to="/inbox"
               className={bottomCls}
@@ -518,7 +519,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bot className="h-[27px] w-[27px]" />
               <span>ATFUN AI</span>
             </Link>
-            <Link
+            {!isProfilePage && <Link
               to="/notifications"
               className={bottomCls}
               activeProps={bottomActive}
@@ -526,7 +527,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <NotificationBell userId={userId} />
               <span>Notifications</span>
-            </Link>
+            </Link>}
             {me && (
               <Link
                 to="/u/$username"
