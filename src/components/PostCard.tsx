@@ -1072,7 +1072,7 @@ export function PostCard({
             className="shrink-0 text-foreground transition-transform active:scale-125"
           >
             <Heart
-              className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-white")}
+              className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")}
             />
           </button>
           <button
@@ -1089,7 +1089,7 @@ export function PostCard({
             className="shrink-0 transition-transform active:scale-110"
           >
             <Bookmark
-              className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-white")}
+              className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-foreground")}
             />
           </button>
           <button
@@ -1097,13 +1097,13 @@ export function PostCard({
             aria-label="Share post"
             className="shrink-0 text-foreground transition-transform active:scale-110"
           >
-            <Share2 className="h-6 w-6 text-white" />
+            <Share2 className="h-6 w-6 text-foreground" />
           </button>
           <button
             onClick={() => void toggleRepost()}
             aria-label={isReposted ? "Remove repost" : "Repost"}
             aria-pressed={isReposted}
-            className="shrink-0 text-white transition-transform active:scale-110"
+            className="shrink-0 text-foreground transition-transform active:scale-110"
           >
             <Repeat2 className="h-6 w-6" />
           </button>
@@ -1168,7 +1168,7 @@ export function PostCard({
         )}
         <button
           onClick={() => setShowComments((s) => !s)}
-          className="text-sm text-muted-foreground"
+          className="text-sm font-bold text-muted-foreground"
         >
           {showComments
             ? "Hide comments"
