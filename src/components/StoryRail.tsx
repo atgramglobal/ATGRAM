@@ -196,6 +196,7 @@ function StoryViewer({
   const [replies, setReplies] = useState(0);
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
+  const [interactionActive, setInteractionActive] = useState(false);
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [reacting, setReacting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -297,13 +298,34 @@ function StoryViewer({
   }, [story?.id, viewerId, story?.user_id]);
 
   useEffect(() => {
-    if (!story || story.media_type !== "image" || photoPaused || pageHidden) return;
+    if (
+      !story ||
+      story.media_type !== "image" ||
+      photoPaused ||
+      pageHidden ||
+      interactionActive ||
+      stickerBusy ||
+      sendingReply ||
+      reacting
+    )
+      return;
     const timer = window.setTimeout(() => {
       if (index < stories.length - 1) onChangeRef.current(index + 1);
       else onCloseRef.current();
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [story?.id, story?.media_type, photoPaused, pageHidden, index, stories.length]);
+  }, [
+    story?.id,
+    story?.media_type,
+    photoPaused,
+    pageHidden,
+    interactionActive,
+    stickerBusy,
+    sendingReply,
+    reacting,
+    index,
+    stories.length,
+  ]);
 
   async function sendReply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -466,20 +488,31 @@ function StoryViewer({
     if (!story || reacting || story.user_id === viewerId) return;
     setReacting(true);
     try {
-      if (myReaction) {
+      if (myReaction === emoji) {
         const { error } = await pendingStorySchemaClient
           .from("story_reactions")
           .delete()
           .eq("story_id", story.id)
           .eq("user_id", viewerId);
         if (error) throw error;
+        setMyReaction(null);
+        toast.success("Reaction removed");
+      } else {
+        if (myReaction) {
+          const { error: deleteError } = await pendingStorySchemaClient
+            .from("story_reactions")
+            .delete()
+            .eq("story_id", story.id)
+            .eq("user_id", viewerId);
+          if (deleteError) throw deleteError;
+        }
+        const { error } = await pendingStorySchemaClient
+          .from("story_reactions")
+          .insert({ story_id: story.id, user_id: viewerId, emoji });
+        if (error) throw error;
+        setMyReaction(emoji);
+        toast.success("Reaction sent");
       }
-      const { error } = await pendingStorySchemaClient
-        .from("story_reactions")
-        .insert({ story_id: story.id, user_id: viewerId, emoji });
-      if (error) throw error;
-      setMyReaction(emoji);
-      toast.success("Reaction sent");
     } catch (error) {
       toast.error((error as Error).message || "Could not send reaction.");
     } finally {
@@ -746,6 +779,8 @@ function StoryViewer({
                               onChange={(event) =>
                                 setStickerAnswer(event.target.value.slice(0, 500))
                               }
+                              onFocus={() => setInteractionActive(true)}
+                              onBlur={() => setInteractionActive(false)}
                               maxLength={500}
                               placeholder="Your answer…"
                               className="min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm"
@@ -838,6 +873,8 @@ function StoryViewer({
                     <input
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
+                      onFocus={() => setInteractionActive(true)}
+                      onBlur={() => setInteractionActive(false)}
                       maxLength={500}
                       placeholder="Reply to story…"
                       aria-label="Reply to story"
