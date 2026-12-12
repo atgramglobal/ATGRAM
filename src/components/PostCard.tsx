@@ -915,7 +915,12 @@ export function PostCard({
           "!mx-0 !flex !h-full !min-h-0 !w-full !flex-col !rounded-none !border-0 !shadow-none",
       )}
     >
-      <div className={cn("flex items-center gap-3 bg-background p-3 font-bold text-foreground", immersive && "shrink-0 py-2")}>
+      <div
+        className={cn(
+          "flex items-center gap-3 bg-background p-3 font-bold text-foreground",
+          immersive && "shrink-0 py-2",
+        )}
+      >
         {post.profiles && (
           <Link
             to="/u/$username"
@@ -944,7 +949,9 @@ export function PostCard({
             )}
           </Link>
         )}
-        <span className="text-sm font-bold text-muted-foreground">· {timeAgo(post.created_at)}</span>
+        <span className="text-sm font-bold text-muted-foreground">
+          · {timeAgo(post.created_at)}
+        </span>
         {post.user_id !== meId && (
           <button
             onClick={() => setReporting(true)}
@@ -1064,7 +1071,12 @@ export function PostCard({
           )}
         </div>
       )}
-      <div className={cn("space-y-3 bg-background px-4 py-4 font-bold text-foreground", immersive && "shrink-0 py-2")}>
+      <div
+        className={cn(
+          "space-y-3 bg-background px-4 py-4 font-bold text-foreground",
+          immersive && "shrink-0 py-2",
+        )}
+      >
         <div className="flex items-center justify-start gap-5">
           <button
             onClick={() => toggleLike.mutate(!isLiked)}
@@ -1089,7 +1101,10 @@ export function PostCard({
             className="shrink-0 transition-transform active:scale-110"
           >
             <Bookmark
-              className={cn("h-6 w-6", isSaved ? "fill-amber-400 text-amber-400" : "text-foreground")}
+              className={cn(
+                "h-6 w-6",
+                isSaved ? "fill-amber-400 text-amber-400" : "text-foreground",
+              )}
             />
           </button>
           <button
