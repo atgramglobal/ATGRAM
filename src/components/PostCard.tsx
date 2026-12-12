@@ -1898,7 +1898,8 @@ function Comments({
       <article
         className={cn(
           "border-b border-neutral-200 dark:border-neutral-800 px-0 py-4 text-neutral-950 dark:text-white",
-          depth > 0 && "ml-9 border-l-2 border-l-neutral-300 bg-neutral-50 dark:border-l-neutral-700 dark:bg-neutral-900 pl-3",
+          depth > 0 &&
+            "ml-9 border-l-2 border-l-neutral-300 bg-neutral-50 dark:border-l-neutral-700 dark:bg-neutral-900 pl-3",
         )}
       >
         <div className="flex min-h-9 items-center gap-2">
@@ -2110,7 +2111,10 @@ function Comments({
         <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-neutral-400 dark:bg-neutral-600" />
         <div className="flex min-h-10 items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold text-neutral-950 dark:text-white">
-            Comments <span className="ml-1 text-[15px] text-neutral-500 dark:text-neutral-400">{all.length}</span>
+            Comments{" "}
+            <span className="ml-1 text-[15px] text-neutral-500 dark:text-neutral-400">
+              {all.length}
+            </span>
           </h2>
           <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
             Sort
@@ -2137,10 +2141,15 @@ function Comments({
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
         {isLoading && (
-          <p className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300/70">Loading comments…</p>
+          <p className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300/70">
+            Loading comments…
+          </p>
         )}
         {isError && (
-          <p role="alert" className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300">
+          <p
+            role="alert"
+            className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300"
+          >
             Comments couldn’t load. Check your connection and try again.
             <button
               type="button"
@@ -2224,7 +2233,9 @@ function Comments({
               >
                 <span className="font-bold">@{person.username}</span>
                 {person.display_name && (
-                  <span className="truncate text-xs text-neutral-500 dark:text-neutral-400">{person.display_name}</span>
+                  <span className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                    {person.display_name}
+                  </span>
                 )}
               </button>
             ))}
@@ -2271,7 +2282,9 @@ function Comments({
                 : "Send"}
           </button>
         </form>
-        <p className="mt-1 text-right text-[10px] text-neutral-700 dark:text-neutral-300/65">{body.length}/5000</p>
+        <p className="mt-1 text-right text-[10px] text-neutral-700 dark:text-neutral-300/65">
+          {body.length}/5000
+        </p>
       </footer>
       <Dialog
         open={Boolean(reportingComment)}
