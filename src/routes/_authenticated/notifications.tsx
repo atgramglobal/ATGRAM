@@ -94,6 +94,21 @@ function Notifications() {
     } catch {
       toast.error("Could not load your notification preferences.");
     }
+    const syncPreferences = () => {
+      try {
+        const saved = localStorage.getItem("atfun_settings_v1_" + userId);
+        const parsed = saved ? JSON.parse(saved) : {};
+        setPreferences((current) => ({ ...current, ...(parsed.notifications ?? {}) }));
+      } catch {
+        toast.error("Could not refresh your notification preferences.");
+      }
+    };
+    window.addEventListener("atfun-settings-update", syncPreferences);
+    window.addEventListener("storage", syncPreferences);
+    return () => {
+      window.removeEventListener("atfun-settings-update", syncPreferences);
+      window.removeEventListener("storage", syncPreferences);
+    };
   }, [userId]);
   const qc = useQueryClient();
   const { data, refetch, isFetching } = useSuspenseQuery(notificationQuery(userId));
@@ -139,6 +154,7 @@ function Notifications() {
       const key = "atfun_settings_v1_" + userId;
       const saved = JSON.parse(localStorage.getItem(key) || "{}");
       localStorage.setItem(key, JSON.stringify({ ...saved, notifications: next }));
+      window.dispatchEvent(new Event("atfun-settings-update"));
       toast.success("Notification preferences saved");
     } catch {
       toast.error("Could not save notification preferences");
