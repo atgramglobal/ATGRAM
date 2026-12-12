@@ -2126,10 +2126,7 @@ function Comments({
         <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-white/80" />
         <div className="flex min-h-8 items-center justify-between gap-3">
           <h2 className="text-lg font-extrabold text-white">
-            Comments{" "}
-            <span className="ml-1 text-[15px] text-blue-100">
-              {all.length}
-            </span>
+            Comments <span className="ml-1 text-[15px] text-blue-100">{all.length}</span>
           </h2>
           <label className="flex items-center gap-2 text-xs font-bold text-white">
             Sort
@@ -2297,9 +2294,7 @@ function Comments({
                 : "Send"}
           </button>
         </form>
-        <p className="mt-0.5 text-right text-[9px] font-bold text-blue-100">
-          {body.length}/5000
-        </p>
+        <p className="mt-0.5 text-right text-[9px] font-bold text-blue-100">{body.length}/5000</p>
       </footer>
       <Dialog
         open={Boolean(reportingComment)}
