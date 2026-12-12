@@ -851,6 +851,7 @@ export function PostCard({
               postOwnerId={post.user_id}
               pinnedId={post.pinned_comment_id ?? null}
               meId={meId}
+              onClose={() => setShowComments(false)}
             />
           </section>
         )}
