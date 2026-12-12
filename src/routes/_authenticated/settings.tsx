@@ -127,6 +127,12 @@ function Settings() {
   const [location, setLocation] = useState("");
   const [website, setWebsite] = useState("");
   const [interests, setInterests] = useState("");
+  const [profileLinks, setProfileLinks] = useState<string[]>([]);
+  const [socialAccounts, setSocialAccounts] = useState<{ platform: string; url: string }[]>([]);
+  const [gender, setGender] = useState("");
+  const [avatarDraft, setAvatarDraft] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarZoom, setAvatarZoom] = useState(1);
   const [isPrivate, setIsPrivate] = useState(false);
   const [showActivity, setShowActivity] = useState(true);
   const [mentionPrivacy, setMentionPrivacy] = useState<"everyone" | "followers" | "nobody">(
@@ -217,10 +223,40 @@ function Settings() {
     setLocation(me.location ?? "");
     setWebsite(me.website ?? "");
     setInterests((me.interests ?? []).join(", "));
+    setProfileLinks(Array.isArray(me.profile_links) ? me.profile_links : []);
+    setSocialAccounts(Array.isArray(me.social_accounts) ? me.social_accounts : []);
+    setGender(me.gender ?? "");
     setIsPrivate(!!me.is_private);
     setShowActivity(me.show_activity_status !== false);
     setMentionPrivacy(me.mention_privacy ?? "everyone");
   }, [me]);
+
+  useEffect(() => {
+    if (!avatarDraft) { setAvatarPreview(""); return; }
+    const url = URL.createObjectURL(avatarDraft);
+    setAvatarPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [avatarDraft]);
+
+  async function applyAvatarDraft() {
+    if (!avatarDraft) return;
+    try {
+      const image = await createImageBitmap(avatarDraft);
+      const side = Math.min(image.width, image.height) / avatarZoom;
+      const sx = (image.width - side) / 2;
+      const sy = (image.height - side) / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = 720; canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Could not prepare the profile picture.");
+      ctx.drawImage(image, sx, sy, side, side, 0, 0, 720, 720);
+      image.close();
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Could not prepare the profile picture.")), "image/webp", 0.9));
+      const file = new File([blob], "profile-picture.webp", { type: "image/webp" });
+      await changeImage(file, "avatar_url");
+      setAvatarDraft(null);
+    } catch (e) { toast.error((e as Error).message); }
+  }
 
   function updateSecurityPrefs(patch: Partial<typeof securityPrefs>) {
     setSecurityPrefs((current) => {
@@ -365,6 +401,9 @@ function Settings() {
         location: location.trim() || null,
         website: website.trim() || null,
         interests: tags,
+        profile_links: profileLinks.map((v) => v.trim()).filter(Boolean).slice(0, 10),
+        social_accounts: socialAccounts.filter((v) => v.url.trim()).slice(0, 8),
+        gender: gender || null,
         is_private: isPrivate,
         show_activity_status: showActivity,
         mention_privacy: mentionPrivacy,
@@ -784,25 +823,58 @@ function Settings() {
 
       {category === "profile" && (
         <form onSubmit={saveProfile} className={cardClass}>
-          <label className="flex cursor-pointer items-center gap-4">
-            <UserAvatar profile={me} size={72} ring />
-            <span className="font-bold text-primary">Change photo</span>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && changeImage(e.target.files[0], "avatar_url")}
-            />
-          </label>
-          <label className="mt-4 block cursor-pointer font-bold text-primary">
-            {me.cover_url ? "Change cover photo" : "Add cover photo"}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => e.target.files?.[0] && changeImage(e.target.files[0], "cover_url")}
-            />
-          </label>
+          <div className="space-y-4">
+            <section className="space-y-3">
+              <p className="text-base font-extrabold">EDIT PROFILE PICTURE</p>
+              <label className="flex cursor-pointer items-center gap-4">
+                <UserAvatar profile={me} size={88} ring />
+                <span className="font-bold text-primary">Edit picture</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+                  onChange={(e) => { if (e.target.files?.[0]) { setAvatarZoom(1); setAvatarDraft(e.target.files[0]); } e.currentTarget.value = ""; }} />
+              </label>
+            </section>
+            <label className="block text-sm font-extrabold">NAME
+              <input className={inputCls + " mt-1"} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Name" maxLength={50} />
+            </label>
+            <label className="block text-sm font-extrabold">USERNAME
+              <input className={inputCls + " mt-1"} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Username" />
+            </label>
+            <label className="block text-sm font-extrabold">BIO
+              <textarea className={inputCls + " mt-1"} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Bio" rows={4} maxLength={500} />
+            </label>
+            <section className="space-y-2 rounded-xl border border-ink/15 p-3">
+              <p className="font-extrabold">ADD LINKS</p>
+              {profileLinks.map((link, index) => <div key={index} className="flex gap-2">
+                <input className={inputCls} value={link} onChange={(e) => setProfileLinks((old) => old.map((v, i) => i === index ? e.target.value : v))} placeholder="https://example.com" />
+                <Button type="button" variant="outline" onClick={() => setProfileLinks((old) => old.filter((_, i) => i !== index))}>Remove</Button>
+              </div>)}
+              <Button type="button" variant="outline" onClick={() => setProfileLinks((old) => old.length < 10 ? [...old, ""] : old)}>+ Add link</Button>
+            </section>
+            <section className="space-y-2 rounded-xl border border-ink/15 p-3">
+              <p className="font-extrabold">OTHER ACCOUNTS</p>
+              {socialAccounts.map((account, index) => <div key={index} className="space-y-2 rounded-lg border border-ink/10 p-2">
+                <div className="flex items-center gap-2">
+                  <select className={inputCls} value={account.platform} onChange={(e) => setSocialAccounts((old) => old.map((v, i) => i === index ? {...v, platform:e.target.value} : v))}>
+                    {["Instagram","TikTok","Facebook","YouTube","X","Threads","LinkedIn","Snapchat","Pinterest","WhatsApp"].map((platform) => <option key={platform}>{platform}</option>)}
+                  </select>
+                  <Button type="button" variant="outline" onClick={() => setSocialAccounts((old) => old.filter((_, i) => i !== index))}>Remove</Button>
+                </div>
+                <input className={inputCls} value={account.url} onChange={(e) => setSocialAccounts((old) => old.map((v, i) => i === index ? {...v, url:e.target.value} : v))} placeholder="Profile URL or username" />
+              </div>)}
+              <Button type="button" variant="outline" onClick={() => setSocialAccounts((old) => old.length < 8 ? [...old, {platform:"Instagram",url:""}] : old)}>+ Add account</Button>
+              <p className="text-xs text-muted-foreground">Choose a platform and add its profile link or username. App icons and links will appear on your profile.</p>
+            </section>
+            <label className="block text-sm font-extrabold">GENDER
+              <select className={inputCls + " mt-1"} value={gender} onChange={(e) => setGender(e.target.value)}>
+                <option value="">Prefer not to say</option><option value="Woman">Woman</option><option value="Man">Man</option><option value="Non-binary">Non-binary</option><option value="Self-describe">Self-describe</option>
+              </select>
+            </label>
+          </div>
+          <div className="hidden">
+            <input className={inputCls} value={location} onChange={(e) => setLocation(e.target.value)} />
+            <input className={inputCls} value={website} onChange={(e) => setWebsite(e.target.value)} />
+            <input className={inputCls} value={interests} onChange={(e) => setInterests(e.target.value)} />
+          </div>
           <div className="mt-4 space-y-3">
             <input
               className={inputCls}
@@ -873,6 +945,23 @@ function Settings() {
               </select>
             </label>
           </div>
+          {avatarDraft && avatarPreview && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-5">
+              <div className="w-full max-w-sm space-y-4 rounded-2xl bg-background p-5 text-foreground">
+                <h3 className="text-lg font-extrabold">Adjust profile picture</h3>
+                <div className="mx-auto h-56 w-56 overflow-hidden rounded-full border-4 border-primary bg-muted">
+                  <img src={avatarPreview} alt="Profile picture preview" className="h-full w-full object-cover" style={{ transform: "scale(" + avatarZoom + ")" }} />
+                </div>
+                <label className="block text-sm font-bold">Zoom
+                  <input className="mt-2 w-full" type="range" min="1" max="3" step="0.05" value={avatarZoom} onChange={(e) => setAvatarZoom(Number(e.target.value))} />
+                </label>
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" className="flex-1" onClick={() => setAvatarDraft(null)}>Cancel</Button>
+                  <Button type="button" className="flex-1" onClick={() => void applyAvatarDraft()}>Use this picture</Button>
+                </div>
+              </div>
+            </div>
+          )}
           <Button type="submit" className="mt-5 h-12 w-full" disabled={busy}>
             {busy ? "Saving…" : "Save profile settings"}
           </Button>
