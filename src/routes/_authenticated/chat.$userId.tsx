@@ -99,6 +99,10 @@ function Chat() {
       if (signedError) throw signedError;
       return rows.map((row, index) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
     },
+    // Signed media URLs expire after one hour; refresh before they become stale
+    // so long-running conversations do not leave attachments permanently broken.
+    staleTime: 45 * 60 * 1000,
+    refetchInterval: 50 * 60 * 1000,
   });
   const msgs = useQuery({
     queryKey: key,
