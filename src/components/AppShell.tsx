@@ -1,15 +1,6 @@
 import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-emblem.svg";
-import {
-  Home,
-  Search,
-  PlusSquare,
-  MessageCircle,
-  Bot,
-  Clapperboard,
-  Menu,
-  X,
-} from "lucide-react";
+import { Home, Search, PlusSquare, MessageCircle, Bot, Clapperboard, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";

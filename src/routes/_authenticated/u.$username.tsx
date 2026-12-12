@@ -1385,31 +1385,63 @@ function ProfilePage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" sideOffset={8} className="z-[200] min-w-52">
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "accessibility" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "accessibility" } })
+                      }
+                    >
                       Accessibility
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "account" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "account" } })
+                      }
+                    >
                       Account
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "privacy" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "privacy" } })
+                      }
+                    >
                       Account and safety
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "appearance" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "appearance" } })
+                      }
+                    >
                       Appearance
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "backup" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "backup" } })
+                      }
+                    >
                       Backup and restore
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => setProfileAppearanceOpen(true)}>
                       Customize profile background
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "wellbeing" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "wellbeing" } })
+                      }
+                    >
                       Digital well-being
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "notifications" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "notifications" } })
+                      }
+                    >
                       Notifications settings
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "quick" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "quick" } })
+                      }
+                    >
                       Quick actions
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => void navigate({ to: "/saved" })}>
@@ -1418,7 +1450,11 @@ function ProfilePage() {
                     <DropdownMenuItem onSelect={() => setProfileShareOpen(true)}>
                       Share profile
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", search: { section: "more" } })}>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        void navigate({ to: "/settings", search: { section: "more" } })
+                      }
+                    >
                       Tools and services
                     </DropdownMenuItem>
                   </DropdownMenuContent>
