@@ -289,161 +289,159 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       {isHomePage && (
-      <header
-        className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"
-      >
-        <div className="mx-auto flex h-10 w-full max-w-[480px] items-center gap-1 px-2">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <Link to="/feed" className="flex h-9 min-w-0 items-center gap-1 overflow-hidden">
-            <img
-              src={logo}
-              alt="ATFUN"
-              className="atfun-logo-badge h-7 w-7 shrink-0 rounded-full object-contain"
-              width={28}
-              height={28}
-            />
-            <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-black dark:text-white">
-              atfun
-            </span>
-          </Link>
-          <div className="ml-auto flex shrink-0 items-center gap-1">
-            <Link
-              to="/explore"
-              aria-label="Explore"
-              title="Explore"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
+        <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white">
+          <div className="mx-auto flex h-10 w-full max-w-[480px] items-center gap-1 px-2">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
             >
-              <Search className="h-5 w-5" />
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+            <Link to="/feed" className="flex h-9 min-w-0 items-center gap-1 overflow-hidden">
+              <img
+                src={logo}
+                alt="ATFUN"
+                className="atfun-logo-badge h-7 w-7 shrink-0 rounded-full object-contain"
+                width={28}
+                height={28}
+              />
+              <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-black dark:text-white">
+                atfun
+              </span>
             </Link>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <Link
+                to="/explore"
+                aria-label="Explore"
+                title="Explore"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
+              >
+                <Search className="h-5 w-5" />
+              </Link>
+            </div>
           </div>
-        </div>
-        {mobileMenuOpen && (
-          <div
-            className="fixed inset-0 z-[1100] bg-black/55"
-            role="presentation"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <aside
-              aria-label="Menu"
-              className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] pt-[env(safe-area-inset-top)] text-white"
-              onClick={(event) => event.stopPropagation()}
+          {mobileMenuOpen && (
+            <div
+              className="fixed inset-0 z-[1100] bg-black/55"
+              role="presentation"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#15803d] px-4 py-3 text-[22px] font-extrabold text-white">
-                Menu
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setMenuSearch("");
-                  }}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/15"
-                  aria-label="Close menu"
-                >
-                  <X className="h-6 w-6" />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
-                <div className="px-3 pb-1 pt-3">
-                  <label
-                    htmlFor="atfun-menu-search"
-                    className="mb-2 block text-sm font-bold text-white"
+              <aside
+                aria-label="Menu"
+                className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] pt-[env(safe-area-inset-top)] text-white"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#15803d] px-4 py-3 text-[22px] font-extrabold text-white">
+                  Menu
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setMenuSearch("");
+                    }}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-white hover:bg-white/15"
+                    aria-label="Close menu"
                   >
-                    Find a feature
-                  </label>
-                  <input
-                    id="atfun-menu-search"
-                    type="search"
-                    value={menuSearch}
-                    onChange={(event) => setMenuSearch(event.target.value)}
-                    placeholder="Search any feature… (e.g. translate, words)"
-                    maxLength={80}
-                    autoComplete="off"
-                    className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
-                  />
-                  <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
-                    {normalizedMenuQuery
-                      ? `${matchingMenuCount} matching features and tools`
-                      : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
-                  </p>
+                    <X className="h-6 w-6" />
+                  </button>
                 </div>
-                <nav
-                  aria-label="Menu destinations"
-                  className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
-                >
-                  {visibleMenuItems
-                    .filter((item) => matchesMenuSearch(item.label, item.search))
-                    .map((item) => (
-                      <Link
-                        key={item.key}
-                        to="/menu/$feature"
-                        params={{ feature: item.key }}
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          setMenuSearch("");
-                        }}
-                        aria-label={item.label}
-                        title={item.label}
-                        className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
-                      >
-                        <span
-                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
-                          style={{
-                            background:
-                              "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))",
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
+                  <div className="px-3 pb-1 pt-3">
+                    <label
+                      htmlFor="atfun-menu-search"
+                      className="mb-2 block text-sm font-bold text-white"
+                    >
+                      Find a feature
+                    </label>
+                    <input
+                      id="atfun-menu-search"
+                      type="search"
+                      value={menuSearch}
+                      onChange={(event) => setMenuSearch(event.target.value)}
+                      placeholder="Search any feature… (e.g. translate, words)"
+                      maxLength={80}
+                      autoComplete="off"
+                      className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
+                    />
+                    <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
+                      {normalizedMenuQuery
+                        ? `${matchingMenuCount} matching features and tools`
+                        : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
+                    </p>
+                  </div>
+                  <nav
+                    aria-label="Menu destinations"
+                    className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
+                  >
+                    {visibleMenuItems
+                      .filter((item) => matchesMenuSearch(item.label, item.search))
+                      .map((item) => (
+                        <Link
+                          key={item.key}
+                          to="/menu/$feature"
+                          params={{ feature: item.key }}
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            setMenuSearch("");
                           }}
-                          aria-hidden="true"
+                          aria-label={item.label}
+                          title={item.label}
+                          className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
                         >
-                          {item.icon}
-                        </span>
-                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-                          {item.label}
-                        </span>
-                      </Link>
-                    ))}
-                </nav>
-                {matchingMenuCount === 0 && normalizedMenuQuery && (
-                  <p className="px-4 py-5 text-center text-sm text-white/85">
-                    No matching features. Try another search.
-                  </p>
-                )}
-                {visibleMenuTools.length > 0 && (
-                  <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
-                    <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
-                    {visibleMenuTools.map((item) => (
-                      <Link
-                        key={item.key}
-                        to="/menu/$feature"
-                        params={{ feature: item.key }}
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          setMenuSearch("");
-                        }}
-                        className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
-                      >
-                        <span
-                          className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]"
-                          aria-hidden="true"
+                          <span
+                            className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
+                            style={{
+                              background:
+                                "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))",
+                            }}
+                            aria-hidden="true"
+                          >
+                            {item.icon}
+                          </span>
+                          <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                            {item.label}
+                          </span>
+                        </Link>
+                      ))}
+                  </nav>
+                  {matchingMenuCount === 0 && normalizedMenuQuery && (
+                    <p className="px-4 py-5 text-center text-sm text-white/85">
+                      No matching features. Try another search.
+                    </p>
+                  )}
+                  {visibleMenuTools.length > 0 && (
+                    <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
+                      <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
+                      {visibleMenuTools.map((item) => (
+                        <Link
+                          key={item.key}
+                          to="/menu/$feature"
+                          params={{ feature: item.key }}
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            setMenuSearch("");
+                          }}
+                          className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
                         >
-                          {item.icon}
-                        </span>
-                        <span>{item.label}</span>
-                      </Link>
-                    ))}
-                  </section>
-                )}
-              </div>
-            </aside>
-          </div>
-        )}
-      </header>
+                          <span
+                            className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]"
+                            aria-hidden="true"
+                          >
+                            {item.icon}
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </section>
+                  )}
+                </div>
+              </aside>
+            </div>
+          )}
+        </header>
       )}
 
       <main
