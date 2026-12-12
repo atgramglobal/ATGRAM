@@ -525,7 +525,7 @@ export function PostCard({
           onDoubleClick={() => !isLiked && toggleLike.mutate(true)}
         >
           {post.post_type === "text" ? (
-            <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#101b2e] px-5 py-10">
+            <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-background px-5 py-10">
               <TextPost text={post.caption ?? ""} background={post.bg_gradient} />
             </div>
           ) : videoPost ? (
@@ -768,7 +768,7 @@ export function PostCard({
               </button>
               <span className="text-[8px] font-black leading-none">More</span>
               {moreOpen && (
-                <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-[#102e55] p-2 text-left shadow-xl">
+                <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-popover text-popover-foreground p-2 text-left shadow-xl">
                   {post.user_id === meId ? (
                     <>
                       <button
