@@ -1,5 +1,5 @@
 import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
-import logo from "@/assets/atfun-logo.svg";
+import logo from "@/assets/atfun-emblem.svg";
 import {
   Home,
   Search,
@@ -318,9 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               width={28}
               height={28}
             />
-            <span className="truncate text-[16px] font-black tracking-[0.7px] text-white max-[360px]:text-base">
-              ATFUN
-            </span>
+            <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-white">atfun</span>
           </Link>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <Link
