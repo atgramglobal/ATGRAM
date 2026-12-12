@@ -807,8 +807,8 @@ function Settings() {
               Permission:{" "}
               {typeof window === "undefined" || !("Notification" in window)
                 ? "Not supported"
-                : window.Notification.permission}.
-              Background push requires a configured push service.
+                : window.Notification.permission}
+              . Background push requires a configured push service.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={enableNotifications}>
