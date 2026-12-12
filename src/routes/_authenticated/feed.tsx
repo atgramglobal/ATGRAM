@@ -151,7 +151,7 @@ function Feed() {
   if (isLoading || blocksLoading || mutesLoading) return <LoadingFeedback retry={retry} />;
 
   return (
-    <div className="mx-auto w-full max-w-[680px] space-y-0 overflow-x-hidden bg-background">
+    <div className="atfun-home-feed mx-auto w-full max-w-[680px] space-y-0 overflow-x-hidden">
       <div className="border-b border-border/70 bg-background">
         <StoryRail userId={userId} />
       </div>
