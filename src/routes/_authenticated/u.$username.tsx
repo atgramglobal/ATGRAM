@@ -1585,37 +1585,117 @@ function ProfilePage() {
               </div>
             </div>
 
-            {(profile.bio || site || profile.profile_links?.length || profile.social_accounts?.length) && (
+            {(profile.bio ||
+              site ||
+              profile.profile_links?.length ||
+              profile.social_accounts?.length) && (
               <div className="space-y-2 text-sm">
                 {profile.bio && (
                   <div>
                     <p className="whitespace-pre-line leading-snug">
-                      {bioExpanded || profile.bio.length <= 160 ? profile.bio : profile.bio.slice(0, 160).trimEnd() + "…"}
+                      {bioExpanded || profile.bio.length <= 160
+                        ? profile.bio
+                        : profile.bio.slice(0, 160).trimEnd() + "…"}
                     </p>
                     {profile.bio.length > 160 && (
-                      <button type="button" className="mt-1 font-extrabold text-primary" onClick={() => setBioExpanded((value) => !value)}>
+                      <button
+                        type="button"
+                        className="mt-1 font-extrabold text-primary"
+                        onClick={() => setBioExpanded((value) => !value)}
+                      >
                         {bioExpanded ? "See less" : "See more"}
                       </button>
                     )}
                   </div>
                 )}
                 {site && (
-                  <a href={site} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 font-semibold text-primary">
-                    <Globe className="h-4 w-4" />{profile.website}
+                  <a
+                    href={site}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="flex items-center gap-1 font-semibold text-primary"
+                  >
+                    <Globe className="h-4 w-4" />
+                    {profile.website}
                   </a>
                 )}
                 {(profile.profile_links ?? []).map((link, index) => {
                   const href = /^https?:\/\//i.test(link) ? link : "https://" + link;
-                  return <a key={index} href={href} target="_blank" rel="noopener noreferrer nofollow" className="block break-all font-semibold text-primary">{link}</a>;
+                  return (
+                    <a
+                      key={index}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="block break-all font-semibold text-primary"
+                    >
+                      {link}
+                    </a>
+                  );
                 })}
                 {!!profile.social_accounts?.length && (
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     {profile.social_accounts.map((account, index) => {
                       const raw = account.url.trim();
-                      const href = /^https?:\/\//i.test(raw) ? raw : "https://" + (account.platform.toLowerCase() === "instagram" ? "instagram.com/" : account.platform.toLowerCase() === "tiktok" ? "tiktok.com/@" : account.platform.toLowerCase() === "youtube" ? "youtube.com/" : account.platform.toLowerCase() === "facebook" ? "facebook.com/" : account.platform.toLowerCase() === "x" ? "x.com/" : account.platform.toLowerCase() === "threads" ? "threads.net/@" : account.platform.toLowerCase() === "linkedin" ? "linkedin.com/in/" : account.platform.toLowerCase() === "snapchat" ? "snapchat.com/add/" : account.platform.toLowerCase() === "pinterest" ? "pinterest.com/" : account.platform.toLowerCase() === "whatsapp" ? "wa.me/" : "") + raw.replace(/^@/, "");
+                      const href = /^https?:\/\//i.test(raw)
+                        ? raw
+                        : "https://" +
+                          (account.platform.toLowerCase() === "instagram"
+                            ? "instagram.com/"
+                            : account.platform.toLowerCase() === "tiktok"
+                              ? "tiktok.com/@"
+                              : account.platform.toLowerCase() === "youtube"
+                                ? "youtube.com/"
+                                : account.platform.toLowerCase() === "facebook"
+                                  ? "facebook.com/"
+                                  : account.platform.toLowerCase() === "x"
+                                    ? "x.com/"
+                                    : account.platform.toLowerCase() === "threads"
+                                      ? "threads.net/@"
+                                      : account.platform.toLowerCase() === "linkedin"
+                                        ? "linkedin.com/in/"
+                                        : account.platform.toLowerCase() === "snapchat"
+                                          ? "snapchat.com/add/"
+                                          : account.platform.toLowerCase() === "pinterest"
+                                            ? "pinterest.com/"
+                                            : account.platform.toLowerCase() === "whatsapp"
+                                              ? "wa.me/"
+                                              : "") +
+                          raw.replace(/^@/, "");
                       const platform = account.platform.toLowerCase();
-                      const Icon = platform === "instagram" ? Instagram : platform === "youtube" ? Youtube : platform === "facebook" ? Facebook : platform === "linkedin" ? Linkedin : platform === "x" ? Twitter : platform === "tiktok" ? Music2 : platform === "snapchat" ? Camera : platform === "pinterest" ? Pin : platform === "threads" || platform === "whatsapp" ? MessageCircle : Globe;
-                      return <a key={index} href={href} target="_blank" rel="noopener noreferrer nofollow" aria-label={account.platform} title={account.platform} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 bg-card text-primary"><Icon className="h-5 w-5" /></a>;
+                      const Icon =
+                        platform === "instagram"
+                          ? Instagram
+                          : platform === "youtube"
+                            ? Youtube
+                            : platform === "facebook"
+                              ? Facebook
+                              : platform === "linkedin"
+                                ? Linkedin
+                                : platform === "x"
+                                  ? Twitter
+                                  : platform === "tiktok"
+                                    ? Music2
+                                    : platform === "snapchat"
+                                      ? Camera
+                                      : platform === "pinterest"
+                                        ? Pin
+                                        : platform === "threads" || platform === "whatsapp"
+                                          ? MessageCircle
+                                          : Globe;
+                      return (
+                        <a
+                          key={index}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          aria-label={account.platform}
+                          title={account.platform}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 bg-card text-primary"
+                        >
+                          <Icon className="h-5 w-5" />
+                        </a>
+                      );
                     })}
                   </div>
                 )}
