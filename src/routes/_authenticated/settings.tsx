@@ -12,6 +12,9 @@ import { SubProfilesManager } from "@/components/SubProfilesManager";
 import { saveTheme, useSyncedTheme, type Theme } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    section: search.section === "account" || search.section === "profile" ? search.section : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Settings — ATFUN" },
@@ -76,6 +79,7 @@ const defaultPreferences: Preferences = {
 
 function Settings() {
   const { userId } = Route.useRouteContext();
+  const { section } = Route.useSearch();
   const { data: me, isLoading, isError, refetch } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -105,7 +109,10 @@ function Settings() {
       return data ?? [];
     },
   });
-  const [category, setCategory] = useState<Category>(null);
+  const [category, setCategory] = useState<Category>(section ?? null);
+  useEffect(() => {
+    setCategory(section ?? null);
+  }, [section]);
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences);
   const [theme, setTheme] = useState<Theme>("dark");
   const [busy, setBusy] = useState(false);
