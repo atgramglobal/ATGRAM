@@ -136,6 +136,12 @@ function Settings() {
   useEffect(() => {
     setCategory(section ?? null);
   }, [section]);
+
+  useEffect(() => {
+    if (!section && me?.username) {
+      void navigate({ to: "/u/$username", params: { username: me.username }, replace: true });
+    }
+  }, [section, me?.username, navigate]);
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences);
   const [theme, setTheme] = useState<Theme>("dark");
   const [busy, setBusy] = useState(false);
@@ -690,11 +696,7 @@ function Settings() {
             size="icon"
             aria-label={category === "profile" ? "Back to profile" : "Back to Settings"}
             onClick={() => {
-              if (category === "profile" && me.username) {
-                void navigate({ to: "/u/$username", params: { username: me.username } });
-                return;
-              }
-              setCategory(null);
+              void navigate({ to: "/u/$username", params: { username: me.username } });
             }}
           >
             ←
@@ -702,32 +704,9 @@ function Settings() {
         )}
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-black">{pageTitle}</h1>
-          {!category && (
-            <p className="text-sm text-muted-foreground">
-              Choose a setting to manage your ATFUN experience.
-            </p>
-          )}
         </div>
       </header>
 
-      {!category && (
-        <div className="grid grid-cols-2 gap-3">
-          {categories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setCategory(item.id)}
-              className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-emerald-800 bg-gradient-to-br from-emerald-400 to-emerald-700 p-3 text-center text-white shadow-[0_4px_0_#075b39] active:translate-y-0.5"
-            >
-              <span className="text-3xl" aria-hidden="true">
-                {item.icon}
-              </span>
-              <b className="text-xs font-black leading-tight">{item.title}</b>
-              <small className="text-[10px] text-emerald-50">{item.description}</small>
-            </button>
-          ))}
-        </div>
-      )}
 
       {category === "appearance" && (
         <section className={cardClass}>
