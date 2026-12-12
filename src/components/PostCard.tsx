@@ -1242,7 +1242,8 @@ export function PostCard({
         )}
         <Dialog open={showComments} onOpenChange={setShowComments}>
           <DialogContent
-            className={`!top-auto ${immersive ? "!bottom-0" : "!bottom-[calc(56px+env(safe-area-inset-bottom))]"} !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !h-[75dvh] !max-h-[75dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
+            showCloseButton={false}
+            className={`!top-auto ${immersive ? "!bottom-0" : "!bottom-[calc(56px+env(safe-area-inset-bottom))]"} !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !block !h-[75dvh] !max-h-[75dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white !p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
           >
             <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
@@ -1250,6 +1251,7 @@ export function PostCard({
               postOwnerId={post.user_id}
               pinnedId={post.pinned_comment_id ?? null}
               meId={meId}
+              onClose={() => setShowComments(false)}
             />
           </DialogContent>
         </Dialog>
@@ -1694,7 +1696,7 @@ function Comments({
       if (urlError) throw urlError;
       const label = kind === "sticker" ? "🖼️ Sticker" : "📷 Photo";
       setBody((current) =>
-        `${current}${current.trim() ? "\\n" : ""}${label}: ${urlData.publicUrl}`.slice(0, 5000),
+        `${current}${current.trim() ? "\n" : ""}${label}: ${urlData.signedUrl}`.slice(0, 5000),
       );
       toast.success(kind === "sticker" ? "Sticker attached" : "Photo attached");
     } catch (error) {
@@ -1740,7 +1742,7 @@ function Comments({
             .createSignedUrl(path, 60 * 60 * 24 * 7);
           if (urlError) throw urlError;
           setBody((current) =>
-            `${current}${current.trim() ? "\\n" : ""}🎤 Voice note: ${urlData.signedUrl}`.slice(
+            `${current}${current.trim() ? "\n" : ""}🎤 Voice note: ${urlData.signedUrl}`.slice(
               0,
               5000,
             ),
