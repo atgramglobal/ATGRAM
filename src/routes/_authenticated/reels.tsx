@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Search, Music2 } from "lucide-react";
-import { toast } from "sonner";
+import { Search, Music2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
@@ -29,6 +28,8 @@ export const Route = createFileRoute("/_authenticated/reels")({
   component: ReelsPage,
 });
 
+type ReelSound = { id: string; title: string; sound_type: string; audio_path: string; is_original: boolean };
+
 function ReelsPage() {
   const { userId } = Route.useRouteContext();
   const navigate = useNavigate();
@@ -39,6 +40,51 @@ function ReelsPage() {
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [soundPanelOpen, setSoundPanelOpen] = useState(false);
+  const [selectedSoundId, setSelectedSoundId] = useState("");
+  const { data: availableSounds = [], isLoading: soundsLoading, isError: soundsError } = useQuery<ReelSound[]>({
+    queryKey: ["approved-reel-sounds", userId],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("sounds")
+        .select("id,title,sound_type,audio_path,is_original")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) {
+        if (error.code === "42P01" || error.code === "PGRST205") return [];
+        throw error;
+      }
+      return (data ?? []) as ReelSound[];
+    },
+    retry: false,
+  });
+  const selectedSound = availableSounds.find((sound) => sound.id === selectedSoundId);
+  const { data: selectedSoundUrl } = useQuery<string | null>({
+    queryKey: ["reel-sound-preview", selectedSoundId],
+    enabled: !!selectedSound?.audio_path,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("media")
+        .createSignedUrl(selectedSound!.audio_path, 600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    retry: false,
+  });
+  const { data: selectedSoundPostIds = [], isLoading: soundPostsLoading } = useQuery<string[]>({
+    queryKey: ["reels-by-sound", selectedSoundId],
+    enabled: !!selectedSoundId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("post_sounds")
+        .select("post_id")
+        .eq("sound_id", selectedSoundId);
+      if (error) throw error;
+      return (data ?? []).map((row: { post_id: string }) => row.post_id);
+    },
+    retry: false,
+  });
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["posts", "reels", userId],
     queryFn: async () => {
@@ -98,7 +144,8 @@ function ReelsPage() {
   const ordered = [...searched]
     .filter(
       (post) =>
-        feedMode !== "following" || post.user_id === userId || followingIds.includes(post.user_id),
+        (!selectedSoundId || selectedSoundPostIds.includes(post.id)) &&
+        (feedMode !== "following" || post.user_id === userId || followingIds.includes(post.user_id)),
     )
     .sort((a, b) => {
       if (feedMode === "popular")
@@ -160,13 +207,10 @@ function ReelsPage() {
           </button>
           <button
             type="button"
-            onClick={() =>
-              toast.info(
-                "Sound selection will be available when audio tracks are added to ATFUN Reels.",
-              )
-            }
-            aria-label="Sounds"
-            className="text-white/90"
+            onClick={() => setSoundPanelOpen((value) => !value)}
+            aria-label="Browse sounds"
+            aria-expanded={soundPanelOpen}
+            className={`text-white/90 ${soundPanelOpen ? "text-blue-500" : ""}` }
           >
             <Music2 className="h-4 w-4" />
           </button>
@@ -181,6 +225,56 @@ function ReelsPage() {
           </button>
         </div>
       </header>
+      {soundPanelOpen && (
+        <section className="z-30 shrink-0 space-y-2 border-b border-border bg-background px-3 py-3 text-foreground">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-extrabold">ATFUN sound library</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedSoundId("");
+                setSoundPanelOpen(false);
+              }}
+              className="text-xs font-bold underline"
+            >
+              Close
+            </button>
+          </div>
+          <select
+            aria-label="Filter Reels by sound"
+            value={selectedSoundId}
+            onChange={(event) => setSelectedSoundId(event.target.value)}
+            disabled={soundsLoading}
+            className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm font-semibold"
+          >
+            <option value="">{soundsLoading ? "Loading approved sounds…" : "All Reels — no sound filter"}</option>
+            {availableSounds.map((sound) => (
+              <option key={sound.id} value={sound.id}>
+                {sound.is_original ? "ORIGINAL SOUND · " : ""}{sound.title} · {sound.sound_type}
+              </option>
+            ))}
+          </select>
+          {soundsError && (
+            <p role="alert" className="text-xs text-destructive">
+              The sound library could not be loaded. Please try again later.
+            </p>
+          )}
+          {!soundsLoading && !soundsError && availableSounds.length === 0 && (
+            <p className="text-xs text-muted-foreground">
+              No approved sounds are available yet. Sounds uploaded in Music Studio appear after review.
+            </p>
+          )}
+          {selectedSound && selectedSoundUrl && (
+            <div className="space-y-1 rounded-xl bg-muted/50 p-2">
+              <p className="text-xs font-bold">{selectedSound.title} · Preview</p>
+              <audio controls preload="none" src={selectedSoundUrl} className="h-9 w-full" />
+            </div>
+          )}
+          {selectedSoundId && soundPostsLoading && (
+            <p className="text-xs text-muted-foreground">Finding Reels using this sound…</p>
+          )}
+        </section>
+      )}
       {searchOpen && (
         <div className="z-30 shrink-0 border-b border-border bg-background px-3 py-2">
           <input
