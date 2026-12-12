@@ -2297,7 +2297,7 @@ function Comments({
                 : "Send"}
           </button>
         </form>
-        <p className="mt-0.5 text-right text-[9px] text-neutral-700 dark:text-neutral-300/65">
+        <p className="mt-0.5 text-right text-[9px] font-bold text-blue-100">
           {body.length}/5000
         </p>
       </footer>
