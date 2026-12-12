@@ -827,6 +827,7 @@ function ProfilePage() {
   const [profileHeaderColor, setProfileHeaderColor] = useState("#b91c1c");
   const [profileHeaderImage, setProfileHeaderImage] = useState("");
   const [profileAppearanceOpen, setProfileAppearanceOpen] = useState(false);
+  const [profilePresentationLoadedFor, setProfilePresentationLoadedFor] = useState<string | null>(null);
   const [headerImageSaving, setHeaderImageSaving] = useState(false);
   const headerImageInputRef = useRef<HTMLInputElement>(null);
   const { data: profileHeaderImageUrl } = useMediaUrl(profileHeaderImage || undefined);
@@ -891,6 +892,7 @@ function ProfilePage() {
 
   useEffect(() => {
     if (!data?.profile.id || data.profile.id !== userId) return;
+    setProfilePresentationLoadedFor(null);
     try {
       const saved = JSON.parse(
         localStorage.getItem(`atfun_profile_presentation_v1_${userId}`) || "{}",
@@ -913,10 +915,11 @@ function ProfilePage() {
       setProfileHeaderColor("#b91c1c");
       setProfileHeaderImage("");
     }
+    setProfilePresentationLoadedFor(userId);
   }, [data?.profile.id, userId]);
 
   useEffect(() => {
-    if (!data?.profile.id || data.profile.id !== userId) return;
+    if (!data?.profile.id || data.profile.id !== userId || profilePresentationLoadedFor !== userId) return;
     try {
       localStorage.setItem(
         `atfun_profile_presentation_v1_${userId}`,
@@ -932,6 +935,7 @@ function ProfilePage() {
     }
   }, [
     data?.profile.id,
+    profilePresentationLoadedFor,
     profileHeaderColor,
     profileHeaderImage,
     profileLayout,
@@ -1439,6 +1443,7 @@ function ProfilePage() {
                     try {
                       const path = await uploadMedia(userId, file);
                       setProfileHeaderImage(path);
+                    toast.success("Profile background picture uploaded.");
                     } catch (error) {
                       toast.error(
                         (error as Error).message || "Could not upload the background picture.",
