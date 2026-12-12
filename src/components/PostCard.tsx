@@ -1644,7 +1644,7 @@ function Comments({
   const [sort, setSort] = useState<"newest" | "oldest" | "top">("newest");
   const [commentSearch, setCommentSearch] = useState("");
   const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
-  const [collapsedReplies, setCollapsedReplies] = useState<string[]>([]);
+  const [expandedReplies, setExpandedReplies] = useState<string[]>([]);
   const [mentionTerm, setMentionTerm] = useState<string | null>(null);
   const [mentionMatches, setMentionMatches] = useState<
     { id: string; username: string; display_name: string | null }[]
@@ -2048,19 +2048,9 @@ function Comments({
           </div>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-bold text-neutral-500 dark:text-neutral-400">
-          {!comment.deleted_at && (
-            <>
-              <button
-                type="button"
-                onClick={() => likeComment.mutate({ commentId: comment.id, next: !liked })}
-                aria-label={liked ? "Unlike comment" : "Like comment"}
-                aria-pressed={liked}
-                className={cn("inline-flex items-center gap-1", liked && "text-rose-300")}
-              >
-                <Heart className={cn("h-3.5 w-3.5", liked && "fill-current")} />
-                {comment.comment_likes.length > 0 && comment.comment_likes.length}
-              </button>
+        <div className="mt-2 flex items-center justify-between pl-[46px] text-xs font-bold text-neutral-500 dark:text-neutral-400">
+          <div className="flex items-center gap-4">
+            {!comment.deleted_at && (
               <button
                 type="button"
                 onClick={() => setReplyTo(comment)}
@@ -2068,15 +2058,27 @@ function Comments({
               >
                 Reply
               </button>
-            </>
-          )}
-          {comment.deleted_at && canDelete && (
+            )}
+            {comment.deleted_at && canDelete && (
+              <button
+                type="button"
+                onClick={() => restore.mutate(comment.id)}
+                className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400"
+              >
+                <Undo2 className="h-3.5 w-3.5" /> Restore
+              </button>
+            )}
+          </div>
+          {!comment.deleted_at && (
             <button
               type="button"
-              onClick={() => restore.mutate(comment.id)}
-              className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400"
+              onClick={() => likeComment.mutate({ commentId: comment.id, next: !liked })}
+              aria-label={liked ? "Unlike comment" : "Like comment"}
+              aria-pressed={liked}
+              className={cn("inline-flex items-center gap-1", liked ? "text-rose-500 dark:text-rose-300" : "text-neutral-500 dark:text-neutral-400")}
             >
-              <Undo2 className="h-3.5 w-3.5" /> Restore
+              <Heart className={cn("h-4 w-4", liked && "fill-current")} />
+              {comment.comment_likes.length > 0 && comment.comment_likes.length}
             </button>
           )}
         </div>
@@ -2085,31 +2087,23 @@ function Comments({
           <>
             <button
               type="button"
-              aria-expanded={!collapsedReplies.includes(comment.id)}
+              aria-expanded={expandedReplies.includes(comment.id)}
               onClick={() =>
-                setCollapsedReplies((current) =>
+                setExpandedReplies((current) =>
                   current.includes(comment.id)
                     ? current.filter((id) => id !== comment.id)
                     : [...current, comment.id],
                 )
               }
-              className="ml-[46px] mt-2 rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+              className="ml-[46px] mt-2 rounded-full border border-blue-500 px-3 py-1 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
             >
-              {collapsedReplies.includes(comment.id) ? "Show" : "Hide"}{" "}
-              {
-                (normalizedSearch
-                  ? repliesOf(comment.id).filter(matchesComment)
-                  : repliesOf(comment.id)
-                ).length
-              }{" "}
+              {expandedReplies.includes(comment.id) ? "HIDE REPLIES" : "SEE REPLIES"} (
               {(normalizedSearch
                 ? repliesOf(comment.id).filter(matchesComment)
                 : repliesOf(comment.id)
-              ).length === 1
-                ? "reply"
-                : "replies"}
+              ).length})
             </button>
-            {!collapsedReplies.includes(comment.id) &&
+            {expandedReplies.includes(comment.id) &&
               (normalizedSearch
                 ? repliesOf(comment.id).filter(matchesComment)
                 : repliesOf(comment.id)
