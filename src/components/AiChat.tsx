@@ -782,12 +782,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border/70 bg-black px-2 text-white">
+      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border bg-background px-2 text-foreground">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
           aria-label="Back to ATFUN"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-white/10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"
         >
           <ArrowLeft className="h-7 w-7 stroke-[3]" />
         </button>
@@ -1583,7 +1583,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </div>
           </div>
 
-          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-white/15 bg-black px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
+          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-border bg-background px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-foreground shadow-[0_-8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                 <span className="font-medium">
@@ -1665,7 +1665,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-11 w-11 rounded-full text-white"
+                    className="h-11 w-11 rounded-full text-foreground"
                     aria-label="Add attachments"
                     title="Add photos, videos or files"
                     onClick={() => setAttachMenuOpen((open) => !open)}
@@ -1713,13 +1713,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   placeholder="Message ATFUN AI"
                   rows={1}
                   maxLength={4000}
-                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm font-semibold leading-6 text-white outline-none placeholder:font-semibold placeholder:text-white/75"
+                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm font-extrabold leading-6 text-foreground outline-none placeholder:font-bold placeholder:text-muted-foreground"
                 />
                 <Button
                   type="button"
                   variant={listening ? "destructive" : "ghost"}
                   size="icon"
-                  className="mb-0.5 h-11 w-11 shrink-0 rounded-full text-white"
+                  className="mb-0.5 h-11 w-11 shrink-0 rounded-full text-foreground"
                   onClick={toggleVoiceInput}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   title={listening ? "Stop recording" : "Speak your message"}
@@ -1741,7 +1741,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   <Send className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="mt-2 text-center text-[10px] font-semibold text-white/80">
+              <p className="mt-2 text-center text-[10px] font-bold text-muted-foreground">
                 ATFUN AI can make mistakes. Check important information.
               </p>
             </form>
