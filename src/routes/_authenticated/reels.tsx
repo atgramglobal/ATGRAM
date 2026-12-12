@@ -82,7 +82,7 @@ function ReelsPage() {
   // Reels is a video-only experience. Photos and text posts belong in the Home feed.
   const reelsPosts = (data ?? []).filter(
     (post) =>
-      /\\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") &&
+      /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "") &&
       post.post_type !== "text" &&
       !blocked?.has(post.user_id) &&
       !muted?.has(post.user_id),
