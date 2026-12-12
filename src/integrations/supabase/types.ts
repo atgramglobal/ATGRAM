@@ -639,6 +639,9 @@ export type Database = {
           display_name: string | null;
           id: string;
           interests: string[];
+          profile_links: string[];
+          social_accounts: Json;
+          gender: string | null;
           is_private: boolean;
           is_verified: boolean;
           last_active_at: string | null;
@@ -657,6 +660,9 @@ export type Database = {
           display_name?: string | null;
           id: string;
           interests?: string[];
+          profile_links?: string[];
+          social_accounts?: Json;
+          gender?: string | null;
           is_private?: boolean;
           is_verified?: boolean;
           last_active_at?: string | null;
@@ -674,6 +680,9 @@ export type Database = {
           display_name?: string | null;
           id?: string;
           interests?: string[];
+          profile_links?: string[];
+          social_accounts?: Json;
+          gender?: string | null;
           is_private?: boolean;
           is_verified?: boolean;
           last_active_at?: string | null;
