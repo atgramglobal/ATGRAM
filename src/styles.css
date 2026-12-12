@@ -617,3 +617,36 @@ html.atfun-reduce-motion *::after {
 .atfun-startup-emojis,
 .atfun-startup-emoji-cloud-item,
 .atfun-startup-emoji { display: none !important; }
+
+
+/* Home feed: one consistent theme surface from Stories through every post. */
+.atfun-home-feed {
+  --atfun-home-surface: #fff;
+  --atfun-home-foreground: #000;
+  background-color: var(--atfun-home-surface) !important;
+  color: var(--atfun-home-foreground) !important;
+  font-weight: 700;
+}
+.dark .atfun-home-feed {
+  --atfun-home-surface: #000;
+  --atfun-home-foreground: #fff;
+}
+.atfun-home-feed :where(
+  [class~="bg-background"],
+  [class~="bg-card"],
+  [class~="bg-muted"],
+  [class~="bg-muted/50"],
+  [class~="bg-muted/65"],
+  [class~="bg-background/95"]
+) {
+  background-color: var(--atfun-home-surface) !important;
+}
+.atfun-home-feed :where(p, span, label, h1, h2, h3, h4, h5, h6, button, a, small, strong, em) {
+  font-weight: 700;
+}
+.atfun-home-feed :where(.text-foreground, .text-card-foreground, .text-muted-foreground) {
+  color: var(--atfun-home-foreground) !important;
+}
+.atfun-home-feed :where(svg) {
+  stroke-width: 2.75;
+}
