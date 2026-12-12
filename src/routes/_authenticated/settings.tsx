@@ -253,8 +253,8 @@ function Settings() {
       image.close();
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Could not prepare the profile picture.")), "image/webp", 0.9));
       const file = new File([blob], "profile-picture.webp", { type: "image/webp" });
-      await changeImage(file, "avatar_url");
-      setAvatarDraft(null);
+      const uploaded = await changeImage(file, "avatar_url");
+      if (uploaded) setAvatarDraft(null);
     } catch (e) { toast.error((e as Error).message); }
   }
 
@@ -358,7 +358,7 @@ function Settings() {
     }
   }
 
-  async function changeImage(file: File, field: "avatar_url" | "cover_url") {
+  async function changeImage(file: File, field: "avatar_url" | "cover_url"): Promise<boolean> {
     try {
       const path = await uploadMedia(userId, await preparePhoto(file));
       const { error } = await supabase
@@ -369,10 +369,12 @@ function Settings() {
         await supabase.storage.from("media").remove([path]);
         throw error;
       }
-      qc.invalidateQueries();
+      await qc.invalidateQueries();
       toast.success(field === "cover_url" ? "Cover photo updated" : "Photo updated");
+      return true;
     } catch (e) {
       toast.error((e as Error).message);
+      return false;
     }
   }
 
