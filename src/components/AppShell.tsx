@@ -1,6 +1,6 @@
 import { Link, getRouteApi, useRouterState } from "@tanstack/react-router";
 import logo from "@/assets/atfun-emblem.svg";
-import { Home, Search, PlusSquare, MessageCircle, Bot, Clapperboard, Menu, X } from "lucide-react";
+import { Home, Search, PlusSquare, MessageCircle, Bot, Clapperboard, Menu, X, Wifi, Signal, Gauge } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
@@ -196,6 +196,41 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: restriction } = useMyRestriction(userId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState("");
+  const [networkMode, setNetworkMode] = useState<"wifi" | "data" | "basic" | "offline">("data");
+
+  useEffect(() => {
+    type ConnectionInfo = EventTarget & {
+      type?: string;
+      effectiveType?: string;
+      saveData?: boolean;
+    };
+    const nav = navigator as Navigator & { connection?: ConnectionInfo; mozConnection?: ConnectionInfo; webkitConnection?: ConnectionInfo };
+    const connection = nav.connection ?? nav.mozConnection ?? nav.webkitConnection;
+    const updateNetworkMode = () => {
+      if (!navigator.onLine) {
+        setNetworkMode("offline");
+        return;
+      }
+      if (connection?.type === "wifi") {
+        setNetworkMode("wifi");
+        return;
+      }
+      if (connection?.type === "cellular" && connection.saveData === true) {
+        setNetworkMode("basic");
+        return;
+      }
+      setNetworkMode(connection?.type === "cellular" ? "data" : "data");
+    };
+    updateNetworkMode();
+    window.addEventListener("online", updateNetworkMode);
+    window.addEventListener("offline", updateNetworkMode);
+    connection?.addEventListener("change", updateNetworkMode);
+    return () => {
+      window.removeEventListener("online", updateNetworkMode);
+      window.removeEventListener("offline", updateNetworkMode);
+      connection?.removeEventListener("change", updateNetworkMode);
+    };
+  }, []);
   useEffect(() => {
     const applyAccessibility = () => {
       let preferences: Record<string, unknown> = {};
@@ -290,17 +325,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen md:flex">
       {isHomePage && (
         <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white">
-          <div className="mx-auto flex h-10 w-full max-w-[480px] items-center gap-1 px-2">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-            <Link to="/feed" className="flex h-9 min-w-0 items-center gap-1 overflow-hidden">
+          <div className="relative mx-auto flex h-10 w-full max-w-[480px] items-center justify-between px-2">
+            <div className="flex min-w-0 items-center gap-1.5 text-[9px] font-black leading-none">
+              {networkMode === "wifi" ? (
+                <><Wifi className="h-4 w-4 shrink-0" strokeWidth={3} /><span>WIFI</span></>
+              ) : networkMode === "basic" ? (
+                <><Gauge className="h-4 w-4 shrink-0" strokeWidth={3} /><span>BASIC MODE</span></>
+              ) : networkMode === "offline" ? (
+                <><Signal className="h-4 w-4 shrink-0 opacity-60" strokeWidth={3} /><span>OFFLINE</span></>
+              ) : (
+                <><Signal className="h-4 w-4 shrink-0" strokeWidth={3} /><span>DATA MODE</span></>
+              )}
+            </div>
+            <Link to="/feed" className="absolute left-1/2 flex h-9 -translate-x-1/2 items-center gap-1 overflow-hidden">
               <img
                 src={logo}
                 alt="ATFUN"
@@ -321,6 +358,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Search className="h-5 w-5" />
               </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
             </div>
           </div>
           {mobileMenuOpen && (
