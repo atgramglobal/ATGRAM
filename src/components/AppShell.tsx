@@ -5,7 +5,7 @@ import {
   PlusSquare,
   MessageCircle,
   Bot,
-  Clapperboard,
+  Grid3X3,
   Menu,
   X,
   Wifi,
@@ -543,9 +543,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Home className="h-[22px] w-[22px]" />
               <span>Home</span>
             </Link>
-            <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Reels">
-              <Clapperboard className="h-[27px] w-[27px]" />
-              <span>Reels</span>
+            <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Posts">
+              <Grid3X3 className="h-[27px] w-[27px]" strokeWidth={3} />
+              <span>POSTS</span>
             </Link>
             {!isProfilePage && (
               <Link to="/new" className={bottomCls} activeProps={bottomActive} aria-label="Create">
