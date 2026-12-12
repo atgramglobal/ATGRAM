@@ -62,8 +62,8 @@
 
 :root {
   --radius: 1.1rem;
-  --background: #ffffff;
-  --foreground: #000000;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
   --ink: #22C55E;
   --skybar: #0EA5E9;
   --skybar-foreground: oklch(0.99 0 0);
@@ -71,10 +71,10 @@
   --verified: #1D9BF0;
   --notification: #F59E0B;
   --online: #22C55E;
-  --card: #ffffff;
-  --card-foreground: #000000;
-  --popover: #ffffff;
-  --popover-foreground: #000000;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0 0 0);
   --primary: oklch(0.52 0.24 295);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.58 0.2 260);
@@ -116,27 +116,27 @@
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #ffffff;
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
   --ink: #22C55E;
   --skybar: #0EA5E9;
   --skybar-foreground: oklch(0.99 0 0);
   --skybar-active: oklch(1 0 0 / 0.22);
   --verified: #1D9BF0;
   --online: #22C55E;
-  --card: #000000;
-  --card-foreground: #ffffff;
-  --popover: #000000;
-  --popover-foreground: #ffffff;
+  --card: oklch(0 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0 0 0);
+  --popover-foreground: oklch(1 0 0);
   --primary: oklch(0.68 0.22 300);
-  --primary-foreground: #000000;
+  --primary-foreground: oklch(0 0 0);
   --secondary: oklch(0.66 0.18 255);
-  --secondary-foreground: #000000;
+  --secondary-foreground: oklch(0 0 0);
   --sun: oklch(0.4 0.09 190);
-  --muted: #111111;
-  --muted-foreground: #eeeeee;
-  --accent: #181818;
-  --accent-foreground: #ffffff;
+  --muted: oklch(0.12 0 0);
+  --muted-foreground: oklch(0.92 0 0);
+  --accent: oklch(0.16 0 0);
+  --accent-foreground: oklch(1 0 0);
   --border: oklch(0.34 0.02 285);
   --input: oklch(0.4 0.02 285);
   --ring: oklch(0.68 0.22 300);
