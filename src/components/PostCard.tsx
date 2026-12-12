@@ -2075,7 +2075,12 @@ function Comments({
               onClick={() => likeComment.mutate({ commentId: comment.id, next: !liked })}
               aria-label={liked ? "Unlike comment" : "Like comment"}
               aria-pressed={liked}
-              className={cn("inline-flex items-center gap-1", liked ? "text-rose-500 dark:text-rose-300" : "text-neutral-500 dark:text-neutral-400")}
+              className={cn(
+                "inline-flex items-center gap-1",
+                liked
+                  ? "text-rose-500 dark:text-rose-300"
+                  : "text-neutral-500 dark:text-neutral-400",
+              )}
             >
               <Heart className={cn("h-4 w-4", liked && "fill-current")} />
               {comment.comment_likes.length > 0 && comment.comment_likes.length}
@@ -2098,10 +2103,13 @@ function Comments({
               className="ml-[46px] mt-2 rounded-full border border-blue-500 px-3 py-1 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
             >
               {expandedReplies.includes(comment.id) ? "HIDE REPLIES" : "SEE REPLIES"} (
-              {(normalizedSearch
-                ? repliesOf(comment.id).filter(matchesComment)
-                : repliesOf(comment.id)
-              ).length})
+              {
+                (normalizedSearch
+                  ? repliesOf(comment.id).filter(matchesComment)
+                  : repliesOf(comment.id)
+                ).length
+              }
+              )
             </button>
             {expandedReplies.includes(comment.id) &&
               (normalizedSearch
