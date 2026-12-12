@@ -1814,19 +1814,36 @@ function Comments({
     setMentionMatches([]);
   }
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error: commentsError, refetch } = useQuery({
     queryKey: ["comments", postId],
+    retry: false,
     queryFn: async () => {
       // Fetch comments first, then hydrate profiles and likes separately.
       // This avoids PostgREST relationship-join failures from blocking the
       // entire comment list when a project's FK relationship cache is stale.
+      // Select only columns created in the base schema. Optional threading
+      // and moderation columns are added by later migrations and must not
+      // make the entire comments panel fail on an older Supabase project.
       const { data: rows, error } = await supabase
         .from("comments")
-        .select("*")
+        .select("id, post_id, user_id, body, created_at")
         .eq("post_id", postId)
         .order("created_at", { ascending: false });
-      if (error) throw error;
-      const comments = rows ?? [];
+      if (error) {
+        console.error("[ATFUN comments] Failed to load comments", {
+          postId,
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+        });
+        throw error;
+      }
+      const comments = (rows ?? []).map((comment) => ({
+        ...comment,
+        parent_id: null,
+        deleted_at: null,
+      }));
       if (comments.length === 0) return [] as CommentRow[];
 
       const userIds = [...new Set(comments.map((comment) => comment.user_id))];
@@ -2271,7 +2288,7 @@ function Comments({
             role="alert"
             className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300"
           >
-            Comments couldn’t load. Please check your connection and retry.
+            Comments couldn’t load: {commentsError instanceof Error ? commentsError.message : "Unknown database error"}.
             <button
               type="button"
               onClick={() => void refetch()}
