@@ -126,13 +126,13 @@ function ReelsPage() {
     void retryMutes();
   };
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background text-foreground">
-      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between border-b border-border bg-background px-3 py-0 text-foreground">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
+      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
           aria-label="Close Reels"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-foreground"
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/5 text-black dark:bg-white/10 dark:text-white"
         >
           <span className="text-[23px] font-extralight leading-none">×</span>
         </button>
@@ -145,7 +145,7 @@ function ReelsPage() {
             onClick={() => setSearchOpen((value) => !value)}
             aria-label="Search Reels"
             aria-expanded={searchOpen}
-            className="text-foreground"
+            className="text-black dark:text-white"
           >
             <Search className="h-4 w-4" />
           </button>
