@@ -21,6 +21,10 @@ import {
   Play,
   Pause,
   Sparkles,
+  Plus,
+  Sticker,
+  Mic,
+  Square,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
@@ -1644,7 +1648,6 @@ function Comments({
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<CommentRow | null>(null);
   const [sort, setSort] = useState<"newest" | "oldest" | "top">("newest");
-  const [commentSearch, setCommentSearch] = useState("");
   const [editingComment, setEditingComment] = useState<CommentRow | null>(null);
   const [expandedReplies, setExpandedReplies] = useState<string[]>([]);
   const [mentionTerm, setMentionTerm] = useState<string | null>(null);
@@ -1657,6 +1660,57 @@ function Comments({
   const [reportBusy, setReportBusy] = useState(false);
   const isOwner = meId === postOwnerId;
   const dragStartY = useRef<number | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const stickerInputRef = useRef<HTMLInputElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordingChunksRef = useRef<Blob[]>([]);
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
+  const [recording, setRecording] = useState(false);
+
+  async function uploadCommentImage(file: File, kind: "photo" | "sticker") {
+    if (!file.type.startsWith("image/")) { toast.error("Please choose an image file."); return; }
+    if (file.size > 12 * 1024 * 1024) { toast.error("Images must be 12 MB or smaller."); return; }
+    setAttachmentBusy(true);
+    try {
+      const extension = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "jpg";
+      const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from("media").getPublicUrl(path);
+      const label = kind === "sticker" ? "🖼️ Sticker" : "📷 Photo";
+      setBody((current) => `${current}${current.trim() ? "\\n" : ""}${label}: ${urlData.publicUrl}`.slice(0, 5000));
+      toast.success(kind === "sticker" ? "Sticker attached" : "Photo attached");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not upload the image."); }
+    finally { setAttachmentBusy(false); }
+  }
+
+  async function toggleVoiceRecording() {
+    if (recording && recorderRef.current) { recorderRef.current.stop(); setRecording(false); return; }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { toast.error("Voice recording is not supported in this browser."); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      recordingChunksRef.current = [];
+      recorder.ondataavailable = (event) => { if (event.data.size) recordingChunksRef.current.push(event.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (!blob.size) return;
+        setAttachmentBusy(true);
+        try {
+          const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.webm`;
+          const { error } = await supabase.storage.from("media").upload(path, blob, { contentType: blob.type || "audio/webm", upsert: false });
+          if (error) throw error;
+          const { data: urlData } = supabase.storage.from("media").getPublicUrl(path);
+          setBody((current) => `${current}${current.trim() ? "\\n" : ""}🎤 Voice note: ${urlData.publicUrl}`.slice(0, 5000));
+          toast.success("Voice note attached");
+        } catch (error) { toast.error(error instanceof Error ? error.message : "Could not upload the voice note."); }
+        finally { setAttachmentBusy(false); }
+      };
+      recorder.start(); setRecording(true);
+    } catch { toast.error("Allow microphone access to record a voice note."); }
+  }
 
   function handleSheetTouchStart(event: TouchEvent<HTMLDivElement>) {
     dragStartY.current = event.touches[0]?.clientY ?? null;
@@ -2135,10 +2189,9 @@ function Comments({
       <header className="shrink-0 border-b-2 border-blue-500 bg-blue-700 px-3 pb-1.5 pt-1 text-white">
         <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-white/80" />
         <div className="flex min-h-8 items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-white">
-            Comments <span className="ml-1 text-[15px] text-blue-100">{all.length}</span>
-          </h2>
-          <label className="flex items-center gap-2 text-xs font-bold text-white">
+          <button type="button" onClick={onClose} aria-label="Close comments" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white hover:bg-white/15"><span className="text-3xl font-black leading-none">×</span></button>
+          <h2 className="flex-1 text-center text-lg font-extrabold tracking-wide text-white">COMMENTS</h2>
+          <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-white">
             Sort
             <select
               value={sort}
@@ -2152,15 +2205,7 @@ function Comments({
             </select>
           </label>
         </div>
-        <input
-          type="search"
-          value={commentSearch}
-          onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
-          placeholder="Search comments or members…"
-          aria-label="Search comments"
-          className="mt-1.5 h-7 w-full rounded-lg border border-blue-200 bg-white px-3 text-xs font-bold text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-blue-300"
-        />
-      </header>
+     </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
         {isLoading && (
           <p className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300/70">
@@ -2187,12 +2232,7 @@ function Comments({
             No comments yet. Start the conversation.
           </p>
         )}
-        {!isLoading && !isError && ordered.length > 0 && visibleOrdered.length === 0 && (
-          <p className="py-10 text-center text-sm text-neutral-700 dark:text-neutral-300/75">
-            No comments match “{commentSearch}”.
-          </p>
-        )}
-        {visibleOrdered.map((comment) => (
+        {ordered.map((comment) => (
           <CommentItem key={comment.id} comment={comment} />
         ))}
       </div>
@@ -2266,48 +2306,18 @@ function Comments({
             ))}
           </div>
         )}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!body.trim()) return;
-            if (editingComment) {
-              if (!editComment.isPending) editComment.mutate();
-            } else if (!add.isPending) add.mutate();
-          }}
-          className="flex items-end gap-2"
-        >
-          <textarea
-            value={body}
-            onChange={(event) => updateCommentBody(event.target.value)}
-            placeholder={
-              editingComment
-                ? "Edit your comment…"
-                : replyTo
-                  ? "Write a reply…"
-                  : "Write a comment…"
-            }
-            maxLength={5000}
-            rows={2}
-            aria-label={
-              editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"
-            }
-            className="min-h-9 max-h-24 min-w-0 flex-1 resize-y rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
-          />
-          <button
-            type="submit"
-            disabled={!body.trim() || add.isPending || editComment.isPending}
-            className="h-9 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-3 text-sm font-extrabold text-white dark:border-white dark:bg-white dark:text-black shadow-sm disabled:opacity-40"
-          >
-            {editingComment
-              ? editComment.isPending
-                ? "Saving…"
-                : "Save"
-              : add.isPending
-                ? "Sending…"
-                : "Send"}
-          </button>
-        </form>
-        <p className="mt-0.5 text-right text-[9px] font-bold text-blue-100">{body.length}/5000</p>
+        <div className="flex items-end gap-2">
+          <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCommentImage(file, "photo"); event.currentTarget.value = ""; }} />
+          <input ref={stickerInputRef} type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadCommentImage(file, "sticker"); event.currentTarget.value = ""; }} />
+          {!editingComment && <button type="button" disabled={attachmentBusy} onClick={() => photoInputRef.current?.click()} aria-label="Add photo to comment" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50"><Plus className="h-6 w-6 stroke-[3]" /></button>}
+          {!editingComment && <button type="button" disabled={attachmentBusy} onClick={() => stickerInputRef.current?.click()} aria-label="Upload sticker" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50"><Sticker className="h-5 w-5 stroke-[2.5]" /></button>}
+          <form onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; if (editingComment) { if (!editComment.isPending) editComment.mutate(); } else if (!add.isPending) add.mutate(); }} className="flex min-w-0 flex-1 items-end gap-2">
+            <textarea value={body} onChange={(event) => updateCommentBody(event.target.value)} placeholder={editingComment ? "Edit your comment…" : replyTo ? "Write a reply…" : "Write a comment…"} maxLength={5000} rows={2} aria-label={editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"} className="min-h-9 max-h-24 min-w-0 flex-1 resize-y rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400" />
+            {!editingComment && <button type="button" onClick={() => void toggleVoiceRecording()} disabled={attachmentBusy} aria-label={recording ? "Stop voice recording" : "Record voice note"} className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white text-white", recording ? "bg-red-600" : "bg-blue-800")}>{recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5 stroke-[2.5]" />}</button>}
+            <button type="submit" disabled={!body.trim() || add.isPending || editComment.isPending || attachmentBusy} className="h-9 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40 dark:border-white dark:bg-white dark:text-black">{editingComment ? (editComment.isPending ? "Saving…" : "Save") : add.isPending ? "Sending…" : "Send"}</button>
+          </form>
+        </div>
+        <p className="mt-0.5 text-right text-[9px] font-bold text-blue-100">{recording ? "Recording voice note…" : attachmentBusy ? "Uploading attachment…" : `${body.length}/5000`}</p>
       </footer>
       <Dialog
         open={Boolean(reportingComment)}
