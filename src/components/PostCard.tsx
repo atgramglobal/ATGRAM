@@ -844,7 +844,7 @@ export function PostCard({
         {showComments && (
           <section
             aria-label="Comments"
-            className="h-[66.666dvh] min-h-0 w-full flex-none overflow-hidden rounded-t-[20px] border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] text-emerald-50 shadow-2xl"
+            className="h-[66.666dvh] min-h-0 w-full flex-none overflow-hidden rounded-t-[20px] border border-neutral-200 bg-white text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white"
           >
             <Comments
               postId={post.id}
@@ -1236,7 +1236,7 @@ export function PostCard({
           </div>
         )}
         <Dialog open={showComments} onOpenChange={setShowComments}>
-          <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-emerald-800 border-t-[3px] border-t-emerald-400 bg-[#064e3b] p-0 text-emerald-50 shadow-2xl">
+          <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 h-[94dvh] max-h-[940px] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white">
             <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
               postId={post.id}
@@ -1897,8 +1897,8 @@ function Comments({
     return (
       <article
         className={cn(
-          "border-b border-emerald-100/15 px-0 py-4 text-emerald-50",
-          depth > 0 && "ml-9 border-l-2 border-l-emerald-300/70 bg-emerald-950/30 pl-3",
+          "border-b border-neutral-200 dark:border-neutral-800 px-0 py-4 text-neutral-950 dark:text-white",
+          depth > 0 && "ml-9 border-l-2 border-l-neutral-300 bg-neutral-50 dark:border-l-neutral-700 dark:bg-neutral-900 pl-3",
         )}
       >
         <div className="flex min-h-9 items-center gap-2">
@@ -1910,18 +1910,18 @@ function Comments({
           >
             {profile?.username ?? "member"}
           </Link>
-          <span className="shrink-0 text-[11px] text-emerald-200/75">
+          <span className="shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
             {timeAgo(comment.created_at)}
           </span>
           {isPinned && (
-            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[10px] font-bold text-emerald-100">
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
               <Pin className="h-3 w-3" /> Pinned
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-medium leading-relaxed text-emerald-50">
+        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-medium leading-relaxed text-neutral-950 dark:text-white">
           {comment.deleted_at ? (
-            <span className="italic text-emerald-200/60">Comment deleted</span>
+            <span className="italic text-neutral-500 dark:text-neutral-400">Comment deleted</span>
           ) : (
             comment.body
               .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g)
@@ -1940,7 +1940,7 @@ function Comments({
                     key={index}
                     to="/explore"
                     search={{ hashtag: part.slice(1) }}
-                    className="font-semibold text-emerald-200 underline-offset-2 hover:underline"
+                    className="font-semibold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
                   >
                     {part}
                   </Link>
@@ -1949,7 +1949,7 @@ function Comments({
                     key={index}
                     to="/u/$username"
                     params={{ username: part.slice(1) }}
-                    className="font-semibold text-emerald-200 underline-offset-2 hover:underline"
+                    className="font-semibold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
                   >
                     {part}
                   </Link>
@@ -1963,12 +1963,12 @@ function Comments({
           <div className="mt-1 flex items-center justify-end pl-[46px]">
             <details className="relative">
               <summary
-                className="cursor-pointer list-none rounded-lg px-2 py-1 text-lg font-black leading-none text-emerald-100 hover:bg-emerald-800/70"
+                className="cursor-pointer list-none rounded-lg px-2 py-1 text-lg font-black leading-none text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
                 aria-label="Comment options"
               >
                 •••
               </summary>
-              <div className="absolute right-0 top-8 z-20 grid min-w-32 gap-1 rounded-xl border border-emerald-300/50 bg-[#06412f] p-1.5 shadow-xl">
+              <div className="absolute right-0 top-8 z-20 grid min-w-32 gap-1 rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900 p-1.5 shadow-xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -1977,7 +1977,7 @@ function Comments({
                       .then(() => toast.success("Comment copied"))
                       .catch(() => toast.error("Could not copy comment"));
                   }}
-                  className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800"
+                  className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
                 >
                   Copy
                 </button>
@@ -1991,7 +1991,7 @@ function Comments({
                       setMentionTerm(null);
                       setMentionMatches([]);
                     }}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
                   >
                     Edit
                   </button>
@@ -2009,7 +2009,7 @@ function Comments({
                   <button
                     type="button"
                     onClick={() => pin.mutate(isPinned ? null : comment.id)}
-                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-50 hover:bg-emerald-800"
+                    className="rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-950 dark:text-white hover:bg-emerald-800"
                   >
                     {isPinned ? "Unpin" : "Pin"}
                   </button>
@@ -2032,7 +2032,7 @@ function Comments({
           </div>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-emerald-200/80">
+        <div className="mt-2 flex flex-wrap items-center gap-4 pl-[46px] text-xs font-semibold text-neutral-500 dark:text-neutral-400">
           {!comment.deleted_at && (
             <>
               <button
@@ -2048,7 +2048,7 @@ function Comments({
               <button
                 type="button"
                 onClick={() => setReplyTo(comment)}
-                className="hover:text-white"
+                className="hover:text-neutral-950 dark:hover:text-white"
               >
                 Reply
               </button>
@@ -2058,7 +2058,7 @@ function Comments({
             <button
               type="button"
               onClick={() => restore.mutate(comment.id)}
-              className="inline-flex items-center gap-1 text-emerald-200"
+              className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400"
             >
               <Undo2 className="h-3.5 w-3.5" /> Restore
             </button>
@@ -2077,7 +2077,7 @@ function Comments({
                     : [...current, comment.id],
                 )
               }
-              className="ml-[46px] mt-2 rounded-full border border-emerald-300/40 px-3 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-800/60"
+              className="ml-[46px] mt-2 rounded-full border border-neutral-300 dark:border-neutral-700 px-3 py-1 text-[11px] font-bold text-neutral-500 dark:text-neutral-400 hover:bg-emerald-800/60"
             >
               {collapsedReplies.includes(comment.id) ? "Show" : "Hide"}{" "}
               {
@@ -2105,19 +2105,19 @@ function Comments({
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#064e3b] text-emerald-50">
-      <header className="shrink-0 border-b border-emerald-100/20 bg-[#064e3b] px-4 pb-3 pt-2">
-        <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-emerald-300/80" />
+    <section className="flex h-full min-h-0 flex-col bg-white text-neutral-950 dark:bg-black dark:text-white">
+      <header className="shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 pb-3 pt-2">
+        <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-neutral-400 dark:bg-neutral-600" />
         <div className="flex min-h-10 items-center justify-between gap-3">
-          <h2 className="text-xl font-extrabold text-emerald-50">
-            Comments <span className="ml-1 text-[15px] text-emerald-200">{all.length}</span>
+          <h2 className="text-xl font-extrabold text-neutral-950 dark:text-white">
+            Comments <span className="ml-1 text-[15px] text-neutral-500 dark:text-neutral-400">{all.length}</span>
           </h2>
-          <label className="flex items-center gap-2 text-xs font-semibold text-emerald-100">
+          <label className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
             Sort
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value as "newest" | "oldest" | "top")}
-              className="rounded-full border border-emerald-300/70 bg-[#145c43] px-3 py-2 text-xs text-white outline-none"
+              className="rounded-full border border-neutral-300 bg-neutral-100 px-3 py-2 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white outline-none"
               aria-label="Sort comments"
             >
               <option value="newest">Newest</option>
@@ -2132,15 +2132,15 @@ function Comments({
           onChange={(event) => setCommentSearch(event.target.value.slice(0, 100))}
           placeholder="Search comments or members…"
           aria-label="Search comments"
-          className="mt-3 h-10 w-full rounded-xl border border-emerald-300/50 bg-[#145c43] px-3 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:border-emerald-200"
+          className="mt-3 h-10 w-full rounded-xl border border-emerald-300/50 bg-neutral-100 dark:bg-neutral-800 px-3 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60 focus:border-emerald-200"
         />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
         {isLoading && (
-          <p className="py-8 text-center text-sm text-emerald-100/70">Loading comments…</p>
+          <p className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300/70">Loading comments…</p>
         )}
         {isError && (
-          <p role="alert" className="py-8 text-center text-sm text-emerald-100">
+          <p role="alert" className="py-8 text-center text-sm text-neutral-700 dark:text-neutral-300">
             Comments couldn’t load. Check your connection and try again.
             <button
               type="button"
@@ -2152,12 +2152,12 @@ function Comments({
           </p>
         )}
         {!isLoading && !isError && ordered.length === 0 && (
-          <p className="py-10 text-center text-sm text-emerald-100/75">
+          <p className="py-10 text-center text-sm text-neutral-700 dark:text-neutral-300/75">
             No comments yet. Start the conversation.
           </p>
         )}
         {!isLoading && !isError && ordered.length > 0 && visibleOrdered.length === 0 && (
-          <p className="py-10 text-center text-sm text-emerald-100/75">
+          <p className="py-10 text-center text-sm text-neutral-700 dark:text-neutral-300/75">
             No comments match “{commentSearch}”.
           </p>
         )}
@@ -2165,9 +2165,9 @@ function Comments({
           <CommentItem key={comment.id} comment={comment} />
         ))}
       </div>
-      <footer className="shrink-0 border-t border-emerald-100/20 bg-[#064e3b] px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+      <footer className="shrink-0 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-black px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
         {(replyTo || editingComment) && (
-          <div className="mb-2 flex items-center justify-between rounded-xl bg-[#145c43] px-3 py-2 text-xs text-emerald-50">
+          <div className="mb-2 flex items-center justify-between rounded-xl bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-xs text-neutral-950 dark:text-white">
             <span>
               {editingComment ? (
                 "Editing your comment"
@@ -2186,7 +2186,7 @@ function Comments({
                 setMentionTerm(null);
                 setMentionMatches([]);
               }}
-              className="font-bold text-emerald-200"
+              className="font-bold text-neutral-500 dark:text-neutral-400"
             >
               Cancel
             </button>
@@ -2200,7 +2200,7 @@ function Comments({
                 type="button"
                 onClick={() => setBody((current) => (current + emoji).slice(0, 5000))}
                 aria-label={`Insert ${emoji}`}
-                className="grid h-8 w-8 place-items-center rounded-full border border-emerald-300/40 bg-[#145c43] text-base hover:bg-emerald-700"
+                className="grid h-8 w-8 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-base hover:bg-neutral-200 dark:hover:bg-neutral-700"
               >
                 {emoji}
               </button>
@@ -2211,7 +2211,7 @@ function Comments({
           <div
             role="listbox"
             aria-label="Mention suggestions"
-            className="mb-2 max-h-36 overflow-y-auto rounded-xl border border-emerald-300/40 bg-[#0b5a43] p-1 shadow-lg"
+            className="mb-2 max-h-36 overflow-y-auto rounded-xl border border-neutral-300 dark:border-neutral-700 bg-[#0b5a43] p-1 shadow-lg"
           >
             {mentionMatches.map((person) => (
               <button
@@ -2220,11 +2220,11 @@ function Comments({
                 role="option"
                 aria-selected="false"
                 onClick={() => insertCommentMention(person.username)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-emerald-50 hover:bg-emerald-800"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-neutral-950 dark:text-white hover:bg-emerald-800"
               >
                 <span className="font-bold">@{person.username}</span>
                 {person.display_name && (
-                  <span className="truncate text-xs text-emerald-200">{person.display_name}</span>
+                  <span className="truncate text-xs text-neutral-500 dark:text-neutral-400">{person.display_name}</span>
                 )}
               </button>
             ))}
@@ -2255,12 +2255,12 @@ function Comments({
             aria-label={
               editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"
             }
-            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-emerald-300/60 bg-[#0b5a43] px-3 py-2.5 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:border-emerald-200"
+            className="min-h-11 max-h-28 min-w-0 flex-1 resize-y rounded-2xl border border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 px-3 py-2.5 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60 focus:border-emerald-200"
           />
           <button
             type="submit"
             disabled={!body.trim() || add.isPending || editComment.isPending}
-            className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-[#145c43] px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
+            className="h-11 shrink-0 rounded-xl border border-emerald-300 bg-neutral-100 dark:bg-neutral-800 px-4 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
           >
             {editingComment
               ? editComment.isPending
@@ -2271,7 +2271,7 @@ function Comments({
                 : "Send"}
           </button>
         </form>
-        <p className="mt-1 text-right text-[10px] text-emerald-100/65">{body.length}/5000</p>
+        <p className="mt-1 text-right text-[10px] text-neutral-700 dark:text-neutral-300/65">{body.length}/5000</p>
       </footer>
       <Dialog
         open={Boolean(reportingComment)}
@@ -2279,14 +2279,14 @@ function Comments({
           if (!open && !reportBusy) setReportingComment(null);
         }}
       >
-        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl border-emerald-700 bg-[#064e3b] text-emerald-50">
+        <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl border-emerald-700 bg-white text-neutral-950 dark:bg-black dark:text-white">
           <DialogTitle className="text-lg font-extrabold">Report comment</DialogTitle>
-          <p className="text-sm text-emerald-100/80">
+          <p className="text-sm text-neutral-700 dark:text-neutral-300/80">
             Your report is private and will be sent to ATFUN moderators for review.
           </p>
           {reportingComment && (
-            <div className="rounded-xl border border-emerald-300/30 bg-[#145c43] p-3">
-              <p className="mb-1 text-xs font-bold text-emerald-200">
+            <div className="rounded-xl border border-emerald-300/30 bg-neutral-100 dark:bg-neutral-800 p-3">
+              <p className="mb-1 text-xs font-bold text-neutral-500 dark:text-neutral-400">
                 @{reportingComment.profiles?.username ?? "member"}'s comment
               </p>
               <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm">
@@ -2304,8 +2304,8 @@ function Comments({
                 className={cn(
                   "rounded-xl border px-3 py-2 text-left text-xs font-semibold",
                   reportCategory === value
-                    ? "border-emerald-200 bg-emerald-700 text-white"
-                    : "border-emerald-300/40 bg-[#145c43] text-emerald-100",
+                    ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-black"
+                    : "border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
                 )}
               >
                 {label}
@@ -2318,14 +2318,14 @@ function Comments({
             rows={3}
             maxLength={500}
             placeholder="Add details (optional)"
-            className="w-full rounded-xl border border-emerald-300/50 bg-[#145c43] px-3 py-2 text-sm text-white outline-none placeholder:text-emerald-100/60"
+            className="w-full rounded-xl border border-emerald-300/50 bg-neutral-100 dark:bg-neutral-800 px-3 py-2 text-sm text-white outline-none placeholder:text-neutral-700 dark:text-neutral-300/60"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               disabled={reportBusy}
               onClick={() => setReportingComment(null)}
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-emerald-100 hover:bg-emerald-800"
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-emerald-800"
             >
               Cancel
             </button>
@@ -2361,7 +2361,7 @@ function Comments({
                 setReportingComment(null);
                 setReportDetails("");
               }}
-              className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-extrabold text-emerald-950 disabled:opacity-50"
+              className="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-extrabold text-white dark:bg-white dark:text-black disabled:opacity-50"
             >
               {reportBusy ? "Sending…" : "Submit report"}
             </button>
