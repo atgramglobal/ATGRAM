@@ -2809,9 +2809,6 @@ function NewsUpdatesCenter() {
             />
           </button>
         </div>
-        <p className="mt-2 text-[11px] font-bold text-white">
-          LIVE UPDATES · REFRESHES EVERY 5 MINUTES
-        </p>
       </div>
     </section>
   );
