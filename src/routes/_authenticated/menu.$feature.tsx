@@ -6360,7 +6360,7 @@ function ArticlesCenter() {
                   </span>
                 )}
                 <span className="w-full min-w-0 px-1">
-                  <span className="block break-words text-sm font-black leading-tight">
+                  <span className="block break-words text-sm font-black leading-tight text-red-600 dark:text-red-400">
                     {article.title}
                   </span>
                   <span className="mt-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
@@ -6372,7 +6372,7 @@ function ArticlesCenter() {
                     </span>
                   )}
                   {article.author_name && (
-                    <span className="mt-1 block break-words text-[10px] font-bold">
+                    <span className="mt-1 block break-words text-[10px] font-bold text-blue-700 dark:text-blue-300">
                       By {article.author_name}
                     </span>
                   )}
