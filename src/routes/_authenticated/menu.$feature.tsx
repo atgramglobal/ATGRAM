@@ -2485,7 +2485,8 @@ function NewsUpdatesCenter() {
       id: "sample-community",
       title: "SAMPLE PREVIEW: Communities explore new ways to support local farmers",
       url: "",
-      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
+      image:
+        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
       source: "ATFUN SAMPLE",
       publishedAt: new Date().toISOString(),
       summary: "An illustrative agriculture and community development story.",
@@ -2494,7 +2495,8 @@ function NewsUpdatesCenter() {
       id: "sample-technology",
       title: "SAMPLE PREVIEW: Young innovators use technology to solve everyday problems",
       url: "",
-      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=85",
+      image:
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=85",
       source: "ATFUN SAMPLE",
       publishedAt: new Date().toISOString(),
       summary: "An illustrative technology feature for previewing the news layout.",
@@ -2503,7 +2505,8 @@ function NewsUpdatesCenter() {
       id: "sample-environment",
       title: "SAMPLE PREVIEW: Clean energy projects bring new possibilities to rural areas",
       url: "",
-      image: "https://images.unsplash.com/photo-1473341304170-97184a115a2a?auto=format&fit=crop&w=1200&q=85",
+      image:
+        "https://images.unsplash.com/photo-1473341304170-97184a115a2a?auto=format&fit=crop&w=1200&q=85",
       source: "ATFUN SAMPLE",
       publishedAt: new Date().toISOString(),
       summary: "An illustrative environment and renewable energy story.",
@@ -2512,7 +2515,8 @@ function NewsUpdatesCenter() {
       id: "sample-sport",
       title: "SAMPLE PREVIEW: Local sports programmes inspire the next generation",
       url: "",
-      image: "https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=85",
+      image:
+        "https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=85",
       source: "ATFUN SAMPLE",
       publishedAt: new Date().toISOString(),
       summary: "An illustrative sports story for previewing the news layout.",
@@ -2671,7 +2675,8 @@ function NewsUpdatesCenter() {
       <div className="space-y-4 pt-4">
         {showingSamples && (
           <div className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">
-            SAMPLE PREVIEW · These four illustrative stories are not live news. Live stories will replace them when the news service is connected.
+            SAMPLE PREVIEW · These four illustrative stories are not live news. Live stories will
+            replace them when the news service is connected.
           </div>
         )}
         {loading && (
