@@ -2966,7 +2966,7 @@ function NewsUpdatesCenter() {
                 src={atfunLogo}
                 alt="ATFUN"
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-12 w-12 -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow sm:h-24 sm:w-24"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
                 <p className="text-base font-black leading-snug text-white drop-shadow sm:text-lg">
