@@ -422,10 +422,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <aside
                 aria-label="Menu"
-                className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-[#b91c1c] pt-[env(safe-area-inset-top)] text-white"
+                className="absolute inset-0 flex h-full w-full flex-col overflow-hidden bg-white pt-[env(safe-area-inset-top)] text-black dark:bg-black dark:text-white"
                 onClick={(event) => event.stopPropagation()}
               >
-                <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-[#15803d] px-4 py-3 text-[22px] font-extrabold text-white">
+                <div className="flex min-h-[58px] shrink-0 items-center justify-between bg-blue-700 px-4 py-3 text-[22px] font-extrabold text-white">
                   Menu
                   <button
                     type="button"
@@ -443,7 +443,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="px-3 pb-1 pt-3">
                     <label
                       htmlFor="atfun-menu-search"
-                      className="mb-2 block text-sm font-bold text-white"
+                      className="mb-2 block text-sm font-bold text-black dark:text-white"
                     >
                       Find a feature
                     </label>
@@ -457,7 +457,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       autoComplete="off"
                       className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                     />
-                    <p className="mt-1.5 text-xs text-white/85" role="status" aria-live="polite">
+                    <p className="mt-1.5 text-xs text-black/75 dark:text-white/85" role="status" aria-live="polite">
                       {normalizedMenuQuery
                         ? `${matchingMenuCount} matching features and tools`
                         : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
@@ -478,7 +478,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         }}
                         aria-label={item.label}
                         title={item.label}
-                        className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
+                        className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-black transition-transform active:scale-[0.96] dark:text-white"
                       >
                         <span
                           className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
@@ -490,14 +490,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                         >
                           {item.icon}
                         </span>
-                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-black dark:text-white">
                           {item.label}
                         </span>
                       </Link>
                     ))}
                   </nav>
                   {matchingMenuCount === 0 && normalizedMenuQuery && (
-                    <p className="px-4 py-5 text-center text-sm text-white/85">
+                    <p className="px-4 py-5 text-center text-sm text-black/75 dark:text-white/85">
                       No matching features. Try another search.
                     </p>
                   )}
