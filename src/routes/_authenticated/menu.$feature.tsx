@@ -2484,6 +2484,8 @@ type LiveNewsItem = {
 };
 
 function NewsUpdatesCenter() {
+  const { userId } = Route.useRouteContext();
+  const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
   const sampleNews: LiveNewsItem[] = [
     {
       id: "sample-community",
@@ -2527,6 +2529,8 @@ function NewsUpdatesCenter() {
     },
   ];
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeNewsTab, setActiveNewsTab] = useState<"ALL" | "SAVED" | "SPORTS" | "TRENDING">("ALL");
+  const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
   const [news, setNews] = useState<LiveNewsItem[]>(sampleNews);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -2549,6 +2553,30 @@ function NewsUpdatesCenter() {
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
+      setSavedNewsIds(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : []);
+    } catch {
+      toast.error("Saved news could not be loaded on this device.");
+    }
+  }, [savedNewsStorageKey]);
+
+  function toggleSavedNews(itemId: string) {
+    setSavedNewsIds((current) => {
+      const next = current.includes(itemId)
+        ? current.filter((id) => id !== itemId)
+        : [...current, itemId];
+      try {
+        window.localStorage.setItem(savedNewsStorageKey, JSON.stringify(next));
+      } catch {
+        toast.error("Could not save this news item on this device.");
+        return current;
+      }
+      return next;
+    });
+  }
 
   async function downloadNewsImage(item: LiveNewsItem) {
     try {
@@ -2790,11 +2818,29 @@ function NewsUpdatesCenter() {
 
   const filteredNews = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return news;
-    return news.filter((item) =>
-      [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query),
+    let items = news.filter((item) =>
+      !query || [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query),
     );
-  }, [news, searchQuery]);
+    if (activeNewsTab === "SAVED") {
+      items = items.filter((item) => savedNewsIds.includes(item.id));
+    } else if (activeNewsTab === "SPORTS") {
+      items = items.filter((item) =>
+        /sport|football|soccer|basketball|tennis|athlet|rugby|cricket|olympic|match|league|tournament/i.test(
+          [item.title, item.summary || "", item.source].join(" "),
+        ),
+      );
+    } else if (activeNewsTab === "TRENDING") {
+      items = [...items].sort((a, b) => {
+        const score = (item: LiveNewsItem) => {
+          const metrics = item as LiveNewsItem & { trendingScore?: number; views?: number; shares?: number; likes?: number };
+          return Number(metrics.trendingScore ?? metrics.views ?? (Number(metrics.likes || 0) + Number(metrics.shares || 0)));
+        };
+        const scoreDifference = score(b) - score(a);
+        return scoreDifference || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+      });
+    }
+    return items;
+  }, [news, searchQuery, activeNewsTab, savedNewsIds]);
 
   function refreshNews() {
     setRefreshing(true);
@@ -2847,8 +2893,24 @@ function NewsUpdatesCenter() {
         </h1>
       </header>
 
+      <div className="sticky top-14 z-10 -mx-3 border-b border-blue-700 bg-background px-3 py-2">
+        <nav className="grid grid-cols-4 gap-1" aria-label="News sections">
+          {(["ALL", "SAVED", "SPORTS", "TRENDING"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveNewsTab(tab)}
+              aria-pressed={activeNewsTab === tab}
+              className={`min-h-10 rounded-lg border-2 px-1 text-[11px] font-black tracking-wide transition-colors ${activeNewsTab === tab ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
+            >
+              {tab}{tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
+            </button>
+          ))}
+        </nav>
+      </div>
+
       <div className="space-y-4 pt-4">
-        {showingSamples && (
+        {showingSamples && activeNewsTab === "ALL" && (
           <div className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">
             SAMPLE PREVIEW · These four illustrative stories are not live news. Live stories will
             replace them when the news service is connected.
@@ -2861,7 +2923,13 @@ function NewsUpdatesCenter() {
         )}
         {!loading && !filteredNews.length && (
           <p className="py-10 text-center text-sm font-bold text-muted-foreground">
-            No news matches your search.
+            {activeNewsTab === "SAVED"
+              ? "You have not saved any news yet."
+              : activeNewsTab === "SPORTS"
+                ? "No sports news is available right now."
+                : activeNewsTab === "TRENDING"
+                  ? "No trending news is available right now."
+                  : "No news matches your search."}
           </p>
         )}
         {filteredNews.map((item) => {
@@ -2896,7 +2964,17 @@ function NewsUpdatesCenter() {
               key={item.id}
               className="overflow-hidden rounded-xl border-2 border-blue-700 bg-card shadow-sm"
             >
-              <div className="flex min-h-9 items-center justify-end bg-blue-700 px-3 py-1.5 text-[11px] font-bold text-white">
+              <div className="flex min-h-9 items-center justify-between bg-blue-700 px-2 py-1.5 text-[11px] font-bold text-white">
+                <button
+                  type="button"
+                  onClick={() => toggleSavedNews(item.id)}
+                  aria-label={savedNewsIds.includes(item.id) ? "Remove from saved news" : "Save news"}
+                  aria-pressed={savedNewsIds.includes(item.id)}
+                  title={savedNewsIds.includes(item.id) ? "Remove from SAVED" : "Save news"}
+                  className="grid size-7 place-items-center rounded-md hover:bg-blue-800"
+                >
+                  <Bookmark className={`h-4 w-4 ${savedNewsIds.includes(item.id) ? "fill-current text-yellow-300" : "text-white"}`} strokeWidth={2.7} />
+                </button>
                 <span>
                   {Number.isNaN(Date.parse(item.publishedAt))
                     ? ""
