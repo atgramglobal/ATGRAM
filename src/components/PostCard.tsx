@@ -1814,13 +1814,19 @@ function Comments({
       setRecording(false);
       const name = error instanceof DOMException ? error.name : "";
       if (name === "NotAllowedError" || name === "SecurityError") {
-        toast.error("Microphone permission is blocked. Allow microphone access in your browser or app settings.");
+        toast.error(
+          "Microphone permission is blocked. Allow microphone access in your browser or app settings.",
+        );
       } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
         toast.error("No microphone was found on this device.");
       } else if (name === "NotReadableError" || name === "TrackStartError") {
-        toast.error("The microphone is busy or unavailable. Close other apps using it and try again.");
+        toast.error(
+          "The microphone is busy or unavailable. Close other apps using it and try again.",
+        );
       } else {
-        toast.error("Could not start voice recording. Please check microphone access and try again.");
+        toast.error(
+          "Could not start voice recording. Please check microphone access and try again.",
+        );
       }
     }
   }
