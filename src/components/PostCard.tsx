@@ -1679,9 +1679,15 @@ function Comments({
   }, []);
 
   async function uploadCommentImage(file: File, kind: "photo" | "sticker") {
-    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "";
+    const extension =
+      file.name
+        .split(".")
+        .pop()
+        ?.toLowerCase()
+        .replace(/[^a-z0-9]/g, "") || "";
     const supportedStickerExtensions = ["webp", "gif", "png", "jpg", "jpeg", "apng", "avif"];
-    const isImage = file.type.startsWith("image/") || supportedStickerExtensions.includes(extension);
+    const isImage =
+      file.type.startsWith("image/") || supportedStickerExtensions.includes(extension);
     if (!isImage) {
       toast.error("Choose an image sticker saved or exported from WhatsApp, TikTok, or Instagram.");
       return;
@@ -1693,14 +1699,33 @@ function Comments({
     setAttachmentBusy(true);
     try {
       const safeExtension = extension || (file.type === "image/webp" ? "webp" : "png");
-      const contentType = file.type || (safeExtension === "webp" ? "image/webp" : safeExtension === "gif" ? "image/gif" : safeExtension === "apng" ? "image/apng" : safeExtension === "avif" ? "image/avif" : safeExtension === "jpg" || safeExtension === "jpeg" ? "image/jpeg" : "image/png");
-      const path = "comments/" + postId + "/" + meId + "/" + crypto.randomUUID() + "." + safeExtension;
-      const { error } = await supabase.storage.from("media").upload(path, file, { contentType, upsert: false });
+      const contentType =
+        file.type ||
+        (safeExtension === "webp"
+          ? "image/webp"
+          : safeExtension === "gif"
+            ? "image/gif"
+            : safeExtension === "apng"
+              ? "image/apng"
+              : safeExtension === "avif"
+                ? "image/avif"
+                : safeExtension === "jpg" || safeExtension === "jpeg"
+                  ? "image/jpeg"
+                  : "image/png");
+      const path =
+        "comments/" + postId + "/" + meId + "/" + crypto.randomUUID() + "." + safeExtension;
+      const { error } = await supabase.storage
+        .from("media")
+        .upload(path, file, { contentType, upsert: false });
       if (error) throw error;
-      const { data: urlData, error: urlError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
+      const { data: urlData, error: urlError } = await supabase.storage
+        .from("media")
+        .createSignedUrl(path, 60 * 60 * 24 * 7);
       if (urlError) throw urlError;
       const label = kind === "sticker" ? "🖼️ Sticker" : "📷 Photo";
-      setBody((current) => (current + (current.trim() ? "\n" : "") + label + ": " + urlData.signedUrl).slice(0, 5000));
+      setBody((current) =>
+        (current + (current.trim() ? "\n" : "") + label + ": " + urlData.signedUrl).slice(0, 5000),
+      );
       toast.success(kind === "sticker" ? "Sticker imported and attached" : "Photo attached");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not upload the image.");
