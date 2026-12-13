@@ -565,39 +565,22 @@ function StoryViewer({
               </div>
             )}
             {!mediaFull && (
-              <div className="absolute left-4 top-8 z-10 flex items-center gap-2">
-                {story.profiles && <UserAvatar profile={story.profiles} size={34} />}
-                <span className="font-bold">{story.profiles?.username ?? "member"}</span>
-                <span className="text-xs text-white/70">
-                  {new Date(story.created_at).toLocaleTimeString([], {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </span>
+              <div className="absolute left-0 right-0 top-10 z-20 flex items-center gap-2 bg-gradient-to-b from-black/70 to-transparent px-3 pb-5 pt-2">
+                {story.profiles && <UserAvatar profile={story.profiles} size={48} />}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-extrabold leading-tight">{story.profiles?.display_name || story.profiles?.username || "ATFUN member"}</p>
+                  <p className="text-sm font-medium text-white/70">{(() => { const elapsed = Math.max(0, Date.now() - new Date(story.created_at).getTime()); const minutes = Math.floor(elapsed / 60000); if (minutes < 60) return minutes <= 1 ? "Just now" : minutes + "m ago"; const hours = Math.floor(minutes / 60); if (hours < 24) return hours + "h ago"; return Math.floor(hours / 24) + "d ago"; })()}</p>
+                </div>
+                <button type="button" onClick={() => setReplyPanelOpen((open) => !open)} aria-label="View story replies" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MessageSquare className="h-8 w-8 stroke-[2.8]" /></button>
+                <button type="button" onClick={() => setStoryMenuOpen((open) => !open)} aria-label="Story options" className="grid h-11 w-8 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MoreVertical className="h-7 w-7 stroke-[3]" /></button>
+                <button type="button" onClick={onClose} aria-label="Close story" className="grid h-11 w-10 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><X className="h-9 w-9 stroke-[3]" /></button>
               </div>
             )}
-            {!mediaFull && story.user_id === viewerId && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-36 top-7 z-10 text-white hover:bg-white/15"
-                  onClick={() => void saveHighlight()}
-                  aria-label="Add story to highlights"
-                >
-                  <BookmarkPlus className="h-5 w-5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-24 top-7 z-10 text-white hover:bg-white/15"
-                  onClick={() => void deleteStory()}
-                  disabled={deleting}
-                  aria-label="Delete this story"
-                >
-                  <Trash2 className="h-5 w-5" />
-                </Button>
-              </>
+            {!mediaFull && storyMenuOpen && (
+              <div className="absolute right-14 top-24 z-30 min-w-48 rounded-xl border border-white/20 bg-black/90 p-2 shadow-xl">
+                {story.media_type === "video" ? <button type="button" onClick={() => { const video = videoRef.current; if (video) { if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } } setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{videoPaused ? "Resume video" : "Pause video"}</button> : <button type="button" onClick={() => { setPhotoPaused((paused) => !paused); setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{photoPaused ? "Resume story" : "Pause story"}</button>}
+                {story.user_id === viewerId && <><button type="button" onClick={() => { setStoryMenuOpen(false); void saveHighlight(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add to highlights</button><button type="button" onClick={() => { setStoryMenuOpen(false); void deleteStory(); }} disabled={deleting} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-red-300 hover:bg-white/15">Delete story</button></>}
+              </div>
             )}
             {!mediaFull && story.media_type === "image" && (
               <Button
@@ -652,11 +635,7 @@ function StoryViewer({
                   muted
                   controls
                   playsInline
-                  className={
-                    mediaFull
-                      ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
-                      : "max-h-full max-w-full object-contain"
-                  }
+                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "absolute inset-0 h-full w-full object-cover"}
                   onClick={() => setMediaFull((full) => !full)}
                   onTimeUpdate={(event) => {
                     const video = event.currentTarget;
