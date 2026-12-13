@@ -2546,23 +2546,20 @@ function NewsUpdatesCenter() {
     persist(next, savedSearches);
   }
 
-  if (!loaded) return <section className="mx-auto max-w-xl p-4">Loading News Updates…</section>;
+  if (!loaded) return <section className="mx-auto max-w-xl p-4">Loading News Alerts…</section>;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-5 p-4">
-      <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
           aria-label="Back to ATFUN"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border font-bold"
+          className="absolute left-3 inline-flex size-10 items-center justify-center rounded-full text-white"
         >
-          ←
+          <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
         </Link>
-        <div>
-          <h1 className="text-xl font-extrabold">📰 NEWS UPDATES</h1>
-          <p className="text-xs text-muted-foreground">Kenya · Africa · World</p>
-        </div>
-      </div>
+        <h1 className="text-base font-extrabold tracking-normal text-white">NEWS ALERTS</h1>
+      </header>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
         <h2 className="font-extrabold">Search the latest news</h2>
