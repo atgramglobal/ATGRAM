@@ -2620,7 +2620,7 @@ function NewsUpdatesCenter() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-xl px-4 pb-32 pt-0">
+    <section className="mx-auto w-full max-w-2xl px-3 pb-32 pt-0">
       <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
@@ -2684,7 +2684,7 @@ function NewsUpdatesCenter() {
               className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
             >
               {isSample ? (
-                <div className="group relative block aspect-[4/5] overflow-hidden bg-slate-900">
+                <div className="group relative block aspect-[3/4] overflow-hidden bg-slate-900">
                   {storyContent}
                 </div>
               ) : (
@@ -2692,7 +2692,7 @@ function NewsUpdatesCenter() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative block aspect-[4/5] overflow-hidden bg-slate-900"
+                  className="group relative block aspect-[3/4] overflow-hidden bg-slate-900"
                   aria-label={`Read: ${item.title}`}
                 >
                   {storyContent}
