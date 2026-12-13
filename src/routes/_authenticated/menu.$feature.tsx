@@ -5891,7 +5891,8 @@ function ATGamesCenter() {
 const sampleArticles = [
   {
     id: "atfun-sample-digital-literacy",
-    coverImage: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=85",
+    coverImage:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=85",
     title: "A Beginner's Guide to Digital Literacy",
     original_filename: "sample-digital-literacy.txt",
     storage_path: "",
@@ -5903,7 +5904,8 @@ const sampleArticles = [
   },
   {
     id: "atfun-sample-small-business",
-    coverImage: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=85",
+    coverImage:
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=85",
     title: "How to Start a Small Business",
     original_filename: "sample-small-business.txt",
     storage_path: "",
@@ -5915,7 +5917,8 @@ const sampleArticles = [
   },
   {
     id: "atfun-sample-healthy-living",
-    coverImage: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&auto=format&fit=crop&q=85",
+    coverImage:
+      "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800&auto=format&fit=crop&q=85",
     title: "Everyday Habits for Healthy Living",
     original_filename: "sample-healthy-living.txt",
     storage_path: "",
@@ -5927,7 +5930,8 @@ const sampleArticles = [
   },
   {
     id: "atfun-sample-environment",
-    coverImage: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&auto=format&fit=crop&q=85",
+    coverImage:
+      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&auto=format&fit=crop&q=85",
     title: "Simple Ways to Protect the Environment",
     original_filename: "sample-environment.txt",
     storage_path: "",
