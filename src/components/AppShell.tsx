@@ -274,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const visibleMenuEntries = [
     ...visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)),
     ...visibleMenuTools,
-  ];
+  ].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
   const matchingMenuCount = visibleMenuEntries.length;
 
   return (
