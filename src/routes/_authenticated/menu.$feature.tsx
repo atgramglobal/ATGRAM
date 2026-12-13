@@ -6672,7 +6672,7 @@ function ArticlesCenter() {
         <div className="fixed inset-0 z-[1200] flex h-[100dvh] w-full justify-center overflow-y-auto bg-white text-black dark:bg-black dark:text-white">
           <form
             onSubmit={submitArticle}
-            className="flex min-h-full w-full max-w-none flex-col gap-4 overflow-y-auto bg-white px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(16px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white"
+            className="flex min-h-full w-full max-w-none flex-col gap-4 overflow-y-auto bg-white px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-0 text-black dark:bg-black dark:text-white"
           >
             <div className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-3 border-b border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-black">
               <button
@@ -6693,7 +6693,7 @@ function ArticlesCenter() {
               >
                 <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
               </button>
-              <h2 className="text-lg font-black">
+              <h2 className="text-base font-semibold tracking-normal">
                 {editingArticle ? "EDIT ARTICLE" : "UPLOAD ARTICLE"}
               </h2>
             </div>
