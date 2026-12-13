@@ -281,17 +281,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-      {!isHomePage && !isReels && !isArticlesPage && !storyOverlayOpen && (
-        <button
-          type="button"
-          onClick={() => void navigate({ to: "/feed" })}
-          aria-label="Close page and return to Home"
-          title="Close page"
-          className="fixed right-3 top-[calc(env(safe-area-inset-top)+10px)] z-[1200] grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/75 text-white shadow-lg backdrop-blur-sm transition hover:bg-black"
-        >
-          <X className="h-7 w-7" strokeWidth={3} />
-        </button>
-      )}
       {isHomePage && !storyOverlayOpen && (
         <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white">
           <div className="relative mx-auto flex h-10 w-full max-w-[480px] items-center justify-between px-2">
