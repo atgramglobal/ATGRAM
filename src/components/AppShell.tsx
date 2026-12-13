@@ -89,7 +89,7 @@ const menuItems = [
   },
   {
     key: "news",
-    label: "NEWS UPDATES",
+    label: "NEWS ALERTS",
     icon: Newspaper,
     search: "news updates headlines",
     gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)",
