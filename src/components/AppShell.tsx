@@ -348,7 +348,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-      {!isHomePage && !storyOverlayOpen && (
+      {!isHomePage && !isReels && !storyOverlayOpen && (
         <button
           type="button"
           onClick={() => void navigate({ to: "/feed" })}
