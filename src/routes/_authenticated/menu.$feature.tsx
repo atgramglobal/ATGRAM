@@ -2787,15 +2787,11 @@ function NewsUpdatesCenter() {
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
     } else if (
-      ["KENYA & EAST AFRICA", "AFRICA", "WORLD", "TECHNOLOGY & BUSINESS"].includes(activeNewsTab)
+      ["KENYA & EAST AFRICA", "AFRICA", "WORLD", "SPORTS", "TECHNOLOGY & BUSINESS"].includes(
+        activeNewsTab,
+      )
     ) {
       items = items.filter((item) => item.category === activeNewsTab);
-    } else if (activeNewsTab === "SPORTS") {
-      items = items.filter((item) =>
-        /sport|football|soccer|basketball|tennis|athlet|rugby|cricket|olympic|match|league|tournament/i.test(
-          [item.title, item.summary || "", item.source].join(" "),
-        ),
-      );
     } else if (activeNewsTab === "TRENDING") {
       items = [...items].sort((a, b) => {
         const score = (item: LiveNewsItem) => {
