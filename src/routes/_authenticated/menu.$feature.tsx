@@ -2534,7 +2534,16 @@ function NewsUpdatesCenter() {
   const [showingSamples, setShowingSamples] = useState(true);
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
-  const [newsComments, setNewsComments] = useState<Array<{ id: string; user_id: string; body: string; created_at: string; username: string; display_name: string | null }>>([]);
+  const [newsComments, setNewsComments] = useState<
+    Array<{
+      id: string;
+      user_id: string;
+      body: string;
+      created_at: string;
+      username: string;
+      display_name: string | null;
+    }>
+  >([]);
   const [newsCommentBody, setNewsCommentBody] = useState("");
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentSending, setCommentSending] = useState(false);
@@ -2676,14 +2685,18 @@ function NewsUpdatesCenter() {
         : { data: [] };
       if (!active) return;
       const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-      setNewsComments((data ?? []).map((row: { id: string; user_id: string; body: string; created_at: string }) => {
-        const profile = profileMap.get(row.user_id);
-        return {
-          ...row,
-          username: profile?.username || "ATFUN USER",
-          display_name: profile?.display_name || null,
-        };
-      }));
+      setNewsComments(
+        (data ?? []).map(
+          (row: { id: string; user_id: string; body: string; created_at: string }) => {
+            const profile = profileMap.get(row.user_id);
+            return {
+              ...row,
+              username: profile?.username || "ATFUN USER",
+              display_name: profile?.display_name || null,
+            };
+          },
+        ),
+      );
       setCommentsLoading(false);
     })();
     return () => {
@@ -2716,11 +2729,14 @@ function NewsUpdatesCenter() {
       .select("username, display_name")
       .eq("id", userId)
       .maybeSingle();
-    setNewsComments((current) => [...current, {
-      ...data,
-      username: profile?.username || "ATFUN USER",
-      display_name: profile?.display_name || null,
-    }]);
+    setNewsComments((current) => [
+      ...current,
+      {
+        ...data,
+        username: profile?.username || "ATFUN USER",
+        display_name: profile?.display_name || null,
+      },
+    ]);
     setNewsCommentBody("");
     setCommentSending(false);
     toast.success("Comment posted.");
@@ -2955,35 +2971,65 @@ function NewsUpdatesCenter() {
         })}
       </div>
       {commentingNews && (
-        <div className="fixed inset-0 z-[110] flex flex-col bg-black/70 p-0 sm:items-center sm:justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="News comments">
+        <div
+          className="fixed inset-0 z-[110] flex flex-col bg-black/70 p-0 sm:items-center sm:justify-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="News comments"
+        >
           <section className="mt-auto flex h-[82dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-blue-700 bg-white text-neutral-950 shadow-2xl dark:bg-neutral-950 dark:text-white sm:mt-0 sm:h-[min(760px,85dvh)] sm:rounded-2xl">
             <header className="flex min-h-14 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
               <div className="min-w-0">
                 <h2 className="text-sm font-black">NEWS COMMENTS</h2>
-                <p className="truncate text-[11px] font-semibold text-blue-100">{commentingNews.title}</p>
+                <p className="truncate text-[11px] font-semibold text-blue-100">
+                  {commentingNews.title}
+                </p>
               </div>
-              <button type="button" onClick={() => setCommentingNews(null)} aria-label="Close comments" className="grid size-10 shrink-0 place-items-center rounded-full">
+              <button
+                type="button"
+                onClick={() => setCommentingNews(null)}
+                aria-label="Close comments"
+                className="grid size-10 shrink-0 place-items-center rounded-full"
+              >
                 <X className="h-6 w-6" strokeWidth={3} />
               </button>
             </header>
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
               {commentsLoading ? (
-                <p className="py-8 text-center text-sm font-bold text-muted-foreground">Loading comments…</p>
+                <p className="py-8 text-center text-sm font-bold text-muted-foreground">
+                  Loading comments…
+                </p>
               ) : newsComments.length === 0 ? (
-                <p className="py-8 text-center text-sm font-bold text-muted-foreground">No comments yet. Be the first to comment.</p>
-              ) : newsComments.map((comment) => (
-                <article key={comment.id} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-black">{comment.display_name || comment.username}</span>
-                    <time className="shrink-0 text-[10px] font-semibold text-muted-foreground">{new Date(comment.created_at).toLocaleString()}</time>
-                  </div>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium">{comment.body}</p>
-                </article>
-              ))}
+                <p className="py-8 text-center text-sm font-bold text-muted-foreground">
+                  No comments yet. Be the first to comment.
+                </p>
+              ) : (
+                newsComments.map((comment) => (
+                  <article
+                    key={comment.id}
+                    className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-black">
+                        {comment.display_name || comment.username}
+                      </span>
+                      <time className="shrink-0 text-[10px] font-semibold text-muted-foreground">
+                        {new Date(comment.created_at).toLocaleString()}
+                      </time>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium">
+                      {comment.body}
+                    </p>
+                  </article>
+                ))
+              )}
             </div>
             <form
               className="shrink-0 border-t border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950"
-              onSubmit={(event) => { event.preventDefault(); void submitNewsComment(); }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitNewsComment();
+              }}
             >
               <div className="flex items-end gap-2">
                 <textarea
@@ -3002,7 +3048,11 @@ function NewsUpdatesCenter() {
                   {commentSending ? "POSTING…" : "POST"}
                 </button>
               </div>
-              {!currentCommentUserId && <p className="mt-2 text-[11px] font-semibold text-muted-foreground">Sign in to post a comment.</p>}
+              {!currentCommentUserId && (
+                <p className="mt-2 text-[11px] font-semibold text-muted-foreground">
+                  Sign in to post a comment.
+                </p>
+              )}
             </form>
           </section>
         </div>
