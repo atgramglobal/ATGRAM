@@ -1629,7 +1629,7 @@ type CommentRow = {
   parent_id: string | null;
   deleted_at: string | null;
   created_at: string;
-  profiles: { username: string } | null;
+  profiles: { username: string; display_name: string | null } | null;
   comment_likes: { user_id: string }[];
 };
 
@@ -2043,13 +2043,18 @@ function Comments({
       >
         <div className="flex min-h-9 items-center gap-2">
           <UserAvatar profile={profile} size={38} />
-          <Link
-            to="/u/$username"
-            params={{ username: profile?.username ?? "" }}
-            className="max-w-[52%] truncate text-sm font-extrabold"
-          >
-            {profile?.username ?? "member"}
-          </Link>
+          <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
+            <span className="truncate text-sm font-extrabold text-neutral-950 dark:text-white">
+              {profile?.display_name?.trim() || profile?.username || "ATFUN member"}
+            </span>
+            <Link
+              to="/u/$username"
+              params={{ username: profile?.username ?? "" }}
+              className="truncate text-xs font-extrabold text-blue-600 hover:underline dark:text-blue-400"
+            >
+              @{profile?.username ?? "member"}
+            </Link>
+          </div>
           <span className="shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
             {timeAgo(comment.created_at)}
           </span>
