@@ -2489,7 +2489,16 @@ function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeNewsTab, setActiveNewsTab] = useState<"ALL" | "SAVED" | "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS">("ALL");
+  const [activeNewsTab, setActiveNewsTab] = useState<
+    | "ALL"
+    | "SAVED"
+    | "KENYA & EAST AFRICA"
+    | "AFRICA"
+    | "WORLD"
+    | "SPORTS"
+    | "TRENDING"
+    | "TECHNOLOGY & BUSINESS"
+  >("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
   const [news, setNews] = useState<LiveNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2740,20 +2749,32 @@ function NewsUpdatesCenter() {
       try {
         const result = await getPublicNews();
         if (!active) return;
-        setNews(Array.isArray(result.items) ? result.items as LiveNewsItem[] : []);
-        if (!result.items?.length) setError("Live news feeds are temporarily unavailable. Please check your connection and try again.");
+        setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        if (!result.items?.length)
+          setError(
+            "Live news feeds are temporarily unavailable. Please check your connection and try again.",
+          );
       } catch {
         if (!active) return;
         setError("Live news could not be reached. Please check your connection and try again.");
       } finally {
-        if (active) { setLoading(false); setRefreshing(false); }
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     };
     void loadNews();
     const timer = window.setInterval(() => void loadNews(true), 5 * 60 * 1000);
-    const onVisible = () => { if (document.visibilityState === "visible") void loadNews(true); };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadNews(true);
+    };
     document.addEventListener("visibilitychange", onVisible);
-    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   const filteredNews = useMemo(() => {
@@ -2765,7 +2786,9 @@ function NewsUpdatesCenter() {
     );
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
-    } else if (["KENYA & EAST AFRICA", "AFRICA", "WORLD", "TECHNOLOGY & BUSINESS"].includes(activeNewsTab)) {
+    } else if (
+      ["KENYA & EAST AFRICA", "AFRICA", "WORLD", "TECHNOLOGY & BUSINESS"].includes(activeNewsTab)
+    ) {
       items = items.filter((item) => item.category === activeNewsTab);
     } else if (activeNewsTab === "SPORTS") {
       items = items.filter((item) =>
@@ -2800,10 +2823,13 @@ function NewsUpdatesCenter() {
     setError("");
     void getPublicNews()
       .then((result) => {
-        setNews(Array.isArray(result.items) ? result.items as LiveNewsItem[] : []);
-        if (!result.items?.length) setError("Live news feeds are temporarily unavailable. Please try again shortly.");
+        setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        if (!result.items?.length)
+          setError("Live news feeds are temporarily unavailable. Please try again shortly.");
       })
-      .catch(() => setError("Live news could not be reached. Please check your connection and try again."))
+      .catch(() =>
+        setError("Live news could not be reached. Please check your connection and try again."),
+      )
       .finally(() => setRefreshing(false));
   }
 
@@ -2824,7 +2850,18 @@ function NewsUpdatesCenter() {
 
       <div className="sticky top-14 z-10 -mx-3 border-b border-blue-700 bg-background px-3 py-2">
         <nav className="grid grid-cols-3 gap-1" aria-label="News sections">
-          {(["ALL", "SAVED", "KENYA & EAST AFRICA", "AFRICA", "WORLD", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
+          {(
+            [
+              "ALL",
+              "SAVED",
+              "KENYA & EAST AFRICA",
+              "AFRICA",
+              "WORLD",
+              "SPORTS",
+              "TRENDING",
+              "TECHNOLOGY & BUSINESS",
+            ] as const
+          ).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -2845,7 +2882,14 @@ function NewsUpdatesCenter() {
             Checking for live news…
           </p>
         )}
-        {error && <p role="status" className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-3 text-sm font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">{error}</p>}
+        {error && (
+          <p
+            role="status"
+            className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-3 text-sm font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200"
+          >
+            {error}
+          </p>
+        )}
         {!loading && !filteredNews.length && !error && (
           <p className="py-10 text-center text-sm font-bold text-muted-foreground">
             {activeNewsTab === "SAVED"
@@ -2904,12 +2948,25 @@ function NewsUpdatesCenter() {
                     strokeWidth={2.7}
                   />
                 </button>
-                <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">PUBLISHER FEED · {item.source}</span>
+                <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">
+                  PUBLISHER FEED · {item.source}
+                </span>
                 <span className="shrink-0 text-[10px]">
-                  {Number.isNaN(Date.parse(item.publishedAt)) ? "" : (() => {
-                    const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(item.publishedAt)) / 60000));
-                    return minutes < 1 ? "Just now" : minutes < 60 ? minutes + "m ago" : minutes < 1440 ? Math.floor(minutes / 60) + "h ago" : Math.floor(minutes / 1440) + "d ago";
-                  })()}
+                  {Number.isNaN(Date.parse(item.publishedAt))
+                    ? ""
+                    : (() => {
+                        const minutes = Math.max(
+                          0,
+                          Math.floor((Date.now() - Date.parse(item.publishedAt)) / 60000),
+                        );
+                        return minutes < 1
+                          ? "Just now"
+                          : minutes < 60
+                            ? minutes + "m ago"
+                            : minutes < 1440
+                              ? Math.floor(minutes / 60) + "h ago"
+                              : Math.floor(minutes / 1440) + "d ago";
+                      })()}
                 </span>
               </div>
               <button
