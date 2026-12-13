@@ -6034,7 +6034,9 @@ function ArticlesCenter() {
                   <FileText className="h-5 w-5" strokeWidth={2.8} />
                 </span>
                 <span className="w-full min-w-0">
-                  <span className="block break-words text-sm font-black leading-tight">{article.title}</span>
+                  <span className="block break-words text-sm font-black leading-tight">
+                    {article.title}
+                  </span>
                   <span className="mt-1 block break-all text-[10px] leading-tight text-slate-600 dark:text-slate-300">
                     {article.original_filename}
                   </span>
