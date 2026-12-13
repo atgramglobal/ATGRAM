@@ -2468,6 +2468,8 @@ const newsSources: NewsSource[] = [
 
 type SavedNewsSearch = { id: string; query: string; category: string; createdAt: number };
 function NewsUpdatesCenter() {
+  const [searchQuery, setSearchQuery] = useState("");
+
   return (
     <section className="mx-auto w-full max-w-xl px-4 pb-4 pt-0">
       <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
@@ -2482,6 +2484,29 @@ function NewsUpdatesCenter() {
           NEWS ALERTS
         </h1>
       </header>
+      <div className="sticky top-14 z-10 -mx-4 border-b border-slate-300 bg-background px-4 py-3 dark:border-slate-700">
+        <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-slate-400 bg-white px-3 text-black shadow-sm focus-within:border-blue-600 dark:border-slate-600 dark:bg-black dark:text-white">
+          <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
+          <input
+            type="search"
+            aria-label="Search news alerts"
+            placeholder="SEARCH NEWS ALERTS"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="h-full min-w-0 flex-1 bg-transparent text-sm font-bold text-black outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-400"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery("")}
+              className="grid size-7 shrink-0 place-items-center rounded-full text-slate-600 dark:text-slate-300"
+            >
+              <X className="h-4 w-4" strokeWidth={3} />
+            </button>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
