@@ -908,7 +908,9 @@ export function StoryRail({ userId }: { userId: string }) {
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
-  const [composerMode, setComposerMode] = useState<"menu" | "photo" | "video" | "text" | "poll" | "question">("menu");
+  const [composerMode, setComposerMode] = useState<
+    "menu" | "photo" | "video" | "text" | "poll" | "question"
+  >("menu");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pollQuestion, setPollQuestion] = useState("");
@@ -1179,49 +1181,298 @@ export function StoryRail({ userId }: { userId: string }) {
           </div>
         )}
       </div>
-      <Dialog open={composerOpen} onOpenChange={(open) => { setComposerOpen(open); if (!open) { setComposerMode("menu"); setSelectedFile(null); setCaption(""); } }}>
-        <DialogContent showCloseButton={false} className="!inset-0 !left-0 !top-0 !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 overflow-y-auto rounded-none border-0 bg-blue-700 p-4 text-white shadow-none">
+      <Dialog
+        open={composerOpen}
+        onOpenChange={(open) => {
+          setComposerOpen(open);
+          if (!open) {
+            setComposerMode("menu");
+            setSelectedFile(null);
+            setCaption("");
+          }
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="!inset-0 !left-0 !top-0 !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 overflow-y-auto rounded-none border-0 bg-blue-700 p-4 text-white shadow-none"
+        >
           <header className="relative mb-6 flex min-h-12 items-center justify-center border-b border-white/30 pb-3">
-            {composerMode !== "menu" && <button type="button" onClick={() => setComposerMode("menu")} aria-label="Back to story options" className="absolute left-0 px-2 py-1 text-xl font-black text-white">←</button>}
-            <DialogTitle className="text-center text-lg font-black tracking-wide text-white">CREATE STORIES</DialogTitle>
-            <button type="button" onClick={() => setComposerOpen(false)} aria-label="Exit create stories" className="absolute right-0 grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15"><X className="h-8 w-8 stroke-[3.5]" /></button>
+            {composerMode !== "menu" && (
+              <button
+                type="button"
+                onClick={() => setComposerMode("menu")}
+                aria-label="Back to story options"
+                className="absolute left-0 px-2 py-1 text-xl font-black text-white"
+              >
+                ←
+              </button>
+            )}
+            <DialogTitle className="text-center text-lg font-black tracking-wide text-white">
+              CREATE STORIES
+            </DialogTitle>
+            <button
+              type="button"
+              onClick={() => setComposerOpen(false)}
+              aria-label="Exit create stories"
+              className="absolute right-0 grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15"
+            >
+              <X className="h-8 w-8 stroke-[3.5]" />
+            </button>
           </header>
           {composerMode === "menu" ? (
             <div className="mx-auto flex w-full max-w-md flex-col gap-4 pt-4">
-              <Button type="button" onClick={() => input.current?.click()} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD PHOTO</Button>
-              <Button type="button" onClick={() => videoInput.current?.click()} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD VIDEO</Button>
-              <Button type="button" onClick={() => setComposerMode("text")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD TEXT</Button>
-              <Button type="button" onClick={() => setComposerMode("poll")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD POLL</Button>
-              <Button type="button" onClick={() => setComposerMode("question")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD QUESTION</Button>
+              <Button
+                type="button"
+                onClick={() => input.current?.click()}
+                className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50"
+              >
+                ADD PHOTO
+              </Button>
+              <Button
+                type="button"
+                onClick={() => videoInput.current?.click()}
+                className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50"
+              >
+                ADD VIDEO
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setComposerMode("text")}
+                className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50"
+              >
+                ADD TEXT
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setComposerMode("poll")}
+                className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50"
+              >
+                ADD POLL
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setComposerMode("question")}
+                className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50"
+              >
+                ADD QUESTION
+              </Button>
             </div>
           ) : (
-            <form className="mx-auto w-full max-w-xl space-y-4 pb-6" onSubmit={(event) => {
-              event.preventDefault();
-              if (composerMode === "text") {
-                const value = caption.trim();
-                if (!value) { toast.error("Write something for your text story."); return; }
-                const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1920;
-                const ctx = canvas.getContext("2d"); if (!ctx) { toast.error("Could not prepare your text story."); return; }
-                ctx.fillStyle = "#0756d8"; ctx.fillRect(0, 0, 1080, 1920);
-                ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 64px sans-serif";
-                const words = value.split(/\s+/); const lines: string[] = []; let line = "";
-                for (const word of words) { const next = line ? line + " " + word : word; if (ctx.measureText(next).width > 900 && line) { lines.push(line); line = word; } else line = next; }
-                if (line) lines.push(line);
-                const step = 86; const y = (1920 - lines.length * step) / 2;
-                lines.forEach((item, index) => ctx.fillText(item, 540, y + index * step, 900));
-                canvas.toBlob((blob) => { if (!blob) { toast.error("Could not create your text story."); return; } void addStory(new File([blob], "atfun-text-story.png", { type: "image/png" })); }, "image/png");
-                return;
-              }
-              if (!selectedFile) { toast.error("Add a photo or video for this story."); return; }
-              void addStory(selectedFile);
-            }}>
-              {previewUrl && selectedFile && (selectedFile.type.startsWith("video/") ? <video src={previewUrl} controls muted playsInline className="max-h-[45dvh] w-full rounded-xl object-contain" /> : <img src={previewUrl} alt="Story preview" className="max-h-[45dvh] w-full rounded-xl object-contain" />)}
-              {(composerMode === "photo" || composerMode === "video" || composerMode === "poll" || composerMode === "question") && <div className="flex gap-2"><Button type="button" onClick={() => input.current?.click()} className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50">ADD PHOTO</Button><Button type="button" onClick={() => videoInput.current?.click()} className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50">ADD VIDEO</Button></div>}
-              {composerMode === "text" && <label className="block space-y-2 font-bold">WRITE YOUR STORY<textarea value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 500))} maxLength={500} rows={6} placeholder="What would you like to share?" className="w-full rounded-xl border-2 border-white/70 bg-white p-4 text-lg font-semibold text-black" /></label>}
-              {(composerMode === "photo" || composerMode === "video") && <label className="block space-y-2 font-bold">STORY CAPTION (OPTIONAL)<textarea value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 220))} maxLength={220} rows={2} placeholder="Add a thought to your story…" className="w-full rounded-xl border-2 border-white/70 bg-white p-3 font-normal text-black" /></label>}
-              {composerMode === "poll" && <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4"><h3 className="font-black">CREATE A POLL</h3><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))} maxLength={100} placeholder="Ask your followers…" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black" /><div className="grid grid-cols-2 gap-2"><input value={pollOptionOne} onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))} maxLength={40} placeholder="Answer 1" className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={pollOptionTwo} onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))} maxLength={40} placeholder="Answer 2" className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /></div></section>}
-              {composerMode === "question" && <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4"><h3 className="font-black">ADD A QUESTION WITH CHOICES</h3><input value={quizQuestion} onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))} maxLength={120} placeholder="Write your question…" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black" /><input value={quizOptionOne} onChange={(event) => setQuizOptionOne(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 1" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={quizOptionTwo} onChange={(event) => setQuizOptionTwo(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 2" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={quizOptionThree} onChange={(event) => setQuizOptionThree(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 3 (optional)" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><label className="block space-y-1 font-bold">CORRECT ANSWER<select value={quizCorrect} onChange={(event) => setQuizCorrect(event.target.value)} className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"><option value="0">Answer choice 1</option><option value="1">Answer choice 2</option><option value="2">Answer choice 3</option></select></label><p className="text-xs font-semibold text-white/90">Viewers can tap one of the choices to answer.</p></section>}
-              <div className="flex gap-3"><Button type="button" onClick={() => setComposerMode("menu")} disabled={uploading} className="h-12 flex-1 border-2 border-white bg-transparent font-bold text-white hover:bg-white/10">BACK</Button><Button type="submit" disabled={uploading || (composerMode !== "text" && !selectedFile)} className="h-12 flex-1 bg-white font-extrabold text-blue-700 hover:bg-blue-50">{uploading ? "SHARING…" : composerMode === "text" ? "SHARE TEXT STORY" : "SHARE STORY"}</Button></div>
+            <form
+              className="mx-auto w-full max-w-xl space-y-4 pb-6"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (composerMode === "text") {
+                  const value = caption.trim();
+                  if (!value) {
+                    toast.error("Write something for your text story.");
+                    return;
+                  }
+                  const canvas = document.createElement("canvas");
+                  canvas.width = 1080;
+                  canvas.height = 1920;
+                  const ctx = canvas.getContext("2d");
+                  if (!ctx) {
+                    toast.error("Could not prepare your text story.");
+                    return;
+                  }
+                  ctx.fillStyle = "#0756d8";
+                  ctx.fillRect(0, 0, 1080, 1920);
+                  ctx.fillStyle = "#fff";
+                  ctx.textAlign = "center";
+                  ctx.textBaseline = "middle";
+                  ctx.font = "bold 64px sans-serif";
+                  const words = value.split(/\s+/);
+                  const lines: string[] = [];
+                  let line = "";
+                  for (const word of words) {
+                    const next = line ? line + " " + word : word;
+                    if (ctx.measureText(next).width > 900 && line) {
+                      lines.push(line);
+                      line = word;
+                    } else line = next;
+                  }
+                  if (line) lines.push(line);
+                  const step = 86;
+                  const y = (1920 - lines.length * step) / 2;
+                  lines.forEach((item, index) => ctx.fillText(item, 540, y + index * step, 900));
+                  canvas.toBlob((blob) => {
+                    if (!blob) {
+                      toast.error("Could not create your text story.");
+                      return;
+                    }
+                    void addStory(new File([blob], "atfun-text-story.png", { type: "image/png" }));
+                  }, "image/png");
+                  return;
+                }
+                if (!selectedFile) {
+                  toast.error("Add a photo or video for this story.");
+                  return;
+                }
+                void addStory(selectedFile);
+              }}
+            >
+              {previewUrl &&
+                selectedFile &&
+                (selectedFile.type.startsWith("video/") ? (
+                  <video
+                    src={previewUrl}
+                    controls
+                    muted
+                    playsInline
+                    className="max-h-[45dvh] w-full rounded-xl object-contain"
+                  />
+                ) : (
+                  <img
+                    src={previewUrl}
+                    alt="Story preview"
+                    className="max-h-[45dvh] w-full rounded-xl object-contain"
+                  />
+                ))}
+              {(composerMode === "photo" ||
+                composerMode === "video" ||
+                composerMode === "poll" ||
+                composerMode === "question") && (
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => input.current?.click()}
+                    className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50"
+                  >
+                    ADD PHOTO
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => videoInput.current?.click()}
+                    className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50"
+                  >
+                    ADD VIDEO
+                  </Button>
+                </div>
+              )}
+              {composerMode === "text" && (
+                <label className="block space-y-2 font-bold">
+                  WRITE YOUR STORY
+                  <textarea
+                    value={caption}
+                    onChange={(event) => setCaption(event.target.value.slice(0, 500))}
+                    maxLength={500}
+                    rows={6}
+                    placeholder="What would you like to share?"
+                    className="w-full rounded-xl border-2 border-white/70 bg-white p-4 text-lg font-semibold text-black"
+                  />
+                </label>
+              )}
+              {(composerMode === "photo" || composerMode === "video") && (
+                <label className="block space-y-2 font-bold">
+                  STORY CAPTION (OPTIONAL)
+                  <textarea
+                    value={caption}
+                    onChange={(event) => setCaption(event.target.value.slice(0, 220))}
+                    maxLength={220}
+                    rows={2}
+                    placeholder="Add a thought to your story…"
+                    className="w-full rounded-xl border-2 border-white/70 bg-white p-3 font-normal text-black"
+                  />
+                </label>
+              )}
+              {composerMode === "poll" && (
+                <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4">
+                  <h3 className="font-black">CREATE A POLL</h3>
+                  <input
+                    value={pollQuestion}
+                    onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))}
+                    maxLength={100}
+                    placeholder="Ask your followers…"
+                    className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      value={pollOptionOne}
+                      onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))}
+                      maxLength={40}
+                      placeholder="Answer 1"
+                      className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                    />
+                    <input
+                      value={pollOptionTwo}
+                      onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))}
+                      maxLength={40}
+                      placeholder="Answer 2"
+                      className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                    />
+                  </div>
+                </section>
+              )}
+              {composerMode === "question" && (
+                <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4">
+                  <h3 className="font-black">ADD A QUESTION WITH CHOICES</h3>
+                  <input
+                    value={quizQuestion}
+                    onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))}
+                    maxLength={120}
+                    placeholder="Write your question…"
+                    className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"
+                  />
+                  <input
+                    value={quizOptionOne}
+                    onChange={(event) => setQuizOptionOne(event.target.value.slice(0, 60))}
+                    maxLength={60}
+                    placeholder="Answer choice 1"
+                    className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                  />
+                  <input
+                    value={quizOptionTwo}
+                    onChange={(event) => setQuizOptionTwo(event.target.value.slice(0, 60))}
+                    maxLength={60}
+                    placeholder="Answer choice 2"
+                    className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                  />
+                  <input
+                    value={quizOptionThree}
+                    onChange={(event) => setQuizOptionThree(event.target.value.slice(0, 60))}
+                    maxLength={60}
+                    placeholder="Answer choice 3 (optional)"
+                    className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                  />
+                  <label className="block space-y-1 font-bold">
+                    CORRECT ANSWER
+                    <select
+                      value={quizCorrect}
+                      onChange={(event) => setQuizCorrect(event.target.value)}
+                      className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"
+                    >
+                      <option value="0">Answer choice 1</option>
+                      <option value="1">Answer choice 2</option>
+                      <option value="2">Answer choice 3</option>
+                    </select>
+                  </label>
+                  <p className="text-xs font-semibold text-white/90">
+                    Viewers can tap one of the choices to answer.
+                  </p>
+                </section>
+              )}
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  onClick={() => setComposerMode("menu")}
+                  disabled={uploading}
+                  className="h-12 flex-1 border-2 border-white bg-transparent font-bold text-white hover:bg-white/10"
+                >
+                  BACK
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={uploading || (composerMode !== "text" && !selectedFile)}
+                  className="h-12 flex-1 bg-white font-extrabold text-blue-700 hover:bg-blue-50"
+                >
+                  {uploading
+                    ? "SHARING…"
+                    : composerMode === "text"
+                      ? "SHARE TEXT STORY"
+                      : "SHARE STORY"}
+                </Button>
+              </div>
             </form>
           )}
         </DialogContent>
