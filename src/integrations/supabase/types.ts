@@ -239,6 +239,45 @@ export type Database = {
           },
         ];
       };
+      articles: {
+        Row: {
+          author_name: string | null;
+          content_type: string;
+          cover_image_path: string | null;
+          created_at: string;
+          file_size: number;
+          id: string;
+          original_filename: string;
+          storage_path: string;
+          title: string;
+          user_id: string;
+        };
+        Insert: {
+          author_name?: string | null;
+          content_type?: string;
+          cover_image_path?: string | null;
+          created_at?: string;
+          file_size: number;
+          id?: string;
+          original_filename: string;
+          storage_path: string;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          author_name?: string | null;
+          content_type?: string;
+          cover_image_path?: string | null;
+          created_at?: string;
+          file_size?: number;
+          id?: string;
+          original_filename?: string;
+          storage_path?: string;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       blocks: {
         Row: {
           blocked_id: string;
