@@ -2478,7 +2478,11 @@ type LiveNewsItem = {
   url: string;
   image: string;
   source: string;
-  publishedfunction NewsUpdatesCenter() {
+  publishedAt: string;
+  summary?: string;
+};
+
+function NewsUpdatesCenter() {
   const sampleNews: LiveNewsItem[] = [
     {
       id: "sample-community",
