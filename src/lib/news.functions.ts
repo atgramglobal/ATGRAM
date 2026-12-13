@@ -9,6 +9,7 @@ export type PublicNewsItem = {
   publishedAt: string;
   summary: string;
   category: "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TECHNOLOGY & BUSINESS";
+  verifiedSource: boolean;
 };
 
 const feeds = [
@@ -64,6 +65,30 @@ const feeds = [
     category: "TECHNOLOGY & BUSINESS" as const,
   },
 ];
+
+const publisherDomains: Record<string, string[]> = {
+  "BBC News": ["bbc.co.uk", "bbc.com"],
+  "BBC News Africa": ["bbc.co.uk", "bbc.com"],
+  "Al Jazeera": ["aljazeera.com"],
+  "The Guardian": ["theguardian.com"],
+  The EastAfrican: ["theeastafrican.co.ke"],
+  "Nation Africa": ["nation.africa"],
+  "BBC Sport": ["bbc.co.uk", "bbc.com"],
+  "Sky Sports": ["skysports.com"],
+  TechCrunch: ["techcrunch.com"],
+  "BBC Business": ["bbc.co.uk", "bbc.com"],
+};
+
+function isVerifiedPublisherUrl(url: string, source: string): boolean {
+  try {
+    const hostname = new URL(url).hostname.toLowerCase();
+    return (publisherDomains[source] ?? []).some(
+      (domain) => hostname === domain || hostname.endsWith("." + domain),
+    );
+  } catch {
+    return false;
+  }
+}
 
 let cachedItems: PublicNewsItem[] = [];
 let cachedAt = 0;
@@ -149,6 +174,7 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
           publishedAt,
           summary,
           category: feed.category,
+          verifiedSource: isVerifiedPublisherUrl(url, feed.source),
         },
       ];
     });
