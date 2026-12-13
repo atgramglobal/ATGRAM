@@ -10,11 +10,13 @@ import {
   Trash2,
   Bookmark,
   EllipsisVertical,
+  RefreshCw,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
+import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
@@ -2467,11 +2469,80 @@ const newsSources: NewsSource[] = [
 ];
 
 type SavedNewsSearch = { id: string; query: string; category: string; createdAt: number };
+type LiveNewsItem = {
+  id: string;
+  title: string;
+  url: string;
+  image: string;
+  source: string;
+  publishedAt: string;
+  summary?: string;
+};
+
 function NewsUpdatesCenter() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [news, setNews] = useState<LiveNewsItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const loadNews = async (manual = false) => {
+      if (manual) setRefreshing(true);
+      else setLoading(true);
+      setError("");
+      const { data, error: requestError } = await supabase.functions.invoke("news-feed", {
+        method: "GET",
+      });
+      if (!active) return;
+      if (requestError) {
+        setError("Live news could not be loaded. Please try again.");
+      } else {
+        const items = Array.isArray(data?.items)
+          ? data.items.filter((item: LiveNewsItem) =>
+              item && typeof item.title === "string" &&
+              typeof item.url === "string" && typeof item.image === "string"
+            )
+          : [];
+        setNews(items);
+        if (!items.length) setError("No photo news stories are available right now. Please refresh shortly.");
+      }
+      setLoading(false);
+      setRefreshing(false);
+    };
+    void loadNews();
+    const timer = window.setInterval(() => void loadNews(true), 5 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const filteredNews = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return news;
+    return news.filter((item) =>
+      [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query)
+    );
+  }, [news, searchQuery]);
+
+  function refreshNews() {
+    setRefreshing(true);
+    setError("");
+    void supabase.functions.invoke("news-feed", { method: "GET" }).then(({ data, error: requestError }) => {
+      if (requestError) {
+        setError("Live news could not be refreshed. Please try again.");
+      } else {
+        const items = Array.isArray(data?.items) ? data.items : [];
+        setNews(items);
+        if (!items.length) setError("No photo news stories are available right now. Please refresh shortly.");
+      }
+    }).finally(() => setRefreshing(false));
+  }
 
   return (
-    <section className="mx-auto w-full max-w-xl px-4 pb-4 pt-0">
+    <section className="mx-auto w-full max-w-xl px-4 pb-6 pt-0">
       <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
@@ -2505,7 +2576,87 @@ function NewsUpdatesCenter() {
               <X className="h-4 w-4" strokeWidth={3} />
             </button>
           )}
+          <button
+            type="button"
+            aria-label="Refresh live news"
+            onClick={refreshNews}
+            disabled={refreshing}
+            className="grid size-8 shrink-0 place-items-center rounded-full text-blue-700 disabled:opacity-50 dark:text-blue-300"
+          >
+            <RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} strokeWidth={2.8} />
+          </button>
         </div>
+        <p className="mt-2 text-[11px] font-bold text-muted-foreground">
+          LIVE UPDATES · REFRESHES EVERY 5 MINUTES
+        </p>
+      </div>
+
+      <div className="space-y-4 pt-4">
+        {loading && !news.length && (
+          <div className="py-12 text-center text-sm font-bold text-muted-foreground">
+            Loading live news…
+          </div>
+        )}
+        {error && (
+          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-sm font-bold">{error}</p>
+            <button
+              type="button"
+              onClick={refreshNews}
+              className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-extrabold text-white"
+            >
+              TRY AGAIN
+            </button>
+          </div>
+        )}
+        {!loading && !error && !filteredNews.length && (
+          <p className="py-10 text-center text-sm font-bold text-muted-foreground">
+            No news matches your search.
+          </p>
+        )}
+        {filteredNews.map((item) => (
+          <article key={item.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative block aspect-[16/10] overflow-hidden bg-slate-900"
+              aria-label={`Read: ${item.title}`}
+            >
+              <img
+                src={item.image}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                onError={(event) => {
+                  event.currentTarget.closest("article")?.remove();
+                }}
+              />
+              <img
+                src={atfunLogo}
+                alt="ATFUN"
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-12 w-12 -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
+                <p className="text-base font-black leading-snug text-white drop-shadow sm:text-lg">
+                  {item.title}
+                </p>
+              </div>
+            </a>
+            <div className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] font-bold text-muted-foreground">
+              <span className="truncate">{item.source}</span>
+              <span className="shrink-0">
+                {Number.isNaN(Date.parse(item.publishedAt))
+                  ? ""
+                  : new Date(item.publishedAt).toLocaleString(undefined, {
+                      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+                    })}
+              </span>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
