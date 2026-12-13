@@ -5929,7 +5929,9 @@ function ArticlesCenter() {
           .createSignedUrl(row.storage_path, 3600);
         if (!signError && signed?.signedUrl) urls[row.id] = signed.signedUrl;
         if (row.cover_image_path) {
-          const { data: cover, error: coverError } = await supabase.storage.from("media").createSignedUrl(row.cover_image_path, 3600);
+          const { data: cover, error: coverError } = await supabase.storage
+            .from("media")
+            .createSignedUrl(row.cover_image_path, 3600);
           if (!coverError && cover?.signedUrl) covers[row.id] = cover.signedUrl;
         }
       }
@@ -5982,7 +5984,9 @@ function ArticlesCenter() {
       if (coverFile) {
         const coverName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80) || "cover";
         coverPath = `${user.id}/article-covers/${crypto.randomUUID()}-${coverName}`;
-        const { error: coverUploadError } = await supabase.storage.from("media").upload(coverPath, coverFile, { contentType: coverFile.type, upsert: false });
+        const { error: coverUploadError } = await supabase.storage
+          .from("media")
+          .upload(coverPath, coverFile, { contentType: coverFile.type, upsert: false });
         if (coverUploadError) throw coverUploadError;
       }
       const { error: insertError } = await supabase.from("articles").insert({
@@ -6058,14 +6062,28 @@ function ArticlesCenter() {
                 className="flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
               >
                 {coverUrls[article.id] ? (
-                  <img src={coverUrls[article.id]} alt={`${article.title} cover`} className="aspect-[3/4] w-full object-cover" />
+                  <img
+                    src={coverUrls[article.id]}
+                    alt={`${article.title} cover`}
+                    className="aspect-[3/4] w-full object-cover"
+                  />
                 ) : (
-                  <span className="grid aspect-[3/4] w-full place-items-center bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-300"><FileText className="h-10 w-10" strokeWidth={2.8} /></span>
+                  <span className="grid aspect-[3/4] w-full place-items-center bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-300">
+                    <FileText className="h-10 w-10" strokeWidth={2.8} />
+                  </span>
                 )}
                 <span className="w-full min-w-0 px-1">
-                  <span className="block break-words text-sm font-black leading-tight">{article.title}</span>
-                  <span className="mt-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">{new Date(article.created_at).toLocaleString()}</span>
-                  {article.author_name && <span className="mt-1 block break-words text-[10px] font-bold">By {article.author_name}</span>}
+                  <span className="block break-words text-sm font-black leading-tight">
+                    {article.title}
+                  </span>
+                  <span className="mt-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                    {new Date(article.created_at).toLocaleString()}
+                  </span>
+                  {article.author_name && (
+                    <span className="mt-1 block break-words text-[10px] font-bold">
+                      By {article.author_name}
+                    </span>
+                  )}
                 </span>
                 {downloadUrls[article.id] ? (
                   <a
@@ -6141,13 +6159,28 @@ function ArticlesCenter() {
             </label>
             <label className="block space-y-1 text-sm font-bold">
               AUTHOR NAME (OPTIONAL)
-              <input value={authorName} onChange={(e) => setAuthorName(e.target.value)} maxLength={120} placeholder="Enter author name" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white" />
+              <input
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                maxLength={120}
+                placeholder="Enter author name"
+                className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
+              />
             </label>
             <label className="block space-y-2 text-sm font-bold">
               ARTICLE COVER IMAGE (OPTIONAL)
-              <input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="block w-full text-sm font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-bold file:text-white" />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+                className="block w-full text-sm font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-bold file:text-white"
+              />
             </label>
-            {coverFile && <p className="break-all text-xs text-slate-600 dark:text-slate-300">Cover: {coverFile.name}</p>}
+            {coverFile && (
+              <p className="break-all text-xs text-slate-600 dark:text-slate-300">
+                Cover: {coverFile.name}
+              </p>
+            )}
             <label className="block space-y-2 text-sm font-bold">
               CHOOSE DOCUMENT
               <input
