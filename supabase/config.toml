@@ -1,1 +1,6 @@
 project_id = "vjefcobeszylzsadvoxw"
+[functions.create-article-checkout]
+verify_jwt = true
+
+[functions.flutterwave-article-webhook]
+verify_jwt = false
