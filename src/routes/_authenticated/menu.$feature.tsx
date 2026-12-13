@@ -2533,6 +2533,12 @@ function NewsUpdatesCenter() {
   const [error, setError] = useState("");
   const [showingSamples, setShowingSamples] = useState(true);
   const [likedNews, setLikedNews] = useState<string[]>([]);
+  const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
+  const [newsComments, setNewsComments] = useState<Array<{ id: string; user_id: string; body: string; created_at: string; username: string; display_name: string | null }>>([]);
+  const [newsCommentBody, setNewsCommentBody] = useState("");
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [commentSending, setCommentSending] = useState(false);
+  const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
 
   async function downloadNewsImage(item: LiveNewsItem) {
@@ -2637,6 +2643,87 @@ function NewsUpdatesCenter() {
     } catch (shareError) {
       if ((shareError as Error)?.name !== "AbortError") toast.error("Unable to share this news.");
     }
+  }
+
+  useEffect(() => {
+    if (!commentingNews) {
+      setNewsComments([]);
+      setNewsCommentBody("");
+      return;
+    }
+    let active = true;
+    setCommentsLoading(true);
+    void (async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      if (!active) return;
+      const userId = authData.user?.id ?? null;
+      setCurrentCommentUserId(userId);
+      const { data, error } = await (supabase as any)
+        .from("news_alert_comments")
+        .select("id, user_id, body, created_at")
+        .eq("news_item_id", commentingNews.id)
+        .order("created_at", { ascending: true });
+      if (!active) return;
+      if (error) {
+        toast.error("Could not load comments. Please try again.");
+        setNewsComments([]);
+        setCommentsLoading(false);
+        return;
+      }
+      const userIds = [...new Set((data ?? []).map((row: { user_id: string }) => row.user_id))];
+      const { data: profiles } = userIds.length
+        ? await supabase.from("profiles").select("id, username, display_name").in("id", userIds)
+        : { data: [] };
+      if (!active) return;
+      const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+      setNewsComments((data ?? []).map((row: { id: string; user_id: string; body: string; created_at: string }) => {
+        const profile = profileMap.get(row.user_id);
+        return {
+          ...row,
+          username: profile?.username || "ATFUN USER",
+          display_name: profile?.display_name || null,
+        };
+      }));
+      setCommentsLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [commentingNews?.id]);
+
+  async function submitNewsComment() {
+    const body = newsCommentBody.trim();
+    if (!body || !commentingNews || commentSending) return;
+    const { data: authData } = await supabase.auth.getUser();
+    const userId = authData.user?.id;
+    if (!userId) {
+      toast.error("Please sign in to comment.");
+      return;
+    }
+    setCommentSending(true);
+    const { data, error } = await (supabase as any)
+      .from("news_alert_comments")
+      .insert({ news_item_id: commentingNews.id, user_id: userId, body })
+      .select("id, user_id, body, created_at")
+      .single();
+    if (error) {
+      toast.error(error.message || "Your comment could not be posted.");
+      setCommentSending(false);
+      return;
+    }
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("username, display_name")
+      .eq("id", userId)
+      .maybeSingle();
+    setNewsComments((current) => [...current, {
+      ...data,
+      username: profile?.username || "ATFUN USER",
+      display_name: profile?.display_name || null,
+    }]);
+    setNewsCommentBody("");
+    setCommentSending(false);
+    toast.success("Comment posted.");
   }
 
   useEffect(() => {
@@ -2836,7 +2923,7 @@ function NewsUpdatesCenter() {
                 <button
                   type="button"
                   aria-label="Comment on news"
-                  onClick={() => toast.info("Comments are not available for news alerts yet.")}
+                  onClick={() => setCommentingNews(item)}
                   className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
                 >
                   <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
@@ -2867,6 +2954,59 @@ function NewsUpdatesCenter() {
           );
         })}
       </div>
+      {commentingNews && (
+        <div className="fixed inset-0 z-[110] flex flex-col bg-black/70 p-0 sm:items-center sm:justify-center sm:p-4" role="dialog" aria-modal="true" aria-label="News comments">
+          <section className="mt-auto flex h-[82dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-blue-700 bg-white text-neutral-950 shadow-2xl dark:bg-neutral-950 dark:text-white sm:mt-0 sm:h-[min(760px,85dvh)] sm:rounded-2xl">
+            <header className="flex min-h-14 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
+              <div className="min-w-0">
+                <h2 className="text-sm font-black">NEWS COMMENTS</h2>
+                <p className="truncate text-[11px] font-semibold text-blue-100">{commentingNews.title}</p>
+              </div>
+              <button type="button" onClick={() => setCommentingNews(null)} aria-label="Close comments" className="grid size-10 shrink-0 place-items-center rounded-full">
+                <X className="h-6 w-6" strokeWidth={3} />
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+              {commentsLoading ? (
+                <p className="py-8 text-center text-sm font-bold text-muted-foreground">Loading comments…</p>
+              ) : newsComments.length === 0 ? (
+                <p className="py-8 text-center text-sm font-bold text-muted-foreground">No comments yet. Be the first to comment.</p>
+              ) : newsComments.map((comment) => (
+                <article key={comment.id} className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-black">{comment.display_name || comment.username}</span>
+                    <time className="shrink-0 text-[10px] font-semibold text-muted-foreground">{new Date(comment.created_at).toLocaleString()}</time>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm font-medium">{comment.body}</p>
+                </article>
+              ))}
+            </div>
+            <form
+              className="shrink-0 border-t border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950"
+              onSubmit={(event) => { event.preventDefault(); void submitNewsComment(); }}
+            >
+              <div className="flex items-end gap-2">
+                <textarea
+                  value={newsCommentBody}
+                  onChange={(event) => setNewsCommentBody(event.target.value.slice(0, 5000))}
+                  placeholder="WRITE A COMMENT…"
+                  rows={2}
+                  maxLength={5000}
+                  className="min-h-11 max-h-32 min-w-0 flex-1 resize-y rounded-xl border border-neutral-300 bg-transparent px-3 py-2 text-sm font-semibold outline-none focus:border-blue-600 dark:border-neutral-700"
+                />
+                <button
+                  type="submit"
+                  disabled={!newsCommentBody.trim() || commentSending}
+                  className="min-h-11 rounded-xl bg-blue-700 px-4 text-xs font-black text-white disabled:opacity-50"
+                >
+                  {commentSending ? "POSTING…" : "POST"}
+                </button>
+              </div>
+              {!currentCommentUserId && <p className="mt-2 text-[11px] font-semibold text-muted-foreground">Sign in to post a comment.</p>}
+            </form>
+          </section>
+        </div>
+      )}
       {expandedNews && (
         <div
           className="fixed inset-0 z-[100] flex flex-col bg-black"
