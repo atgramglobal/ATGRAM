@@ -11,6 +11,9 @@ import {
   Bookmark,
   EllipsisVertical,
   RefreshCw,
+  Heart,
+  MessageCircle,
+  Share2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -2475,11 +2478,7 @@ type LiveNewsItem = {
   url: string;
   image: string;
   source: string;
-  publishedAt: string;
-  summary?: string;
-};
-
-function NewsUpdatesCenter() {
+  publishedfunction NewsUpdatesCenter() {
   const sampleNews: LiveNewsItem[] = [
     {
       id: "sample-community",
@@ -2528,6 +2527,21 @@ function NewsUpdatesCenter() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [showingSamples, setShowingSamples] = useState(true);
+  const [likedNews, setLikedNews] = useState<string[]>([]);
+
+  async function shareNews(item: LiveNewsItem) {
+    const shareUrl = item.url || window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: item.title, text: item.summary || item.title, url: shareUrl });
+      } else {
+        await navigator.clipboard.writeText(`${item.title} ${shareUrl}`);
+        toast.success("News link copied.");
+      }
+    } catch (shareError) {
+      if ((shareError as Error)?.name !== "AbortError") toast.error("Unable to share this news.");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -2698,9 +2712,8 @@ function NewsUpdatesCenter() {
                   {storyContent}
                 </a>
               )}
-              <div className="flex items-center justify-between gap-3 bg-blue-700 px-3 py-2 text-[11px] font-bold text-white">
-                <span className="truncate">{item.source}</span>
-                <span className="shrink-0">
+              <div className="flex items-center justify-end bg-blue-700 px-3 py-2 text-[11px] font-bold text-white">
+                <span>
                   {Number.isNaN(Date.parse(item.publishedAt))
                     ? ""
                     : new Date(item.publishedAt).toLocaleString(undefined, {
@@ -2710,6 +2723,36 @@ function NewsUpdatesCenter() {
                         minute: "2-digit",
                       })}
                 </span>
+              </div>
+              <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
+                <button
+                  type="button"
+                  aria-label={likedNews.includes(item.id) ? "Unlike news" : "Like news"}
+                  aria-pressed={likedNews.includes(item.id)}
+                  onClick={() => setLikedNews((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                  className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                >
+                  <Heart className={`h-5 w-5 ${likedNews.includes(item.id) ? "fill-current" : ""}`} strokeWidth={2.7} />
+                  LIKE
+                </button>
+                <button
+                  type="button"
+                  aria-label="Comment on news"
+                  onClick={() => toast.info("Comments are not available for news alerts yet.")}
+                  className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                >
+                  <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
+                  COMMENT
+                </button>
+                <button
+                  type="button"
+                  aria-label="Share news"
+                  onClick={() => void shareNews(item)}
+                  className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                >
+                  <Share2 className="h-5 w-5" strokeWidth={2.7} />
+                  SHARE
+                </button>
               </div>
             </article>
           );
@@ -2752,6 +2795,11 @@ function NewsUpdatesCenter() {
         <p className="mt-2 text-[11px] font-bold text-white">
           LIVE UPDATES · REFRESHES EVERY 5 MINUTES
         </p>
+      </div>
+    </section>
+  );
+}
+
       </div>
     </section>
   );
