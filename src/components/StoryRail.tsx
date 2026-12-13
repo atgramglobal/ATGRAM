@@ -1028,8 +1028,7 @@ export function StoryRail({ userId }: { userId: string }) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pollQuestion, setPollQuestion] = useState("");
-  const [pollOptionOne, setPollOptionOne] = useState("");
-  const [pollOptionTwo, setPollOptionTwo] = useState("");
+  const [pollOptionsInput, setPollOptionsInput] = useState(["", ""]);
   const [questionPrompt, setQuestionPrompt] = useState("");
   const [quizQuestion, setQuizQuestion] = useState("");
   const [quizOptionOne, setQuizOptionOne] = useState("");
@@ -1135,14 +1134,14 @@ export function StoryRail({ userId }: { userId: string }) {
         .from("media")
         .upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
-      const pollOptions = [pollOptionOne.trim(), pollOptionTwo.trim()].filter(Boolean);
+      const pollOptions = pollOptionsInput.map((option) => option.trim()).filter(Boolean);
       const quizOptions = [
         quizOptionOne.trim(),
         quizOptionTwo.trim(),
         quizOptionThree.trim(),
       ].filter(Boolean);
-      if (pollQuestion.trim() && pollOptions.length !== 2)
-        throw new Error("Add both poll options or clear the poll question.");
+      if (pollQuestion.trim() && pollOptions.length < 2)
+        throw new Error("Add at least two poll options or clear the poll question.");
       if (quizQuestion.trim() && quizOptions.length !== 3)
         throw new Error("Add all three quiz choices or clear the quiz question.");
       const { data: storyRow, error } = await pendingStorySchemaClient
@@ -1199,8 +1198,7 @@ export function StoryRail({ userId }: { userId: string }) {
       }
       setCaption("");
       setPollQuestion("");
-      setPollOptionOne("");
-      setPollOptionTwo("");
+      setPollOptionsInput(["", ""]);
       setQuestionPrompt("");
       setQuizQuestion("");
       setQuizOptionOne("");
@@ -1521,21 +1519,46 @@ export function StoryRail({ userId }: { userId: string }) {
                     placeholder="Ask your followers…"
                     className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"
                   />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      value={pollOptionOne}
-                      onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))}
-                      maxLength={40}
-                      placeholder="Answer 1"
-                      className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
-                    />
-                    <input
-                      value={pollOptionTwo}
-                      onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))}
-                      maxLength={40}
-                      placeholder="Answer 2"
-                      className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
-                    />
+                  <div className="space-y-2">
+                    {pollOptionsInput.map((option, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <input
+                          value={option}
+                          onChange={(event) =>
+                            setPollOptionsInput((current) =>
+                              current.map((item, itemIndex) =>
+                                itemIndex === index ? event.target.value.slice(0, 40) : item,
+                              ),
+                            )
+                          }
+                          maxLength={40}
+                          placeholder={`Answer ${index + 1}`}
+                          aria-label={`Poll answer option ${index + 1}`}
+                          className="min-w-0 flex-1 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black"
+                        />
+                        {pollOptionsInput.length > 2 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPollOptionsInput((current) =>
+                                current.filter((_, itemIndex) => itemIndex !== index),
+                              )
+                            }
+                            aria-label={`Remove answer option ${index + 1}`}
+                            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-white text-xl font-black text-white"
+                          >
+                            −
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      onClick={() => setPollOptionsInput((current) => [...current, ""])}
+                      className="h-11 w-full border-2 border-white bg-transparent font-extrabold text-white hover:bg-white/10"
+                    >
+                      + ADD ANOTHER OPTION
+                    </Button>
                   </div>
                 </section>
               )}
