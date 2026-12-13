@@ -2954,9 +2954,7 @@ function NewsUpdatesCenter() {
                 >
                   <Bookmark
                     className={`h-4 w-4 ${
-                      savedNewsIds.includes(item.id)
-                        ? "fill-current text-yellow-300"
-                        : "text-white"
+                      savedNewsIds.includes(item.id) ? "fill-current text-yellow-300" : "text-white"
                     }`}
                     strokeWidth={2.7}
                   />
