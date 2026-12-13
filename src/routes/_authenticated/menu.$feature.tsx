@@ -6674,7 +6674,7 @@ function ArticlesCenter() {
             onSubmit={submitArticle}
             className="flex min-h-full w-full max-w-none flex-col gap-4 overflow-y-auto bg-white px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-0 text-black dark:bg-black dark:text-white"
           >
-            <div className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-3 border-b border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-black">
+            <div className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-3 border-b border-blue-800 bg-blue-700 px-3 py-2 text-white">
               <button
                 type="button"
                 onClick={() => {
@@ -6689,11 +6689,11 @@ function ArticlesCenter() {
                   setArticleCurrency("USD");
                 }}
                 aria-label="Back from article upload"
-                className="grid size-10 shrink-0 place-items-center rounded-full"
+                className="grid size-10 shrink-0 place-items-center rounded-full text-white"
               >
-                <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
+                <ArrowLeft className="h-7 w-7 text-white" strokeWidth={3.2} />
               </button>
-              <h2 className="text-base font-semibold tracking-normal">
+              <h2 className="text-base font-semibold tracking-normal text-white">
                 {editingArticle ? "EDIT ARTICLE" : "UPLOAD ARTICLE"}
               </h2>
             </div>
