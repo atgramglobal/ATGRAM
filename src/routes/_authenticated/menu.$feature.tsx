@@ -2744,10 +2744,10 @@ function NewsUpdatesCenter() {
                         : [...current, item.id],
                     )
                   }
-                  className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                  className={`flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800 ${likedNews.includes(item.id) ? "text-red-500" : "text-white"}`}
                 >
                   <Heart
-                    className={`h-5 w-5 ${likedNews.includes(item.id) ? "fill-current" : ""}`}
+                    className={`h-5 w-5 ${likedNews.includes(item.id) ? "fill-current text-red-500" : "text-white"}`}
                     strokeWidth={2.7}
                   />
                   LIKE
