@@ -2630,7 +2630,7 @@ function NewsUpdatesCenter() {
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 onError={(event) => {
-                  event.currentTarget.closest("article")?.remove();
+                  event.currentTarget.style.display = "none";
                 }}
               />
               <img
