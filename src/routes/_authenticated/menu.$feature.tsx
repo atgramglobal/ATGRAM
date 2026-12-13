@@ -6439,7 +6439,9 @@ function ArticlesCenter() {
                           aria-label={`Options for ${article.title}`}
                         >
                           <div className="flex min-h-11 items-center justify-between border-b border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
-                            <span className="text-xs font-black tracking-wide">ARTICLE OPTIONS</span>
+                            <span className="text-xs font-black tracking-wide">
+                              ARTICLE OPTIONS
+                            </span>
                             <button
                               type="button"
                               aria-label="Close article options"
