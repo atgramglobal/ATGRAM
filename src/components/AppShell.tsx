@@ -252,6 +252,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const isHomePage = pathname === "/feed";
+  const isNewsAlertsPage = pathname === "/menu/news";
   const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
@@ -435,7 +436,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <main
-        className={`${isHomePage ? "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]" : "min-h-[100dvh] pb-0 pt-0"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isHomePage ? "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]" : "md:pb-0 md:pt-0"}`}
+        className={`${isHomePage ? "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "min-h-[100dvh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-0" : "min-h-[100dvh] pb-0 pt-0"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isHomePage ? "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "md:pb-[calc(76px+env(safe-area-inset-bottom))]" : "md:pb-0 md:pt-0"}`}
       >
         {restriction && (
           <div
@@ -455,10 +456,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {isHomePage && !storyOverlayOpen && !mobileMenuOpen && (
+      {(isHomePage || isNewsAlertsPage) && !storyOverlayOpen && !mobileMenuOpen && (
         <nav
           aria-label="Main navigation"
-          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"
+          className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1000] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
         >
           <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-7 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
