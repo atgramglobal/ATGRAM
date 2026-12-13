@@ -6327,7 +6327,7 @@ function ArticlesCenter() {
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
           <div className="grid w-full grid-cols-2 gap-0">
-            {filteredArticles.map((article, articleIndex) => (
+            {filteredArticles.map((article) => (
               <article
                 key={article.id}
                 className="relative flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
