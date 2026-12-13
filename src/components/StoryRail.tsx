@@ -582,38 +582,6 @@ function StoryViewer({
                 {story.user_id === viewerId && <><button type="button" onClick={() => { setStoryMenuOpen(false); void saveHighlight(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add to highlights</button><button type="button" onClick={() => { setStoryMenuOpen(false); void deleteStory(); }} disabled={deleting} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-red-300 hover:bg-white/15">Delete story</button></>}
               </div>
             )}
-            {!mediaFull && story.media_type === "image" && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
-                onClick={() => setPhotoPaused((paused) => !paused)}
-                aria-label={photoPaused ? "Resume story" : "Pause story"}
-              >
-                {photoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-              </Button>
-            )}
-            {!mediaFull && story.media_type === "video" && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-14 top-7 z-10 text-white hover:bg-white/15"
-                onClick={() => {
-                  const video = videoRef.current;
-                  if (!video) return;
-                  if (video.paused) {
-                    void video.play();
-                    setVideoPaused(false);
-                  } else {
-                    video.pause();
-                    setVideoPaused(true);
-                  }
-                }}
-                aria-label={videoPaused ? "Resume story video" : "Pause story video"}
-              >
-                {videoPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
-              </Button>
-            )}
             {!mediaFull && (
               <Button
                 variant="ghost"
@@ -828,6 +796,12 @@ function StoryViewer({
                 })}
               </div>
             )}
+            {!mediaFull && replyPanelOpen && (
+              <section className="absolute left-3 right-3 bottom-28 z-20 max-h-[42dvh] overflow-y-auto rounded-2xl border border-white/20 bg-black/90 p-3 text-white shadow-2xl" aria-label="Story replies">
+                <div className="mb-2 flex items-center justify-between"><h3 className="font-extrabold">STORY REPLIES</h3><button type="button" onClick={() => setReplyPanelOpen(false)} aria-label="Close story replies" className="text-2xl font-black">×</button></div>
+                {repliesLoading ? <p className="text-sm text-white/70">Loading replies…</p> : storyReplies.length === 0 ? <p className="text-sm text-white/70">No replies yet.</p> : storyReplies.map((reply) => <div key={reply.id} className="border-b border-white/15 py-2 last:border-0"><p className="text-sm">{reply.body}</p><p className="mt-1 text-[10px] text-white/50">{new Date(reply.created_at).toLocaleString()}</p></div>)}
+              </section>
+            )}
             {!mediaFull && story.caption && (
               <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">
                 {story.caption}
@@ -848,7 +822,7 @@ function StoryViewer({
                         onClick={() => void react(emoji)}
                         aria-label={`React ${emoji}`}
                         aria-pressed={myReaction === emoji}
-                        className={`rounded-full px-2 py-2 text-xl ${myReaction === emoji ? "bg-white/30 ring-2 ring-white" : "bg-black/40"}`}
+                        className={`grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full border border-white/20 text-[34px] shadow-lg ${myReaction === emoji ? "bg-white/35 ring-2 ring-white" : "bg-white/10 backdrop-blur-sm"}`}
                       >
                         {emoji}
                       </button>
@@ -863,7 +837,7 @@ function StoryViewer({
                       maxLength={500}
                       placeholder="Reply to story…"
                       aria-label="Reply to story"
-                      className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-white/70"
+                      className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/80 px-5 py-4 text-base font-medium text-white placeholder:text-white/65"
                     />
                     <Button
                       type="submit"
@@ -871,7 +845,7 @@ function StoryViewer({
                       size="icon"
                       disabled={!replyText.trim() || sendingReply}
                       aria-label="Send story reply"
-                      className="shrink-0 text-white"
+                      className="h-14 w-14 shrink-0 rounded-full bg-white/20 text-white hover:bg-white/30"
                     >
                       <Send className="h-5 w-5" />
                     </Button>
