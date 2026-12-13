@@ -51,10 +51,6 @@ const features: Record<
     title: "ATFUN ADVERTISEMENTS",
     description: "Advertising campaigns, promotions and sponsored content tools.",
   },
-  education: {
-    title: "ATFUN EDUCATION",
-    description: "Learning resources, education services and study tools.",
-  },
   office: { title: "ATFUN OFFICE", description: "Productivity tools and document workspaces." },
   shopping: {
     title: "ATFUN SHOPPING",
@@ -6968,7 +6964,7 @@ function MenuFeature() {
 
   if (feature === "articles") return <ArticlesCenter />;
   if (feature === "advertise") return <AdvertisingCenter />;
-  if (feature === "education") return <EducationCenter />;
+
   if (feature === "office") return <OfficeCenter />;
   if (feature === "shopping") return <ShoppingCenter />;
   if (feature === "bible") return <BibleCenter />;
