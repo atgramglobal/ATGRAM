@@ -2504,6 +2504,7 @@ function NewsUpdatesCenter() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [newsIsStale, setNewsIsStale] = useState(false);
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
   const [newsComments, setNewsComments] = useState<
@@ -2750,6 +2751,7 @@ function NewsUpdatesCenter() {
         const result = await getPublicNews();
         if (!active) return;
         setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        setNewsIsStale(Boolean(result.stale));
         if (!result.items?.length)
           setError(
             "Live news feeds are temporarily unavailable. Please check your connection and try again.",
@@ -2820,6 +2822,7 @@ function NewsUpdatesCenter() {
     void getPublicNews()
       .then((result) => {
         setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        setNewsIsStale(Boolean(result.stale));
         if (!result.items?.length)
           setError("Live news feeds are temporarily unavailable. Please try again shortly.");
       })
@@ -2876,6 +2879,11 @@ function NewsUpdatesCenter() {
         {loading && (
           <p className="text-center text-xs font-semibold text-muted-foreground">
             Checking for live news…
+          </p>
+        )}
+        {newsIsStale && (
+          <p role="status" className="rounded-lg border border-amber-500/50 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200">
+            Showing the latest successfully loaded headlines. Publisher feeds are temporarily unavailable; these stories may be out of date.
           </p>
         )}
         {error && (
