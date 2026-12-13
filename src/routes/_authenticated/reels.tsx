@@ -191,15 +191,7 @@ function ReelsPage() {
   return (
     <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
       <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
-        <button
-          type="button"
-          onClick={() => navigate({ to: "/feed" })}
-          aria-label="Close Posts"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-black/5 text-black dark:bg-white/10 dark:text-white"
-        >
-          <span className="text-[23px] font-extralight leading-none">×</span>
-        </button>
-        <span className="mr-auto ml-2 text-xs font-extrabold tracking-wide text-black dark:text-white">
+        <span className="mr-auto text-xs font-extrabold tracking-wide text-black dark:text-white">
           POSTS
         </span>
         <div className="flex items-center gap-2">
