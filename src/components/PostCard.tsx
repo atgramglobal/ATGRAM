@@ -1668,6 +1668,7 @@ function Comments({
   const recordingChunksRef = useRef<Blob[]>([]);
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [fullScreenCommentImage, setFullScreenCommentImage] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -2174,12 +2175,12 @@ function Comments({
               }
               if (mediaUrl) {
                 return (
-                  <a
+                  <button
                     key={lineIndex}
-                    href={mediaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="my-1 inline-block max-w-full"
+                    type="button"
+                    onClick={() => setFullScreenCommentImage(mediaUrl)}
+                    aria-label="View comment image full screen"
+                    className="my-1 inline-flex max-w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     <img
                       src={mediaUrl}
@@ -2187,7 +2188,7 @@ function Comments({
                       loading="lazy"
                       className="h-20 w-20 max-h-20 max-w-20 rounded-xl object-contain"
                     />
-                  </a>
+                  </button>
                 );
               }
               return (
@@ -2377,7 +2378,31 @@ function Comments({
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col border-2 border-blue-600 bg-white text-neutral-950 dark:bg-black dark:text-white">
+    <section className="relative flex h-full min-h-0 flex-col border-2 border-blue-600 bg-white text-neutral-950 dark:bg-black dark:text-white">
+      {fullScreenCommentImage && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen comment image"
+          onClick={() => setFullScreenCommentImage(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close full-screen image"
+            onClick={() => setFullScreenCommentImage(null)}
+            className="absolute left-4 top-4 z-[101] grid h-12 w-12 place-items-center rounded-full bg-black/70 text-white ring-2 ring-white/70"
+          >
+            <span className="text-4xl font-black leading-none">×</span>
+          </button>
+          <img
+            src={fullScreenCommentImage}
+            alt="Comment image full screen"
+            className="max-h-full max-w-full select-none object-contain"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
       <header className="shrink-0 border-b-2 border-blue-500 bg-blue-700 px-3 pb-1.5 pt-1 text-white">
         <div className="mx-auto mb-1 h-1 w-9 rounded-full bg-white/80" />
         <div className="flex min-h-8 items-center justify-between gap-3">
