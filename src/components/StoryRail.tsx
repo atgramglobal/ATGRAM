@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Play, Send, MessageSquare, MoreVertical, X, Plus } from "lucide-react";
+import { ArrowLeft, Camera, Play, Send, MessageSquare, MoreVertical, X, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atfun";
@@ -1322,12 +1322,12 @@ export function StoryRail({ userId }: { userId: string }) {
                 type="button"
                 onClick={() => setComposerMode("menu")}
                 aria-label="Back to story options"
-                className="absolute left-0 px-2 py-1 text-xl font-black text-white"
+                className="absolute left-0 grid h-12 w-12 place-items-center rounded-full text-white hover:bg-white/15"
               >
-                ←
+                <ArrowLeft aria-hidden="true" className="h-8 w-8 stroke-[4.5]" />
               </button>
             )}
-            <DialogTitle className="text-center text-lg font-black tracking-wide text-white">
+            <DialogTitle className="whitespace-nowrap text-center text-lg font-black leading-none tracking-normal text-white">
               CREATE STORIES
             </DialogTitle>
             <button
