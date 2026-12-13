@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
+import { getPublicNews } from "@/lib/news.functions";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
   head: ({ params }) => {
@@ -2486,58 +2487,13 @@ type LiveNewsItem = {
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
-  const sampleNews: LiveNewsItem[] = [
-    {
-      id: "sample-community",
-      title: "SAMPLE PREVIEW: Communities explore new ways to support local farmers",
-      url: "",
-      image:
-        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
-      source: "ATFUN SAMPLE",
-      publishedAt: new Date().toISOString(),
-      summary: "An illustrative agriculture and community development story.",
-    },
-    {
-      id: "sample-technology",
-      title: "SAMPLE PREVIEW: Young innovators use technology to solve everyday problems",
-      url: "",
-      image:
-        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=85",
-      source: "ATFUN SAMPLE",
-      publishedAt: new Date().toISOString(),
-      summary: "An illustrative technology feature for previewing the news layout.",
-    },
-    {
-      id: "sample-environment",
-      title: "SAMPLE PREVIEW: Clean energy projects bring new possibilities to rural areas",
-      url: "",
-      image:
-        "https://images.unsplash.com/photo-1473341304170-97184a115a2a?auto=format&fit=crop&w=1200&q=85",
-      source: "ATFUN SAMPLE",
-      publishedAt: new Date().toISOString(),
-      summary: "An illustrative environment and renewable energy story.",
-    },
-    {
-      id: "sample-sport",
-      title: "SAMPLE PREVIEW: Local sports programmes inspire the next generation",
-      url: "",
-      image:
-        "https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=85",
-      source: "ATFUN SAMPLE",
-      publishedAt: new Date().toISOString(),
-      summary: "An illustrative sports story for previewing the news layout.",
-    },
-  ];
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeNewsTab, setActiveNewsTab] = useState<"ALL" | "SAVED" | "SPORTS" | "TRENDING">(
-    "ALL",
-  );
+  const [activeNewsTab, setActiveNewsTab] = useState<"ALL" | "SAVED" | "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS">("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
-  const [news, setNews] = useState<LiveNewsItem[]>(sampleNews);
+  const [news, setNews] = useState<LiveNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [showingSamples, setShowingSamples] = useState(true);
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
   const [newsComments, setNewsComments] = useState<
@@ -2780,44 +2736,23 @@ function NewsUpdatesCenter() {
       if (manual) setRefreshing(true);
       else setLoading(true);
       setError("");
-      const { data, error: requestError } = await supabase.functions.invoke("news-feed", {
-        method: "GET",
-      });
-      if (!active) return;
-      if (requestError) {
-        setNews(sampleNews);
-        setShowingSamples(true);
-        setError("");
-      } else {
-        const items = Array.isArray(data?.items)
-          ? data.items.filter(
-              (item: LiveNewsItem) =>
-                item &&
-                typeof item.title === "string" &&
-                typeof item.url === "string" &&
-                typeof item.image === "string" &&
-                item.title.trim() &&
-                item.url.trim() &&
-                item.image.trim(),
-            )
-          : [];
-        if (items.length) {
-          setNews(items);
-          setShowingSamples(false);
-        } else {
-          setNews(sampleNews);
-          setShowingSamples(true);
-        }
+      try {
+        const result = await getPublicNews();
+        if (!active) return;
+        setNews(Array.isArray(result.items) ? result.items as LiveNewsItem[] : []);
+        if (!result.items?.length) setError("Live news feeds are temporarily unavailable. Please check your connection and try again.");
+      } catch {
+        if (!active) return;
+        setError("Live news could not be reached. Please check your connection and try again.");
+      } finally {
+        if (active) { setLoading(false); setRefreshing(false); }
       }
-      setLoading(false);
-      setRefreshing(false);
     };
     void loadNews();
     const timer = window.setInterval(() => void loadNews(true), 5 * 60 * 1000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
+    const onVisible = () => { if (document.visibilityState === "visible") void loadNews(true); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
 
   const filteredNews = useMemo(() => {
@@ -2829,6 +2764,8 @@ function NewsUpdatesCenter() {
     );
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
+    } else if (["KENYA & EAST AFRICA", "AFRICA", "WORLD", "TECHNOLOGY & BUSINESS"].includes(activeNewsTab)) {
+      items = items.filter((item) => item.category === activeNewsTab);
     } else if (activeNewsTab === "SPORTS") {
       items = items.filter((item) =>
         /sport|football|soccer|basketball|tennis|athlet|rugby|cricket|olympic|match|league|tournament/i.test(
@@ -2860,36 +2797,12 @@ function NewsUpdatesCenter() {
   function refreshNews() {
     setRefreshing(true);
     setError("");
-    void supabase.functions
-      .invoke("news-feed", { method: "GET" })
-      .then(({ data, error: requestError }) => {
-        if (requestError) {
-          if (showingSamples || !news.length) {
-            setNews(sampleNews);
-            setShowingSamples(true);
-          }
-        } else {
-          const items = Array.isArray(data?.items)
-            ? data.items.filter(
-                (item: LiveNewsItem) =>
-                  item &&
-                  typeof item.title === "string" &&
-                  typeof item.url === "string" &&
-                  typeof item.image === "string" &&
-                  item.title.trim() &&
-                  item.url.trim() &&
-                  item.image.trim(),
-              )
-            : [];
-          if (items.length) {
-            setNews(items);
-            setShowingSamples(false);
-          } else if (showingSamples || !news.length) {
-            setNews(sampleNews);
-            setShowingSamples(true);
-          }
-        }
+    void getPublicNews()
+      .then((result) => {
+        setNews(Array.isArray(result.items) ? result.items as LiveNewsItem[] : []);
+        if (!result.items?.length) setError("Live news feeds are temporarily unavailable. Please try again shortly.");
       })
+      .catch(() => setError("Live news could not be reached. Please check your connection and try again."))
       .finally(() => setRefreshing(false));
   }
 
@@ -2909,14 +2822,14 @@ function NewsUpdatesCenter() {
       </header>
 
       <div className="sticky top-14 z-10 -mx-3 border-b border-blue-700 bg-background px-3 py-2">
-        <nav className="grid grid-cols-4 gap-1" aria-label="News sections">
-          {(["ALL", "SAVED", "SPORTS", "TRENDING"] as const).map((tab) => (
+        <nav className="grid grid-cols-3 gap-1" aria-label="News sections">
+          {(["ALL", "SAVED", "KENYA & EAST AFRICA", "AFRICA", "WORLD", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setActiveNewsTab(tab)}
               aria-pressed={activeNewsTab === tab}
-              className={`min-h-10 rounded-lg border-2 px-1 text-[11px] font-black tracking-wide transition-colors ${activeNewsTab === tab ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
+              className={`min-h-10 rounded-lg border-2 px-1 text-[9px] font-black tracking-wide transition-colors ${activeNewsTab === tab ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
             >
               {tab}
               {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
@@ -2926,12 +2839,6 @@ function NewsUpdatesCenter() {
       </div>
 
       <div className="space-y-4 pt-4">
-        {showingSamples && activeNewsTab === "ALL" && (
-          <div className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">
-            SAMPLE PREVIEW · These four illustrative stories are not live news. Live stories will
-            replace them when the news service is connected.
-          </div>
-        )}
         {loading && (
           <p className="text-center text-xs font-semibold text-muted-foreground">
             Checking for live news…
