@@ -963,8 +963,14 @@ function StoryViewer({
                       </button>
                     ))}
                   </div>
-                  <form onSubmit={sendReply} className="flex items-center gap-2 rounded-full border border-white/30 bg-black/80 p-2">
-                    <MessageSquare aria-hidden="true" className="ml-2 h-7 w-7 shrink-0 text-white/90" />
+                  <form
+                    onSubmit={sendReply}
+                    className="flex items-center gap-2 rounded-full border border-white/30 bg-black/80 p-2"
+                  >
+                    <MessageSquare
+                      aria-hidden="true"
+                      className="ml-2 h-7 w-7 shrink-0 text-white/90"
+                    />
                     <input
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
