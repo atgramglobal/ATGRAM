@@ -2480,11 +2480,50 @@ type LiveNewsItem = {
 };
 
 function NewsUpdatesCenter() {
+  const sampleNews: LiveNewsItem[] = [
+    {
+      id: "sample-community",
+      title: "SAMPLE PREVIEW: Communities explore new ways to support local farmers",
+      url: "",
+      image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
+      source: "ATFUN SAMPLE",
+      publishedAt: new Date().toISOString(),
+      summary: "An illustrative agriculture and community development story.",
+    },
+    {
+      id: "sample-technology",
+      title: "SAMPLE PREVIEW: Young innovators use technology to solve everyday problems",
+      url: "",
+      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=85",
+      source: "ATFUN SAMPLE",
+      publishedAt: new Date().toISOString(),
+      summary: "An illustrative technology feature for previewing the news layout.",
+    },
+    {
+      id: "sample-environment",
+      title: "SAMPLE PREVIEW: Clean energy projects bring new possibilities to rural areas",
+      url: "",
+      image: "https://images.unsplash.com/photo-1473341304170-97184a115a2a?auto=format&fit=crop&w=1200&q=85",
+      source: "ATFUN SAMPLE",
+      publishedAt: new Date().toISOString(),
+      summary: "An illustrative environment and renewable energy story.",
+    },
+    {
+      id: "sample-sport",
+      title: "SAMPLE PREVIEW: Local sports programmes inspire the next generation",
+      url: "",
+      image: "https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=85",
+      source: "ATFUN SAMPLE",
+      publishedAt: new Date().toISOString(),
+      summary: "An illustrative sports story for previewing the news layout.",
+    },
+  ];
   const [searchQuery, setSearchQuery] = useState("");
-  const [news, setNews] = useState<LiveNewsItem[]>([]);
+  const [news, setNews] = useState<LiveNewsItem[]>(sampleNews);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [showingSamples, setShowingSamples] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -2497,7 +2536,9 @@ function NewsUpdatesCenter() {
       });
       if (!active) return;
       if (requestError) {
-        setError("Live news could not be loaded. Please try again.");
+        setNews(sampleNews);
+        setShowingSamples(true);
+        setError("");
       } else {
         const items = Array.isArray(data?.items)
           ? data.items.filter(
@@ -2505,12 +2546,19 @@ function NewsUpdatesCenter() {
                 item &&
                 typeof item.title === "string" &&
                 typeof item.url === "string" &&
-                typeof item.image === "string",
+                typeof item.image === "string" &&
+                item.title.trim() &&
+                item.url.trim() &&
+                item.image.trim(),
             )
           : [];
-        setNews(items);
-        if (!items.length)
-          setError("No photo news stories are available right now. Please refresh shortly.");
+        if (items.length) {
+          setNews(items);
+          setShowingSamples(false);
+        } else {
+          setNews(sampleNews);
+          setShowingSamples(true);
+        }
       }
       setLoading(false);
       setRefreshing(false);
@@ -2538,12 +2586,30 @@ function NewsUpdatesCenter() {
       .invoke("news-feed", { method: "GET" })
       .then(({ data, error: requestError }) => {
         if (requestError) {
-          setError("Live news could not be refreshed. Please try again.");
+          if (showingSamples || !news.length) {
+            setNews(sampleNews);
+            setShowingSamples(true);
+          }
         } else {
-          const items = Array.isArray(data?.items) ? data.items : [];
-          setNews(items);
-          if (!items.length)
-            setError("No photo news stories are available right now. Please refresh shortly.");
+          const items = Array.isArray(data?.items)
+            ? data.items.filter(
+                (item: LiveNewsItem) =>
+                  item &&
+                  typeof item.title === "string" &&
+                  typeof item.url === "string" &&
+                  typeof item.image === "string" &&
+                  item.title.trim() &&
+                  item.url.trim() &&
+                  item.image.trim(),
+              )
+            : [];
+          if (items.length) {
+            setNews(items);
+            setShowingSamples(false);
+          } else if (showingSamples || !news.length) {
+            setNews(sampleNews);
+            setShowingSamples(true);
+          }
         }
       })
       .finally(() => setRefreshing(false));
@@ -2603,40 +2669,25 @@ function NewsUpdatesCenter() {
       </div>
 
       <div className="space-y-4 pt-4">
-        {loading && !news.length && (
-          <div className="py-12 text-center text-sm font-bold text-muted-foreground">
-            Loading live news…
+        {showingSamples && (
+          <div className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">
+            SAMPLE PREVIEW · These four illustrative stories are not live news. Live stories will replace them when the news service is connected.
           </div>
         )}
-        {error && (
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <p className="text-sm font-bold">{error}</p>
-            <button
-              type="button"
-              onClick={refreshNews}
-              className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-extrabold text-white"
-            >
-              TRY AGAIN
-            </button>
-          </div>
+        {loading && (
+          <p className="text-center text-xs font-semibold text-muted-foreground">
+            Checking for live news…
+          </p>
         )}
-        {!loading && !error && !filteredNews.length && (
+        {!loading && !filteredNews.length && (
           <p className="py-10 text-center text-sm font-bold text-muted-foreground">
             No news matches your search.
           </p>
         )}
-        {filteredNews.map((item) => (
-          <article
-            key={item.id}
-            className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
-          >
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative block aspect-[16/10] overflow-hidden bg-slate-900"
-              aria-label={`Read: ${item.title}`}
-            >
+        {filteredNews.map((item) => {
+          const isSample = item.id.startsWith("sample-");
+          const storyContent = (
+            <>
               <img
                 src={item.image}
                 alt=""
@@ -2658,22 +2709,44 @@ function NewsUpdatesCenter() {
                   {item.title}
                 </p>
               </div>
-            </a>
-            <div className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] font-bold text-muted-foreground">
-              <span className="truncate">{item.source}</span>
-              <span className="shrink-0">
-                {Number.isNaN(Date.parse(item.publishedAt))
-                  ? ""
-                  : new Date(item.publishedAt).toLocaleString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-              </span>
-            </div>
-          </article>
-        ))}
+            </>
+          );
+          return (
+            <article
+              key={item.id}
+              className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+            >
+              {isSample ? (
+                <div className="group relative block aspect-[16/10] overflow-hidden bg-slate-900">
+                  {storyContent}
+                </div>
+              ) : (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative block aspect-[16/10] overflow-hidden bg-slate-900"
+                  aria-label={`Read: ${item.title}`}
+                >
+                  {storyContent}
+                </a>
+              )}
+              <div className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] font-bold text-muted-foreground">
+                <span className="truncate">{item.source}</span>
+                <span className="shrink-0">
+                  {Number.isNaN(Date.parse(item.publishedAt))
+                    ? ""
+                    : new Date(item.publishedAt).toLocaleString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                </span>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
