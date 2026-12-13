@@ -5898,7 +5898,8 @@ const sampleArticles = [
     storage_path: "",
     cover_image_path: null,
     author_name: "ATFUN Editorial",
-    summary: "A practical introduction to using digital devices and online services confidently, checking information, and protecting personal accounts and data.",
+    summary:
+      "A practical introduction to using digital devices and online services confidently, checking information, and protecting personal accounts and data.",
     created_at: "2026-01-10T09:00:00.000Z",
     demoBody:
       "Digital literacy means having the skills to use digital devices, the internet and online services safely and confidently.\n\nGETTING STARTED\nLearn how to use a phone or computer, connect to the internet, search for reliable information and communicate online. Practise using settings, files, email and common applications.\n\nSTAYING SAFE\nUse strong, unique passwords and enable two-step verification where possible. Never share passwords or one-time codes. Check website addresses before entering personal details, and be cautious with unexpected links and downloads.\n\nTHINK CRITICALLY\nNot everything shared online is true. Check the author, date and original source. Compare important claims with trustworthy sources before sharing them.\n\nDigital skills improve with practice. Start with one useful task, learn it well, and keep exploring safely.",
@@ -5912,7 +5913,8 @@ const sampleArticles = [
     storage_path: "",
     cover_image_path: null,
     author_name: "ATFUN Editorial",
-    summary: "A step-by-step overview of identifying a customer need, planning costs, testing an idea, building trust and growing a small business responsibly.",
+    summary:
+      "A step-by-step overview of identifying a customer need, planning costs, testing an idea, building trust and growing a small business responsibly.",
     created_at: "2026-01-11T09:00:00.000Z",
     demoBody:
       "A small business can begin with a simple idea that solves a real problem for people.\n\n1. FIND A NEED\nObserve your community and speak with potential customers. Identify a product or service people need and understand what they currently pay for it.\n\n2. PLAN YOUR COSTS\nList the costs of supplies, transport, equipment and communication. Set a price that covers costs while remaining fair. Keep business money and personal money separate.\n\n3. TEST YOUR IDEA\nStart on a manageable scale. Offer a small batch or trial service, ask customers for feedback and improve what you provide.\n\n4. BUILD TRUST\nBe honest about prices, quality and delivery times. Keep clear records, respond politely and treat customers consistently.\n\n5. REVIEW AND GROW\nTrack sales and expenses regularly. Reinvest carefully and expand only when demand and cash flow can support it.\n\nA clear plan, good service and careful record-keeping help a business grow sustainably.",
@@ -5926,7 +5928,8 @@ const sampleArticles = [
     storage_path: "",
     cover_image_path: null,
     author_name: "ATFUN Editorial",
-    summary: "Simple everyday practices around balanced food, movement, sleep and emotional wellbeing that can help build sustainable healthy routines.",
+    summary:
+      "Simple everyday practices around balanced food, movement, sleep and emotional wellbeing that can help build sustainable healthy routines.",
     created_at: "2026-01-12T09:00:00.000Z",
     demoBody:
       "Healthy living is built through everyday choices. Small, consistent habits can support wellbeing over time.\n\nEAT A VARIETY OF FOODS\nInclude vegetables, fruits, whole grains, protein foods and safe drinking water. Choose a balanced variety that fits your needs, culture and budget.\n\nKEEP MOVING\nLook for regular opportunities to walk, stretch, dance, play or take part in an activity you enjoy. Increase activity gradually and allow time for rest.\n\nPRIORITISE SLEEP\nA regular sleep routine and a comfortable, quiet sleeping space can help support concentration, mood and energy.\n\nCARE FOR YOUR MIND\nMake time to connect with people you trust, take breaks and enjoy activities that help you relax. Ask for support when stress feels difficult to manage.\n\nHealthy routines are personal. Choose realistic steps and seek qualified health advice when you have specific health concerns.",
@@ -5940,7 +5943,8 @@ const sampleArticles = [
     storage_path: "",
     cover_image_path: null,
     author_name: "ATFUN Editorial",
-    summary: "Practical actions to reduce waste, save water and energy, care for shared spaces and support local environmental efforts.",
+    summary:
+      "Practical actions to reduce waste, save water and energy, care for shared spaces and support local environmental efforts.",
     created_at: "2026-01-13T09:00:00.000Z",
     demoBody:
       "Protecting the environment starts with practical actions at home, at school, at work and in the community.\n\nREDUCE WASTE\nBuy only what you need, repair useful items and choose reusable bags, bottles and containers. Separate recyclable materials where local collection is available.\n\nSAVE WATER\nTurn off taps when they are not needed, repair leaks and use water carefully when cleaning or gardening.\n\nUSE ENERGY WISELY\nSwitch off lights and appliances when not in use. Where practical, choose efficient lighting and make use of natural daylight.\n\nCARE FOR SHARED SPACES\nAvoid littering, dispose of waste responsibly and take part in community clean-ups. Protect trees, plants and local habitats.\n\nLEARN AND SHARE\nUnderstand environmental challenges in your area and support practical community solutions. Encourage others through positive example.\n\nNo single action solves every problem, but many people making thoughtful choices can create meaningful change.",
@@ -6014,7 +6018,9 @@ function ArticlesCenter() {
       }
       const { data, error } = await supabase
         .from("articles")
-        .select("id,title,original_filename,storage_path,cover_image_path,author_name,summary,created_at")
+        .select(
+          "id,title,original_filename,storage_path,cover_image_path,author_name,summary,created_at",
+        )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -6323,7 +6329,11 @@ function ArticlesCenter() {
                 <div className="relative flex w-full items-center justify-end px-1">
                   <button
                     type="button"
-                    onClick={() => setOpenArticleMenuId((current) => current === article.id ? null : article.id)}
+                    onClick={() =>
+                      setOpenArticleMenuId((current) =>
+                        current === article.id ? null : article.id,
+                      )
+                    }
                     aria-label={`More options for ${article.title}`}
                     aria-expanded={openArticleMenuId === article.id}
                     className="grid size-9 place-items-center rounded-full bg-slate-100 text-slate-950 dark:bg-slate-800 dark:text-white"
@@ -6332,19 +6342,47 @@ function ArticlesCenter() {
                   </button>
                   {openArticleMenuId === article.id && (
                     <div className="absolute bottom-10 right-1 z-20 w-52 overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white">
-                      <button type="button" onClick={() => { toggleSavedArticle(article.id); setOpenArticleMenuId(null); }} className="block min-h-11 w-full px-3 text-left text-xs font-black hover:bg-blue-50 dark:hover:bg-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleSavedArticle(article.id);
+                          setOpenArticleMenuId(null);
+                        }}
+                        className="block min-h-11 w-full px-3 text-left text-xs font-black hover:bg-blue-50 dark:hover:bg-slate-800"
+                      >
                         SAVE ARTICLE
                       </button>
-                      <button type="button" onClick={() => { setSummaryArticle(article); setOpenArticleMenuId(null); }} className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSummaryArticle(article);
+                          setOpenArticleMenuId(null);
+                        }}
+                        className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                      >
                         ARTICLE SUMMARY
                       </button>
                       {!("demoBody" in article) && (
-                        <button type="button" onClick={() => { setOpenArticleMenuId(null); openArticleEditor(article); }} className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenArticleMenuId(null);
+                            openArticleEditor(article);
+                          }}
+                          className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        >
                           EDIT ARTICLE
                         </button>
                       )}
                       {!("demoBody" in article) && (
-                        <button type="button" onClick={() => { setOpenArticleMenuId(null); void deleteArticle(article); }} className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenArticleMenuId(null);
+                            void deleteArticle(article);
+                          }}
+                          className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        >
                           DELETE ARTICLE
                         </button>
                       )}
@@ -6408,7 +6446,9 @@ function ArticlesCenter() {
               </button>
             </div>
             <div className="mb-4 rounded-xl bg-blue-50 p-3 text-sm leading-6 text-slate-900 dark:bg-slate-900 dark:text-white">
-              <p className="mb-1 text-xs font-black uppercase tracking-wide text-blue-700 dark:text-blue-300">ARTICLE SUMMARY</p>
+              <p className="mb-1 text-xs font-black uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                ARTICLE SUMMARY
+              </p>
               {previewArticle.summary || "The uploader has not added an article summary."}
             </div>
             <div className="whitespace-pre-wrap text-sm font-medium leading-7">
@@ -6431,23 +6471,56 @@ function ArticlesCenter() {
           <section className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-black uppercase tracking-wide text-blue-700">ARTICLE SUMMARY</p>
+                <p className="text-xs font-black uppercase tracking-wide text-blue-700">
+                  ARTICLE SUMMARY
+                </p>
                 <h2 className="mt-1 text-xl font-black">{summaryArticle.title}</h2>
-                {summaryArticle.author_name && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">By {summaryArticle.author_name}</p>}
+                {summaryArticle.author_name && (
+                  <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    By {summaryArticle.author_name}
+                  </p>
+                )}
               </div>
-              <button type="button" onClick={() => setSummaryArticle(null)} aria-label="Close article summary" className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800">
+              <button
+                type="button"
+                onClick={() => setSummaryArticle(null)}
+                aria-label="Close article summary"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800"
+              >
                 <X className="h-6 w-6" strokeWidth={3} />
               </button>
             </div>
             <p className="whitespace-pre-wrap text-sm font-medium leading-7">
-              {summaryArticle.summary || ("demoBody" in summaryArticle ? "A sample article summary is not available." : "The uploader has not added a summary for this article.")}
+              {summaryArticle.summary ||
+                ("demoBody" in summaryArticle
+                  ? "A sample article summary is not available."
+                  : "The uploader has not added a summary for this article.")}
             </p>
             {"demoBody" in summaryArticle ? (
-              <button type="button" onClick={() => { setPreviewArticle(summaryArticle); setSummaryArticle(null); }} className="min-h-11 w-full rounded-xl bg-blue-700 px-4 font-black text-white">READ FULL ARTICLE</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewArticle(summaryArticle);
+                  setSummaryArticle(null);
+                }}
+                className="min-h-11 w-full rounded-xl bg-blue-700 px-4 font-black text-white"
+              >
+                READ FULL ARTICLE
+              </button>
             ) : downloadUrls[summaryArticle.id] ? (
-              <a href={downloadUrls[summaryArticle.id]} target="_blank" rel="noreferrer" onClick={() => setSummaryArticle(null)} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-700 px-4 font-black text-white">OPEN FULL ARTICLE</a>
+              <a
+                href={downloadUrls[summaryArticle.id]}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setSummaryArticle(null)}
+                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-700 px-4 font-black text-white"
+              >
+                OPEN FULL ARTICLE
+              </a>
             ) : (
-              <p className="text-xs font-semibold text-slate-500">The full document is still being prepared.</p>
+              <p className="text-xs font-semibold text-slate-500">
+                The full document is still being prepared.
+              </p>
             )}
           </section>
         </div>
