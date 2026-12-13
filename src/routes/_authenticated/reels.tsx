@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Search, Music2 } from "lucide-react";
+import { Search, Music2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
@@ -190,8 +190,16 @@ function ReelsPage() {
   };
   return (
     <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
-      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-between border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
-        <span className="mr-auto text-xs font-extrabold tracking-wide text-black dark:text-white">
+      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-start gap-2 border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/feed" })}
+          aria-label="Close Posts and return to Home"
+          className="grid h-8 w-8 shrink-0 place-items-center text-black dark:text-white"
+        >
+          <X className="h-6 w-6" strokeWidth={3.5} />
+        </button>
+        <span className="mr-auto text-xs font-black tracking-wide text-blue-600">
           POSTS
         </span>
         <div className="flex items-center gap-2">
