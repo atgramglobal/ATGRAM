@@ -5888,10 +5888,57 @@ function ATGamesCenter() {
   );
 }
 
+const sampleArticles = [
+  {
+    "id": "atfun-sample-digital-literacy",
+    "title": "A Beginner's Guide to Digital Literacy",
+    "original_filename": "sample-digital-literacy.txt",
+    "storage_path": "",
+    "cover_image_path": null,
+    "author_name": "ATFUN Editorial",
+    "created_at": "2026-01-10T09:00:00.000Z",
+    "demoBody": "Digital literacy means having the skills to use digital devices, the internet and online services safely and confidently.\n\nGETTING STARTED\nLearn how to use a phone or computer, connect to the internet, search for reliable information and communicate online. Practise using settings, files, email and common applications.\n\nSTAYING SAFE\nUse strong, unique passwords and enable two-step verification where possible. Never share passwords or one-time codes. Check website addresses before entering personal details, and be cautious with unexpected links and downloads.\n\nTHINK CRITICALLY\nNot everything shared online is true. Check the author, date and original source. Compare important claims with trustworthy sources before sharing them.\n\nDigital skills improve with practice. Start with one useful task, learn it well, and keep exploring safely."
+  },
+  {
+    "id": "atfun-sample-small-business",
+    "title": "How to Start a Small Business",
+    "original_filename": "sample-small-business.txt",
+    "storage_path": "",
+    "cover_image_path": null,
+    "author_name": "ATFUN Editorial",
+    "created_at": "2026-01-11T09:00:00.000Z",
+    "demoBody": "A small business can begin with a simple idea that solves a real problem for people.\n\n1. FIND A NEED\nObserve your community and speak with potential customers. Identify a product or service people need and understand what they currently pay for it.\n\n2. PLAN YOUR COSTS\nList the costs of supplies, transport, equipment and communication. Set a price that covers costs while remaining fair. Keep business money and personal money separate.\n\n3. TEST YOUR IDEA\nStart on a manageable scale. Offer a small batch or trial service, ask customers for feedback and improve what you provide.\n\n4. BUILD TRUST\nBe honest about prices, quality and delivery times. Keep clear records, respond politely and treat customers consistently.\n\n5. REVIEW AND GROW\nTrack sales and expenses regularly. Reinvest carefully and expand only when demand and cash flow can support it.\n\nA clear plan, good service and careful record-keeping help a business grow sustainably."
+  },
+  {
+    "id": "atfun-sample-healthy-living",
+    "title": "Everyday Habits for Healthy Living",
+    "original_filename": "sample-healthy-living.txt",
+    "storage_path": "",
+    "cover_image_path": null,
+    "author_name": "ATFUN Editorial",
+    "created_at": "2026-01-12T09:00:00.000Z",
+    "demoBody": "Healthy living is built through everyday choices. Small, consistent habits can support wellbeing over time.\n\nEAT A VARIETY OF FOODS\nInclude vegetables, fruits, whole grains, protein foods and safe drinking water. Choose a balanced variety that fits your needs, culture and budget.\n\nKEEP MOVING\nLook for regular opportunities to walk, stretch, dance, play or take part in an activity you enjoy. Increase activity gradually and allow time for rest.\n\nPRIORITISE SLEEP\nA regular sleep routine and a comfortable, quiet sleeping space can help support concentration, mood and energy.\n\nCARE FOR YOUR MIND\nMake time to connect with people you trust, take breaks and enjoy activities that help you relax. Ask for support when stress feels difficult to manage.\n\nHealthy routines are personal. Choose realistic steps and seek qualified health advice when you have specific health concerns."
+  },
+  {
+    "id": "atfun-sample-environment",
+    "title": "Simple Ways to Protect the Environment",
+    "original_filename": "sample-environment.txt",
+    "storage_path": "",
+    "cover_image_path": null,
+    "author_name": "ATFUN Editorial",
+    "created_at": "2026-01-13T09:00:00.000Z",
+    "demoBody": "Protecting the environment starts with practical actions at home, at school, at work and in the community.\n\nREDUCE WASTE\nBuy only what you need, repair useful items and choose reusable bags, bottles and containers. Separate recyclable materials where local collection is available.\n\nSAVE WATER\nTurn off taps when they are not needed, repair leaks and use water carefully when cleaning or gardening.\n\nUSE ENERGY WISELY\nSwitch off lights and appliances when not in use. Where practical, choose efficient lighting and make use of natural daylight.\n\nCARE FOR SHARED SPACES\nAvoid littering, dispose of waste responsibly and take part in community clean-ups. Protect trees, plants and local habitats.\n\nLEARN AND SHARE\nUnderstand environmental challenges in your area and support practical community solutions. Encourage others through positive example.\n\nNo single action solves every problem, but many people making thoughtful choices can create meaningful change."
+  }
+] as const;
+
 function ArticlesCenter() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [articleTab, setArticleTab] = useState<"ALL" | "SAVED" | "MY ARTICLES">("ALL");
+  const [hiddenSampleIds, setHiddenSampleIds] = useState<string[]>(() => {
+    try { const value: unknown = JSON.parse(window.localStorage.getItem("atfun_hidden_sample_articles") || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []; } catch { return []; }
+  });
+  const [previewArticle, setPreviewArticle] = useState<(typeof sampleArticles)[number] | null>(null);
   const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
     try {
       const saved: unknown = JSON.parse(
@@ -5972,12 +6019,26 @@ function ArticlesCenter() {
   }, []);
 
   useEffect(() => {
+    try { window.localStorage.setItem("atfun_hidden_sample_articles", JSON.stringify(hiddenSampleIds)); }
+    catch { toast.error("Sample article changes could not be stored on this device."); }
+  }, [hiddenSampleIds]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem("atfun_saved_articles", JSON.stringify(savedArticleIds));
     } catch {
       toast.error("Saved articles could not be stored on this device.");
     }
   }, [savedArticleIds]);
+
+  function deleteSampleArticle(id: string) {
+    const sample = sampleArticles.find((article) => article.id === id);
+    if (!sample || !window.confirm(`Remove the sample article “${sample.title}” from this device?`)) return;
+    setHiddenSampleIds((current) => [...current, id]);
+    setSavedArticleIds((current) => current.filter((savedId) => savedId !== id));
+    if (previewArticle?.id === id) setPreviewArticle(null);
+    toast.success("Sample article removed.");
+  }
 
   function toggleSavedArticle(id: string) {
     setSavedArticleIds((current) =>
@@ -6119,7 +6180,9 @@ function ArticlesCenter() {
     }
   }
 
-  const filteredArticles = myArticles.filter(
+  const availableSamples = sampleArticles.filter((article) => !hiddenSampleIds.includes(article.id));
+  const articleList = articleTab === "MY ARTICLES" ? myArticles : [...availableSamples, ...myArticles];
+  const filteredArticles = articleList.filter(
     (a) =>
       (articleTab !== "SAVED" || savedArticleIds.includes(a.id)) &&
       `${a.title} ${a.original_filename}`.toLowerCase().includes(search.trim().toLowerCase()),
@@ -6181,7 +6244,12 @@ function ArticlesCenter() {
                 key={article.id}
                 className="flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
               >
-                {coverUrls[article.id] ? (
+                {"demoBody" in article ? (
+                  <span className="grid aspect-[3/4] w-full place-items-center bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200">
+                    <FileText className="h-10 w-10" strokeWidth={2.8} />
+                    <span className="text-[10px] font-black uppercase">Sample article</span>
+                  </span>
+                ) : coverUrls[article.id] ? (
                   <img
                     src={coverUrls[article.id]}
                     alt={`${article.title} cover`}
@@ -6199,6 +6267,7 @@ function ArticlesCenter() {
                   <span className="mt-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
                     {new Date(article.created_at).toLocaleString()}
                   </span>
+                  {"demoBody" in article && <span className="mt-1 block text-[10px] font-black uppercase text-blue-700 dark:text-blue-300">Preview sample</span>}
                   {article.author_name && (
                     <span className="mt-1 block break-words text-[10px] font-bold">
                       By {article.author_name}
@@ -6206,7 +6275,11 @@ function ArticlesCenter() {
                   )}
                 </span>
                 <div className="flex w-full items-center justify-center gap-2">
-                  {downloadUrls[article.id] ? (
+                  {"demoBody" in article ? (
+                    <button type="button" onClick={() => setPreviewArticle(article)} aria-label={`Read ${article.title}`} className="grid size-8 shrink-0 place-items-center rounded-md bg-blue-700 text-white">
+                      <ExternalLink className="h-4 w-4" strokeWidth={2.8} />
+                    </button>
+                  ) : downloadUrls[article.id] ? (
                     <a
                       href={downloadUrls[article.id]}
                       target="_blank"
@@ -6238,15 +6311,15 @@ function ArticlesCenter() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => openArticleEditor(article)}
-                    aria-label={`Edit ${article.title}`}
+                    onClick={() => "demoBody" in article ? setPreviewArticle(article) : openArticleEditor(article)}
+                    aria-label={"demoBody" in article ? `Preview ${article.title}` : `Edit ${article.title}`}
                     className="grid size-8 place-items-center rounded-md bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"
                   >
-                    <Pencil className="h-4 w-4" strokeWidth={2.8} />
+                    {"demoBody" in article ? <FileText className="h-4 w-4" strokeWidth={2.8} /> : <Pencil className="h-4 w-4" strokeWidth={2.8} />}
                   </button>
                   <button
                     type="button"
-                    onClick={() => void deleteArticle(article)}
+                    onClick={() => "demoBody" in article ? deleteSampleArticle(article.id) : void deleteArticle(article)}
                     aria-label={`Delete ${article.title}`}
                     className="grid size-8 place-items-center rounded-md bg-red-600 text-white"
                   >
@@ -6289,6 +6362,18 @@ function ArticlesCenter() {
           </span>
         </button>
       </nav>
+      {previewArticle && (
+        <div className="fixed inset-0 z-[1250] flex items-end justify-center bg-black/70 p-3 sm:items-center">
+          <article className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div><p className="text-xs font-black uppercase tracking-wide text-blue-700">ATFUN sample article</p><h2 className="mt-1 text-xl font-black">{previewArticle.title}</h2><p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">By {previewArticle.author_name}</p></div>
+              <button type="button" onClick={() => setPreviewArticle(null)} aria-label="Close article preview" className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800"><X className="h-6 w-6" strokeWidth={3} /></button>
+            </div>
+            <div className="whitespace-pre-wrap text-sm font-medium leading-7">{previewArticle.demoBody}</div>
+            <button type="button" onClick={() => deleteSampleArticle(previewArticle.id)} className="mt-5 min-h-11 w-full rounded-xl bg-red-600 px-4 font-black text-white">DELETE THIS SAMPLE ARTICLE</button>
+          </article>
+        </div>
+      )}
       {uploadOpen && (
         <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/60 p-3 sm:items-center">
           <form
@@ -6359,7 +6444,7 @@ function ArticlesCenter() {
               <input
                 type="file"
                 accept=".pdf,.doc,.docx,.epub,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-                required
+                required={!editingArticle}
                 onChange={(e) => setArticleFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-bold file:text-white"
               />
