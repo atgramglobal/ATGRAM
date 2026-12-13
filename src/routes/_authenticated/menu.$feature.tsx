@@ -6923,7 +6923,9 @@ function ArticlesCenter() {
         >
           <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
         </button>
-        <h1 className="w-full text-center text-lg font-black tracking-wide text-blue-700">ARTICLES</h1>
+        <h1 className="w-full text-center text-lg font-black tracking-wide text-blue-700">
+          ARTICLES
+        </h1>
       </header>
       <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-[900] bg-white px-3 py-3 dark:bg-black">
         <div className="relative">
