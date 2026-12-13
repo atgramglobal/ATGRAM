@@ -6132,7 +6132,10 @@ function ArticlesCenter() {
       return;
     }
     const parsedPrice = articlePrice.trim() ? Number(articlePrice) : null;
-    if (parsedPrice !== null && (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 999999)) {
+    if (
+      parsedPrice !== null &&
+      (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 999999)
+    ) {
       toast.error("Enter a valid article price, or leave it blank to make the article free.");
       return;
     }
@@ -6344,10 +6347,16 @@ function ArticlesCenter() {
                   )}
                   {"demoBody" in article ? null : article.price_amount != null ? (
                     <span className="mt-1 block text-xs font-black text-green-700 dark:text-green-400">
-                      {article.price_currency} {Number(article.price_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {article.price_currency}{" "}
+                      {Number(article.price_amount).toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   ) : (
-                    <span className="mt-1 block text-[10px] font-black uppercase text-green-700 dark:text-green-400">FREE</span>
+                    <span className="mt-1 block text-[10px] font-black uppercase text-green-700 dark:text-green-400">
+                      FREE
+                    </span>
                   )}
                 </span>
                 <div className="relative flex w-full items-center justify-end px-1">
@@ -6618,10 +6627,64 @@ function ArticlesCenter() {
             </label>
             <div className="space-y-2 rounded-xl border-2 border-blue-200 p-3 dark:border-blue-900">
               <p className="text-sm font-black">ARTICLE PRICE</p>
-              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Leave the price blank to publish for free. Set one price and currency. ATFUN will display converted local-currency prices when international currency conversion is enabled.</p>
-              <input type="number" min="0.01" max="999999" step="0.01" value={articlePrice} onChange={(e) => setArticlePrice(e.target.value)} placeholder="Price (blank means FREE)" aria-label="Article price" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white" />
-              <select value={articleCurrency} onChange={(e) => setArticleCurrency(e.target.value)} aria-label="Article price currency" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white">
-                {["USD","KES","EUR","GBP","UGX","TZS","NGN","GHS","ZAR","RWF","ETB","EGP","MAD","XOF","XAF","INR","PKR","BDT","JPY","CNY","AUD","CAD","CHF","AED","SAR","BRL","MXN","NZD","SGD","HKD"].map((code) => <option key={code} value={code}>{code}</option>)}
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Leave the price blank to publish for free. Set one price and currency. ATFUN will
+                display converted local-currency prices when international currency conversion is
+                enabled.
+              </p>
+              <input
+                type="number"
+                min="0.01"
+                max="999999"
+                step="0.01"
+                value={articlePrice}
+                onChange={(e) => setArticlePrice(e.target.value)}
+                placeholder="Price (blank means FREE)"
+                aria-label="Article price"
+                className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
+              />
+              <select
+                value={articleCurrency}
+                onChange={(e) => setArticleCurrency(e.target.value)}
+                aria-label="Article price currency"
+                className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
+              >
+                {[
+                  "USD",
+                  "KES",
+                  "EUR",
+                  "GBP",
+                  "UGX",
+                  "TZS",
+                  "NGN",
+                  "GHS",
+                  "ZAR",
+                  "RWF",
+                  "ETB",
+                  "EGP",
+                  "MAD",
+                  "XOF",
+                  "XAF",
+                  "INR",
+                  "PKR",
+                  "BDT",
+                  "JPY",
+                  "CNY",
+                  "AUD",
+                  "CAD",
+                  "CHF",
+                  "AED",
+                  "SAR",
+                  "BRL",
+                  "MXN",
+                  "NZD",
+                  "SGD",
+                  "HKD",
+                ].map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
               </select>
             </div>
             <label className="block space-y-2 text-sm font-bold">
