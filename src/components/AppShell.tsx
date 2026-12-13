@@ -457,7 +457,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                       autoComplete="off"
                       className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
                     />
-                    <p className="mt-1.5 text-xs text-black/75 dark:text-white/85" role="status" aria-live="polite">
+                    <p
+                      className="mt-1.5 text-xs text-black/75 dark:text-white/85"
+                      role="status"
+                      aria-live="polite"
+                    >
                       {normalizedMenuQuery
                         ? `${matchingMenuCount} matching features and tools`
                         : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
