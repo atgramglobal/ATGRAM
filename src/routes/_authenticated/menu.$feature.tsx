@@ -5987,6 +5987,8 @@ function ArticlesCenter() {
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [authorName, setAuthorName] = useState("");
   const [articleSummary, setArticleSummary] = useState("");
+  const [articlePrice, setArticlePrice] = useState("");
+  const [articleCurrency, setArticleCurrency] = useState("USD");
   const [uploading, setUploading] = useState(false);
   const [myArticles, setMyArticles] = useState<
     Array<{
@@ -5997,6 +5999,8 @@ function ArticlesCenter() {
       cover_image_path: string | null;
       author_name: string | null;
       summary: string | null;
+      price_amount: number | null;
+      price_currency: string | null;
       created_at: string;
     }>
   >([]);
@@ -6019,7 +6023,7 @@ function ArticlesCenter() {
       const { data, error } = await supabase
         .from("articles")
         .select(
-          "id,title,original_filename,storage_path,cover_image_path,author_name,summary,created_at",
+          "id,title,original_filename,storage_path,cover_image_path,author_name,summary,price_amount,price_currency,created_at",
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
@@ -6090,6 +6094,8 @@ function ArticlesCenter() {
     setArticleTitle(article.title);
     setAuthorName(article.author_name ?? "");
     setArticleSummary(article.summary ?? "");
+    setArticlePrice(article.price_amount == null ? "" : String(article.price_amount));
+    setArticleCurrency(article.price_currency ?? "USD");
     setArticleFile(null);
     setCoverFile(null);
     setUploadOpen(true);
@@ -6123,6 +6129,11 @@ function ArticlesCenter() {
     event.preventDefault();
     if (!articleTitle.trim() || (!articleFile && !editingArticle)) {
       toast.error("Enter an article title and choose a document.");
+      return;
+    }
+    const parsedPrice = articlePrice.trim() ? Number(articlePrice) : null;
+    if (parsedPrice !== null && (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 999999)) {
+      toast.error("Enter a valid article price, or leave it blank to make the article free.");
       return;
     }
     if (coverFile && (!coverFile.type.startsWith("image/") || coverFile.size > 8 * 1024 * 1024)) {
@@ -6168,6 +6179,8 @@ function ArticlesCenter() {
           title: articleTitle.trim(),
           author_name: authorName.trim() || null,
           summary: articleSummary.trim() || null,
+          price_amount: parsedPrice,
+          price_currency: parsedPrice === null ? null : articleCurrency,
           ...(uploadedPath && articleFile
             ? {
                 storage_path: uploadedPath,
@@ -6201,6 +6214,8 @@ function ArticlesCenter() {
           file_size: articleFile!.size,
           author_name: authorName.trim() || null,
           summary: articleSummary.trim() || null,
+          price_amount: parsedPrice,
+          price_currency: parsedPrice === null ? null : articleCurrency,
           cover_image_path: coverPath,
         });
         if (error) throw error;
@@ -6211,6 +6226,8 @@ function ArticlesCenter() {
       setCoverFile(null);
       setAuthorName("");
       setArticleSummary("");
+      setArticlePrice("");
+      setArticleCurrency("USD");
       setEditingArticle(null);
       setUploadOpen(false);
       await loadArticles();
@@ -6325,6 +6342,13 @@ function ArticlesCenter() {
                       By {article.author_name}
                     </span>
                   )}
+                  {"demoBody" in article ? null : article.price_amount != null ? (
+                    <span className="mt-1 block text-xs font-black text-green-700 dark:text-green-400">
+                      {article.price_currency} {Number(article.price_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-[10px] font-black uppercase text-green-700 dark:text-green-400">FREE</span>
+                  )}
                 </span>
                 <div className="relative flex w-full items-center justify-end px-1">
                   <button
@@ -6415,6 +6439,8 @@ function ArticlesCenter() {
             setCoverFile(null);
             setAuthorName("");
             setArticleSummary("");
+            setArticlePrice("");
+            setArticleCurrency("USD");
             setUploadOpen(true);
           }}
           aria-label="Upload an article"
@@ -6545,6 +6571,8 @@ function ArticlesCenter() {
                   setCoverFile(null);
                   setAuthorName("");
                   setArticleSummary("");
+                  setArticlePrice("");
+                  setArticleCurrency("USD");
                 }}
                 aria-label="Close upload form"
                 className="grid size-9 place-items-center rounded-full"
@@ -6588,6 +6616,14 @@ function ArticlesCenter() {
                 className="w-full rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-black dark:bg-black dark:text-white"
               />
             </label>
+            <div className="space-y-2 rounded-xl border-2 border-blue-200 p-3 dark:border-blue-900">
+              <p className="text-sm font-black">ARTICLE PRICE</p>
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Leave the price blank to publish for free. Set one price and currency. ATFUN will display converted local-currency prices when international currency conversion is enabled.</p>
+              <input type="number" min="0.01" max="999999" step="0.01" value={articlePrice} onChange={(e) => setArticlePrice(e.target.value)} placeholder="Price (blank means FREE)" aria-label="Article price" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white" />
+              <select value={articleCurrency} onChange={(e) => setArticleCurrency(e.target.value)} aria-label="Article price currency" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white">
+                {["USD","KES","EUR","GBP","UGX","TZS","NGN","GHS","ZAR","RWF","ETB","EGP","MAD","XOF","XAF","INR","PKR","BDT","JPY","CNY","AUD","CAD","CHF","AED","SAR","BRL","MXN","NZD","SGD","HKD"].map((code) => <option key={code} value={code}>{code}</option>)}
+              </select>
+            </div>
             <label className="block space-y-2 text-sm font-bold">
               ARTICLE COVER IMAGE (OPTIONAL)
               <input
