@@ -12,6 +12,7 @@ import {
   EllipsisVertical,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import { supabase } from "@/integrations/supabase/client";
@@ -5970,6 +5971,15 @@ function ArticlesCenter() {
   );
   const [summaryArticle, setSummaryArticle] = useState<any>(null);
   const [openArticleMenuId, setOpenArticleMenuId] = useState<string | null>(null);
+  const [articleMenuPosition, setArticleMenuPosition] = useState({ top: 12, left: 12 });
+  const [sampleOverrides, setSampleOverrides] = useState<Record<string, { title?: string; author_name?: string | null; summary?: string | null }>>(() => {
+    try {
+      const parsed: unknown = JSON.parse(window.localStorage.getItem("atfun_sample_article_edits") || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, { title?: string; author_name?: string | null; summary?: string | null }> : {};
+    } catch {
+      return {};
+    }
+  });
   const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
     try {
       const saved: unknown = JSON.parse(
@@ -6074,6 +6084,14 @@ function ArticlesCenter() {
       toast.error("Saved articles could not be stored on this device.");
     }
   }, [savedArticleIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("atfun_sample_article_edits", JSON.stringify(sampleOverrides));
+    } catch {
+      toast.error("Sample article edits could not be stored on this device.");
+    }
+  }, [sampleOverrides]);
 
   function deleteSampleArticle(id: string) {
     const sample = sampleArticles.find((article) => article.id === id);
@@ -6247,9 +6265,9 @@ function ArticlesCenter() {
     }
   }
 
-  const availableSamples = sampleArticles.filter(
-    (article) => !hiddenSampleIds.includes(article.id),
-  );
+  const availableSamples = sampleArticles
+    .filter((article) => !hiddenSampleIds.includes(article.id))
+    .map((article) => ({ ...article, ...sampleOverrides[article.id] }));
   const articleList =
     articleTab === "MY ARTICLES" ? myArticles : [...availableSamples, ...myArticles];
   const filteredArticles = articleList.filter(
@@ -6366,66 +6384,105 @@ function ArticlesCenter() {
                 <div className="relative flex w-full items-center justify-end px-1">
                   <button
                     type="button"
-                    onClick={() =>
-                      setOpenArticleMenuId((current) =>
-                        current === article.id ? null : article.id,
-                      )
-                    }
+                    onClick={(event) => {
+                      if (openArticleMenuId === article.id) {
+                        setOpenArticleMenuId(null);
+                        return;
+                      }
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      const menuWidth = Math.min(208, window.innerWidth - 24);
+                      const menuHeight = 190;
+                      setArticleMenuPosition({
+                        left: Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12)),
+                        top: Math.max(12, Math.min(rect.bottom + 6, window.innerHeight - menuHeight - 12)),
+                      });
+                      setOpenArticleMenuId(article.id);
+                    }}
                     aria-label={`More options for ${article.title}`}
                     aria-expanded={openArticleMenuId === article.id}
                     className="grid size-9 place-items-center rounded-full bg-slate-100 text-slate-950 dark:bg-slate-800 dark:text-white"
                   >
                     <EllipsisVertical className="h-6 w-6" strokeWidth={3} />
                   </button>
-                  {openArticleMenuId === article.id && (
-                    <div
-                      className={`absolute bottom-10 z-30 w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white ${articleIndex % 2 === 0 ? "left-0" : "right-0"}`}
-                    >
+                  {openArticleMenuId === article.id && createPortal(
+                    <>
                       <button
                         type="button"
-                        onClick={() => {
-                          toggleSavedArticle(article.id);
-                          setOpenArticleMenuId(null);
-                        }}
-                        className="block min-h-11 w-full px-3 text-left text-xs font-black hover:bg-blue-50 dark:hover:bg-slate-800"
+                        aria-label="Close article options"
+                        onClick={() => setOpenArticleMenuId(null)}
+                        className="fixed inset-0 z-[2000] cursor-default bg-transparent"
+                      />
+                      <div
+                        className="fixed z-[2001] w-[min(13rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-slate-300 bg-white text-left text-black shadow-2xl dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                        style={{ top: articleMenuPosition.top, left: articleMenuPosition.left, maxHeight: "min(50vh, 16rem)" }}
+                        role="menu"
+                        aria-label={`Options for ${article.title}`}
                       >
-                        SAVE ARTICLE
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSummaryArticle(article);
-                          setOpenArticleMenuId(null);
-                        }}
-                        className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
-                      >
-                        ARTICLE SUMMARY
-                      </button>
-                      {!("demoBody" in article) && (
                         <button
                           type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            toggleSavedArticle(article.id);
+                            setOpenArticleMenuId(null);
+                          }}
+                          className="block min-h-12 w-full px-3 text-left text-sm font-black hover:bg-blue-50 dark:hover:bg-slate-800"
+                        >
+                          {savedArticleIds.includes(article.id) ? "REMOVE FROM SAVED" : "SAVE ARTICLE"}
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSummaryArticle(article);
+                            setOpenArticleMenuId(null);
+                          }}
+                          className="block min-h-12 w-full border-t border-slate-200 px-3 text-left text-sm font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        >
+                          ARTICLE SUMMARY
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
                           onClick={() => {
                             setOpenArticleMenuId(null);
-                            openArticleEditor(article);
+                            if ("demoBody" in article) {
+                              const title = window.prompt("EDIT ARTICLE TITLE", article.title);
+                              if (title === null) return;
+                              const author = window.prompt("EDIT AUTHOR NAME", article.author_name ?? "");
+                              if (author === null) return;
+                              const summary = window.prompt("EDIT ARTICLE SUMMARY", article.summary ?? "");
+                              if (summary === null) return;
+                              setSampleOverrides((current) => ({
+                                ...current,
+                                [article.id]: { title: title.trim() || article.title, author_name: author.trim() || null, summary: summary.trim() || null },
+                              }));
+                              toast.success("Sample article updated.");
+                            } else {
+                              openArticleEditor(article);
+                            }
                           }}
-                          className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                          className="block min-h-12 w-full border-t border-slate-200 px-3 text-left text-sm font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
                         >
                           EDIT ARTICLE
                         </button>
-                      )}
-                      {!("demoBody" in article) && (
                         <button
                           type="button"
+                          role="menuitem"
                           onClick={() => {
                             setOpenArticleMenuId(null);
-                            void deleteArticle(article);
+                            if ("demoBody" in article) {
+                              deleteSampleArticle(article.id);
+                            } else {
+                              void deleteArticle(article);
+                            }
                           }}
-                          className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                          className="block min-h-12 w-full border-t border-slate-200 px-3 text-left text-sm font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800"
                         >
                           DELETE ARTICLE
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    </>,
+                    document.body,
                   )}
                 </div>
               </article>
