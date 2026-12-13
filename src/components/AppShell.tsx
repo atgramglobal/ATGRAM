@@ -206,6 +206,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: isStaff } = useIsStaff(userId);
   const { data: restriction } = useMyRestriction(userId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [storyOverlayOpen, setStoryOverlayOpen] = useState(false);
+
+  useEffect(() => {
+    const handleStoryOverlay = (event: Event) => {
+      setStoryOverlayOpen((event as CustomEvent<{ active: boolean }>).detail?.active === true);
+    };
+    window.addEventListener("atfun-story-overlay", handleStoryOverlay);
+    return () => window.removeEventListener("atfun-story-overlay", handleStoryOverlay);
+  }, []);
   const [menuSearch, setMenuSearch] = useState("");
   const [networkMode, setNetworkMode] = useState<"wifi" | "data" | "basic" | "offline">("data");
 
