@@ -179,6 +179,7 @@ export const getPublicNews = createServerFn({ method: "GET" }).handler(async () 
       items: cachedItems,
       fetchedAt: new Date(cachedAt).toISOString(),
       cached: true,
+      stale: false,
       sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))],
     };
   }
