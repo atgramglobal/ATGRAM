@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, FilePlus2, Search, Upload, X, FileText, ExternalLink } from "lucide-react";
+import { ArrowLeft, FilePlus2, Search, Upload, X, FileText, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
@@ -5881,6 +5881,7 @@ function ArticlesCenter() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [editingArticle, setEditingArticle] = useState<(typeof myArticles)[number] | null>(null);
   const [articleTitle, setArticleTitle] = useState("");
   const [articleFile, setArticleFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -5948,9 +5949,35 @@ function ArticlesCenter() {
     void loadArticles();
   }, []);
 
+  function openArticleEditor(article: (typeof myArticles)[number]) {
+    setEditingArticle(article);
+    setArticleTitle(article.title);
+    setAuthorName(article.author_name ?? "");
+    setArticleFile(null);
+    setCoverFile(null);
+    setUploadOpen(true);
+  }
+
+  async function deleteArticle(article: (typeof myArticles)[number]) {
+    if (!window.confirm(`Delete “${article.title}” from your uploaded articles? This cannot be undone.`)) return;
+    try {
+      const { error } = await supabase.from("articles").delete().eq("id", article.id);
+      if (error) throw error;
+      const paths = [article.storage_path, article.cover_image_path].filter((path): path is string => Boolean(path));
+      if (paths.length) {
+        const { error: storageError } = await supabase.storage.from("media").remove(paths);
+        if (storageError) toast.error("Article deleted, but a stored file could not be removed.");
+      }
+      toast.success("Article deleted.");
+      await loadArticles();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this article.");
+    }
+  }
+
   async function submitArticle(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!articleFile || !articleTitle.trim()) {
+    if (!articleTitle.trim() || (!articleFile && !editingArticle)) {
       toast.error("Enter an article title and choose a document.");
       return;
     }
@@ -5958,7 +5985,7 @@ function ArticlesCenter() {
       toast.error("Choose an image no larger than 8 MB for the cover.");
       return;
     }
-    if (articleFile.size > 50 * 1024 * 1024) {
+    if (articleFile && articleFile.size > 50 * 1024 * 1024) {
       toast.error("Documents must be 50 MB or smaller.");
       return;
     }
@@ -5966,51 +5993,72 @@ function ArticlesCenter() {
     let uploadedPath: string | null = null;
     let coverPath: string | null = null;
     try {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
-      if (!user) throw new Error("Sign in before uploading an article.");
-      const safeName = articleFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "article";
-      uploadedPath = `${user.id}/articles/${crypto.randomUUID()}-${safeName}`;
-      const { error: uploadError } = await supabase.storage
-        .from("media")
-        .upload(uploadedPath, articleFile, {
-          contentType: articleFile.type || "application/octet-stream",
-          upsert: false,
+      if (!user) throw new Error("Sign in before managing articles.");
+
+      if (articleFile) {
+        const safeName = articleFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "article";
+        uploadedPath = `${user.id}/articles/${crypto.randomUUID()}-${safeName}`;
+        const { error } = await supabase.storage.from("media").upload(uploadedPath, articleFile, {
+          contentType: articleFile.type || "application/octet-stream", upsert: false,
         });
-      if (uploadError) throw uploadError;
+        if (error) throw error;
+      }
       if (coverFile) {
         const coverName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80) || "cover";
         coverPath = `${user.id}/article-covers/${crypto.randomUUID()}-${coverName}`;
-        const { error: coverUploadError } = await supabase.storage
-          .from("media")
-          .upload(coverPath, coverFile, { contentType: coverFile.type, upsert: false });
-        if (coverUploadError) throw coverUploadError;
+        const { error } = await supabase.storage.from("media").upload(coverPath, coverFile, {
+          contentType: coverFile.type, upsert: false,
+        });
+        if (error) throw error;
       }
-      const { error: insertError } = await supabase.from("articles").insert({
-        user_id: user.id,
-        title: articleTitle.trim(),
-        original_filename: articleFile.name,
-        storage_path: uploadedPath,
-        content_type: articleFile.type || "application/octet-stream",
-        file_size: articleFile.size,
-        author_name: authorName.trim() || null,
-        cover_image_path: coverPath,
-      });
-      if (insertError) throw insertError;
-      toast.success("Article uploaded and added to your Articles list.");
+
+      if (editingArticle) {
+        const changes = {
+          title: articleTitle.trim(),
+          author_name: authorName.trim() || null,
+          ...(uploadedPath && articleFile ? {
+            storage_path: uploadedPath,
+            original_filename: articleFile.name,
+            content_type: articleFile.type || "application/octet-stream",
+            file_size: articleFile.size,
+          } : {}),
+          ...(coverPath ? { cover_image_path: coverPath } : {}),
+        };
+        const { error } = await supabase.from("articles").update(changes).eq("id", editingArticle.id);
+        if (error) throw error;
+        const obsoletePaths = [
+          ...(uploadedPath ? [editingArticle.storage_path] : []),
+          ...(coverPath && editingArticle.cover_image_path ? [editingArticle.cover_image_path] : []),
+        ];
+        if (obsoletePaths.length) await supabase.storage.from("media").remove(obsoletePaths);
+        toast.success("Article updated.");
+      } else {
+        const { error } = await supabase.from("articles").insert({
+          user_id: user.id,
+          title: articleTitle.trim(),
+          original_filename: articleFile!.name,
+          storage_path: uploadedPath!,
+          content_type: articleFile!.type || "application/octet-stream",
+          file_size: articleFile!.size,
+          author_name: authorName.trim() || null,
+          cover_image_path: coverPath,
+        });
+        if (error) throw error;
+        toast.success("Article uploaded and added to your Articles list.");
+      }
       setArticleTitle("");
       setArticleFile(null);
       setCoverFile(null);
       setAuthorName("");
+      setEditingArticle(null);
       setUploadOpen(false);
       await loadArticles();
     } catch (error) {
       if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
       if (coverPath) await supabase.storage.from("media").remove([coverPath]);
-      toast.error(error instanceof Error ? error.message : "Could not upload this document.");
+      toast.error(error instanceof Error ? error.message : "Could not save this article.");
     } finally {
       setUploading(false);
     }
@@ -6085,6 +6133,7 @@ function ArticlesCenter() {
                     </span>
                   )}
                 </span>
+                <div className="flex w-full items-center justify-center gap-2">
                 {downloadUrls[article.id] ? (
                   <a
                     href={downloadUrls[article.id]}
@@ -6098,6 +6147,9 @@ function ArticlesCenter() {
                 ) : (
                   <span className="text-[10px] font-bold text-slate-500">Preparing…</span>
                 )}
+                <button type="button" onClick={() => openArticleEditor(article)} aria-label={`Edit ${article.title}`} className="grid size-8 place-items-center rounded-md bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"><Pencil className="h-4 w-4" strokeWidth={2.8} /></button>
+                <button type="button" onClick={() => void deleteArticle(article)} aria-label={`Delete ${article.title}`} className="grid size-8 place-items-center rounded-md bg-red-600 text-white"><Trash2 className="h-4 w-4" strokeWidth={2.8} /></button>
+                </div>
               </article>
             ))}
           </div>
@@ -6115,7 +6167,7 @@ function ArticlesCenter() {
       >
         <button
           type="button"
-          onClick={() => setUploadOpen(true)}
+          onClick={() => { setEditingArticle(null); setArticleTitle(""); setArticleFile(null); setCoverFile(null); setAuthorName(""); setUploadOpen(true); }}
           aria-label="Upload an article"
           className="grid size-12 place-items-center rounded-md bg-blue-700 text-white shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
         >
@@ -6132,10 +6184,10 @@ function ArticlesCenter() {
             className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white"
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-black">UPLOAD ARTICLE</h2>
+              <h2 className="text-lg font-black">{editingArticle ? "EDIT ARTICLE" : "UPLOAD ARTICLE"}</h2>
               <button
                 type="button"
-                onClick={() => setUploadOpen(false)}
+                onClick={() => { setUploadOpen(false); setEditingArticle(null); setArticleTitle(""); setArticleFile(null); setCoverFile(null); setAuthorName(""); }}
                 aria-label="Close upload form"
                 className="grid size-9 place-items-center rounded-full"
               >
@@ -6198,11 +6250,11 @@ function ArticlesCenter() {
             )}
             <button
               type="submit"
-              disabled={uploading || !articleFile || !articleTitle.trim()}
+              disabled={uploading || (!articleFile && !editingArticle) || !articleTitle.trim()}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 font-black text-white disabled:opacity-50"
             >
               <Upload className="h-5 w-5" strokeWidth={3} />
-              {uploading ? "UPLOADING…" : "UPLOAD ARTICLE"}
+              {uploading ? "SAVING…" : editingArticle ? "SAVE CHANGES" : "UPLOAD ARTICLE"}
             </button>
           </form>
         </div>
