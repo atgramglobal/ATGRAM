@@ -2549,10 +2549,19 @@ function NewsUpdatesCenter() {
       canvas.height = 1620;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Image export is not supported on this device.");
-      const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+      const scale = Math.max(
+        canvas.width / image.naturalWidth,
+        canvas.height / image.naturalHeight,
+      );
       const width = image.naturalWidth * scale;
       const height = image.naturalHeight * scale;
-      context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      context.drawImage(
+        image,
+        (canvas.width - width) / 2,
+        (canvas.height - height) / 2,
+        width,
+        height,
+      );
       const gradient = context.createLinearGradient(0, 900, 0, 1620);
       gradient.addColorStop(0, "rgba(0,0,0,0)");
       gradient.addColorStop(0.45, "rgba(0,0,0,0.78)");
@@ -2585,9 +2594,14 @@ function NewsUpdatesCenter() {
         } else line = candidate;
       }
       if (line) lines.push(line);
-      lines.slice(0, 6).forEach((text, index) => context.fillText(text, 60, 1330 + index * 72, 960));
+      lines
+        .slice(0, 6)
+        .forEach((text, index) => context.fillText(text, 60, 1330 + index * 72, 960));
       const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create the download.")), "image/png"),
+        canvas.toBlob(
+          (value) => (value ? resolve(value) : reject(new Error("Could not create the download."))),
+          "image/png",
+        ),
       );
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -2600,7 +2614,10 @@ function NewsUpdatesCenter() {
       setShareMenuNewsId(null);
       toast.success("News photo downloaded with its headline and ATFUN watermark.");
     } catch (downloadError) {
-      toast.error((downloadError as Error)?.message || "Unable to download this photo. The image source may block downloads.");
+      toast.error(
+        (downloadError as Error)?.message ||
+          "Unable to download this photo. The image source may block downloads.",
+      );
     }
   }
 
@@ -2830,7 +2847,9 @@ function NewsUpdatesCenter() {
                     type="button"
                     aria-label="Share news"
                     aria-expanded={shareMenuNewsId === item.id}
-                    onClick={() => setShareMenuNewsId((current) => current === item.id ? null : item.id)}
+                    onClick={() =>
+                      setShareMenuNewsId((current) => (current === item.id ? null : item.id))
+                    }
                     className="flex min-h-12 w-full items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
                   >
                     <Share2 className="h-5 w-5" strokeWidth={2.7} />
@@ -2861,24 +2880,64 @@ function NewsUpdatesCenter() {
         })}
       </div>
       {expandedNews && (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Full-screen news photo">
+        <div
+          className="fixed inset-0 z-[100] flex flex-col bg-black"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen news photo"
+        >
           <div className="flex min-h-14 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
             <span className="text-sm font-black">NEWS ALERTS</span>
-            <button type="button" onClick={() => setExpandedNews(null)} aria-label="Close full-screen photo" className="grid size-10 place-items-center rounded-full text-white">
+            <button
+              type="button"
+              onClick={() => setExpandedNews(null)}
+              aria-label="Close full-screen photo"
+              className="grid size-10 place-items-center rounded-full text-white"
+            >
               <X className="h-7 w-7" strokeWidth={3} />
             </button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-            <img src={expandedNews.image} alt={expandedNews.title} className="absolute inset-0 h-full w-full object-contain" referrerPolicy="no-referrer" />
-            <img src={atfunLogo} alt="ATFUN watermark" className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-30 drop-shadow" />
+            <img
+              src={expandedNews.image}
+              alt={expandedNews.title}
+              className="absolute inset-0 h-full w-full object-contain"
+              referrerPolicy="no-referrer"
+            />
+            <img
+              src={atfunLogo}
+              alt="ATFUN watermark"
+              className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-30 drop-shadow"
+            />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-5 pb-8 pt-24">
-              <p className="text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">{expandedNews.title}</p>
-              {expandedNews.summary && <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">{expandedNews.summary}</p>}
+              <p className="text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">
+                {expandedNews.title}
+              </p>
+              {expandedNews.summary && (
+                <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                  {expandedNews.summary}
+                </p>
+              )}
             </div>
           </div>
           <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
-            <button type="button" onClick={() => void downloadNewsImage(expandedNews)} className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black">DOWNLOAD PHOTO</button>
-            {expandedNews.url && <a href={expandedNews.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black">READ FULL STORY</a>}
+            <button
+              type="button"
+              onClick={() => void downloadNewsImage(expandedNews)}
+              className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
+            >
+              DOWNLOAD PHOTO
+            </button>
+            {expandedNews.url && (
+              <a
+                href={expandedNews.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
+              >
+                READ FULL STORY
+              </a>
+            )}
           </div>
         </div>
       )}
