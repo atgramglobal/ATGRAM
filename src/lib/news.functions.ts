@@ -12,17 +12,57 @@ export type PublicNewsItem = {
 };
 
 const feeds = [
-  { url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC News", category: "WORLD" as const },
-  { url: "https://feeds.bbci.co.uk/news/africa/rss.xml", source: "BBC News Africa", category: "AFRICA" as const },
-  { url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml", source: "BBC News Africa", category: "AFRICA" as const },
-  { url: "https://www.aljazeera.com/xml/rss/all.xml", source: "Al Jazeera", category: "WORLD" as const },
-  { url: "https://www.theguardian.com/world/rss", source: "The Guardian", category: "WORLD" as const },
-  { url: "https://www.theeastafrican.co.ke/tea/rss", source: "The EastAfrican", category: "KENYA & EAST AFRICA" as const },
-  { url: "https://nation.africa/kenya/rss", source: "Nation Africa", category: "KENYA & EAST AFRICA" as const },
-  { url: "https://feeds.bbci.co.uk/sport/rss.xml", source: "BBC Sport", category: "SPORTS" as const },
+  {
+    url: "https://feeds.bbci.co.uk/news/world/rss.xml",
+    source: "BBC News",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://feeds.bbci.co.uk/news/africa/rss.xml",
+    source: "BBC News Africa",
+    category: "AFRICA" as const,
+  },
+  {
+    url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    source: "BBC News Africa",
+    category: "AFRICA" as const,
+  },
+  {
+    url: "https://www.aljazeera.com/xml/rss/all.xml",
+    source: "Al Jazeera",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://www.theguardian.com/world/rss",
+    source: "The Guardian",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://www.theeastafrican.co.ke/tea/rss",
+    source: "The EastAfrican",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://nation.africa/kenya/rss",
+    source: "Nation Africa",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://feeds.bbci.co.uk/sport/rss.xml",
+    source: "BBC Sport",
+    category: "SPORTS" as const,
+  },
   { url: "https://www.skysports.com/rss/12040", source: "Sky Sports", category: "SPORTS" as const },
-  { url: "https://techcrunch.com/feed/", source: "TechCrunch", category: "TECHNOLOGY & BUSINESS" as const },
-  { url: "https://feeds.bbci.co.uk/news/business/rss.xml", source: "BBC Business", category: "TECHNOLOGY & BUSINESS" as const },
+  {
+    url: "https://techcrunch.com/feed/",
+    source: "TechCrunch",
+    category: "TECHNOLOGY & BUSINESS" as const,
+  },
+  {
+    url: "https://feeds.bbci.co.uk/news/business/rss.xml",
+    source: "BBC Business",
+    category: "TECHNOLOGY & BUSINESS" as const,
+  },
 ];
 
 let cachedItems: PublicNewsItem[] = [];
@@ -47,7 +87,12 @@ function decodeXml(value: string): string {
 
 function tagValue(xml: string, names: string[]): string {
   for (const name of names) {
-    const match = xml.match(new RegExp("<(?:[\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>", "i"));
+    const match = xml.match(
+      new RegExp(
+        "<(?:[\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?" + name + "\\s*>",
+        "i",
+      ),
+    );
     if (match?.[1]) return match[1];
   }
   return "";
@@ -68,7 +113,10 @@ function extractImage(xml: string): string {
 async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]> {
   try {
     const response = await fetch(feed.url, {
-      headers: { "User-Agent": "ATFUN-NewsAggregator/1.0 (+https://atfun.app)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
+      headers: {
+        "User-Agent": "ATFUN-NewsAggregator/1.0 (+https://atfun.app)",
+        Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml",
+      },
       signal: AbortSignal.timeout(7000),
     });
     if (!response.ok) return [];
@@ -81,11 +129,28 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
       const url = decodeXml(linkTag || linkText);
       const image = extractImage(entry);
       const published = tagValue(entry, ["pubDate", "published", "updated", "date"]);
-      const summary = decodeXml(tagValue(entry, ["description", "summary", "content"])).slice(0, 420);
+      const summary = decodeXml(tagValue(entry, ["description", "summary", "content"])).slice(
+        0,
+        420,
+      );
       if (!title || !url || !/^https?:\/\//i.test(url) || !image) return [];
-      const publishedAt = published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : new Date().toISOString();
+      const publishedAt =
+        published && !Number.isNaN(Date.parse(published))
+          ? new Date(published).toISOString()
+          : new Date().toISOString();
       const id = encodeURIComponent(url).slice(0, 180);
-      return [{ id, title, url, image, source: feed.source, publishedAt, summary, category: feed.category }];
+      return [
+        {
+          id,
+          title,
+          url,
+          image,
+          source: feed.source,
+          publishedAt,
+          summary,
+          category: feed.category,
+        },
+      ];
     });
   } catch {
     return [];
@@ -96,24 +161,41 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
   const results = await Promise.all(feeds.map(readFeed));
   const unique = new Map<string, PublicNewsItem>();
   for (const item of results.flat()) {
-    const key = item.url.replace(/[?#].*$/, "").replace(/\/$/, "").toLowerCase();
+    const key = item.url
+      .replace(/[?#].*$/, "")
+      .replace(/\/$/, "")
+      .toLowerCase();
     if (!unique.has(key)) unique.set(key, item);
   }
-  return [...unique.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, 100);
+  return [...unique.values()]
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .slice(0, 100);
 }
 
 export const getPublicNews = createServerFn({ method: "GET" }).handler(async () => {
   const now = Date.now();
   if (cachedItems.length && now - cachedAt < CACHE_TTL_MS) {
-    return { items: cachedItems, fetchedAt: new Date(cachedAt).toISOString(), cached: true, sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))] };
+    return {
+      items: cachedItems,
+      fetchedAt: new Date(cachedAt).toISOString(),
+      cached: true,
+      sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))],
+    };
   }
   if (!inFlight) {
-    inFlight = aggregateNews().finally(() => { inFlight = null; });
+    inFlight = aggregateNews().finally(() => {
+      inFlight = null;
+    });
   }
   const items = await inFlight;
   if (items.length) {
     cachedItems = items;
     cachedAt = Date.now();
   }
-  return { items, fetchedAt: new Date().toISOString(), cached: false, sourcesAvailable: [...new Set(items.map((item) => item.source))] };
+  return {
+    items,
+    fetchedAt: new Date().toISOString(),
+    cached: false,
+    sourcesAvailable: [...new Set(items.map((item) => item.source))],
+  };
 });
