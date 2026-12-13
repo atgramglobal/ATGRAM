@@ -2558,7 +2558,7 @@ function NewsUpdatesCenter() {
         >
           <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
         </Link>
-        <h1 className="text-base font-extrabold tracking-normal text-white">NEWS ALERTS</h1>
+        <h1 className="text-base font-semibold normal-case tracking-normal text-white">NEWS ALERTS</h1>
       </header>
 
       <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
