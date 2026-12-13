@@ -2698,7 +2698,7 @@ type LiveNewsItem = {
               className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
             >
               {isSample ? (
-                <div className="group relative block aspect-[3/4] overflow-hidden bg-slate-900">
+                <div className="group relative block aspect-[2/3] overflow-hidden bg-slate-900">
                   {storyContent}
                 </div>
               ) : (
@@ -2706,7 +2706,7 @@ type LiveNewsItem = {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative block aspect-[3/4] overflow-hidden bg-slate-900"
+                  className="group relative block aspect-[2/3] overflow-hidden bg-slate-900"
                   aria-label={`Read: ${item.title}`}
                 >
                   {storyContent}
@@ -6370,16 +6370,16 @@ function ArticlesCenter() {
                     src={article.coverImage}
                     alt={`${article.title} cover`}
                     loading="lazy"
-                    className="aspect-[3/4] w-full object-cover"
+                    className="aspect-[2/3] w-full object-cover"
                   />
                 ) : coverUrls[article.id] ? (
                   <img
                     src={coverUrls[article.id]}
                     alt={`${article.title} cover`}
-                    className="aspect-[3/4] w-full object-cover"
+                    className="aspect-[2/3] w-full object-cover"
                   />
                 ) : (
-                  <span className="grid aspect-[3/4] w-full place-items-center bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-300">
+                  <span className="grid aspect-[2/3] w-full place-items-center bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-300">
                     <FileText className="h-10 w-10" strokeWidth={2.8} />
                   </span>
                 )}
