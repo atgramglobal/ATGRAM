@@ -101,7 +101,7 @@ const features: Record<
   radio: { title: "LIVE RADIO", description: "Live radio stations and audio broadcasts." },
   tv: { title: "LIVE TV", description: "Television channels and live broadcasts." },
   music: { title: "MUSIC", description: "Music discovery and listening tools." },
-  news: { title: "NEWS UPDATES", description: "News headlines and updates." },
+  news: { title: "NEWS ALERTS", description: "News headlines and alerts." },
   verified: {
     title: "VERIFIED BADGE",
     description: "Information about profile and account verification.",
