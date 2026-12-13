@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, FilePlus2, Search, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
   head: ({ params }) => {
@@ -6892,86 +6893,106 @@ function ATGamesCenter() {
 function ArticlesCenter() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [articleTitle, setArticleTitle] = useState("");
+  const [articleFile, setArticleFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const articles = [
     { key: "bible", title: "BIBLE", icon: "✝️", description: "Bible reading and scripture study." },
-    {
-      key: "constitution",
-      title: "CONSTITUTION",
-      icon: "⚖️",
-      description: "Read constitutional and governance resources.",
-    },
-    {
-      key: "dictionary",
-      title: "DICTIONARY",
-      icon: "📘",
-      description: "Look up words, definitions and meanings.",
-    },
+    { key: "constitution", title: "CONSTITUTION", icon: "⚖️", description: "Read constitutional and governance resources." },
+    { key: "dictionary", title: "DICTIONARY", icon: "📘", description: "Look up words, definitions and meanings." },
     { key: "quran", title: "QURAN", icon: "📖", description: "Quran reading and study resources." },
   ].sort((a, b) => a.title.localeCompare(b.title));
   const filteredArticles = articles.filter((article) =>
     `${article.title} ${article.description}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
+  async function submitArticle(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!articleFile || !articleTitle.trim()) {
+      toast.error("Enter an article title and choose a document.");
+      return;
+    }
+    if (articleFile.size > 50 * 1024 * 1024) {
+      toast.error("Documents must be 50 MB or smaller.");
+      return;
+    }
+    setUploading(true);
+    let uploadedPath: string | null = null;
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!user) throw new Error("Sign in before uploading an article.");
+      const safeName = articleFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "article";
+      uploadedPath = `${user.id}/articles/${crypto.randomUUID()}-${safeName}`;
+      const { error } = await supabase.storage.from("media").upload(uploadedPath, articleFile, {
+        contentType: articleFile.type || "application/octet-stream",
+        upsert: false,
+      });
+      if (error) throw error;
+      toast.success("Your article document was uploaded successfully.");
+      setArticleTitle("");
+      setArticleFile(null);
+      setUploadOpen(false);
+    } catch (error) {
+      if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      toast.error(error instanceof Error ? error.message : "Could not upload this document.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   return (
-    <section className="min-h-[100dvh] w-full bg-white pb-[calc(78px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
+    <section className="min-h-[100dvh] w-full bg-white pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
       <header className="fixed inset-x-0 top-0 z-[1050] flex h-[calc(52px+env(safe-area-inset-top))] items-end border-b border-slate-300 bg-white px-3 pb-2 text-black dark:border-slate-700 dark:bg-black dark:text-white">
-        <button
-          type="button"
-          onClick={() => void navigate({ to: "/feed" })}
-          aria-label="Back"
-          className="absolute bottom-2 left-3 grid size-9 place-items-center rounded-full text-black dark:text-white"
-        >
+        <button type="button" onClick={() => void navigate({ to: "/feed" })} aria-label="Back" className="absolute bottom-2 left-3 grid size-9 place-items-center rounded-full text-black dark:text-white">
           <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
         </button>
-        <h1 className="w-full text-center text-lg font-black tracking-wide text-blue-700">
-          ARTICLES
-        </h1>
+        <h1 className="w-full text-center text-lg font-black tracking-wide text-blue-700">ARTICLES</h1>
       </header>
       <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-[900] bg-white px-3 py-3 dark:bg-black">
         <div className="relative">
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="SEARCH"
-            aria-label="Search articles"
-            className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white py-2 pl-3 pr-11 text-sm font-bold uppercase tracking-wide text-slate-950 outline-none placeholder:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-400"
-          />
-          <Search
-            className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-900"
-            strokeWidth={3}
-            aria-hidden="true"
-          />
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="SEARCH" aria-label="Search articles" className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white py-2 pl-3 pr-11 text-sm font-bold uppercase tracking-wide text-slate-950 outline-none placeholder:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-400" />
+          <Search className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-900" strokeWidth={3} aria-hidden="true" />
         </div>
       </div>
       <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-3 px-3 pb-5 sm:grid-cols-2">
         {filteredArticles.map((article) => (
-          <Link
-            key={article.key}
-            to="/menu/$feature"
-            params={{ feature: article.key }}
-            className="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-300 bg-white p-4 text-black shadow-sm transition hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
-          >
-            <span
-              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-3xl dark:border-sky-300 dark:bg-slate-900"
-              aria-hidden="true"
-            >
-              {article.icon}
-            </span>
-            <span className="min-w-0">
-              <span className="block font-black">{article.title}</span>
-              <span className="mt-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                {article.description}
-              </span>
-            </span>
+          <Link key={article.key} to="/menu/$feature" params={{ feature: article.key }} className="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-300 bg-white p-4 text-black shadow-sm transition hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-3xl dark:border-sky-300 dark:bg-slate-900" aria-hidden="true">{article.icon}</span>
+            <span className="min-w-0"><span className="block font-black">{article.title}</span><span className="mt-1 block text-sm font-medium text-slate-700 dark:text-slate-300">{article.description}</span></span>
           </Link>
         ))}
-        {filteredArticles.length === 0 && (
-          <p className="col-span-full py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
-            No articles found.
-          </p>
-        )}
+        {filteredArticles.length === 0 && <p className="col-span-full py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">No articles found.</p>}
       </div>
+
+      <nav aria-label="Articles navigation" className="fixed inset-x-0 bottom-0 z-[1050] flex h-[calc(64px+env(safe-area-inset-bottom))] items-center justify-end border-t border-slate-300 bg-white px-4 pb-[env(safe-area-inset-bottom)] dark:border-slate-700 dark:bg-black">
+        <button type="button" onClick={() => setUploadOpen(true)} aria-label="Upload an article" title="Upload an article" className="grid size-12 place-items-center rounded-md bg-blue-700 text-white shadow-md transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">
+          <span className="relative grid place-items-center"><FilePlus2 className="h-7 w-7" strokeWidth={2.8} /><span className="absolute -right-1 -top-1 text-xl font-black leading-none">+</span></span>
+        </button>
+      </nav>
+
+      {uploadOpen && (
+        <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/60 p-3 sm:items-center">
+          <form onSubmit={submitArticle} className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-black">UPLOAD ARTICLE</h2>
+              <button type="button" onClick={() => setUploadOpen(false)} aria-label="Close upload form" className="grid size-9 place-items-center rounded-full"><X className="h-6 w-6" strokeWidth={3} /></button>
+            </div>
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Share a book or document you have written. Accepted formats include PDF, DOC, DOCX, EPUB and TXT.</p>
+            <label className="block space-y-1 text-sm font-bold">ARTICLE / BOOK TITLE
+              <input value={articleTitle} onChange={(event) => setArticleTitle(event.target.value)} required maxLength={160} placeholder="Enter the title" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white" />
+            </label>
+            <label className="block space-y-2 text-sm font-bold">CHOOSE DOCUMENT
+              <input type="file" accept=".pdf,.doc,.docx,.epub,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" required onChange={(event) => setArticleFile(event.target.files?.[0] ?? null)} className="block w-full text-sm font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-bold file:text-white" />
+            </label>
+            {articleFile && <p className="break-all text-xs text-slate-600 dark:text-slate-300">Selected: {articleFile.name}</p>}
+            <button type="submit" disabled={uploading || !articleFile || !articleTitle.trim()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 font-black text-white disabled:opacity-50">
+              <Upload className="h-5 w-5" strokeWidth={3} />{uploading ? "UPLOADING…" : "UPLOAD ARTICLE"}
+            </button>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
