@@ -199,9 +199,7 @@ function ReelsPage() {
         >
           <X className="h-6 w-6" strokeWidth={3.5} />
         </button>
-        <span className="mr-auto text-xs font-black tracking-wide text-blue-600">
-          POSTS
-        </span>
+        <span className="mr-auto text-xs font-black tracking-wide text-blue-600">POSTS</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
