@@ -249,6 +249,7 @@ export type Database = {
           id: string;
           original_filename: string;
           storage_path: string;
+          summary: string | null;
           title: string;
           user_id: string;
         };
@@ -261,6 +262,7 @@ export type Database = {
           id?: string;
           original_filename: string;
           storage_path: string;
+          summary?: string | null;
           title: string;
           user_id: string;
         };
@@ -273,6 +275,7 @@ export type Database = {
           id?: string;
           original_filename?: string;
           storage_path?: string;
+          summary?: string | null;
           title?: string;
           user_id?: string;
         };
