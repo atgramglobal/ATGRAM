@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
@@ -6889,6 +6890,8 @@ function ATGamesCenter() {
 }
 
 function ArticlesCenter() {
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
   const articles = [
     { key: "bible", title: "BIBLE", icon: "✝️", description: "Bible reading and scripture study." },
     {
@@ -6905,43 +6908,67 @@ function ArticlesCenter() {
     },
     { key: "quran", title: "QURAN", icon: "📖", description: "Quran reading and study resources." },
   ].sort((a, b) => a.title.localeCompare(b.title));
+  const filteredArticles = articles.filter((article) =>
+    `${article.title} ${article.description}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
-      <div className="rounded-2xl bg-blue-700 p-4 text-white shadow-lg">
-        <Link
-          to="/feed"
-          className="inline-flex min-h-10 items-center font-bold text-white underline"
+    <section className="min-h-[100dvh] w-full bg-white pb-[calc(78px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
+      <header className="fixed inset-x-0 top-0 z-[1050] flex h-[calc(52px+env(safe-area-inset-top))] items-end border-b border-slate-300 bg-white px-3 pb-2 text-black dark:border-slate-700 dark:bg-black dark:text-white">
+        <button
+          type="button"
+          onClick={() => void navigate({ to: "/feed" })}
+          aria-label="Back"
+          className="absolute bottom-2 left-3 grid size-9 place-items-center rounded-full text-black dark:text-white"
         >
-          ← Back to ATFUN
-        </Link>
-        <h1 className="mt-2 text-2xl font-black">ARTICLES</h1>
-        <p className="mt-1 text-sm font-semibold">
-          Reference and reading resources, arranged alphabetically.
-        </p>
+          <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
+        </button>
+        <h1 className="w-full text-center text-lg font-black tracking-wide text-blue-700">ARTICLES</h1>
+      </header>
+      <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-[900] bg-white px-3 py-3 dark:bg-black">
+        <div className="relative">
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="SEARCH"
+            aria-label="Search articles"
+            className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white py-2 pl-3 pr-11 text-sm font-bold uppercase tracking-wide text-slate-950 outline-none placeholder:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-400"
+          />
+          <Search
+            className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-900"
+            strokeWidth={3}
+            aria-hidden="true"
+          />
+        </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {articles.map((article) => (
+      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-3 px-3 pb-5 sm:grid-cols-2">
+        {filteredArticles.map((article) => (
           <Link
             key={article.key}
             to="/menu/$feature"
             params={{ feature: article.key }}
-            className="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-border bg-card p-4 text-foreground shadow-sm transition hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-300 bg-white p-4 text-black shadow-sm transition hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
           >
             <span
-              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-slate-700 bg-slate-200 text-3xl dark:border-white dark:bg-slate-800"
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-3xl dark:border-sky-300 dark:bg-slate-900"
               aria-hidden="true"
             >
               {article.icon}
             </span>
             <span className="min-w-0">
               <span className="block font-black">{article.title}</span>
-              <span className="mt-1 block text-sm font-medium text-muted-foreground">
+              <span className="mt-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {article.description}
               </span>
             </span>
           </Link>
         ))}
+        {filteredArticles.length === 0 && (
+          <p className="col-span-full py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
+            No articles found.
+          </p>
+        )}
       </div>
     </section>
   );
