@@ -213,15 +213,24 @@ function ReelsPage() {
           >
             <Music2 className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setAutoScroll((value) => !value)}
-            aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"}
-            aria-pressed={autoScroll}
-            className={`inline-flex h-6 items-center justify-center rounded-full px-2.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm transition-colors ${autoScroll ? "bg-red-600" : "bg-blue-600"}`}
-          >
-            AUTOSCROLL
-          </button>
+          <div className="inline-flex items-center gap-2">
+            <span
+              className={`text-[10px] font-black tracking-wide transition-colors ${autoScroll ? "text-red-600" : "text-blue-600"}`}
+            >
+              AUTOSCROLL
+            </span>
+            <button
+              type="button"
+              onClick={() => setAutoScroll((value) => !value)}
+              aria-label={autoScroll ? "Turn autoscroll off" : "Turn autoscroll on"}
+              aria-pressed={autoScroll}
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${autoScroll ? "bg-red-600" : "bg-blue-600"}`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${autoScroll ? "translate-x-[18px]" : "translate-x-[3px]"}`}
+              />
+            </button>
+          </div>
         </div>
       </header>
       {soundPanelOpen && (
