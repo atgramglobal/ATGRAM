@@ -2896,15 +2896,7 @@ function NewsUpdatesCenter() {
               key={item.id}
               className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
             >
-              <button
-                type="button"
-                onClick={() => setExpandedNews(item)}
-                className="group relative block aspect-[2/3] w-full overflow-hidden bg-slate-900 text-left"
-                aria-label={"View full-screen: " + item.title}
-              >
-                {storyContent}
-              </button>
-              <div className="flex items-center justify-end bg-blue-700 px-3 py-2 text-[11px] font-bold text-white">
+              <div className="flex min-h-9 items-center justify-end bg-blue-700 px-3 py-1.5 text-[11px] font-bold text-white">
                 <span>
                   {Number.isNaN(Date.parse(item.publishedAt))
                     ? ""
@@ -2916,6 +2908,14 @@ function NewsUpdatesCenter() {
                       })}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => setExpandedNews(item)}
+                className="group relative block aspect-[2/3] w-full overflow-hidden bg-slate-900 text-left"
+                aria-label={"View full-screen: " + item.title}
+              >
+                {storyContent}
+              </button>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
                   type="button"
