@@ -2336,21 +2336,6 @@ function Comments({
             </button>
           </div>
         )}
-        {!editingComment && (
-          <div className="mb-1 flex flex-wrap items-center gap-1.5">
-            {["❤️", "😂", "👏", "🔥", "😍", "🙏"].map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => setBody((current) => (current + emoji).slice(0, 5000))}
-                aria-label={`Insert ${emoji}`}
-                className="grid h-6 w-6 place-items-center rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-sm hover:bg-neutral-200 dark:hover:bg-neutral-700"
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-        )}
         {mentionMatches.length > 0 && mentionTerm !== null && !editingComment && (
           <div
             role="listbox"
