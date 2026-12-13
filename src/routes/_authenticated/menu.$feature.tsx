@@ -2469,7 +2469,7 @@ const newsSources: NewsSource[] = [
 type SavedNewsSearch = { id: string; query: string; category: string; createdAt: number };
 function NewsUpdatesCenter() {
   return (
-    <section className="mx-auto w-full max-w-xl p-4">
+    <section className="mx-auto w-full max-w-xl px-4 pb-4 pt-0">
       <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
