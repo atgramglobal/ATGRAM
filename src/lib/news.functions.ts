@@ -124,31 +124,30 @@ function tagValue(xml: string, names: string[]): string {
 }
 
 function extractImage(xml: string): string {
-  const mediaTags = xml.match(/<(?:media:content|media:thumbnail|enclosure|img)\\b[^>]*>/gi) ?? [];
+  const mediaTags = xml.match(/<(?:media:content|media:thumbnail|enclosure|img)\b[^>]*>/gi) ?? [];
   for (const tag of mediaTags) {
-    const value = tag.match(/\\b(?:url|href|src)\\s*=\\s*["']([^"']+)["']/i)?.[1];
+    const value = tag.match(/\b(?:url|href|src)\s*=\s*["']([^"']+)["']/i)?.[1];
     if (value) {
       const image = decodeXml(value);
-      if (/^https?:\\/\\//i.test(image)) return image;
+      if (/^https?:\/\//i.test(image)) return image;
     }
   }
 
   const imageFromContent = tagValue(xml, ["encoded", "description", "summary", "content"]).match(
-    /<img\\b[^>]*\\bsrc\\s*=\\s*["']([^"']+)["']/i,
+    /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i,
   )?.[1];
   if (imageFromContent) {
     const image = decodeXml(imageFromContent);
-    if (/^https?:\\/\\//i.test(image)) return image;
+    if (/^https?:\/\//i.test(image)) return image;
   }
 
-  const channelImage = xml.match(/<image>\\s*<url>([\\s\\S]*?)<\\/url>/i)?.[1];
+  const channelImage = xml.match(/<image>\s*<url>([\s\S]*?)<\/url>/i)?.[1];
   if (channelImage) {
     const image = decodeXml(channelImage);
-    if (/^https?:\\/\\//i.test(image)) return image;
+    if (/^https?:\/\//i.test(image)) return image;
   }
   return "";
 }
-
 async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]> {
   try {
     const response = await fetch(feed.url, {
