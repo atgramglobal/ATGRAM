@@ -2532,6 +2532,77 @@ function NewsUpdatesCenter() {
   const [error, setError] = useState("");
   const [showingSamples, setShowingSamples] = useState(true);
   const [likedNews, setLikedNews] = useState<string[]>([]);
+  const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
+  const [shareMenuNewsId, setShareMenuNewsId] = useState<string | null>(null);
+
+  async function downloadNewsImage(item: LiveNewsItem) {
+    try {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.src = item.image;
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("The news photo could not be loaded."));
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1620;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image export is not supported on this device.");
+      const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+      const gradient = context.createLinearGradient(0, 900, 0, 1620);
+      gradient.addColorStop(0, "rgba(0,0,0,0)");
+      gradient.addColorStop(0.45, "rgba(0,0,0,0.78)");
+      gradient.addColorStop(1, "rgba(0,0,0,0.94)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 900, canvas.width, 720);
+      const logo = new Image();
+      logo.src = atfunLogo;
+      await new Promise<void>((resolve) => {
+        logo.onload = () => resolve();
+        logo.onerror = () => resolve();
+      });
+      if (logo.complete && logo.naturalWidth) {
+        context.save();
+        context.globalAlpha = 0.28;
+        context.drawImage(logo, 465, 735, 150, 150);
+        context.restore();
+      }
+      context.fillStyle = "#ffffff";
+      context.font = "900 58px Arial, sans-serif";
+      context.textBaseline = "top";
+      const words = item.title.split(/\s+/);
+      const lines: string[] = [];
+      let line = "";
+      for (const word of words) {
+        const candidate = line ? line + " " + word : word;
+        if (context.measureText(candidate).width > 960 && line) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      }
+      if (line) lines.push(line);
+      lines.slice(0, 6).forEach((text, index) => context.fillText(text, 60, 1330 + index * 72, 960));
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not create the download.")), "image/png"),
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ATFUN-news-" + item.id + ".png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setShareMenuNewsId(null);
+      toast.success("News photo downloaded with its headline and ATFUN watermark.");
+    } catch (downloadError) {
+      toast.error((downloadError as Error)?.message || "Unable to download this photo. The image source may block downloads.");
+    }
+  }
 
   async function shareNews(item: LiveNewsItem) {
     const shareUrl = item.url || window.location.href;
@@ -2705,21 +2776,14 @@ function NewsUpdatesCenter() {
               key={item.id}
               className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
             >
-              {isSample ? (
-                <div className="group relative block aspect-[2/3] overflow-hidden bg-slate-900">
-                  {storyContent}
-                </div>
-              ) : (
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative block aspect-[2/3] overflow-hidden bg-slate-900"
-                  aria-label={`Read: ${item.title}`}
-                >
-                  {storyContent}
-                </a>
-              )}
+              <button
+                type="button"
+                onClick={() => setExpandedNews(item)}
+                className="group relative block aspect-[2/3] w-full overflow-hidden bg-slate-900 text-left"
+                aria-label={"View full-screen: " + item.title}
+              >
+                {storyContent}
+              </button>
               <div className="flex items-center justify-end bg-blue-700 px-3 py-2 text-[11px] font-bold text-white">
                 <span>
                   {Number.isNaN(Date.parse(item.publishedAt))
@@ -2761,20 +2825,63 @@ function NewsUpdatesCenter() {
                   <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
                   COMMENT
                 </button>
-                <button
-                  type="button"
-                  aria-label="Share news"
-                  onClick={() => void shareNews(item)}
-                  className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
-                >
-                  <Share2 className="h-5 w-5" strokeWidth={2.7} />
-                  SHARE
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-label="Share news"
+                    aria-expanded={shareMenuNewsId === item.id}
+                    onClick={() => setShareMenuNewsId((current) => current === item.id ? null : item.id)}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                  >
+                    <Share2 className="h-5 w-5" strokeWidth={2.7} />
+                    SHARE
+                  </button>
+                  {shareMenuNewsId === item.id && (
+                    <div className="absolute bottom-full right-1 z-30 mb-1 min-w-44 overflow-hidden rounded-lg border border-blue-300 bg-blue-800 text-left shadow-xl">
+                      <button
+                        type="button"
+                        onClick={() => void shareNews(item)}
+                        className="block w-full px-4 py-3 text-left text-xs font-black text-white hover:bg-blue-900"
+                      >
+                        SHARE NEWS
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void downloadNewsImage(item)}
+                        className="block w-full border-t border-blue-600 px-4 py-3 text-left text-xs font-black text-white hover:bg-blue-900"
+                      >
+                        DOWNLOAD PHOTO + HEADLINE
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </article>
           );
         })}
       </div>
+      {expandedNews && (
+        <div className="fixed inset-0 z-[100] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Full-screen news photo">
+          <div className="flex min-h-14 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
+            <span className="text-sm font-black">NEWS ALERTS</span>
+            <button type="button" onClick={() => setExpandedNews(null)} aria-label="Close full-screen photo" className="grid size-10 place-items-center rounded-full text-white">
+              <X className="h-7 w-7" strokeWidth={3} />
+            </button>
+          </div>
+          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+            <img src={expandedNews.image} alt={expandedNews.title} className="absolute inset-0 h-full w-full object-contain" referrerPolicy="no-referrer" />
+            <img src={atfunLogo} alt="ATFUN watermark" className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-30 drop-shadow" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-5 pb-8 pt-24">
+              <p className="text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">{expandedNews.title}</p>
+              {expandedNews.summary && <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">{expandedNews.summary}</p>}
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
+            <button type="button" onClick={() => void downloadNewsImage(expandedNews)} className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black">DOWNLOAD PHOTO</button>
+            {expandedNews.url && <a href={expandedNews.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black">READ FULL STORY</a>}
+          </div>
+        </div>
+      )}
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-2xl border-t border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
         <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-blue-300 bg-blue-800 px-3 text-white shadow-sm focus-within:border-white">
           <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
