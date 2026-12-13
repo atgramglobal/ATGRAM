@@ -455,10 +455,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       placeholder="Search any feature… (e.g. translate, words)"
                       maxLength={80}
                       autoComplete="off"
-                      className="h-11 w-full rounded-xl border border-white/40 bg-white px-3 text-sm text-[#172033] outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white"
+                      className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white px-3 text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-600 focus-visible:ring-2 focus-visible:ring-blue-600"
                     />
                     <p
-                      className="mt-1.5 text-xs text-black/75 dark:text-white/85"
+                      className="mt-1.5 text-xs text-slate-800 dark:text-white"
                       role="status"
                       aria-live="polite"
                     >
@@ -485,16 +485,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                         className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-black transition-transform active:scale-[0.96] dark:text-white"
                       >
                         <span
-                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
-                          style={{
-                            background:
-                              "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))",
-                          }}
+                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-slate-700 bg-slate-200 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-white dark:bg-slate-800"
                           aria-hidden="true"
                         >
                           {item.icon}
                         </span>
-                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-black dark:text-white">
+                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-black uppercase leading-[1.18] tracking-[0.1px] text-slate-950 dark:text-white">
                           {item.label}
                         </span>
                       </Link>
