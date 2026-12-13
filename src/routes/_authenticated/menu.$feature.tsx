@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Pencil,
   Trash2,
+  Bookmark,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -5890,6 +5891,15 @@ function ATGamesCenter() {
 function ArticlesCenter() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [articleTab, setArticleTab] = useState<"ALL" | "SAVED" | "MY ARTICLES">("ALL");
+  const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(window.localStorage.getItem("atfun_saved_articles") || "[]");
+      return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  });
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<(typeof myArticles)[number] | null>(null);
   const [articleTitle, setArticleTitle] = useState("");
@@ -5958,6 +5968,20 @@ function ArticlesCenter() {
   useEffect(() => {
     void loadArticles();
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("atfun_saved_articles", JSON.stringify(savedArticleIds));
+    } catch {
+      toast.error("Saved articles could not be stored on this device.");
+    }
+  }, [savedArticleIds]);
+
+  function toggleSavedArticle(id: string) {
+    setSavedArticleIds((current) =>
+      current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id],
+    );
+  }
 
   function openArticleEditor(article: (typeof myArticles)[number]) {
     setEditingArticle(article);
@@ -6094,6 +6118,7 @@ function ArticlesCenter() {
   }
 
   const filteredArticles = myArticles.filter((a) =>
+    (articleTab !== "SAVED" || savedArticleIds.includes(a.id)) &&
     `${a.title} ${a.original_filename}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
   return (
@@ -6127,8 +6152,21 @@ function ArticlesCenter() {
           />
         </div>
       </div>
+      <nav aria-label="Article sections" className="sticky top-[calc(112px+env(safe-area-inset-top))] z-[850] flex w-full items-center border-b border-slate-300 bg-white dark:border-slate-700 dark:bg-black">
+        {(["ALL", "SAVED", "MY ARTICLES"] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setArticleTab(tab)}
+            aria-pressed={articleTab === tab}
+            className={`min-h-12 flex-1 border-b-[3px] px-2 text-center text-xs font-black tracking-wide ${articleTab === tab ? "border-blue-700 text-blue-700" : "border-transparent text-slate-700 dark:text-slate-200"}`}
+          >
+            {tab}
+          </button>
+        ))}
+      </nav>
       <main className="w-full pb-5">
-        <h2 className="px-3 pb-3 text-base font-black">UPLOADED ARTICLES</h2>
+        <h2 className="px-3 pb-3 text-base font-black">{articleTab === "SAVED" ? "SAVED ARTICLES" : articleTab === "MY ARTICLES" ? "MY ARTICLES" : "ALL ARTICLES"}</h2>
         {loadingArticles ? (
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
@@ -6178,6 +6216,15 @@ function ArticlesCenter() {
                   )}
                   <button
                     type="button"
+                    onClick={() => toggleSavedArticle(article.id)}
+                    aria-label={savedArticleIds.includes(article.id) ? `Remove ${article.title} from saved articles` : `Save ${article.title}`}
+                    aria-pressed={savedArticleIds.includes(article.id)}
+                    className={`grid size-8 place-items-center rounded-md ${savedArticleIds.includes(article.id) ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"}`}
+                  >
+                    <Bookmark className="h-4 w-4" fill={savedArticleIds.includes(article.id) ? "currentColor" : "none"} strokeWidth={2.8} />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => openArticleEditor(article)}
                     aria-label={`Edit ${article.title}`}
                     className="grid size-8 place-items-center rounded-md bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"
@@ -6198,9 +6245,11 @@ function ArticlesCenter() {
           </div>
         ) : (
           <p className="mx-3 rounded-xl border border-dashed border-slate-400 px-4 py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
-            {search
-              ? "No matching uploaded articles."
-              : "No articles uploaded yet. Tap + to add your first book or article."}
+            {articleTab === "SAVED"
+              ? "You have not saved any articles yet. Tap the bookmark icon on an article to save it."
+              : search
+                ? "No matching uploaded articles."
+                : "No articles uploaded yet. Tap + to add your first book or article."}
           </p>
         )}
       </main>
