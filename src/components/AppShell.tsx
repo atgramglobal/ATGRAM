@@ -468,33 +468,33 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
                   >
                     {visibleMenuEntries.map((item) => (
-                        <Link
-                          key={item.key}
-                          to="/menu/$feature"
-                          params={{ feature: item.key }}
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            setMenuSearch("");
+                      <Link
+                        key={item.key}
+                        to="/menu/$feature"
+                        params={{ feature: item.key }}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setMenuSearch("");
+                        }}
+                        aria-label={item.label}
+                        title={item.label}
+                        className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
+                      >
+                        <span
+                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
+                          style={{
+                            background:
+                              "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))",
                           }}
-                          aria-label={item.label}
-                          title={item.label}
-                          className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-white transition-transform active:scale-[0.96]"
+                          aria-hidden="true"
                         >
-                          <span
-                            className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-white/70 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28),inset_0_2px_5px_rgba(255,255,255,0.28)]"
-                            style={{
-                              background:
-                                "linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.09))",
-                            }}
-                            aria-hidden="true"
-                          >
-                            {item.icon}
-                          </span>
-                          <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-                            {item.label}
-                          </span>
-                        </Link>
-                      ))}
+                          {item.icon}
+                        </span>
+                        <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-extrabold uppercase leading-[1.18] tracking-[0.1px] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                          {item.label}
+                        </span>
+                      </Link>
+                    ))}
                   </nav>
                   {matchingMenuCount === 0 && normalizedMenuQuery && (
                     <p className="px-4 py-5 text-center text-sm text-white/85">
