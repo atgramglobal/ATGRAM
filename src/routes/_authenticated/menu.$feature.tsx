@@ -2883,8 +2883,12 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {newsIsStale && (
-          <p role="status" className="rounded-lg border border-amber-500/50 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200">
-            Showing the latest successfully loaded headlines. Publisher feeds are temporarily unavailable; these stories may be out of date.
+          <p
+            role="status"
+            className="rounded-lg border border-amber-500/50 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200"
+          >
+            Showing the latest successfully loaded headlines. Publisher feeds are temporarily
+            unavailable; these stories may be out of date.
           </p>
         )}
         {error && (
@@ -2954,7 +2958,8 @@ function NewsUpdatesCenter() {
                   />
                 </button>
                 <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">
-                  {item.verifiedSource ? "✓ " : ""}{item.source}
+                  {item.verifiedSource ? "✓ " : ""}
+                  {item.source}
                 </span>
                 <span className="shrink-0 text-[10px]">
                   {Number.isNaN(Date.parse(item.publishedAt))
