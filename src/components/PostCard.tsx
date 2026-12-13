@@ -538,8 +538,7 @@ export function PostCard({
         <div
           ref={reelMediaContainer}
           className={cn(
-            "relative min-h-0 flex-1 overflow-hidden bg-black transition-[height] duration-300",
-            showComments && !reelFullScreen && "h-[calc(33.333dvh-40px)] flex-none",
+            "relative min-h-0 flex-1 overflow-hidden bg-black",
             reelFullScreen && "h-[100dvh] w-screen flex-none",
             reelFullScreen && reelLandscapeFallback && "fixed inset-0 z-[100]",
           )}
@@ -848,7 +847,7 @@ export function PostCard({
         {showComments && (
           <section
             aria-label="Comments"
-            className="absolute inset-x-0 bottom-0 z-40 h-[50dvh] min-h-0 w-full overflow-hidden rounded-t-[20px] border border-neutral-200 bg-white text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white"
+            className="absolute inset-x-0 bottom-0 z-40 h-[80dvh] min-h-0 w-full overflow-hidden rounded-t-[20px] border border-neutral-200 bg-white text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white"
           >
             <Comments
               postId={post.id}
@@ -1244,7 +1243,7 @@ export function PostCard({
           <DialogContent
             showCloseButton={false}
             showOverlay={false}
-            className={`!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !block !h-[50dvh] !max-h-[50dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white !p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
+            className={`!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !block !h-[80dvh] !max-h-[80dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white !p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
           >
             <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
