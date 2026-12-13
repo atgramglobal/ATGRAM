@@ -5989,6 +5989,8 @@ function ArticlesCenter() {
   const [articleSummary, setArticleSummary] = useState("");
   const [articlePrice, setArticlePrice] = useState("");
   const [articleCurrency, setArticleCurrency] = useState("USD");
+  const [currencyPickerOpen, setCurrencyPickerOpen] = useState(false);
+  const [currencySearch, setCurrencySearch] = useState("");
   const [uploading, setUploading] = useState(false);
   const [myArticles, setMyArticles] = useState<
     Array<{
@@ -6084,9 +6086,11 @@ function ArticlesCenter() {
   }
 
   function toggleSavedArticle(id: string) {
+    const alreadySaved = savedArticleIds.includes(id);
     setSavedArticleIds((current) =>
       current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id],
     );
+    toast.success(alreadySaved ? "REMOVED FROM SAVED" : "SAVED");
   }
 
   function openArticleEditor(article: (typeof myArticles)[number]) {
@@ -6305,7 +6309,7 @@ function ArticlesCenter() {
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
           <div className="grid w-full grid-cols-2 gap-0">
-            {filteredArticles.map((article) => (
+            {filteredArticles.map((article, articleIndex) => (
               <article
                 key={article.id}
                 className="relative flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
@@ -6374,7 +6378,7 @@ function ArticlesCenter() {
                     <EllipsisVertical className="h-6 w-6" strokeWidth={3} />
                   </button>
                   {openArticleMenuId === article.id && (
-                    <div className="absolute bottom-10 right-1 z-20 w-52 overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+                    <div className={`absolute bottom-10 z-30 w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white ${articleIndex % 2 === 0 ? "left-0" : "right-0"}`}>
                       <button
                         type="button"
                         onClick={() => {
@@ -6561,15 +6565,12 @@ function ArticlesCenter() {
         </div>
       )}
       {uploadOpen && (
-        <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/60 p-3 sm:items-center">
+        <div className="fixed inset-0 z-[1200] flex h-[100dvh] w-full justify-center overflow-y-auto bg-white text-black dark:bg-black dark:text-white">
           <form
             onSubmit={submitArticle}
-            className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            className="flex min-h-full w-full max-w-none flex-col gap-4 overflow-y-auto bg-white px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-[calc(16px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white"
           >
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-black">
-                {editingArticle ? "EDIT ARTICLE" : "UPLOAD ARTICLE"}
-              </h2>
+            <div className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-3 border-b border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-black">
               <button
                 type="button"
                 onClick={() => {
@@ -6583,11 +6584,14 @@ function ArticlesCenter() {
                   setArticlePrice("");
                   setArticleCurrency("USD");
                 }}
-                aria-label="Close upload form"
-                className="grid size-9 place-items-center rounded-full"
+                aria-label="Back from article upload"
+                className="grid size-10 shrink-0 place-items-center rounded-full"
               >
-                <X className="h-6 w-6" strokeWidth={3} />
+                <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
               </button>
+              <h2 className="text-lg font-black">
+                {editingArticle ? "EDIT ARTICLE" : "UPLOAD ARTICLE"}
+              </h2>
             </div>
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Share a book or document you have written. Accepted formats: PDF, DOC, DOCX, EPUB and
@@ -6643,49 +6647,18 @@ function ArticlesCenter() {
                 aria-label="Article price"
                 className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
               />
-              <select
-                value={articleCurrency}
-                onChange={(e) => setArticleCurrency(e.target.value)}
-                aria-label="Article price currency"
-                className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrencySearch("");
+                  setCurrencyPickerOpen(true);
+                }}
+                aria-label="Choose article currency"
+                className="flex h-12 w-full items-center justify-between rounded-lg border-2 border-slate-400 bg-white px-3 text-left font-black text-black dark:bg-black dark:text-white"
               >
-                {[
-                  "USD",
-                  "KES",
-                  "EUR",
-                  "GBP",
-                  "UGX",
-                  "TZS",
-                  "NGN",
-                  "GHS",
-                  "ZAR",
-                  "RWF",
-                  "ETB",
-                  "EGP",
-                  "MAD",
-                  "XOF",
-                  "XAF",
-                  "INR",
-                  "PKR",
-                  "BDT",
-                  "JPY",
-                  "CNY",
-                  "AUD",
-                  "CAD",
-                  "CHF",
-                  "AED",
-                  "SAR",
-                  "BRL",
-                  "MXN",
-                  "NZD",
-                  "SGD",
-                  "HKD",
-                ].map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-              </select>
+                <span>{articleCurrency}</span>
+                <span className="text-sm text-blue-700">CHOOSE CURRENCY</span>
+              </button>
             </div>
             <label className="block space-y-2 text-sm font-bold">
               ARTICLE COVER IMAGE (OPTIONAL)
@@ -6725,6 +6698,58 @@ function ArticlesCenter() {
               {uploading ? "SAVING…" : editingArticle ? "SAVE CHANGES" : "UPLOAD ARTICLE"}
             </button>
           </form>
+        </div>
+      )}
+      {currencyPickerOpen && (
+        <div className="fixed inset-0 z-[1300] flex h-[100dvh] w-full flex-col bg-white text-black dark:bg-black dark:text-white">
+          <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-slate-300 px-3 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => setCurrencyPickerOpen(false)}
+              aria-label="Back to article upload"
+              className="grid size-10 shrink-0 place-items-center rounded-full"
+            >
+              <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
+            </button>
+            <h2 className="text-lg font-black">SELECT CURRENCY</h2>
+          </header>
+          <div className="border-b border-slate-300 p-3 dark:border-slate-700">
+            <input
+              type="search"
+              autoFocus
+              value={currencySearch}
+              onChange={(event) => setCurrencySearch(event.target.value)}
+              placeholder="SEARCH CURRENCIES"
+              aria-label="Search currencies"
+              className="h-12 w-full rounded-xl border-2 border-slate-500 bg-white px-3 font-bold text-black outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-black dark:text-white"
+            />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {["AED", "AUD", "BDT", "BRL", "CAD", "CHF", "CNY", "EGP", "ETB", "EUR",
+              "GBP", "GHS", "HKD", "INR", "JPY", "KES", "MAD", "MXN", "NGN", "NZD",
+              "PKR", "RWF", "SAR", "SGD", "TZS", "UGX", "USD", "XAF", "XOF", "ZAR"]
+              .filter((code) => code.toLowerCase().includes(currencySearch.trim().toLowerCase()))
+              .sort((a, b) => a.localeCompare(b))
+              .map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => {
+                    setArticleCurrency(code);
+                    setCurrencyPickerOpen(false);
+                  }}
+                  className={`flex min-h-12 w-full items-center justify-between border-b border-slate-200 px-4 text-left font-bold dark:border-slate-800 ${articleCurrency === code ? "bg-blue-50 text-blue-700 dark:bg-slate-900 dark:text-blue-300" : ""}`}
+                >
+                  {code}
+                  {articleCurrency === code && <span>SELECTED</span>}
+                </button>
+              ))}
+            {!["AED", "AUD", "BDT", "BRL", "CAD", "CHF", "CNY", "EGP", "ETB", "EUR",
+              "GBP", "GHS", "HKD", "INR", "JPY", "KES", "MAD", "MXN", "NGN", "NZD",
+              "PKR", "RWF", "SAR", "SGD", "TZS", "UGX", "USD", "XAF", "XOF", "ZAR"].some((code) =>
+              code.toLowerCase().includes(currencySearch.trim().toLowerCase()),
+            ) && <p className="p-5 text-center text-sm font-semibold">NO CURRENCIES FOUND</p>}
+          </div>
         </div>
       )}
     </section>
