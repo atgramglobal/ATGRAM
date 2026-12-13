@@ -2,17 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Camera,
-  Pause,
   Play,
   Send,
-  Trash2,
   MessageSquare,
   MoreVertical,
   X,
-  BookmarkPlus,
-  Vote,
-  HelpCircle,
-  MessageCircleQuestion,
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -51,7 +45,7 @@ type Story = {
 };
 type StoryRow = Omit<Story, "profiles" | "seen">;
 type StoryViewRow = { story_id: string };
-const REACTIONS = ["❤️", "😂", "🔥", "👏", "😮", "😢"];
+const REACTIONS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
 const pendingStorySchemaClient = supabase as any;
 
 function StoryItem({
@@ -266,6 +260,9 @@ function StoryViewer({
     setVideoProgress(0);
     setPhotoPaused(false);
     setMediaFull(false);
+    setReplyPanelOpen(false);
+    setStoryMenuOpen(false);
+    setInteractionActive(false);
     void (async () => {
       const { error } = await pendingStorySchemaClient
         .from("story_views")
@@ -571,14 +568,14 @@ function StoryViewer({
                   <p className="truncate text-base font-extrabold leading-tight">{story.profiles?.display_name || story.profiles?.username || "ATFUN member"}</p>
                   <p className="text-sm font-medium text-white/70">{(() => { const elapsed = Math.max(0, Date.now() - new Date(story.created_at).getTime()); const minutes = Math.floor(elapsed / 60000); if (minutes < 60) return minutes <= 1 ? "Just now" : minutes + "m ago"; const hours = Math.floor(minutes / 60); if (hours < 24) return hours + "h ago"; return Math.floor(hours / 24) + "d ago"; })()}</p>
                 </div>
-                <button type="button" onClick={() => setReplyPanelOpen((open) => !open)} aria-label="View story replies" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MessageSquare className="h-8 w-8 stroke-[2.8]" /></button>
-                <button type="button" onClick={() => setStoryMenuOpen((open) => !open)} aria-label="Story options" className="grid h-11 w-8 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MoreVertical className="h-7 w-7 stroke-[3]" /></button>
+                <button type="button" onClick={() => setReplyPanelOpen((open) => { setInteractionActive(!open); return !open; })} aria-label="View story replies" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MessageSquare className="h-8 w-8 stroke-[2.8]" /></button>
+                <button type="button" onClick={() => setStoryMenuOpen((open) => { setInteractionActive(!open); return !open; })} aria-label="Story options" className="grid h-11 w-8 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><MoreVertical className="h-7 w-7 stroke-[3]" /></button>
                 <button type="button" onClick={onClose} aria-label="Close story" className="grid h-11 w-10 shrink-0 place-items-center rounded-lg text-white hover:bg-white/15"><X className="h-9 w-9 stroke-[3]" /></button>
               </div>
             )}
             {!mediaFull && storyMenuOpen && (
               <div className="absolute right-14 top-24 z-30 min-w-48 rounded-xl border border-white/20 bg-black/90 p-2 shadow-xl">
-                {story.media_type === "video" ? <button type="button" onClick={() => { const video = videoRef.current; if (video) { if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } } setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{videoPaused ? "Resume video" : "Pause video"}</button> : <button type="button" onClick={() => { setPhotoPaused((paused) => !paused); setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{photoPaused ? "Resume story" : "Pause story"}</button>}
+                {story.media_type === "video" ? <button type="button" onClick={() => { const video = videoRef.current; if (video) { if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } } setStoryMenuOpen(false); setInteractionActive(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{videoPaused ? "Resume video" : "Pause video"}</button> : <button type="button" onClick={() => { setPhotoPaused((paused) => !paused); setStoryMenuOpen(false); setInteractionActive(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{photoPaused ? "Resume story" : "Pause story"}</button>}
                 {story.user_id === viewerId && <><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("poll"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add poll</button><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("quiz"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add quiz</button><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("question"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add question</button><button type="button" onClick={() => { setStoryMenuOpen(false); void saveHighlight(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add to highlights</button><button type="button" onClick={() => { setStoryMenuOpen(false); void deleteStory(); }} disabled={deleting} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-red-300 hover:bg-white/15">Delete story</button></>}
               </div>
             )}
@@ -754,7 +751,7 @@ function StoryViewer({
             )}
             {!mediaFull && replyPanelOpen && (
               <section className="absolute left-3 right-3 bottom-28 z-20 max-h-[42dvh] overflow-y-auto rounded-2xl border border-white/20 bg-black/90 p-3 text-white shadow-2xl" aria-label="Story replies">
-                <div className="mb-2 flex items-center justify-between"><h3 className="font-extrabold">STORY REPLIES</h3><button type="button" onClick={() => setReplyPanelOpen(false)} aria-label="Close story replies" className="text-2xl font-black">×</button></div>
+                <div className="mb-2 flex items-center justify-between"><h3 className="font-extrabold">STORY REPLIES</h3><button type="button" onClick={() => { setReplyPanelOpen(false); setInteractionActive(false); }} aria-label="Close story replies" className="text-2xl font-black">×</button></div>
                 {repliesLoading ? <p className="text-sm text-white/70">Loading replies…</p> : storyReplies.length === 0 ? <p className="text-sm text-white/70">No replies yet.</p> : storyReplies.map((reply) => <div key={reply.id} className="border-b border-white/15 py-2 last:border-0"><p className="text-sm">{reply.body}</p><p className="mt-1 text-[10px] text-white/50">{new Date(reply.created_at).toLocaleString()}</p></div>)}
               </section>
             )}
