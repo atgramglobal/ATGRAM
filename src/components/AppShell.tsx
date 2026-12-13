@@ -73,13 +73,7 @@ const menuItems = [
     search: "constitution law rights",
     gradient: "linear-gradient(135deg,#292524,#78716c 55%,#d6d3d1)",
   },
-  {
-    key: "support",
-    label: "CUSTOMER SUPPORT & HELP CENTER",
-    icon: "🛟",
-    search: "customer support help center assistance tickets",
-    gradient: "linear-gradient(135deg,#075985,#0284c7 55%,#7dd3fc)",
-  },
+
   {
     key: "dictionary",
     label: "DICTIONARY",
@@ -94,27 +88,9 @@ const menuItems = [
     search: "founder command center private founder accounts",
     gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)",
   },
-  {
-    key: "language",
-    label: "LANGUAGE & TRANSLATION",
-    icon: "🌐",
-    search: "language translation translate",
-    gradient: "linear-gradient(135deg,#164e63,#0e7490 55%,#2dd4bf)",
-  },
-  {
-    key: "radio",
-    label: "LIVE RADIO",
-    icon: "📻",
-    search: "live radio audio stations",
-    gradient: "linear-gradient(135deg,#581c87,#9333ea 55%,#e879f9)",
-  },
-  {
-    key: "tv",
-    label: "LIVE TV",
-    icon: "📺",
-    search: "live tv television",
-    gradient: "linear-gradient(135deg,#312e81,#4f46e5 55%,#a5b4fc)",
-  },
+
+
+
   {
     key: "music",
     label: "MUSIC",
@@ -159,42 +135,17 @@ const menuTools = [
     label: "AT Games",
     search: "casual games arcade tic tac toe memory match number challenge",
   },
-  {
-    key: "at-dj",
-    icon: "🎧",
-    label: "AT DJ",
-    search: "two deck audio mixer crossfader local music practice tracks",
-  },
-  {
-    key: "atfun-live",
-    icon: "🔴",
-    label: "ATFUN Live",
-    search: "live streaming broadcast camera microphone creator video sessions recording",
-  },
-  {
-    key: "service-center",
-    icon: "🧰",
-    label: "Service Center",
-    search: "service provider directory contacts repairs health transport local services",
-  },
+
+
+
   {
     key: "weather",
     icon: "🌦️",
     label: "Weather Forecast",
     search: "weather forecast temperature rain wind worldwide locations",
   },
-  {
-    key: "offline",
-    icon: "📥",
-    label: "ATFUN Offline Center",
-    search: "offline no internet saved local downloads connection",
-  },
-  {
-    key: "language",
-    icon: "🌍",
-    label: "Language & Translation Center",
-    search: "language translation multilingual words",
-  },
+
+
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
