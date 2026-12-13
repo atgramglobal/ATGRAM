@@ -5894,7 +5894,9 @@ function ArticlesCenter() {
   const [articleTab, setArticleTab] = useState<"ALL" | "SAVED" | "MY ARTICLES">("ALL");
   const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
     try {
-      const saved: unknown = JSON.parse(window.localStorage.getItem("atfun_saved_articles") || "[]");
+      const saved: unknown = JSON.parse(
+        window.localStorage.getItem("atfun_saved_articles") || "[]",
+      );
       return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : [];
     } catch {
       return [];
@@ -6117,9 +6119,10 @@ function ArticlesCenter() {
     }
   }
 
-  const filteredArticles = myArticles.filter((a) =>
-    (articleTab !== "SAVED" || savedArticleIds.includes(a.id)) &&
-    `${a.title} ${a.original_filename}`.toLowerCase().includes(search.trim().toLowerCase()),
+  const filteredArticles = myArticles.filter(
+    (a) =>
+      (articleTab !== "SAVED" || savedArticleIds.includes(a.id)) &&
+      `${a.title} ${a.original_filename}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
   return (
     <section className="min-h-[100dvh] w-full bg-white pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
@@ -6152,7 +6155,10 @@ function ArticlesCenter() {
           />
         </div>
       </div>
-      <nav aria-label="Article sections" className="sticky top-[calc(112px+env(safe-area-inset-top))] z-[850] flex w-full items-center border-b border-slate-300 bg-white dark:border-slate-700 dark:bg-black">
+      <nav
+        aria-label="Article sections"
+        className="sticky top-[calc(112px+env(safe-area-inset-top))] z-[850] flex w-full items-center border-b border-slate-300 bg-white dark:border-slate-700 dark:bg-black"
+      >
         {(["ALL", "SAVED", "MY ARTICLES"] as const).map((tab) => (
           <button
             key={tab}
@@ -6166,7 +6172,13 @@ function ArticlesCenter() {
         ))}
       </nav>
       <main className="w-full pb-5">
-        <h2 className="px-3 pb-3 text-base font-black">{articleTab === "SAVED" ? "SAVED ARTICLES" : articleTab === "MY ARTICLES" ? "MY ARTICLES" : "ALL ARTICLES"}</h2>
+        <h2 className="px-3 pb-3 text-base font-black">
+          {articleTab === "SAVED"
+            ? "SAVED ARTICLES"
+            : articleTab === "MY ARTICLES"
+              ? "MY ARTICLES"
+              : "ALL ARTICLES"}
+        </h2>
         {loadingArticles ? (
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
@@ -6217,11 +6229,19 @@ function ArticlesCenter() {
                   <button
                     type="button"
                     onClick={() => toggleSavedArticle(article.id)}
-                    aria-label={savedArticleIds.includes(article.id) ? `Remove ${article.title} from saved articles` : `Save ${article.title}`}
+                    aria-label={
+                      savedArticleIds.includes(article.id)
+                        ? `Remove ${article.title} from saved articles`
+                        : `Save ${article.title}`
+                    }
                     aria-pressed={savedArticleIds.includes(article.id)}
                     className={`grid size-8 place-items-center rounded-md ${savedArticleIds.includes(article.id) ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white"}`}
                   >
-                    <Bookmark className="h-4 w-4" fill={savedArticleIds.includes(article.id) ? "currentColor" : "none"} strokeWidth={2.8} />
+                    <Bookmark
+                      className="h-4 w-4"
+                      fill={savedArticleIds.includes(article.id) ? "currentColor" : "none"}
+                      strokeWidth={2.8}
+                    />
                   </button>
                   <button
                     type="button"
