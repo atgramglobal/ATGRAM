@@ -89,8 +89,6 @@ const menuItems = [
     gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)",
   },
 
-
-
   {
     key: "music",
     label: "MUSIC",
@@ -136,16 +134,12 @@ const menuTools = [
     search: "casual games arcade tic tac toe memory match number challenge",
   },
 
-
-
   {
     key: "weather",
     icon: "🌦️",
     label: "Weather Forecast",
     search: "weather forecast temperature rain wind worldwide locations",
   },
-
-
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
