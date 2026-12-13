@@ -23,6 +23,7 @@ import {
   ChartNoAxesCombined,
   Gamepad2,
   CloudSun,
+  Search,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -369,31 +370,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom))]">
                   <div className="px-3 pb-1 pt-3">
-                    <label
-                      htmlFor="atfun-menu-search"
-                      className="mb-2 block text-sm font-bold text-black dark:text-white"
-                    >
-                      Find a feature
-                    </label>
-                    <input
-                      id="atfun-menu-search"
-                      type="search"
-                      value={menuSearch}
-                      onChange={(event) => setMenuSearch(event.target.value)}
-                      placeholder="Search any feature… (e.g. translate, words)"
-                      maxLength={80}
-                      autoComplete="off"
-                      className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white px-3 text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-600 focus-visible:ring-2 focus-visible:ring-blue-600"
-                    />
-                    <p
-                      className="mt-1.5 text-xs text-slate-800 dark:text-white"
-                      role="status"
-                      aria-live="polite"
-                    >
-                      {normalizedMenuQuery
-                        ? `${matchingMenuCount} matching features and tools`
-                        : `${visibleMenuItems.length} menu features · ${menuTools.length} app tools`}
-                    </p>
+                    <div className="relative">
+                      <input
+                        id="atfun-menu-search"
+                        type="search"
+                        value={menuSearch}
+                        onChange={(event) => setMenuSearch(event.target.value)}
+                        placeholder="SEARCH"
+                        aria-label="Search menu features"
+                        maxLength={80}
+                        autoComplete="off"
+                        className="h-11 w-full rounded-xl border-2 border-slate-500 bg-white py-2 pl-3 pr-11 text-sm font-bold uppercase tracking-wide text-slate-950 outline-none placeholder:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-400"
+                      />
+                      <Search
+                        className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-900 dark:text-slate-950"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
                   <nav
                     aria-label="Menu destinations"
