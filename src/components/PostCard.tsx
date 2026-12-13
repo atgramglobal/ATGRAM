@@ -2376,7 +2376,7 @@ function Comments({
             ))}
           </div>
         )}
-        <div className="flex items-end gap-2">
+        <div className="flex w-full min-w-0 items-center">
           <input
             ref={photoInputRef}
             type="file"
@@ -2399,28 +2399,6 @@ function Comments({
               event.currentTarget.value = "";
             }}
           />
-          {!editingComment && (
-            <button
-              type="button"
-              disabled={attachmentBusy}
-              onClick={() => photoInputRef.current?.click()}
-              aria-label="Add photo to comment"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50"
-            >
-              <Plus className="h-6 w-6 stroke-[3]" />
-            </button>
-          )}
-          {!editingComment && (
-            <button
-              type="button"
-              disabled={attachmentBusy}
-              onClick={() => stickerInputRef.current?.click()}
-              aria-label="Upload sticker"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50"
-            >
-              <Sticker className="h-5 w-5 stroke-[2.5]" />
-            </button>
-          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -2429,8 +2407,30 @@ function Comments({
                 if (!editComment.isPending) editComment.mutate();
               } else if (!add.isPending) add.mutate();
             }}
-            className="flex min-w-0 flex-1 items-end gap-2"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-neutral-300 bg-neutral-100 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
           >
+            {!editingComment && (
+              <button
+                type="button"
+                disabled={attachmentBusy}
+                onClick={() => photoInputRef.current?.click()}
+                aria-label="Add photo to comment"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50 dark:bg-neutral-700 dark:text-blue-300"
+              >
+                <Plus className="h-6 w-6 stroke-[3]" />
+              </button>
+            )}
+            {!editingComment && (
+              <button
+                type="button"
+                disabled={attachmentBusy}
+                onClick={() => stickerInputRef.current?.click()}
+                aria-label="Upload sticker"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50 dark:bg-neutral-700 dark:text-blue-300"
+              >
+                <Sticker className="h-5 w-5 stroke-[2.5]" />
+              </button>
+            )}
             <textarea
               value={body}
               onChange={(event) => updateCommentBody(event.target.value)}
@@ -2442,11 +2442,11 @@ function Comments({
                     : "Write a comment…"
               }
               maxLength={5000}
-              rows={2}
+              rows={1}
               aria-label={
                 editingComment ? "Edit your comment" : replyTo ? "Write a reply" : "Write a comment"
               }
-              className="min-h-9 max-h-24 min-w-0 flex-1 resize-y rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-1.5 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-neutral-400"
+              className="min-h-9 max-h-24 min-w-0 flex-1 resize-y border-0 bg-transparent px-1 py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-500 focus:ring-0 dark:text-white dark:placeholder:text-neutral-400"
             />
             {!editingComment && (
               <button
@@ -2455,8 +2455,8 @@ function Comments({
                 disabled={attachmentBusy}
                 aria-label={recording ? "Stop voice recording" : "Record voice note"}
                 className={cn(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white text-white",
-                  recording ? "bg-red-600" : "bg-blue-800",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-blue-700 text-white",
+                  recording ? "bg-red-600" : "bg-blue-700",
                 )}
               >
                 {recording ? (
@@ -2469,7 +2469,7 @@ function Comments({
             <button
               type="submit"
               disabled={!body.trim() || add.isPending || editComment.isPending || attachmentBusy}
-              className="h-9 shrink-0 rounded-xl border border-neutral-900 bg-neutral-900 px-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40 dark:border-white dark:bg-white dark:text-black"
+              className="h-9 shrink-0 rounded-xl bg-blue-700 px-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-40"
             >
               {editingComment
                 ? editComment.isPending
