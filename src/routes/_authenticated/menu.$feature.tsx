@@ -6019,45 +6019,47 @@ function ArticlesCenter() {
           />
         </div>
       </div>
-      <main className="mx-auto w-full max-w-3xl space-y-3 px-3 pb-5">
-        <h2 className="text-base font-black">UPLOADED ARTICLES</h2>
+      <main className="w-full pb-5">
+        <h2 className="px-3 pb-3 text-base font-black">UPLOADED ARTICLES</h2>
         {loadingArticles ? (
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
-          filteredArticles.map((article) => (
-            <article
-              key={article.id}
-              className="flex items-center gap-3 rounded-xl border-2 border-slate-300 bg-white p-3 text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-700 text-white">
-                <FileText className="h-6 w-6" strokeWidth={2.8} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words font-black">{article.title}</span>
-                <span className="block truncate text-xs text-slate-600 dark:text-slate-300">
-                  {article.original_filename}
+          <div className="grid w-full grid-cols-3 gap-0">
+            {filteredArticles.map((article) => (
+              <article
+                key={article.id}
+                className="flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-700 text-white">
+                  <FileText className="h-5 w-5" strokeWidth={2.8} />
                 </span>
-                <span className="block text-xs text-slate-500">
-                  {new Date(article.created_at).toLocaleDateString()}
+                <span className="w-full min-w-0">
+                  <span className="block break-words text-sm font-black leading-tight">{article.title}</span>
+                  <span className="mt-1 block break-all text-[10px] leading-tight text-slate-600 dark:text-slate-300">
+                    {article.original_filename}
+                  </span>
+                  <span className="mt-1 block text-[10px] text-slate-500">
+                    {new Date(article.created_at).toLocaleDateString()}
+                  </span>
                 </span>
-              </span>
-              {downloadUrls[article.id] ? (
-                <a
-                  href={downloadUrls[article.id]}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${article.title}`}
-                  className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-700 text-white"
-                >
-                  <ExternalLink className="h-5 w-5" strokeWidth={2.8} />
-                </a>
-              ) : (
-                <span className="text-xs font-bold text-slate-500">Preparing…</span>
-              )}
-            </article>
-          ))
+                {downloadUrls[article.id] ? (
+                  <a
+                    href={downloadUrls[article.id]}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open ${article.title}`}
+                    className="grid size-8 shrink-0 place-items-center rounded-md bg-blue-700 text-white"
+                  >
+                    <ExternalLink className="h-4 w-4" strokeWidth={2.8} />
+                  </a>
+                ) : (
+                  <span className="text-[10px] font-bold text-slate-500">Preparing…</span>
+                )}
+              </article>
+            ))}
+          </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-400 px-4 py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
+          <p className="mx-3 rounded-xl border border-dashed border-slate-400 px-4 py-8 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">
             {search
               ? "No matching uploaded articles."
               : "No articles uploaded yet. Tap + to add your first book or article."}
