@@ -2953,7 +2953,11 @@ function NewsUpdatesCenter() {
                   className="grid size-7 place-items-center rounded-md hover:bg-blue-800"
                 >
                   <Bookmark
-                    className={`h-4 w-4 ${savedNewsIds.includes(item.id) ? "fill-current text-yellow-300" : "text-white"}`}
+                    className={`h-4 w-4 ${
+                      savedNewsIds.includes(item.id)
+                        ? "fill-current text-yellow-300"
+                        : "text-white"
+                    }`}
                     strokeWidth={2.7}
                   />
                 </button>
