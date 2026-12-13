@@ -1669,6 +1669,15 @@ function Comments({
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   const [recording, setRecording] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      const recorder = recorderRef.current;
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      recorderRef.current = null;
+      recordingChunksRef.current = [];
+    };
+  }, []);
+
   async function uploadCommentImage(file: File, kind: "photo" | "sticker") {
     if (!file.type.startsWith("image/")) {
       toast.error("Please choose an image file.");
@@ -1707,35 +1716,76 @@ function Comments({
   }
 
   async function toggleVoiceRecording() {
-    if (recording && recorderRef.current) {
-      recorderRef.current.stop();
-      setRecording(false);
+    const activeRecorder = recorderRef.current;
+    if (activeRecorder && activeRecorder.state !== "inactive") {
+      activeRecorder.stop();
+      return;
+    }
+    if (!window.isSecureContext) {
+      toast.error("Microphone access requires a secure connection (HTTPS).");
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      toast.error("Voice recording is not supported in this browser.");
+      toast.error("Voice recording is not supported on this device or browser.");
       return;
     }
+
+    let stream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      const preferredTypes = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+      ];
+      const mimeType = preferredTypes.find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
       recorderRef.current = recorder;
       recordingChunksRef.current = [];
       recorder.ondataavailable = (event) => {
-        if (event.data.size) recordingChunksRef.current.push(event.data);
+        if (event.data && event.data.size > 0) recordingChunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => {
+        stream?.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
+        setRecording(false);
+        toast.error("Recording failed. Please check microphone permission and try again.");
       };
       recorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        const blob = new Blob(recordingChunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-        if (!blob.size) return;
+        const audioStream = stream;
+        audioStream?.getTracks().forEach((track) => track.stop());
+        setRecording(false);
+        if (recorderRef.current === recorder) recorderRef.current = null;
+
+        const actualType = recorder.mimeType || mimeType || "audio/webm";
+        const blob = new Blob(recordingChunksRef.current, { type: actualType });
+        recordingChunksRef.current = [];
+        if (!blob.size) {
+          toast.error("No audio was captured. Please try recording again.");
+          return;
+        }
+        if (blob.size > 20 * 1024 * 1024) {
+          toast.error("Voice comments must be 20 MB or smaller. Please record a shorter note.");
+          return;
+        }
+
         setAttachmentBusy(true);
         try {
-          const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.webm`;
+          const extension = actualType.includes("mp4")
+            ? "m4a"
+            : actualType.includes("ogg")
+              ? "ogg"
+              : "webm";
+          const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.${extension}`;
           const { error } = await supabase.storage
             .from("media")
-            .upload(path, blob, { contentType: blob.type || "audio/webm", upsert: false });
+            .upload(path, blob, { contentType: actualType, upsert: false });
           if (error) throw error;
           const { data: urlData, error: urlError } = await supabase.storage
             .from("media")
@@ -1747,20 +1797,33 @@ function Comments({
               5000,
             ),
           );
-          toast.success("Voice note attached");
+          toast.success("Voice note attached. Send your comment to share it.");
         } catch (error) {
           toast.error(error instanceof Error ? error.message : "Could not upload the voice note.");
         } finally {
           setAttachmentBusy(false);
         }
       };
-      recorder.start();
+
+      recorder.start(1000);
       setRecording(true);
-    } catch {
-      toast.error("Allow microphone access to record a voice note.");
+      toast.success("Recording started. Tap the microphone again to finish.");
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      recorderRef.current = null;
+      setRecording(false);
+      const name = error instanceof DOMException ? error.name : "";
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        toast.error("Microphone permission is blocked. Allow microphone access in your browser or app settings.");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        toast.error("No microphone was found on this device.");
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        toast.error("The microphone is busy or unavailable. Close other apps using it and try again.");
+      } else {
+        toast.error("Could not start voice recording. Please check microphone access and try again.");
+      }
     }
   }
-
   function handleSheetTouchStart(event: TouchEvent<HTMLDivElement>) {
     dragStartY.current = event.touches[0]?.clientY ?? null;
   }
