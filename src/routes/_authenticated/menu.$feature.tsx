@@ -6339,6 +6339,11 @@ function ArticlesCenter() {
                         ARTICLE SUMMARY
                       </button>
                       {!("demoBody" in article) && (
+                        <button type="button" onClick={() => { setOpenArticleMenuId(null); openArticleEditor(article); }} className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                          EDIT ARTICLE
+                        </button>
+                      )}
+                      {!("demoBody" in article) && (
                         <button type="button" onClick={() => { setOpenArticleMenuId(null); void deleteArticle(article); }} className="block min-h-11 w-full border-t border-slate-200 px-3 text-left text-xs font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800">
                           DELETE ARTICLE
                         </button>
