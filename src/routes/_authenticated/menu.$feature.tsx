@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  FilePlus2,
   Search,
   Upload,
   X,
@@ -6409,10 +6408,7 @@ function ArticlesCenter() {
           aria-label="Upload an article"
           className="grid size-12 place-items-center rounded-md bg-blue-700 text-white shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
         >
-          <span className="relative grid place-items-center">
-            <FilePlus2 className="h-7 w-7" strokeWidth={2.8} />
-            <span className="absolute -right-1 -top-1 text-xl font-black leading-none">+</span>
-          </span>
+          <span className="text-3xl font-black leading-none">+</span>
         </button>
       </nav>
       {previewArticle && (
