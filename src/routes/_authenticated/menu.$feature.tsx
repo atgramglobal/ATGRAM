@@ -2483,6 +2483,7 @@ type LiveNewsItem = {
   publishedAt: string;
   summary?: string;
   category?: string;
+  verifiedSource?: boolean;
 };
 
 function NewsUpdatesCenter() {
@@ -2953,7 +2954,7 @@ function NewsUpdatesCenter() {
                   />
                 </button>
                 <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">
-                  PUBLISHER FEED · {item.source}
+                  {item.verifiedSource ? "✓ " : ""}{item.source}
                 </span>
                 <span className="shrink-0 text-[10px]">
                   {Number.isNaN(Date.parse(item.publishedAt))
