@@ -547,7 +547,7 @@ function StoryViewer({
                             ? {
                                 width: "0%",
                                 animation: "atfun-story-progress 5s linear forwards",
-                                animationPlayState: photoPaused ? "paused" : "running",
+                                animationPlayState: photoPaused || interactionActive ? "paused" : "running",
                               }
                             : {
                                 width:
