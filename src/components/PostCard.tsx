@@ -720,7 +720,7 @@ export function PostCard({
             </div>
           )}
         </div>
-        <div className="flex h-10 min-h-10 shrink-0 items-center justify-center border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] text-white">
+        <div className="flex h-10 min-h-10 shrink-0 items-center justify-center border-t border-black/10 bg-white px-1 pb-[env(safe-area-inset-bottom)] text-black dark:border-white/10 dark:bg-black dark:text-white">
           <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0">
             <button
               type="button"
