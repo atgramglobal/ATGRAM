@@ -2185,7 +2185,7 @@ function Comments({
                       src={mediaUrl}
                       alt={stickerMatch ? "Imported comment sticker" : "Comment photo"}
                       loading="lazy"
-                      className="max-h-40 max-w-[180px] rounded-xl object-contain"
+                      className="h-20 w-20 max-h-20 max-w-20 rounded-xl object-contain"
                     />
                   </a>
                 );
