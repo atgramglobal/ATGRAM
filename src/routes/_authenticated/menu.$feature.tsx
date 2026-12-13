@@ -2537,7 +2537,11 @@ function NewsUpdatesCenter() {
     const shareUrl = item.url || window.location.href;
     try {
       if (navigator.share) {
-        await navigator.share({ title: item.title, text: item.summary || item.title, url: shareUrl });
+        await navigator.share({
+          title: item.title,
+          text: item.summary || item.title,
+          url: shareUrl,
+        });
       } else {
         await navigator.clipboard.writeText(`${item.title} ${shareUrl}`);
         toast.success("News link copied.");
@@ -2733,10 +2737,19 @@ function NewsUpdatesCenter() {
                   type="button"
                   aria-label={likedNews.includes(item.id) ? "Unlike news" : "Like news"}
                   aria-pressed={likedNews.includes(item.id)}
-                  onClick={() => setLikedNews((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                  onClick={() =>
+                    setLikedNews((current) =>
+                      current.includes(item.id)
+                        ? current.filter((id) => id !== item.id)
+                        : [...current, item.id],
+                    )
+                  }
                   className="flex min-h-12 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
                 >
-                  <Heart className={`h-5 w-5 ${likedNews.includes(item.id) ? "fill-current" : ""}`} strokeWidth={2.7} />
+                  <Heart
+                    className={`h-5 w-5 ${likedNews.includes(item.id) ? "fill-current" : ""}`}
+                    strokeWidth={2.7}
+                  />
                   LIKE
                 </button>
                 <button
@@ -2803,7 +2816,6 @@ function NewsUpdatesCenter() {
     </section>
   );
 }
-
 
 type VerificationDraft = {
   accountType: string;
