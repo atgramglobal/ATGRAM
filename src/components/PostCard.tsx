@@ -2257,7 +2257,7 @@ function Comments({
           >
             <span className="text-3xl font-black leading-none">×</span>
           </button>
-          <h2 className="flex-1 text-center text-lg font-extrabold tracking-wide text-white">
+          <h2 className="flex-1 text-center text-sm font-extrabold tracking-wide text-white">
             COMMENTS
           </h2>
           <label className="flex shrink-0 items-center gap-2 text-xs font-bold text-white">
