@@ -39,13 +39,6 @@ const menuItems = [
     gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
   },
   {
-    key: "education",
-    label: "ATFUN EDUCATION",
-    icon: "🎓",
-    search: "education school learning courses lessons students",
-    gradient: "linear-gradient(135deg,#123c69,#2563a6 55%,#38bdf8)",
-  },
-  {
     key: "office",
     label: "ATFUN OFFICE",
     icon: "🏢",
