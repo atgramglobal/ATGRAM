@@ -6400,7 +6400,7 @@ function ArticlesCenter() {
                       }
                       const rect = event.currentTarget.getBoundingClientRect();
                       const menuWidth = Math.min(208, window.innerWidth - 24);
-                      const menuHeight = 190;
+                      const menuHeight = 236;
                       setArticleMenuPosition({
                         left: Math.max(
                           12,
@@ -6433,11 +6433,22 @@ function ArticlesCenter() {
                           style={{
                             top: articleMenuPosition.top,
                             left: articleMenuPosition.left,
-                            maxHeight: "min(50vh, 16rem)",
+                            maxHeight: "min(60vh, 20rem)",
                           }}
                           role="menu"
                           aria-label={`Options for ${article.title}`}
                         >
+                          <div className="flex min-h-11 items-center justify-between border-b border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
+                            <span className="text-xs font-black tracking-wide">ARTICLE OPTIONS</span>
+                            <button
+                              type="button"
+                              aria-label="Close article options"
+                              onClick={() => setOpenArticleMenuId(null)}
+                              className="grid size-8 place-items-center rounded-full text-black hover:bg-slate-200 dark:text-white dark:hover:bg-slate-700"
+                            >
+                              <X className="h-5 w-5" strokeWidth={3.2} />
+                            </button>
+                          </div>
                           <button
                             type="button"
                             role="menuitem"
