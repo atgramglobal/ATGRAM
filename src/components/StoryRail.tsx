@@ -908,6 +908,7 @@ export function StoryRail({ userId }: { userId: string }) {
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
+  const [composerMode, setComposerMode] = useState<"menu" | "photo" | "video" | "text" | "poll" | "question">("menu");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pollQuestion, setPollQuestion] = useState("");
@@ -1124,6 +1125,7 @@ export function StoryRail({ userId }: { userId: string }) {
           disabled={uploading}
           onChange={(e) => {
             setSelectedFile(e.target.files?.[0] ?? null);
+            if (e.target.files?.[0]) setComposerMode("photo");
             e.target.value = "";
           }}
         />
@@ -1136,6 +1138,7 @@ export function StoryRail({ userId }: { userId: string }) {
           disabled={uploading}
           onChange={(e) => {
             setSelectedFile(e.target.files?.[0] ?? null);
+            if (e.target.files?.[0]) setComposerMode("video");
             e.target.value = "";
           }}
         />
@@ -1176,175 +1179,51 @@ export function StoryRail({ userId }: { userId: string }) {
           </div>
         )}
       </div>
-      <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
-        <DialogContent className="max-h-[90dvh] w-[calc(100vw-24px)] max-w-lg overflow-y-auto">
-          <DialogTitle>Create story</DialogTitle>
-          <form
-            className="space-y-3"
-            onSubmit={(event) => {
+      <Dialog open={composerOpen} onOpenChange={(open) => { setComposerOpen(open); if (!open) { setComposerMode("menu"); setSelectedFile(null); setCaption(""); } }}>
+        <DialogContent showCloseButton={false} className="!inset-0 !left-0 !top-0 !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 overflow-y-auto rounded-none border-0 bg-blue-700 p-4 text-white shadow-none">
+          <header className="relative mb-6 flex min-h-12 items-center justify-center border-b border-white/30 pb-3">
+            {composerMode !== "menu" && <button type="button" onClick={() => setComposerMode("menu")} aria-label="Back to story options" className="absolute left-0 px-2 py-1 text-xl font-black text-white">←</button>}
+            <DialogTitle className="text-center text-lg font-black tracking-wide text-white">CREATE STORIES</DialogTitle>
+            <button type="button" onClick={() => setComposerOpen(false)} aria-label="Exit create stories" className="absolute right-0 grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15"><X className="h-8 w-8 stroke-[3.5]" /></button>
+          </header>
+          {composerMode === "menu" ? (
+            <div className="mx-auto flex w-full max-w-md flex-col gap-4 pt-4">
+              <Button type="button" onClick={() => input.current?.click()} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD PHOTO</Button>
+              <Button type="button" onClick={() => videoInput.current?.click()} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD VIDEO</Button>
+              <Button type="button" onClick={() => setComposerMode("text")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD TEXT</Button>
+              <Button type="button" onClick={() => setComposerMode("poll")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD POLL</Button>
+              <Button type="button" onClick={() => setComposerMode("question")} className="h-14 w-full rounded-xl border-2 border-white bg-white text-lg font-extrabold text-blue-700 hover:bg-blue-50">ADD QUESTION</Button>
+            </div>
+          ) : (
+            <form className="mx-auto w-full max-w-xl space-y-4 pb-6" onSubmit={(event) => {
               event.preventDefault();
-              if (selectedFile) void addStory(selectedFile);
-            }}
-          >
-            <p className="text-sm text-muted-foreground">
-              Photos play for 5 seconds; videos play for their available duration. Stories disappear
-              after 24 hours.
-            </p>
-            {previewUrl &&
-              (selectedFile?.type.startsWith("video/") ? (
-                <video
-                  src={previewUrl}
-                  controls
-                  muted
-                  playsInline
-                  className="max-h-64 w-full rounded-xl object-contain"
-                />
-              ) : (
-                <img
-                  src={previewUrl}
-                  alt="Story preview"
-                  className="max-h-64 w-full rounded-xl object-contain"
-                />
-              ))}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full"
-                onClick={() => input.current?.click()}
-              >
-                Add photo
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full"
-                onClick={() => videoInput.current?.click()}
-              >
-                Add video
-              </Button>
-              {selectedFile && (
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                  {selectedFile.name}
-                </span>
-              )}
-            </div>
-            <label className="block space-y-1 text-sm font-semibold">
-              Story caption (optional)
-              <textarea
-                value={caption}
-                onChange={(event) => setCaption(event.target.value.slice(0, 220))}
-                maxLength={220}
-                rows={2}
-                placeholder="Add a thought to your story…"
-                className="w-full rounded-xl border border-input bg-background px-3 py-2 font-normal"
-              />
-            </label>
-            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
-              <b>📊 Add a poll (optional)</b>
-              <p className="text-xs text-muted-foreground">
-                Ask a question and let viewers choose one answer.
-              </p>
-              <input
-                value={pollQuestion}
-                onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))}
-                maxLength={100}
-                placeholder="Ask your followers…"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={pollOptionOne}
-                  onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))}
-                  maxLength={40}
-                  placeholder="Option 1"
-                  className="min-w-0 rounded-lg border border-input bg-background px-3 py-2"
-                />
-                <input
-                  value={pollOptionTwo}
-                  onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))}
-                  maxLength={40}
-                  placeholder="Option 2"
-                  className="min-w-0 rounded-lg border border-input bg-background px-3 py-2"
-                />
-              </div>
-            </section>
-            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
-              <b>💬 Add a question sticker (optional)</b>
-              <p className="text-xs text-muted-foreground">
-                Invite viewers to send a written response to your story.
-              </p>
-              <input
-                value={questionPrompt}
-                onChange={(event) => setQuestionPrompt(event.target.value.slice(0, 120))}
-                maxLength={120}
-                placeholder="Ask me anything…"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2"
-              />
-            </section>
-            <section className="my-2.5 space-y-2 rounded-xl border border-border p-3">
-              <b>🧠 Add a quiz (optional)</b>
-              <p className="text-xs text-muted-foreground">
-                Challenge viewers with one question, three choices and one correct answer.
-              </p>
-              <input
-                value={quizQuestion}
-                onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))}
-                maxLength={120}
-                placeholder="Ask a quiz question…"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2"
-              />
-              <div className="grid gap-2">
-                <input
-                  value={quizOptionOne}
-                  onChange={(event) => setQuizOptionOne(event.target.value.slice(0, 60))}
-                  maxLength={60}
-                  placeholder="Choice 1"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2"
-                />
-                <input
-                  value={quizOptionTwo}
-                  onChange={(event) => setQuizOptionTwo(event.target.value.slice(0, 60))}
-                  maxLength={60}
-                  placeholder="Choice 2"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2"
-                />
-                <input
-                  value={quizOptionThree}
-                  onChange={(event) => setQuizOptionThree(event.target.value.slice(0, 60))}
-                  maxLength={60}
-                  placeholder="Choice 3"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2"
-                />
-              </div>
-              <label className="block space-y-1 text-sm font-semibold">
-                Correct answer
-                <select
-                  value={quizCorrect}
-                  onChange={(event) => setQuizCorrect(event.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 font-normal"
-                >
-                  <option value="0">Choice 1</option>
-                  <option value="1">Choice 2</option>
-                  <option value="2">Choice 3</option>
-                </select>
-              </label>
-            </section>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={() => setComposerOpen(false)}
-                disabled={uploading}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="flex-1" disabled={!selectedFile || uploading}>
-                {uploading ? "Sharing…" : "Share story"}
-              </Button>
-            </div>
-          </form>
+              if (composerMode === "text") {
+                const value = caption.trim();
+                if (!value) { toast.error("Write something for your text story."); return; }
+                const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1920;
+                const ctx = canvas.getContext("2d"); if (!ctx) { toast.error("Could not prepare your text story."); return; }
+                ctx.fillStyle = "#0756d8"; ctx.fillRect(0, 0, 1080, 1920);
+                ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 64px sans-serif";
+                const words = value.split(/\s+/); const lines: string[] = []; let line = "";
+                for (const word of words) { const next = line ? line + " " + word : word; if (ctx.measureText(next).width > 900 && line) { lines.push(line); line = word; } else line = next; }
+                if (line) lines.push(line);
+                const step = 86; const y = (1920 - lines.length * step) / 2;
+                lines.forEach((item, index) => ctx.fillText(item, 540, y + index * step, 900));
+                canvas.toBlob((blob) => { if (!blob) { toast.error("Could not create your text story."); return; } void addStory(new File([blob], "atfun-text-story.png", { type: "image/png" })); }, "image/png");
+                return;
+              }
+              if (!selectedFile) { toast.error("Add a photo or video for this story."); return; }
+              void addStory(selectedFile);
+            }}>
+              {previewUrl && selectedFile && (selectedFile.type.startsWith("video/") ? <video src={previewUrl} controls muted playsInline className="max-h-[45dvh] w-full rounded-xl object-contain" /> : <img src={previewUrl} alt="Story preview" className="max-h-[45dvh] w-full rounded-xl object-contain" />)}
+              {(composerMode === "photo" || composerMode === "video" || composerMode === "poll" || composerMode === "question") && <div className="flex gap-2"><Button type="button" onClick={() => input.current?.click()} className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50">ADD PHOTO</Button><Button type="button" onClick={() => videoInput.current?.click()} className="flex-1 bg-white font-bold text-blue-700 hover:bg-blue-50">ADD VIDEO</Button></div>}
+              {composerMode === "text" && <label className="block space-y-2 font-bold">WRITE YOUR STORY<textarea value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 500))} maxLength={500} rows={6} placeholder="What would you like to share?" className="w-full rounded-xl border-2 border-white/70 bg-white p-4 text-lg font-semibold text-black" /></label>}
+              {(composerMode === "photo" || composerMode === "video") && <label className="block space-y-2 font-bold">STORY CAPTION (OPTIONAL)<textarea value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 220))} maxLength={220} rows={2} placeholder="Add a thought to your story…" className="w-full rounded-xl border-2 border-white/70 bg-white p-3 font-normal text-black" /></label>}
+              {composerMode === "poll" && <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4"><h3 className="font-black">CREATE A POLL</h3><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value.slice(0, 100))} maxLength={100} placeholder="Ask your followers…" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black" /><div className="grid grid-cols-2 gap-2"><input value={pollOptionOne} onChange={(event) => setPollOptionOne(event.target.value.slice(0, 40))} maxLength={40} placeholder="Answer 1" className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={pollOptionTwo} onChange={(event) => setPollOptionTwo(event.target.value.slice(0, 40))} maxLength={40} placeholder="Answer 2" className="min-w-0 rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /></div></section>}
+              {composerMode === "question" && <section className="space-y-3 rounded-xl border-2 border-white/60 bg-blue-800 p-4"><h3 className="font-black">ADD A QUESTION WITH CHOICES</h3><input value={quizQuestion} onChange={(event) => setQuizQuestion(event.target.value.slice(0, 120))} maxLength={120} placeholder="Write your question…" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black" /><input value={quizOptionOne} onChange={(event) => setQuizOptionOne(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 1" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={quizOptionTwo} onChange={(event) => setQuizOptionTwo(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 2" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><input value={quizOptionThree} onChange={(event) => setQuizOptionThree(event.target.value.slice(0, 60))} maxLength={60} placeholder="Answer choice 3 (optional)" className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 text-black" /><label className="block space-y-1 font-bold">CORRECT ANSWER<select value={quizCorrect} onChange={(event) => setQuizCorrect(event.target.value)} className="w-full rounded-lg border-2 border-white/70 bg-white px-3 py-3 font-semibold text-black"><option value="0">Answer choice 1</option><option value="1">Answer choice 2</option><option value="2">Answer choice 3</option></select></label><p className="text-xs font-semibold text-white/90">Viewers can tap one of the choices to answer.</p></section>}
+              <div className="flex gap-3"><Button type="button" onClick={() => setComposerMode("menu")} disabled={uploading} className="h-12 flex-1 border-2 border-white bg-transparent font-bold text-white hover:bg-white/10">BACK</Button><Button type="submit" disabled={uploading || (composerMode !== "text" && !selectedFile)} className="h-12 flex-1 bg-white font-extrabold text-blue-700 hover:bg-blue-50">{uploading ? "SHARING…" : composerMode === "text" ? "SHARE TEXT STORY" : "SHARE STORY"}</Button></div>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
       <StoryViewer
