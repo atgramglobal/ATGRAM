@@ -71,7 +71,7 @@ const publisherDomains: Record<string, string[]> = {
   "BBC News Africa": ["bbc.co.uk", "bbc.com"],
   "Al Jazeera": ["aljazeera.com"],
   "The Guardian": ["theguardian.com"],
-  The EastAfrican: ["theeastafrican.co.ke"],
+  "The EastAfrican": ["theeastafrican.co.ke"],
   "Nation Africa": ["nation.africa"],
   "BBC Sport": ["bbc.co.uk", "bbc.com"],
   "Sky Sports": ["skysports.com"],
