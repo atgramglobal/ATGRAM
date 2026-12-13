@@ -1101,6 +1101,12 @@ export function StoryRail({ userId }: { userId: string }) {
     return () => URL.revokeObjectURL(url);
   }, [selectedFile]);
 
+  function removeSelectedFile() {
+    setSelectedFile(null);
+    if (input.current) input.current.value = "";
+    if (videoInput.current) videoInput.current.value = "";
+  }
+
   async function addStory(file: File) {
     if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
       toast.error("Choose an image or video.");
@@ -1426,23 +1432,38 @@ export function StoryRail({ userId }: { userId: string }) {
                 void addStory(selectedFile);
               }}
             >
-              {previewUrl &&
-                selectedFile &&
-                (selectedFile.type.startsWith("video/") ? (
-                  <video
-                    src={previewUrl}
-                    controls
-                    muted
-                    playsInline
-                    className="max-h-[45dvh] w-full rounded-xl object-contain"
-                  />
-                ) : (
-                  <img
-                    src={previewUrl}
-                    alt="Story preview"
-                    className="max-h-[45dvh] w-full rounded-xl object-contain"
-                  />
-                ))}
+              {previewUrl && selectedFile && (
+                <div className="relative mx-auto w-full">
+                  {selectedFile.type.startsWith("video/") ? (
+                    <video
+                      src={previewUrl}
+                      controls
+                      muted
+                      playsInline
+                      className="max-h-[45dvh] w-full rounded-xl object-contain"
+                    />
+                  ) : (
+                    <img
+                      src={previewUrl}
+                      alt="Story preview"
+                      className="max-h-[45dvh] w-full rounded-xl object-contain"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={removeSelectedFile}
+                    disabled={uploading}
+                    aria-label="Remove selected story media"
+                    title="Remove selected media"
+                    className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full border-2 border-white bg-black/80 text-white shadow-lg disabled:opacity-50"
+                  >
+                    <X className="h-7 w-7 stroke-[3.5]" />
+                  </button>
+                  <p className="mt-2 text-center text-sm font-bold text-white">
+                    {selectedFile.name}
+                  </p>
+                </div>
+              )}
               {(composerMode === "photo" ||
                 composerMode === "video" ||
                 composerMode === "poll" ||
