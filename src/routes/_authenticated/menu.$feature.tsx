@@ -6378,7 +6378,9 @@ function ArticlesCenter() {
                     <EllipsisVertical className="h-6 w-6" strokeWidth={3} />
                   </button>
                   {openArticleMenuId === article.id && (
-                    <div className={`absolute bottom-10 z-30 w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white ${articleIndex % 2 === 0 ? "left-0" : "right-0"}`}>
+                    <div
+                      className={`absolute bottom-10 z-30 w-[min(13rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-slate-300 bg-white text-left text-black shadow-xl dark:border-slate-600 dark:bg-slate-900 dark:text-white ${articleIndex % 2 === 0 ? "left-0" : "right-0"}`}
+                    >
                       <button
                         type="button"
                         onClick={() => {
@@ -6725,9 +6727,38 @@ function ArticlesCenter() {
             />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {["AED", "AUD", "BDT", "BRL", "CAD", "CHF", "CNY", "EGP", "ETB", "EUR",
-              "GBP", "GHS", "HKD", "INR", "JPY", "KES", "MAD", "MXN", "NGN", "NZD",
-              "PKR", "RWF", "SAR", "SGD", "TZS", "UGX", "USD", "XAF", "XOF", "ZAR"]
+            {[
+              "AED",
+              "AUD",
+              "BDT",
+              "BRL",
+              "CAD",
+              "CHF",
+              "CNY",
+              "EGP",
+              "ETB",
+              "EUR",
+              "GBP",
+              "GHS",
+              "HKD",
+              "INR",
+              "JPY",
+              "KES",
+              "MAD",
+              "MXN",
+              "NGN",
+              "NZD",
+              "PKR",
+              "RWF",
+              "SAR",
+              "SGD",
+              "TZS",
+              "UGX",
+              "USD",
+              "XAF",
+              "XOF",
+              "ZAR",
+            ]
               .filter((code) => code.toLowerCase().includes(currencySearch.trim().toLowerCase()))
               .sort((a, b) => a.localeCompare(b))
               .map((code) => (
@@ -6744,11 +6775,40 @@ function ArticlesCenter() {
                   {articleCurrency === code && <span>SELECTED</span>}
                 </button>
               ))}
-            {!["AED", "AUD", "BDT", "BRL", "CAD", "CHF", "CNY", "EGP", "ETB", "EUR",
-              "GBP", "GHS", "HKD", "INR", "JPY", "KES", "MAD", "MXN", "NGN", "NZD",
-              "PKR", "RWF", "SAR", "SGD", "TZS", "UGX", "USD", "XAF", "XOF", "ZAR"].some((code) =>
-              code.toLowerCase().includes(currencySearch.trim().toLowerCase()),
-            ) && <p className="p-5 text-center text-sm font-semibold">NO CURRENCIES FOUND</p>}
+            {![
+              "AED",
+              "AUD",
+              "BDT",
+              "BRL",
+              "CAD",
+              "CHF",
+              "CNY",
+              "EGP",
+              "ETB",
+              "EUR",
+              "GBP",
+              "GHS",
+              "HKD",
+              "INR",
+              "JPY",
+              "KES",
+              "MAD",
+              "MXN",
+              "NGN",
+              "NZD",
+              "PKR",
+              "RWF",
+              "SAR",
+              "SGD",
+              "TZS",
+              "UGX",
+              "USD",
+              "XAF",
+              "XOF",
+              "ZAR",
+            ].some((code) => code.toLowerCase().includes(currencySearch.trim().toLowerCase())) && (
+              <p className="p-5 text-center text-sm font-semibold">NO CURRENCIES FOUND</p>
+            )}
           </div>
         </div>
       )}
