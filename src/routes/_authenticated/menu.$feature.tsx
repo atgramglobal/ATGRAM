@@ -14,6 +14,7 @@ import {
   Heart,
   MessageCircle,
   Share2,
+  Download,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -2533,7 +2534,6 @@ function NewsUpdatesCenter() {
   const [showingSamples, setShowingSamples] = useState(true);
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
-  const [shareMenuNewsId, setShareMenuNewsId] = useState<string | null>(null);
 
   async function downloadNewsImage(item: LiveNewsItem) {
     try {
@@ -2842,37 +2842,25 @@ function NewsUpdatesCenter() {
                   <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
                   COMMENT
                 </button>
-                <div className="relative">
+                <div className="flex min-h-12 items-center justify-center gap-1 px-1">
                   <button
                     type="button"
                     aria-label="Share news"
-                    aria-expanded={shareMenuNewsId === item.id}
-                    onClick={() =>
-                      setShareMenuNewsId((current) => (current === item.id ? null : item.id))
-                    }
-                    className="flex min-h-12 w-full items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
+                    onClick={() => void shareNews(item)}
+                    className="flex min-h-12 flex-1 items-center justify-center gap-2 text-xs font-black hover:bg-blue-800"
                   >
                     <Share2 className="h-5 w-5" strokeWidth={2.7} />
                     SHARE
                   </button>
-                  {shareMenuNewsId === item.id && (
-                    <div className="absolute bottom-full right-1 z-30 mb-1 min-w-44 overflow-hidden rounded-lg border border-blue-300 bg-blue-800 text-left shadow-xl">
-                      <button
-                        type="button"
-                        onClick={() => void shareNews(item)}
-                        className="block w-full px-4 py-3 text-left text-xs font-black text-white hover:bg-blue-900"
-                      >
-                        SHARE NEWS
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void downloadNewsImage(item)}
-                        className="block w-full border-t border-blue-600 px-4 py-3 text-left text-xs font-black text-white hover:bg-blue-900"
-                      >
-                        DOWNLOAD PHOTO + HEADLINE
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    aria-label="Download news photo with headline"
+                    title="Download photo with headline"
+                    onClick={() => void downloadNewsImage(item)}
+                    className="grid min-h-12 w-10 shrink-0 place-items-center rounded-md text-white hover:bg-blue-800"
+                  >
+                    <Download className="h-5 w-5" strokeWidth={2.7} />
+                  </button>
                 </div>
               </div>
             </article>
