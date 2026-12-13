@@ -529,7 +529,7 @@ function StoryViewer({
 
   return (
     <Dialog open={!!story} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="h-[100dvh] w-screen max-w-none overflow-hidden rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
+      <DialogContent showCloseButton={false} className="h-[100dvh] w-screen max-w-none overflow-hidden rounded-none border-0 bg-black p-0 text-white sm:rounded-none">
         <DialogTitle className="sr-only">ATFUN story</DialogTitle>
         {story && (
           <div className="relative flex h-full w-full flex-col items-center justify-center">
@@ -579,20 +579,10 @@ function StoryViewer({
             {!mediaFull && storyMenuOpen && (
               <div className="absolute right-14 top-24 z-30 min-w-48 rounded-xl border border-white/20 bg-black/90 p-2 shadow-xl">
                 {story.media_type === "video" ? <button type="button" onClick={() => { const video = videoRef.current; if (video) { if (video.paused) { void video.play(); setVideoPaused(false); } else { video.pause(); setVideoPaused(true); } } setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{videoPaused ? "Resume video" : "Pause video"}</button> : <button type="button" onClick={() => { setPhotoPaused((paused) => !paused); setStoryMenuOpen(false); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">{photoPaused ? "Resume story" : "Pause story"}</button>}
-                {story.user_id === viewerId && <><button type="button" onClick={() => { setStoryMenuOpen(false); void saveHighlight(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add to highlights</button><button type="button" onClick={() => { setStoryMenuOpen(false); void deleteStory(); }} disabled={deleting} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-red-300 hover:bg-white/15">Delete story</button></>}
+                {story.user_id === viewerId && <><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("poll"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add poll</button><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("quiz"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add quiz</button><button type="button" onClick={() => { setStoryMenuOpen(false); void addSticker("question"); }} disabled={stickerBusy} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add question</button><button type="button" onClick={() => { setStoryMenuOpen(false); void saveHighlight(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15">Add to highlights</button><button type="button" onClick={() => { setStoryMenuOpen(false); void deleteStory(); }} disabled={deleting} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-red-300 hover:bg-white/15">Delete story</button></>}
               </div>
             )}
-            {!mediaFull && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-3 top-7 z-10 text-white"
-                onClick={onClose}
-                aria-label="Close story"
-              >
-                <X />
-              </Button>
-            )}
+
             {media &&
               (story.media_type === "video" ? (
                 <video
@@ -620,11 +610,7 @@ function StoryViewer({
                 <img
                   src={media}
                   alt={story.caption || "Story"}
-                  className={
-                    mediaFull
-                      ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
-                      : "max-h-full max-w-full object-contain"
-                  }
+                  className={mediaFull ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain" : "absolute inset-0 h-full w-full object-cover"}
                   onClick={() => setMediaFull((full) => !full)}
                 />
               ))}
@@ -642,37 +628,7 @@ function StoryViewer({
                 />
               </>
             )}
-            {!mediaFull && story.user_id === viewerId && (
-              <div className="absolute left-3 right-3 top-16 z-[4] flex flex-wrap justify-center gap-1.5">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={stickerBusy}
-                  onClick={() => void addSticker("poll")}
-                >
-                  <Vote className="mr-1 h-3.5 w-3.5" />
-                  Poll
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={stickerBusy}
-                  onClick={() => void addSticker("quiz")}
-                >
-                  <HelpCircle className="mr-1 h-3.5 w-3.5" />
-                  Quiz
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={stickerBusy}
-                  onClick={() => void addSticker("question")}
-                >
-                  <MessageCircleQuestion className="mr-1 h-3.5 w-3.5" />
-                  Question
-                </Button>
-              </div>
-            )}
+
             {!mediaFull && stickers.length > 0 && (
               <div className="absolute left-4 right-4 top-1/2 z-[4] max-h-[38dvh] -translate-y-1/2 space-y-2 overflow-y-auto">
                 {stickers.map((sticker) => {
@@ -803,7 +759,7 @@ function StoryViewer({
               </section>
             )}
             {!mediaFull && story.caption && (
-              <p className="absolute bottom-24 z-[3] max-w-[90%] text-center text-base font-medium drop-shadow">
+              <p className="absolute bottom-44 z-[3] max-w-[90%] text-center text-base font-extrabold drop-shadow">
                 {story.caption}
               </p>
             )}
