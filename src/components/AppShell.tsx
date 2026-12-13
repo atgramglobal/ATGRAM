@@ -416,7 +416,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                           className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-blue-700 shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-sky-300 dark:bg-slate-900 dark:text-sky-300"
                           aria-hidden="true"
                         >
-                          <item.icon className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]" strokeWidth={2.8} />
+                          <item.icon
+                            className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]"
+                            strokeWidth={2.8}
+                          />
                         </span>
                         <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-black uppercase leading-[1.18] tracking-[0.1px] text-slate-950 dark:text-white">
                           {item.label}
