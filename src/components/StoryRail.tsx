@@ -949,7 +949,7 @@ function StoryViewer({
                 </p>
               ) : (
                 <div className="absolute bottom-4 left-3 right-3 z-[4] space-y-2">
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="grid grid-cols-6 gap-2">
                     {REACTIONS.map((emoji) => (
                       <button
                         key={emoji}
@@ -957,13 +957,14 @@ function StoryViewer({
                         onClick={() => void react(emoji)}
                         aria-label={`React ${emoji}`}
                         aria-pressed={myReaction === emoji}
-                        className={`grid h-[68px] w-[68px] shrink-0 place-items-center rounded-full border border-white/20 text-[34px] shadow-lg ${myReaction === emoji ? "bg-white/35 ring-2 ring-white" : "bg-white/10 backdrop-blur-sm"}`}
+                        className={`grid aspect-square min-w-0 w-full place-items-center rounded-full border border-white/20 text-[clamp(22px,7vw,34px)] shadow-lg ${myReaction === emoji ? "bg-white/35 ring-2 ring-white" : "bg-white/10 backdrop-blur-sm"}`}
                       >
                         {emoji}
                       </button>
                     ))}
                   </div>
-                  <form onSubmit={sendReply} className="flex items-center gap-2">
+                  <form onSubmit={sendReply} className="flex items-center gap-2 rounded-full border border-white/30 bg-black/80 p-2">
+                    <MessageSquare aria-hidden="true" className="ml-2 h-7 w-7 shrink-0 text-white/90" />
                     <input
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value.slice(0, 500))}
@@ -972,7 +973,7 @@ function StoryViewer({
                       maxLength={500}
                       placeholder="Reply to story…"
                       aria-label="Reply to story"
-                      className="min-w-0 flex-1 rounded-full border border-white/40 bg-black/80 px-5 py-4 text-base font-medium text-white placeholder:text-white/65"
+                      className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base font-medium text-white outline-none placeholder:text-white/65"
                     />
                     <Button
                       type="submit"
