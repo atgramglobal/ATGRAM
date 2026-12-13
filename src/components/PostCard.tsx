@@ -2127,46 +2127,85 @@ function Comments({
             </span>
           )}
         </div>
-        <p className="mt-0.5 whitespace-pre-wrap break-words pl-[40px] text-[13px] font-semibold leading-snug tracking-tight text-neutral-950 dark:text-white">
+        <div className="mt-0.5 min-w-0 break-words pl-[40px] text-[13px] font-semibold leading-snug tracking-tight text-neutral-950 dark:text-white">
           {comment.deleted_at ? (
             <span className="italic text-neutral-500 dark:text-neutral-400">Comment deleted</span>
           ) : (
-            comment.body
-              .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g)
-              .map((part, index) =>
-                /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
+            comment.body.split("\n").map((line, lineIndex) => {
+              const stickerMatch = line.match(/^🖼️ Sticker:\s*(https?:\/\/\S+)/);
+              const photoMatch = line.match(/^📷 Photo:\s*(https?:\/\/\S+)/);
+              const voiceMatch = line.match(/^🎤 Voice note:\s*(https?:\/\/\S+)/);
+              const mediaUrl = stickerMatch?.[1] || photoMatch?.[1];
+              if (voiceMatch) {
+                return (
+                  <audio
+                    key={lineIndex}
+                    controls
+                    preload="metadata"
+                    src={voiceMatch[1]}
+                    className="my-1 h-9 w-full max-w-[260px]"
+                  />
+                );
+              }
+              if (mediaUrl) {
+                return (
                   <a
-                    key={index}
-                    href={part.startsWith("www.") ? `https://${part}` : part}
+                    key={lineIndex}
+                    href={mediaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="my-1 inline-block max-w-full"
                   >
-                    {part}
+                    <img
+                      src={mediaUrl}
+                      alt={stickerMatch ? "Imported comment sticker" : "Comment photo"}
+                      loading="lazy"
+                      className="max-h-40 max-w-[180px] rounded-xl object-contain"
+                    />
                   </a>
-                ) : part.startsWith("#") ? (
-                  <Link
-                    key={index}
-                    to="/explore"
-                    search={{ hashtag: part.slice(1) }}
-                    className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
-                  >
-                    {part}
-                  </Link>
-                ) : part.startsWith("@") ? (
-                  <Link
-                    key={index}
-                    to="/u/$username"
-                    params={{ username: part.slice(1) }}
-                    className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
-                  >
-                    {part}
-                  </Link>
-                ) : (
-                  part
-                ),
-              )
+                );
+              }
+              return (
+                <span key={lineIndex} className="block whitespace-pre-wrap">
+                  {line
+                    .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_.]{2,30})/g)
+                    .map((part, index) =>
+                      /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
+                        <a
+                          key={index}
+                          href={part.startsWith("www.") ? `https://${part}` : part}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {part}
+                        </a>
+                      ) : part.startsWith("#") ? (
+                        <Link
+                          key={index}
+                          to="/explore"
+                          search={{ hashtag: part.slice(1) }}
+                          className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
+                        >
+                          {part}
+                        </Link>
+                      ) : part.startsWith("@") ? (
+                        <Link
+                          key={index}
+                          to="/u/$username"
+                          params={{ username: part.slice(1) }}
+                          className="font-bold text-neutral-500 dark:text-neutral-400 underline-offset-2 hover:underline"
+                        >
+                          {part}
+                        </Link>
+                      ) : (
+                        part
+                      ),
+                    )}
+                </span>
+              );
+            })
           )}
-        </p>
+        </div>
         {!comment.deleted_at && (
           <div className="mt-0.5 flex items-center justify-end pl-[40px]">
             <details className="relative">
