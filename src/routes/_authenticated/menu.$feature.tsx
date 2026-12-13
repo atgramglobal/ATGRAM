@@ -2482,6 +2482,7 @@ type LiveNewsItem = {
   source: string;
   publishedAt: string;
   summary?: string;
+  category?: string;
 };
 
 function NewsUpdatesCenter() {
@@ -2844,7 +2845,8 @@ function NewsUpdatesCenter() {
             Checking for live news…
           </p>
         )}
-        {!loading && !filteredNews.length && (
+        {error && <p role="status" className="rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-3 text-sm font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-200">{error}</p>}
+        {!loading && !filteredNews.length && !error && (
           <p className="py-10 text-center text-sm font-bold text-muted-foreground">
             {activeNewsTab === "SAVED"
               ? "You have not saved any news yet."
@@ -2856,7 +2858,6 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {filteredNews.map((item) => {
-          const isSample = item.id.startsWith("sample-");
           const storyContent = (
             <>
               <img
@@ -2903,15 +2904,12 @@ function NewsUpdatesCenter() {
                     strokeWidth={2.7}
                   />
                 </button>
-                <span>
-                  {Number.isNaN(Date.parse(item.publishedAt))
-                    ? ""
-                    : new Date(item.publishedAt).toLocaleString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">PUBLISHER FEED · {item.source}</span>
+                <span className="shrink-0 text-[10px]">
+                  {Number.isNaN(Date.parse(item.publishedAt)) ? "" : (() => {
+                    const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(item.publishedAt)) / 60000));
+                    return minutes < 1 ? "Just now" : minutes < 60 ? minutes + "m ago" : minutes < 1440 ? Math.floor(minutes / 60) + "h ago" : Math.floor(minutes / 1440) + "d ago";
+                  })()}
                 </span>
               </div>
               <button
