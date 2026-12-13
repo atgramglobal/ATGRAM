@@ -1679,35 +1679,29 @@ function Comments({
   }, []);
 
   async function uploadCommentImage(file: File, kind: "photo" | "sticker") {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file.");
+    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "";
+    const supportedStickerExtensions = ["webp", "gif", "png", "jpg", "jpeg", "apng", "avif"];
+    const isImage = file.type.startsWith("image/") || supportedStickerExtensions.includes(extension);
+    if (!isImage) {
+      toast.error("Choose an image sticker saved or exported from WhatsApp, TikTok, or Instagram.");
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
-      toast.error("Images must be 12 MB or smaller.");
+      toast.error("Stickers and images must be 12 MB or smaller.");
       return;
     }
     setAttachmentBusy(true);
     try {
-      const extension =
-        file.name
-          .split(".")
-          .pop()
-          ?.replace(/[^a-zA-Z0-9]/g, "") || "jpg";
-      const path = `comments/${postId}/${meId}/${crypto.randomUUID()}.${extension}`;
-      const { error } = await supabase.storage
-        .from("media")
-        .upload(path, file, { contentType: file.type, upsert: false });
+      const safeExtension = extension || (file.type === "image/webp" ? "webp" : "png");
+      const contentType = file.type || (safeExtension === "webp" ? "image/webp" : safeExtension === "gif" ? "image/gif" : safeExtension === "apng" ? "image/apng" : safeExtension === "avif" ? "image/avif" : safeExtension === "jpg" || safeExtension === "jpeg" ? "image/jpeg" : "image/png");
+      const path = "comments/" + postId + "/" + meId + "/" + crypto.randomUUID() + "." + safeExtension;
+      const { error } = await supabase.storage.from("media").upload(path, file, { contentType, upsert: false });
       if (error) throw error;
-      const { data: urlData, error: urlError } = await supabase.storage
-        .from("media")
-        .createSignedUrl(path, 60 * 60 * 24 * 7);
+      const { data: urlData, error: urlError } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 7);
       if (urlError) throw urlError;
       const label = kind === "sticker" ? "🖼️ Sticker" : "📷 Photo";
-      setBody((current) =>
-        `${current}${current.trim() ? "\n" : ""}${label}: ${urlData.signedUrl}`.slice(0, 5000),
-      );
-      toast.success(kind === "sticker" ? "Sticker attached" : "Photo attached");
+      setBody((current) => (current + (current.trim() ? "\n" : "") + label + ": " + urlData.signedUrl).slice(0, 5000));
+      toast.success(kind === "sticker" ? "Sticker imported and attached" : "Photo attached");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not upload the image.");
     } finally {
@@ -2450,11 +2444,16 @@ function Comments({
           <input
             ref={stickerInputRef}
             type="file"
-            accept="image/*"
+            accept="image/*,.webp,.gif,.apng,.avif"
+            multiple
             className="hidden"
             onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void uploadCommentImage(file, "sticker");
+              const files = Array.from(event.target.files ?? []);
+              if (files.length) {
+                void (async () => {
+                  for (const file of files) await uploadCommentImage(file, "sticker");
+                })();
+              }
               event.currentTarget.value = "";
             }}
           />
@@ -2484,7 +2483,7 @@ function Comments({
                 type="button"
                 disabled={attachmentBusy}
                 onClick={() => stickerInputRef.current?.click()}
-                aria-label="Upload sticker"
+                aria-label="Import stickers from WhatsApp, TikTok, Instagram, or device"
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-blue-700 disabled:opacity-50 dark:bg-neutral-700 dark:text-blue-300"
               >
                 <Sticker className="h-5 w-5 stroke-[2.5]" />
