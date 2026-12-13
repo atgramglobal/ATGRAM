@@ -11,6 +11,18 @@ import {
   Wifi,
   Signal,
   Gauge,
+  Megaphone,
+  BookOpenText,
+  Building2,
+  ShoppingBag,
+  UsersRound,
+  ShieldCheck,
+  Music2,
+  Newspaper,
+  BadgeCheck,
+  ChartNoAxesCombined,
+  Gamepad2,
+  CloudSun,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -27,42 +39,42 @@ const menuItems = [
   {
     key: "advertise",
     label: "ATFUN ADVERTISEMENTS",
-    icon: "📣",
+    icon: Megaphone,
     search: "advertising ads paid campaigns promotions sponsored posts reels",
     gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)",
   },
   {
     key: "articles",
     label: "ARTICLES",
-    icon: "📚",
+    icon: BookOpenText,
     search: "articles bible constitution dictionary quran",
     gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
   },
   {
     key: "office",
     label: "ATFUN OFFICE",
-    icon: "🏢",
+    icon: Building2,
     search: "documents productivity office",
     gradient: "linear-gradient(135deg,#334155,#64748b 55%,#94a3b8)",
   },
   {
     key: "shopping",
     label: "ATFUN SHOPPING",
-    icon: "🛍️",
+    icon: ShoppingBag,
     search: "marketplace buy sell products sellers global orders",
     gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)",
   },
   {
     key: "communities",
     label: "COMMUNITIES & EVENTS",
-    icon: "👥",
+    icon: UsersRound,
     search: "communities groups events gatherings",
     gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)",
   },
   {
     key: "founder",
     label: "FOUNDER COMMAND CENTER",
-    icon: "🛡️",
+    icon: ShieldCheck,
     search: "founder command center private founder accounts",
     gradient: "linear-gradient(135deg,#111827,#374151 55%,#a78bfa)",
   },
@@ -70,28 +82,28 @@ const menuItems = [
   {
     key: "music",
     label: "MUSIC",
-    icon: "🎵",
+    icon: Music2,
     search: "music songs artists",
     gradient: "linear-gradient(135deg,#831843,#db2777 55%,#f9a8d4)",
   },
   {
     key: "news",
     label: "NEWS UPDATES",
-    icon: "📰",
+    icon: Newspaper,
     search: "news updates headlines",
     gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)",
   },
   {
     key: "verified",
     label: "VERIFIED BADGE",
-    icon: "☑️",
+    icon: BadgeCheck,
     search: "verified badge verification",
     gradient: "linear-gradient(135deg,#713f12,#ca8a04 55%,#fde047)",
   },
   {
     key: "world-data",
     label: "WORLD DATA & STATISTICS",
-    icon: "📊",
+    icon: ChartNoAxesCombined,
     search: "world data statistics economy population indicators",
     gradient: "linear-gradient(135deg,#14532d,#15803d 55%,#facc15)",
   },
@@ -100,14 +112,14 @@ const menuItems = [
 const menuTools = [
   {
     key: "at-games",
-    icon: "🎮",
+    icon: Gamepad2,
     label: "AT Games",
     search: "casual games arcade tic tac toe memory match number challenge",
   },
 
   {
     key: "weather",
-    icon: "🌦️",
+    icon: CloudSun,
     label: "Weather Forecast",
     search: "weather forecast temperature rain wind worldwide locations",
   },
@@ -401,10 +413,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                         className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-black transition-transform active:scale-[0.96] dark:text-white"
                       >
                         <span
-                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-slate-700 bg-slate-200 text-[clamp(29px,7vw,46px)] shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-white dark:bg-slate-800"
+                          className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-blue-700 shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-sky-300 dark:bg-slate-900 dark:text-sky-300"
                           aria-hidden="true"
                         >
-                          {item.icon}
+                          <item.icon className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]" strokeWidth={2.8} />
                         </span>
                         <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-black uppercase leading-[1.18] tracking-[0.1px] text-slate-950 dark:text-white">
                           {item.label}
