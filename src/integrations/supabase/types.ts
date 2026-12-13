@@ -250,6 +250,8 @@ export type Database = {
           original_filename: string;
           storage_path: string;
           summary: string | null;
+          price_amount: number | null;
+          price_currency: string | null;
           title: string;
           user_id: string;
         };
@@ -263,6 +265,8 @@ export type Database = {
           original_filename: string;
           storage_path: string;
           summary?: string | null;
+          price_amount?: number | null;
+          price_currency?: string | null;
           title: string;
           user_id: string;
         };
@@ -276,6 +280,8 @@ export type Database = {
           original_filename?: string;
           storage_path?: string;
           summary?: string | null;
+          price_amount?: number | null;
+          price_currency?: string | null;
           title?: string;
           user_id?: string;
         };
