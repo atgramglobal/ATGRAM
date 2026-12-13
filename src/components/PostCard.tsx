@@ -2233,11 +2233,12 @@ function Comments({
               className="ml-[46px] mt-2 rounded-full border border-blue-500 px-3 py-1 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
             >
               {expandedReplies.includes(comment.id) ? "HIDE REPLIES" : "SEE REPLIES"} (
-              {repliesOf(comment.id).length}
-              )
+              {repliesOf(comment.id).length})
             </button>
             {expandedReplies.includes(comment.id) &&
-              repliesOf(comment.id).map((reply) => <CommentItem key={reply.id} comment={reply} depth={depth + 1} />)}
+              repliesOf(comment.id).map((reply) => (
+                <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
+              ))}
           </>
         )}
       </article>
