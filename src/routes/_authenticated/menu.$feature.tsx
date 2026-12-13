@@ -6421,6 +6421,32 @@ function ArticlesCenter() {
           </article>
         </div>
       )}
+      {summaryArticle && (
+        <div className="fixed inset-0 z-[1180] flex items-end justify-center bg-black/70 p-3 sm:items-center">
+          <section className="w-full max-w-lg space-y-4 rounded-2xl border border-slate-300 bg-white p-5 text-black shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wide text-blue-700">ARTICLE SUMMARY</p>
+                <h2 className="mt-1 text-xl font-black">{summaryArticle.title}</h2>
+                {summaryArticle.author_name && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">By {summaryArticle.author_name}</p>}
+              </div>
+              <button type="button" onClick={() => setSummaryArticle(null)} aria-label="Close article summary" className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800">
+                <X className="h-6 w-6" strokeWidth={3} />
+              </button>
+            </div>
+            <p className="whitespace-pre-wrap text-sm font-medium leading-7">
+              {summaryArticle.summary || ("demoBody" in summaryArticle ? "A sample article summary is not available." : "The uploader has not added a summary for this article.")}
+            </p>
+            {"demoBody" in summaryArticle ? (
+              <button type="button" onClick={() => { setPreviewArticle(summaryArticle); setSummaryArticle(null); }} className="min-h-11 w-full rounded-xl bg-blue-700 px-4 font-black text-white">READ FULL ARTICLE</button>
+            ) : downloadUrls[summaryArticle.id] ? (
+              <a href={downloadUrls[summaryArticle.id]} target="_blank" rel="noreferrer" onClick={() => setSummaryArticle(null)} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-700 px-4 font-black text-white">OPEN FULL ARTICLE</a>
+            ) : (
+              <p className="text-xs font-semibold text-slate-500">The full document is still being prepared.</p>
+            )}
+          </section>
+        </div>
+      )}
       {uploadOpen && (
         <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/60 p-3 sm:items-center">
           <form
