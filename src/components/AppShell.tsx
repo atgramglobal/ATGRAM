@@ -32,6 +32,13 @@ const menuItems = [
     gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)",
   },
   {
+    key: "articles",
+    label: "ARTICLES",
+    icon: "📚",
+    search: "articles bible constitution dictionary quran",
+    gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
+  },
+  {
     key: "education",
     label: "ATFUN EDUCATION",
     icon: "🎓",
@@ -53,33 +60,11 @@ const menuItems = [
     gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)",
   },
   {
-    key: "bible",
-    label: "BIBLE",
-    icon: "✝️",
-    search: "bible scripture",
-    gradient: "linear-gradient(135deg,#4c1d95,#7c3aed 55%,#c4b5fd)",
-  },
-  {
     key: "communities",
     label: "COMMUNITIES & EVENTS",
     icon: "👥",
     search: "communities groups events gatherings",
     gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)",
-  },
-  {
-    key: "constitution",
-    label: "CONSTITUTION",
-    icon: "⚖️",
-    search: "constitution law rights",
-    gradient: "linear-gradient(135deg,#292524,#78716c 55%,#d6d3d1)",
-  },
-
-  {
-    key: "dictionary",
-    label: "DICTIONARY",
-    icon: "📘",
-    search: "dictionary definitions words",
-    gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
   },
   {
     key: "founder",
@@ -102,13 +87,6 @@ const menuItems = [
     icon: "📰",
     search: "news updates headlines",
     gradient: "linear-gradient(135deg,#7c2d12,#ea580c 55%,#fdba74)",
-  },
-  {
-    key: "quran",
-    label: "QUARAN",
-    icon: "📖",
-    search: "quran quaran koran surah ayah",
-    gradient: "linear-gradient(135deg,#064e3b,#047857 55%,#a3e635)",
   },
   {
     key: "verified",
