@@ -6,6 +6,8 @@ import {
   Play,
   Send,
   Trash2,
+  MessageSquare,
+  MoreVertical,
   X,
   BookmarkPlus,
   Vote,
@@ -130,6 +132,8 @@ function StoryViewer({
   const { data: media } = useMediaUrl(story?.media_path);
   const [stickerAnswer, setStickerAnswer] = useState("");
   const [stickerBusy, setStickerBusy] = useState(false);
+  const [replyPanelOpen, setReplyPanelOpen] = useState(false);
+  const [storyMenuOpen, setStoryMenuOpen] = useState(false);
   const { data: stickers = [] } = useQuery<StorySticker[]>({
     queryKey: ["story-stickers", story?.id],
     enabled: !!story?.id,
@@ -191,6 +195,7 @@ function StoryViewer({
       return data ?? [];
     },
   });
+  const { data: storyReplies = [], isLoading: repliesLoading } = useQuery<Array<{ id: string; body: string; created_at: string }>>({ queryKey: ["story-replies", story?.id], enabled: !!story?.id && replyPanelOpen, queryFn: async () => { const { data, error } = await pendingStorySchemaClient.from("story_replies").select("id,body,created_at").eq("story_id", story!.id).order("created_at", { ascending: true }); if (error) throw error; return data ?? []; } });
   const qc = useQueryClient();
   const [views, setViews] = useState(0);
   const [replies, setReplies] = useState(0);
@@ -338,6 +343,7 @@ function StoryViewer({
         .insert({ story_id: story.id, sender_id: viewerId, body });
       if (error) throw error;
       setReplyText("");
+      await qc.invalidateQueries({ queryKey: ["story-replies", story.id] });
       toast.success("Story reply sent");
     } catch (error) {
       toast.error((error as Error).message || "Could not send story reply.");
