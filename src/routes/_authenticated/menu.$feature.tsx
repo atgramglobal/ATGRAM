@@ -60,7 +60,10 @@ const features: Record<
     title: "ATFUN SHOPPING",
     description: "Shopping, products, sellers and marketplace services.",
   },
-  articles: { title: "ARTICLES", description: "Browse reference and reading resources alphabetically." },
+  articles: {
+    title: "ARTICLES",
+    description: "Browse reference and reading resources alphabetically.",
+  },
   bible: { title: "BIBLE", description: "Bible reading and scripture study." },
   events: {
     title: "EVENTS & TICKETS",
@@ -6892,19 +6895,34 @@ function ATGamesCenter() {
 function ArticlesCenter() {
   const articles = [
     { key: "bible", title: "BIBLE", icon: "✝️", description: "Bible reading and scripture study." },
-    { key: "constitution", title: "CONSTITUTION", icon: "⚖️", description: "Read constitutional and governance resources." },
-    { key: "dictionary", title: "DICTIONARY", icon: "📘", description: "Look up words, definitions and meanings." },
+    {
+      key: "constitution",
+      title: "CONSTITUTION",
+      icon: "⚖️",
+      description: "Read constitutional and governance resources.",
+    },
+    {
+      key: "dictionary",
+      title: "DICTIONARY",
+      icon: "📘",
+      description: "Look up words, definitions and meanings.",
+    },
     { key: "quran", title: "QURAN", icon: "📖", description: "Quran reading and study resources." },
   ].sort((a, b) => a.title.localeCompare(b.title));
 
   return (
     <section className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <div className="rounded-2xl bg-blue-700 p-4 text-white shadow-lg">
-        <Link to="/feed" className="inline-flex min-h-10 items-center font-bold text-white underline">
+        <Link
+          to="/feed"
+          className="inline-flex min-h-10 items-center font-bold text-white underline"
+        >
           ← Back to ATFUN
         </Link>
         <h1 className="mt-2 text-2xl font-black">ARTICLES</h1>
-        <p className="mt-1 text-sm font-semibold">Reference and reading resources, arranged alphabetically.</p>
+        <p className="mt-1 text-sm font-semibold">
+          Reference and reading resources, arranged alphabetically.
+        </p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {articles.map((article) => (
@@ -6914,10 +6932,17 @@ function ArticlesCenter() {
             params={{ feature: article.key }}
             className="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-border bg-card p-4 text-foreground shadow-sm transition hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-slate-700 bg-slate-200 text-3xl dark:border-white dark:bg-slate-800" aria-hidden="true">{article.icon}</span>
+            <span
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-slate-700 bg-slate-200 text-3xl dark:border-white dark:bg-slate-800"
+              aria-hidden="true"
+            >
+              {article.icon}
+            </span>
             <span className="min-w-0">
               <span className="block font-black">{article.title}</span>
-              <span className="mt-1 block text-sm font-medium text-muted-foreground">{article.description}</span>
+              <span className="mt-1 block text-sm font-medium text-muted-foreground">
+                {article.description}
+              </span>
             </span>
           </Link>
         ))}
