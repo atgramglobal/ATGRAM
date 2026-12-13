@@ -48,7 +48,7 @@ const menuItems = [
     key: "articles",
     label: "ARTICLES",
     icon: BookOpenText,
-    search: "articles bible constitution dictionary quran",
+    search: "articles books written publications",
     gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
   },
   {
