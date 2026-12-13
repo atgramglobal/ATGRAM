@@ -191,11 +191,31 @@ export const getPublicNews = createServerFn({ method: "GET" }).handler(async () 
   if (items.length) {
     cachedItems = items;
     cachedAt = Date.now();
+    return {
+      items,
+      fetchedAt: new Date(cachedAt).toISOString(),
+      cached: false,
+      stale: false,
+      sourcesAvailable: [...new Set(items.map((item) => item.source))],
+    };
+  }
+
+  // Keep the last successful feed visible during a temporary upstream outage.
+  // The UI can identify it as cached/stale rather than presenting it as fresh.
+  if (cachedItems.length) {
+    return {
+      items: cachedItems,
+      fetchedAt: new Date(cachedAt).toISOString(),
+      cached: true,
+      stale: true,
+      sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))],
+    };
   }
   return {
-    items,
+    items: [],
     fetchedAt: new Date().toISOString(),
     cached: false,
-    sourcesAvailable: [...new Set(items.map((item) => item.source))],
+    stale: false,
+    sourcesAvailable: [],
   };
 });
