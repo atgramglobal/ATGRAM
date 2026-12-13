@@ -5883,6 +5883,8 @@ function ArticlesCenter() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [articleTitle, setArticleTitle] = useState("");
   const [articleFile, setArticleFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [authorName, setAuthorName] = useState("");
   const [uploading, setUploading] = useState(false);
   const [myArticles, setMyArticles] = useState<
     Array<{
@@ -5890,11 +5892,14 @@ function ArticlesCenter() {
       title: string;
       original_filename: string;
       storage_path: string;
+      cover_image_path: string | null;
+      author_name: string | null;
       created_at: string;
     }>
   >([]);
   const [loadingArticles, setLoadingArticles] = useState(true);
   const [downloadUrls, setDownloadUrls] = useState<Record<string, string>>({});
+  const [coverUrls, setCoverUrls] = useState<Record<string, string>>({});
 
   async function loadArticles() {
     setLoadingArticles(true);
@@ -5910,20 +5915,26 @@ function ArticlesCenter() {
       }
       const { data, error } = await supabase
         .from("articles")
-        .select("id,title,original_filename,storage_path,created_at")
+        .select("id,title,original_filename,storage_path,cover_image_path,author_name,created_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = data ?? [];
       setMyArticles(rows);
       const urls: Record<string, string> = {};
+      const covers: Record<string, string> = {};
       for (const row of rows) {
         const { data: signed, error: signError } = await supabase.storage
           .from("media")
           .createSignedUrl(row.storage_path, 3600);
         if (!signError && signed?.signedUrl) urls[row.id] = signed.signedUrl;
+        if (row.cover_image_path) {
+          const { data: cover, error: coverError } = await supabase.storage.from("media").createSignedUrl(row.cover_image_path, 3600);
+          if (!coverError && cover?.signedUrl) covers[row.id] = cover.signedUrl;
+        }
       }
       setDownloadUrls(urls);
+      setCoverUrls(covers);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not load uploaded articles.");
     } finally {
@@ -5941,12 +5952,17 @@ function ArticlesCenter() {
       toast.error("Enter an article title and choose a document.");
       return;
     }
+    if (coverFile && (!coverFile.type.startsWith("image/") || coverFile.size > 8 * 1024 * 1024)) {
+      toast.error("Choose an image no larger than 8 MB for the cover.");
+      return;
+    }
     if (articleFile.size > 50 * 1024 * 1024) {
       toast.error("Documents must be 50 MB or smaller.");
       return;
     }
     setUploading(true);
     let uploadedPath: string | null = null;
+    let coverPath: string | null = null;
     try {
       const {
         data: { user },
@@ -5963,6 +5979,12 @@ function ArticlesCenter() {
           upsert: false,
         });
       if (uploadError) throw uploadError;
+      if (coverFile) {
+        const coverName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80) || "cover";
+        coverPath = `${user.id}/article-covers/${crypto.randomUUID()}-${coverName}`;
+        const { error: coverUploadError } = await supabase.storage.from("media").upload(coverPath, coverFile, { contentType: coverFile.type, upsert: false });
+        if (coverUploadError) throw coverUploadError;
+      }
       const { error: insertError } = await supabase.from("articles").insert({
         user_id: user.id,
         title: articleTitle.trim(),
@@ -5970,15 +5992,20 @@ function ArticlesCenter() {
         storage_path: uploadedPath,
         content_type: articleFile.type || "application/octet-stream",
         file_size: articleFile.size,
+        author_name: authorName.trim() || null,
+        cover_image_path: coverPath,
       });
       if (insertError) throw insertError;
       toast.success("Article uploaded and added to your Articles list.");
       setArticleTitle("");
       setArticleFile(null);
+      setCoverFile(null);
+      setAuthorName("");
       setUploadOpen(false);
       await loadArticles();
     } catch (error) {
       if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      if (coverPath) await supabase.storage.from("media").remove([coverPath]);
       toast.error(error instanceof Error ? error.message : "Could not upload this document.");
     } finally {
       setUploading(false);
@@ -6030,19 +6057,15 @@ function ArticlesCenter() {
                 key={article.id}
                 className="flex min-w-0 flex-col items-center gap-2 border border-slate-300 bg-white px-1.5 py-3 text-center text-black dark:border-slate-600 dark:bg-slate-950 dark:text-white"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-700 text-white">
-                  <FileText className="h-5 w-5" strokeWidth={2.8} />
-                </span>
-                <span className="w-full min-w-0">
-                  <span className="block break-words text-sm font-black leading-tight">
-                    {article.title}
-                  </span>
-                  <span className="mt-1 block break-all text-[10px] leading-tight text-slate-600 dark:text-slate-300">
-                    {article.original_filename}
-                  </span>
-                  <span className="mt-1 block text-[10px] text-slate-500">
-                    {new Date(article.created_at).toLocaleDateString()}
-                  </span>
+                {coverUrls[article.id] ? (
+                  <img src={coverUrls[article.id]} alt={`${article.title} cover`} className="aspect-[3/4] w-full object-cover" />
+                ) : (
+                  <span className="grid aspect-[3/4] w-full place-items-center bg-slate-100 text-blue-700 dark:bg-slate-800 dark:text-blue-300"><FileText className="h-10 w-10" strokeWidth={2.8} /></span>
+                )}
+                <span className="w-full min-w-0 px-1">
+                  <span className="block break-words text-sm font-black leading-tight">{article.title}</span>
+                  <span className="mt-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">{new Date(article.created_at).toLocaleString()}</span>
+                  {article.author_name && <span className="mt-1 block break-words text-[10px] font-bold">By {article.author_name}</span>}
                 </span>
                 {downloadUrls[article.id] ? (
                   <a
@@ -6116,6 +6139,15 @@ function ArticlesCenter() {
                 className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white"
               />
             </label>
+            <label className="block space-y-1 text-sm font-bold">
+              AUTHOR NAME (OPTIONAL)
+              <input value={authorName} onChange={(e) => setAuthorName(e.target.value)} maxLength={120} placeholder="Enter author name" className="h-11 w-full rounded-lg border-2 border-slate-400 bg-white px-3 text-black dark:bg-black dark:text-white" />
+            </label>
+            <label className="block space-y-2 text-sm font-bold">
+              ARTICLE COVER IMAGE (OPTIONAL)
+              <input type="file" accept="image/*" onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)} className="block w-full text-sm font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-bold file:text-white" />
+            </label>
+            {coverFile && <p className="break-all text-xs text-slate-600 dark:text-slate-300">Cover: {coverFile.name}</p>}
             <label className="block space-y-2 text-sm font-bold">
               CHOOSE DOCUMENT
               <input
