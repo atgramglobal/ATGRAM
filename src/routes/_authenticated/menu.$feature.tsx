@@ -2804,10 +2804,6 @@ function NewsUpdatesCenter() {
   );
 }
 
-      </div>
-    </section>
-  );
-}
 
 type VerificationDraft = {
   accountType: string;
