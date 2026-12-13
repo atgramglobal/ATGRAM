@@ -4,3 +4,6 @@ verify_jwt = true
 
 [functions.flutterwave-article-webhook]
 verify_jwt = false
+
+[functions.news-feed]
+verify_jwt = false
