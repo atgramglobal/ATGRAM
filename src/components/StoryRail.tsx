@@ -115,6 +115,10 @@ function StoryViewer({
   onClose: () => void;
 }) {
   const story = stories[index] ?? null;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: !!story } }));
+    return () => window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: false } }));
+  }, [story?.id]);
   const { data: media } = useMediaUrl(story?.media_path);
   const [stickerAnswer, setStickerAnswer] = useState("");
   const [stickerBusy, setStickerBusy] = useState(false);
@@ -1009,6 +1013,11 @@ export function StoryRail({ userId }: { userId: string }) {
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: composerOpen } }));
+    return () => window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: false } }));
+  }, [composerOpen]);
+
   const [composerMode, setComposerMode] = useState<
     "menu" | "photo" | "video" | "text" | "poll" | "question"
   >("menu");
