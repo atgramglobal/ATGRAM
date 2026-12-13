@@ -6172,13 +6172,6 @@ function ArticlesCenter() {
         ))}
       </nav>
       <main className="w-full pb-5">
-        <h2 className="px-3 pb-3 text-base font-black">
-          {articleTab === "SAVED"
-            ? "SAVED ARTICLES"
-            : articleTab === "MY ARTICLES"
-              ? "MY ARTICLES"
-              : "ALL ARTICLES"}
-        </h2>
         {loadingArticles ? (
           <p className="py-6 text-center text-sm font-semibold">Loading articles…</p>
         ) : filteredArticles.length ? (
