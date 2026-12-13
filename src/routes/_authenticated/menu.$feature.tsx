@@ -2894,7 +2894,7 @@ function NewsUpdatesCenter() {
           return (
             <article
               key={item.id}
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+              className="overflow-hidden rounded-xl border-2 border-blue-700 bg-card shadow-sm"
             >
               <div className="flex min-h-9 items-center justify-end bg-blue-700 px-3 py-1.5 text-[11px] font-bold text-white">
                 <span>
