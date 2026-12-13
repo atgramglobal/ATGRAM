@@ -252,6 +252,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const isHomePage = pathname === "/feed";
+  const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
   const visibleMenuItems = menuItems.filter((item) => item.key !== "founder" || isStaff === true);
@@ -279,7 +280,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-      {!isHomePage && !isReels && !storyOverlayOpen && (
+      {!isHomePage && !isReels && !isArticlesPage && !storyOverlayOpen && (
         <button
           type="button"
           onClick={() => void navigate({ to: "/feed" })}
