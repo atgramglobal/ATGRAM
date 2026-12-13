@@ -2036,26 +2036,26 @@ function Comments({
     return (
       <article
         className={cn(
-          "border-b border-neutral-200 dark:border-neutral-800 px-0 py-4 text-neutral-950 dark:text-white",
+          "border-b border-neutral-200 dark:border-neutral-800 px-0 py-2.5 text-neutral-950 dark:text-white",
           depth > 0 &&
-            "ml-9 border-l-2 border-l-neutral-300 bg-neutral-50 dark:border-l-neutral-700 dark:bg-neutral-900 pl-3",
+            "ml-7 border-l-2 border-l-neutral-300 bg-neutral-50 dark:border-l-neutral-700 dark:bg-neutral-900 pl-2",
         )}
       >
-        <div className="flex min-h-9 items-center gap-2">
-          <UserAvatar profile={profile} size={38} />
+        <div className="flex min-h-8 items-center gap-1.5">
+          <UserAvatar profile={profile} size={34} />
           <div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
-            <span className="truncate text-sm font-extrabold text-neutral-950 dark:text-white">
+            <span className="truncate text-[13px] font-extrabold tracking-tight text-neutral-950 dark:text-white">
               {profile?.display_name?.trim() || profile?.username || "ATFUN member"}
             </span>
             <Link
               to="/u/$username"
               params={{ username: profile?.username ?? "" }}
-              className="truncate text-xs font-extrabold text-blue-600 hover:underline dark:text-blue-400"
+              className="truncate text-[11px] font-extrabold tracking-tight text-blue-600 hover:underline dark:text-blue-400"
             >
               @{profile?.username ?? "member"}
             </Link>
           </div>
-          <span className="shrink-0 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <span className="shrink-0 text-[10px] text-neutral-500 dark:text-neutral-400">
             {timeAgo(comment.created_at)}
           </span>
           {isPinned && (
@@ -2064,7 +2064,7 @@ function Comments({
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap break-words pl-[46px] text-[15px] font-bold leading-relaxed text-neutral-950 dark:text-white">
+        <p className="mt-0.5 whitespace-pre-wrap break-words pl-[40px] text-[13px] font-semibold leading-snug tracking-tight text-neutral-950 dark:text-white">
           {comment.deleted_at ? (
             <span className="italic text-neutral-500 dark:text-neutral-400">Comment deleted</span>
           ) : (
@@ -2105,7 +2105,7 @@ function Comments({
           )}
         </p>
         {!comment.deleted_at && (
-          <div className="mt-1 flex items-center justify-end pl-[46px]">
+          <div className="mt-0.5 flex items-center justify-end pl-[40px]">
             <details className="relative">
               <summary
                 className="cursor-pointer list-none rounded-lg px-2 py-1 text-lg font-black leading-none text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
@@ -2177,7 +2177,7 @@ function Comments({
           </div>
         )}
 
-        <div className="mt-2 flex items-center justify-between pl-[46px] text-xs font-bold text-neutral-500 dark:text-neutral-400">
+        <div className="mt-1 flex items-center justify-between pl-[40px] text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
           <div className="flex items-center gap-4">
             {!comment.deleted_at && (
               <button
@@ -2234,7 +2234,7 @@ function Comments({
                     : [...current, comment.id],
                 )
               }
-              className="ml-[46px] mt-2 rounded-full border border-blue-500 px-3 py-1 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
+              className="ml-[40px] mt-1.5 rounded-full border border-blue-500 px-2.5 py-1 text-[10px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
             >
               {expandedReplies.includes(comment.id) ? "HIDE REPLIES" : "SEE REPLIES"} (
               {repliesOf(comment.id).length})
