@@ -48,7 +48,11 @@ function firstImage(item: Element): string {
 }
 
 function cleanText(value: string): string {
-  return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\\s+/g, " ").trim();
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
 }
 
 async function loadFeed(feed: { name: string; url: string }): Promise<NewsItem[]> {
@@ -61,25 +65,30 @@ async function loadFeed(feed: { name: string; url: string }): Promise<NewsItem[]
     const xml = await response.text();
     const document = new DOMParser().parseFromString(xml, "text/xml");
     if (document.querySelector("parsererror")) return [];
-    return Array.from(document.querySelectorAll("item, entry")).map((item) => {
-      const title = firstText(item, ["title"]);
-      const linkNode = item.querySelector("link");
-      const url = linkNode?.getAttribute("href") || linkNode?.textContent?.trim() || "";
-      const publishedAt =
-        firstText(item, ["pubDate", "published", "updated", "dc\\:date"]) || new Date().toISOString();
-      const description = cleanText(firstText(item, ["description", "summary", "content\\:encoded"]));
-      return {
-        id: url || title,
-        title: cleanText(title),
-        url,
-        image: firstImage(item),
-        source: feed.name,
-        publishedAt,
-        summary: description.slice(0, 280),
-      };
-    }).filter((item) =>
-      item.title && /^https?:\/\//i.test(item.url) && /^https:\/\//i.test(item.image)
-    );
+    return Array.from(document.querySelectorAll("item, entry"))
+      .map((item) => {
+        const title = firstText(item, ["title"]);
+        const linkNode = item.querySelector("link");
+        const url = linkNode?.getAttribute("href") || linkNode?.textContent?.trim() || "";
+        const publishedAt =
+          firstText(item, ["pubDate", "published", "updated", "dc\\:date"]) ||
+          new Date().toISOString();
+        const description = cleanText(
+          firstText(item, ["description", "summary", "content\\:encoded"]),
+        );
+        return {
+          id: url || title,
+          title: cleanText(title),
+          url,
+          image: firstImage(item),
+          source: feed.name,
+          publishedAt,
+          summary: description.slice(0, 280),
+        };
+      })
+      .filter(
+        (item) => item.title && /^https?:\/\//i.test(item.url) && /^https:\/\//i.test(item.image),
+      );
   } catch {
     return [];
   }

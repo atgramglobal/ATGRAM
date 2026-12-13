@@ -2500,13 +2500,17 @@ function NewsUpdatesCenter() {
         setError("Live news could not be loaded. Please try again.");
       } else {
         const items = Array.isArray(data?.items)
-          ? data.items.filter((item: LiveNewsItem) =>
-              item && typeof item.title === "string" &&
-              typeof item.url === "string" && typeof item.image === "string"
+          ? data.items.filter(
+              (item: LiveNewsItem) =>
+                item &&
+                typeof item.title === "string" &&
+                typeof item.url === "string" &&
+                typeof item.image === "string",
             )
           : [];
         setNews(items);
-        if (!items.length) setError("No photo news stories are available right now. Please refresh shortly.");
+        if (!items.length)
+          setError("No photo news stories are available right now. Please refresh shortly.");
       }
       setLoading(false);
       setRefreshing(false);
@@ -2523,22 +2527,26 @@ function NewsUpdatesCenter() {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return news;
     return news.filter((item) =>
-      [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query)
+      [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query),
     );
   }, [news, searchQuery]);
 
   function refreshNews() {
     setRefreshing(true);
     setError("");
-    void supabase.functions.invoke("news-feed", { method: "GET" }).then(({ data, error: requestError }) => {
-      if (requestError) {
-        setError("Live news could not be refreshed. Please try again.");
-      } else {
-        const items = Array.isArray(data?.items) ? data.items : [];
-        setNews(items);
-        if (!items.length) setError("No photo news stories are available right now. Please refresh shortly.");
-      }
-    }).finally(() => setRefreshing(false));
+    void supabase.functions
+      .invoke("news-feed", { method: "GET" })
+      .then(({ data, error: requestError }) => {
+        if (requestError) {
+          setError("Live news could not be refreshed. Please try again.");
+        } else {
+          const items = Array.isArray(data?.items) ? data.items : [];
+          setNews(items);
+          if (!items.length)
+            setError("No photo news stories are available right now. Please refresh shortly.");
+        }
+      })
+      .finally(() => setRefreshing(false));
   }
 
   return (
@@ -2583,7 +2591,10 @@ function NewsUpdatesCenter() {
             disabled={refreshing}
             className="grid size-8 shrink-0 place-items-center rounded-full text-blue-700 disabled:opacity-50 dark:text-blue-300"
           >
-            <RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} strokeWidth={2.8} />
+            <RefreshCw
+              className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`}
+              strokeWidth={2.8}
+            />
           </button>
         </div>
         <p className="mt-2 text-[11px] font-bold text-muted-foreground">
@@ -2615,7 +2626,10 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {filteredNews.map((item) => (
-          <article key={item.id} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <article
+            key={item.id}
+            className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+          >
             <a
               href={item.url}
               target="_blank"
@@ -2651,7 +2665,10 @@ function NewsUpdatesCenter() {
                 {Number.isNaN(Date.parse(item.publishedAt))
                   ? ""
                   : new Date(item.publishedAt).toLocaleString(undefined, {
-                      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
                     })}
               </span>
             </div>
