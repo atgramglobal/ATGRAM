@@ -848,7 +848,7 @@ export function PostCard({
         {showComments && (
           <section
             aria-label="Comments"
-            className="h-[66.666dvh] min-h-0 w-full flex-none overflow-hidden rounded-t-[20px] border border-neutral-200 bg-white text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white"
+            className="absolute inset-x-0 bottom-0 z-40 h-[50dvh] min-h-0 w-full overflow-hidden rounded-t-[20px] border border-neutral-200 bg-white text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white"
           >
             <Comments
               postId={post.id}
@@ -1240,10 +1240,11 @@ export function PostCard({
             </button>
           </div>
         )}
-        <Dialog open={showComments} onOpenChange={setShowComments}>
+        <Dialog open={showComments} onOpenChange={setShowComments} modal={false}>
           <DialogContent
             showCloseButton={false}
-            className={`!top-auto ${immersive ? "!bottom-0" : "!bottom-[calc(56px+env(safe-area-inset-bottom))]"} !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !block !h-[75dvh] !max-h-[75dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white !p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
+            showOverlay={false}
+            className={`!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 z-[70] !block !h-[50dvh] !max-h-[50dvh] w-full max-w-2xl overflow-hidden rounded-t-[20px] rounded-b-none border border-neutral-200 bg-white !p-0 text-neutral-950 shadow-2xl dark:border-neutral-800 dark:bg-black dark:text-white`}
           >
             <DialogTitle className="sr-only">Comments</DialogTitle>
             <Comments
@@ -2217,8 +2218,7 @@ function Comments({
             </button>
           )}
         </div>
-        {(normalizedSearch ? repliesOf(comment.id).filter(matchesComment) : repliesOf(comment.id))
-          .length > 0 && (
+        {repliesOf(comment.id).length > 0 && (
           <>
             <button
               type="button"
@@ -2233,19 +2233,11 @@ function Comments({
               className="ml-[46px] mt-2 rounded-full border border-blue-500 px-3 py-1 text-[11px] font-extrabold text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/40"
             >
               {expandedReplies.includes(comment.id) ? "HIDE REPLIES" : "SEE REPLIES"} (
-              {
-                (normalizedSearch
-                  ? repliesOf(comment.id).filter(matchesComment)
-                  : repliesOf(comment.id)
-                ).length
-              }
+              {repliesOf(comment.id).length}
               )
             </button>
             {expandedReplies.includes(comment.id) &&
-              (normalizedSearch
-                ? repliesOf(comment.id).filter(matchesComment)
-                : repliesOf(comment.id)
-              ).map((reply) => <CommentItem key={reply.id} comment={reply} depth={depth + 1} />)}
+              repliesOf(comment.id).map((reply) => <CommentItem key={reply.id} comment={reply} depth={depth + 1} />)}
           </>
         )}
       </article>
