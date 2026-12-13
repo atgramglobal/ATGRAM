@@ -342,9 +342,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       .every((token) => haystack.includes(token));
   };
   const visibleMenuTools = menuTools.filter((item) => matchesMenuSearch(item.label, item.search));
-  const matchingMenuCount =
-    visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)).length +
-    visibleMenuTools.length;
+  const visibleMenuEntries = [
+    ...visibleMenuItems.filter((item) => matchesMenuSearch(item.label, item.search)),
+    ...visibleMenuTools,
+  ];
+  const matchingMenuCount = visibleMenuEntries.length;
 
   return (
     <div className="min-h-screen md:flex">
@@ -465,9 +467,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-label="Menu destinations"
                     className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
                   >
-                    {visibleMenuItems
-                      .filter((item) => matchesMenuSearch(item.label, item.search))
-                      .map((item) => (
+                    {visibleMenuEntries.map((item) => (
                         <Link
                           key={item.key}
                           to="/menu/$feature"
@@ -500,31 +500,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <p className="px-4 py-5 text-center text-sm text-white/85">
                       No matching features. Try another search.
                     </p>
-                  )}
-                  {visibleMenuTools.length > 0 && (
-                    <section id="atfun-more-tools" className="px-3 pb-5 pt-2">
-                      <h3 className="mb-2 text-base font-bold text-white">More app tools</h3>
-                      {visibleMenuTools.map((item) => (
-                        <Link
-                          key={item.key}
-                          to="/menu/$feature"
-                          params={{ feature: item.key }}
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            setMenuSearch("");
-                          }}
-                          className="mb-2 flex min-h-[54px] w-full items-center gap-3 rounded-xl border border-white/30 bg-white/95 px-3 py-2 text-left font-bold leading-tight text-[#172033] shadow-sm"
-                        >
-                          <span
-                            className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-black/10 text-[19px]"
-                            aria-hidden="true"
-                          >
-                            {item.icon}
-                          </span>
-                          <span>{item.label}</span>
-                        </Link>
-                      ))}
-                    </section>
                   )}
                 </div>
               </aside>
