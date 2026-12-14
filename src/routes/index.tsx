@@ -32,23 +32,47 @@ function Index() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSignedIn(Boolean(data.session));
-      if (data.session) {
-        void navigate({ to: "/feed", replace: true });
-      } else {
-        void navigate({ to: "/auth", replace: true });
+    const openApp = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
+        const hasSession = Boolean(data.session);
+        setSignedIn(hasSession);
+        await navigate({ to: hasSession ? "/feed" : "/auth", replace: true });
+      } catch {
+        if (active) {
+          setSignedIn(false);
+          await navigate({ to: "/auth", replace: true });
+        }
+      } finally {
+        if (active) setCheckingSession(false);
       }
-      setCheckingSession(false);
-    });
+    };
+    void openApp();
     return () => {
       active = false;
     };
   }, [navigate]);
 
   if (checkingSession) {
-    return <div className="min-h-screen bg-background" aria-label="Opening ATFUN" />;
+    return (
+      <main
+        className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 bg-[#073bff] px-6 text-center text-white"
+        aria-label="Opening ATFUN"
+        role="status"
+      >
+        <img
+          src={logo}
+          alt="ATFUN"
+          className="h-36 w-36 object-contain"
+          width={144}
+          height={144}
+          fetchPriority="high"
+        />
+        <p className="text-3xl font-black lowercase tracking-tight">atfun</p>
+        <p className="text-sm font-bold tracking-[0.18em]">OPENING ATFUN…</p>
+      </main>
+    );
   }
 
   return (
