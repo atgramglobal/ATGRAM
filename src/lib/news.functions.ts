@@ -13,6 +13,14 @@ export type PublicNewsItem = {
   verifiedSource: boolean;
 };
 
+// Country editions use Google News RSS so local publishers from each region
+// can appear without relying on a single international newsroom.
+const countryEditionFeeds = [["Algeria","DZ"],["Angola","AO"],["Argentina","AR"],["Australia","AU"],["Austria","AT"],["Bangladesh","BD"],["Belgium","BE"],["Bolivia","BO"],["Botswana","BW"],["Brazil","BR"],["Bulgaria","BG"],["Cambodia","KH"],["Cameroon","CM"],["Canada","CA"],["Chile","CL"],["China","CN"],["Colombia","CO"],["Costa Rica","CR"],["Croatia","HR"],["Czechia","CZ"],["Denmark","DK"],["Dominican Republic","DO"],["Ecuador","EC"],["Egypt","EG"],["Ethiopia","ET"],["Finland","FI"],["France","FR"],["Germany","DE"],["Ghana","GH"],["Greece","GR"],["Hong Kong","HK"],["Hungary","HU"],["Iceland","IS"],["India","IN"],["Indonesia","ID"],["Ireland","IE"],["Israel","IL"],["Italy","IT"],["Japan","JP"],["Jordan","JO"],["Kenya","KE"],["Malaysia","MY"],["Mexico","MX"],["Morocco","MA"],["Nepal","NP"],["Netherlands","NL"],["New Zealand","NZ"],["Nigeria","NG"],["Norway","NO"],["Pakistan","PK"],["Peru","PE"],["Philippines","PH"],["Poland","PL"],["Portugal","PT"],["Qatar","QA"],["Romania","RO"],["Russia","RU"],["Rwanda","RW"],["Saudi Arabia","SA"],["Senegal","SN"],["Serbia","RS"],["Singapore","SG"],["South Africa","ZA"],["South Korea","KR"],["Spain","ES"],["Sri Lanka","LK"],["Sweden","SE"],["Switzerland","CH"],["Taiwan","TW"],["Tanzania","TZ"],["Thailand","TH"],["Turkey","TR"],["Uganda","UG"],["Ukraine","UA"],["United Arab Emirates","AE"],["United Kingdom","GB"],["United States","US"],["Uruguay","UY"],["Uzbekistan","UZ"],["Venezuela","VE"],["Vietnam","VN"],["Zambia","ZM"],["Zimbabwe","ZW"]].map(([country, code]) => ({
+  url: `https://news.google.com/rss?hl=en&gl=${code}&ceid=${code}:en`,
+  source: `Google News — ${country}`,
+  category: (["Algeria","Angola","Botswana","Cameroon","Egypt","Ethiopia","Ghana","Kenya","Morocco","Nigeria","Rwanda","Senegal","South Africa","Tanzania","Uganda","Zambia","Zimbabwe"].includes(country) ? "AFRICA" : "WORLD") as "AFRICA" | "WORLD",
+}));
+
 const feeds = [
   {
     url: "https://feeds.bbci.co.uk/news/world/rss.xml",
@@ -232,6 +240,7 @@ const feeds = [
     source: "BBC Business",
     category: "TECHNOLOGY & BUSINESS" as const,
   },
+  ...countryEditionFeeds,
 ];
 
 const publisherDomains: Record<string, string[]> = {
