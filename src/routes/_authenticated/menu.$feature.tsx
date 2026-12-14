@@ -19,8 +19,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
-import { NewsStoryVideo } from "@/components/NewsStoryVideo";
-import { NewsPresenterStage } from "@/components/NewsPresenterStage";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicNews } from "@/lib/news.functions";
@@ -3088,7 +3086,6 @@ function NewsUpdatesCenter() {
         </nav>
       </div>
 
-      <NewsPresenterStage />
 
       <div className="space-y-2 bg-white pt-2 dark:bg-black">
         {loading && (
@@ -3170,12 +3167,20 @@ function NewsUpdatesCenter() {
                       })()}
                 </span>
               </div>
-              <NewsStoryVideo
-                sourceUrl={item.url}
-                headline={item.title}
-                summary={item.summary}
-                storyImageUrl={item.image}
-              />
+              <button
+                type="button"
+                onClick={() => setExpandedNews(item)}
+                aria-label={"View news photo: " + item.title}
+                className="block w-full overflow-hidden bg-black"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="block aspect-[9/16] w-full object-cover"
+                />
+              </button>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
                   type="button"
