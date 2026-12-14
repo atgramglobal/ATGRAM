@@ -3233,6 +3233,53 @@ function NewsUpdatesCenter() {
   }, [filteredNews]);
 
   useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-news-id]"));
+    const videoCards = cards.filter((card) => scrollingNewsVideos.current.has(card.dataset.newsId || ""));
+    if (!videoCards.length) return;
+
+    const visibility = new Map<string, number>();
+    let activeVideoId: string | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.getAttribute("data-news-id");
+          if (id) visibility.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+
+        const nextActive = [...visibility.entries()]
+          .filter(([, ratio]) => ratio >= 0.6)
+          .sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+        if (nextActive === activeVideoId) return;
+        activeVideoId = nextActive;
+
+        scrollingNewsVideos.current.forEach((video, id) => {
+          if (id !== activeVideoId) {
+            if (!video.paused) video.pause();
+          } else if (!pausedScrollingNews[id] && video.paused) {
+            void video.play().catch(() => {
+              setPausedScrollingNews((current) => ({ ...current, [id]: true }));
+            });
+          }
+        });
+      },
+      { threshold: [0, 0.25, 0.4, 0.6, 0.75, 0.9] },
+    );
+
+    videoCards.forEach((card) => {
+      const id = card.dataset.newsId;
+      if (id) visibility.set(id, 0);
+      observer.observe(card);
+    });
+    return () => {
+      observer.disconnect();
+      scrollingNewsVideos.current.forEach((video) => {
+        if (!video.paused) video.pause();
+      });
+    };
+  }, [filteredNews, pausedScrollingNews]);
+
+  useEffect(() => {
     if (!autoPlayingNewsId) return;
     if (autoPlayPhase === "intro") {
       const timer = window.setTimeout(() => setAutoPlayPhase("story"), 2000);
@@ -3416,7 +3463,6 @@ function NewsUpdatesCenter() {
                       else scrollingNewsVideos.current.delete(item.id);
                     }}
                     src={item.videoUrl}
-                    autoPlay
                     loop
                     playsInline
                     muted={false}
