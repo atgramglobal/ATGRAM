@@ -101,7 +101,7 @@ const feeds = [
     category: "KENYA & EAST AFRICA" as const,
   },
   {
-    url: "https://feeds.bbci.co.uk/news/special/2015/newsspec_11385/index.xml",
+    url: "https://feeds.bbci.co.uk/swahili/rss.xml",
     source: "BBC News Swahili",
     category: "KENYA & EAST AFRICA" as const,
   },
