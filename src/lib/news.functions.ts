@@ -49,6 +49,41 @@ const feeds = [
     source: "Nation Africa",
     category: "KENYA & EAST AFRICA" as const,
   },
+  {
+    url: "https://www.kenyanews.go.ke/feed/",
+    source: "Kenya News Agency",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.kbc.co.ke/feed/",
+    source: "KBC",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.kenyans.co.ke/feeds/news",
+    source: "Kenyans.co.ke",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.businessdailyafrica.com/bd/rss",
+    source: "Business Daily Africa",
+    category: "TECHNOLOGY & BUSINESS" as const,
+  },
+  {
+    url: "https://capitalfm.africa/news/feed/",
+    source: "Capital FM",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://nairobiwire.com/feed",
+    source: "Nairobi Wire",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://allafrica.com/tools/headlines/rdf/kenya/headlines.rdf",
+    source: "AllAfrica",
+    category: "AFRICA" as const,
+  },
   // The Standard publishes separate official feeds for major coverage desks.
   {
     url: "https://www.standardmedia.co.ke/rss/headlines.php",
@@ -206,6 +241,13 @@ const publisherDomains: Record<string, string[]> = {
   "The Guardian": ["theguardian.com"],
   "The EastAfrican": ["theeastafrican.co.ke"],
   "Nation Africa": ["nation.africa"],
+  "Kenya News Agency": ["kenyanews.go.ke"],
+  KBC: ["kbc.co.ke"],
+  "Kenyans.co.ke": ["kenyans.co.ke"],
+  "Business Daily Africa": ["businessdailyafrica.com"],
+  "Capital FM": ["capitalfm.africa", "capitalfm.co.ke"],
+  "Nairobi Wire": ["nairobiwire.com"],
+  AllAfrica: ["allafrica.com"],
   "The Standard": ["standardmedia.co.ke"],
   Africanews: ["africanews.com"],
   "Citizen Digital": ["citizen.digital"],
