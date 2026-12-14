@@ -659,3 +659,21 @@ html.atfun-reduce-motion *::after {
   backface-visibility: hidden;
   filter: saturate(1.035) contrast(1.015);
 }
+
+
+@keyframes atfun-news-headline-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-2.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atfun-news-headline {
+    animation: none !important;
+  }
+}
