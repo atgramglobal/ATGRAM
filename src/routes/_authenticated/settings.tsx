@@ -24,8 +24,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
       "accessibility",
       "wellbeing",
       "more",
-    ].includes(String(search.section))
-      ? (String(search.section) as
+    ].includes(String(search["section"]))
+      ? (String(search["section"]) as
           | "account"
           | "profile"
           | "appearance"
