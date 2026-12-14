@@ -160,7 +160,12 @@ function extractImage(xml: string): string {
         if (!match) continue;
         const descriptor = Number(match[2] ?? 0);
         const scale = match[3]?.toLowerCase() === "x" ? descriptor : 0;
-        addCandidate(match[1], scale ? width * scale : descriptor || width, scale ? height * scale : height, 6_000);
+        addCandidate(
+          match[1],
+          scale ? width * scale : descriptor || width,
+          scale ? height * scale : descriptor && match[3]?.toLowerCase() === "w" ? descriptor : height,
+          6_000,
+        );
       }
     }
   }
