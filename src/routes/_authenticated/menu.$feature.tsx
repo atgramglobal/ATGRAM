@@ -3526,7 +3526,9 @@ function NewsUpdatesCenter() {
                     aria-label={`No photo available for: ${item.title}`}
                     className="flex min-h-40 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-black px-6 py-12 text-center text-white"
                   >
-                    <span className="text-sm font-black tracking-widest">NEWS PHOTO UNAVAILABLE</span>
+                    <span className="text-sm font-black tracking-widest">
+                      NEWS PHOTO UNAVAILABLE
+                    </span>
                   </div>
                 )}
                 {showAutoPlayLogo && (
@@ -3561,7 +3563,9 @@ function NewsUpdatesCenter() {
                     type="button"
                     onClick={() => void downloadNewsImage(item)}
                     disabled={!item.image}
-                    title={item.image ? "Download news photo" : "No photo is available for this headline"}
+                    title={
+                      item.image ? "Download news photo" : "No photo is available for this headline"
+                    }
                     className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Download className="h-4 w-4" strokeWidth={2.7} />
