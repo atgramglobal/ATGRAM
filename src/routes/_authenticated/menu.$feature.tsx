@@ -6589,7 +6589,7 @@ function ArticlesCenter() {
         setMyArticles([]);
         return;
       }
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("articles")
         .select(
           "id,title,original_filename,storage_path,cover_image_path,author_name,summary,price_amount,price_currency,created_at",
@@ -6688,7 +6688,7 @@ function ArticlesCenter() {
     )
       return;
     try {
-      const { error } = await supabase.from("articles").delete().eq("id", article.id);
+      const { error } = await (supabase as any).from("articles").delete().eq("id", article.id);
       if (error) throw error;
       const paths = [article.storage_path, article.cover_image_path].filter(
         (path): path is string => Boolean(path),
@@ -6787,7 +6787,7 @@ function ArticlesCenter() {
         if (obsoletePaths.length) await supabase.storage.from("media").remove(obsoletePaths);
         toast.success("Article updated.");
       } else {
-        const { error } = await supabase.from("articles").insert({
+        const { error } = await (supabase as any).from("articles").insert({
           user_id: user.id,
           title: articleTitle.trim(),
           original_filename: articleFile!.name,
@@ -7464,6 +7464,71 @@ function ArticlesCenter() {
       )}
     </section>
   );
+}
+
+type SupportRequest = {
+  id: string;
+  topic: string;
+  priority: string;
+  subject: string;
+  message: string;
+  createdAt: number;
+};
+
+const supportFaqs: Array<{ question: string; answer: string }> = [
+  {
+    question: "How do I secure my ATFUN account?",
+    answer: "Use a unique password, keep your recovery details private, and never share verification codes.",
+  },
+  {
+    question: "How can I report harmful content?",
+    answer: "Use the report option on the relevant post, comment, profile, or message.",
+  },
+  {
+    question: "Can I update my profile details?",
+    answer: "Open your profile and choose Edit Profile to update your public information.",
+  },
+];
+
+function FeatureCenterPlaceholder({ title, description }: { title: string; description: string }) {
+  return (
+    <section className="mx-auto w-full max-w-xl space-y-4 p-4">
+      <Link to="/feed" className="inline-flex min-h-10 items-center font-semibold text-primary underline">
+        ← Back to ATFUN
+      </Link>
+      <div className="space-y-3 rounded-xl border-2 border-ink bg-card p-5">
+        <h1 className="text-2xl font-extrabold">{title}</h1>
+        <p className="text-sm leading-6 text-muted-foreground">{description}</p>
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm font-semibold">
+          This workspace is being connected to its live ATFUN services.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function AdvertisingCenter() {
+  return <FeatureCenterPlaceholder title="Advertising Center" description="Manage advertising campaigns, placements, and campaign performance." />;
+}
+
+function OfficeCenter() {
+  return <FeatureCenterPlaceholder title="ATFUN Office" description="Access productivity tools and workspace services." />;
+}
+
+function LanguageTranslationCenter() {
+  return <FeatureCenterPlaceholder title="Language & Translation" description="Explore language tools and translation services." />;
+}
+
+function RadioCenter() {
+  return <FeatureCenterPlaceholder title="ATFUN Radio" description="Listen to and manage ATFUN radio programming." />;
+}
+
+function LiveTVCenter() {
+  return <FeatureCenterPlaceholder title="ATFUN Live TV" description="Explore live television channels and programming." />;
+}
+
+function OfflineCenter() {
+  return <FeatureCenterPlaceholder title="Offline Center" description="Manage content saved for offline access." />;
 }
 
 function MenuFeature() {
