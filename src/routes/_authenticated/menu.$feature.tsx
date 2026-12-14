@@ -3242,21 +3242,47 @@ function NewsUpdatesCenter() {
   }
 
   return (
-    <section className={`w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] ${newsSearchOpen ? "pt-[calc(7rem+env(safe-area-inset-top))]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"}`}>
+    <section
+      className={`w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] ${newsSearchOpen ? "pt-[calc(7rem+env(safe-area-inset-top))]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"}`}
+    >
       {!fullScreenNews && (
         <>
           <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1100] flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
-            <Link to="/feed" aria-label="Back to ATFUN" className="absolute left-3 inline-flex size-10 items-center justify-center rounded-full text-white">
+            <Link
+              to="/feed"
+              aria-label="Back to ATFUN"
+              className="absolute left-3 inline-flex size-10 items-center justify-center rounded-full text-white"
+            >
               <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
             </Link>
-            <h1 className="text-base font-semibold normal-case tracking-normal text-white">NEWS ALERTS</h1>
-            <button type="button" onClick={() => setNewsSearchOpen((open) => !open)} aria-label={newsSearchOpen ? "Close news search" : "Open news search"} aria-expanded={newsSearchOpen} className="absolute right-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-800">
-              {newsSearchOpen ? <X className="h-6 w-6" strokeWidth={3} /> : <Search className="h-6 w-6" strokeWidth={3} />}
+            <h1 className="text-base font-semibold normal-case tracking-normal text-white">
+              NEWS ALERTS
+            </h1>
+            <button
+              type="button"
+              onClick={() => setNewsSearchOpen((open) => !open)}
+              aria-label={newsSearchOpen ? "Close news search" : "Open news search"}
+              aria-expanded={newsSearchOpen}
+              className="absolute right-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-800"
+            >
+              {newsSearchOpen ? (
+                <X className="h-6 w-6" strokeWidth={3} />
+              ) : (
+                <Search className="h-6 w-6" strokeWidth={3} />
+              )}
             </button>
           </header>
           {newsSearchOpen && (
             <div className="fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[1095] border-b border-blue-700 bg-blue-800 p-3 text-white">
-              <input type="search" autoFocus aria-label="Search news alerts" placeholder="SEARCH NEWS ALERTS" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-11 w-full rounded-xl border-2 border-blue-300 bg-blue-900 px-3 text-sm font-bold text-white outline-none placeholder:text-blue-100 focus:border-white" />
+              <input
+                type="search"
+                autoFocus
+                aria-label="Search news alerts"
+                placeholder="SEARCH NEWS ALERTS"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="h-11 w-full rounded-xl border-2 border-blue-300 bg-blue-900 px-3 text-sm font-bold text-white outline-none placeholder:text-blue-100 focus:border-white"
+              />
             </div>
           )}
         </>
@@ -3347,7 +3373,10 @@ function NewsUpdatesCenter() {
                 role="button"
                 tabIndex={0}
                 aria-label={`Open ${item.title} in full screen`}
-                onClick={() => { setFullScreenStartId(item.id); setFullScreenNews(item); }}
+                onClick={() => {
+                  setFullScreenStartId(item.id);
+                  setFullScreenNews(item);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
@@ -3486,7 +3515,12 @@ function NewsUpdatesCenter() {
           aria-label="Full-screen news. Swipe up or down to change stories."
         >
           <div className="pointer-events-none absolute left-0 top-0 z-30 p-3 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
-            <button type="button" onClick={() => setFullScreenNews(null)} aria-label="Back to news alerts" className="pointer-events-auto grid size-11 place-items-center rounded-full bg-black/65 text-white shadow-lg">
+            <button
+              type="button"
+              onClick={() => setFullScreenNews(null)}
+              aria-label="Back to news alerts"
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-black/65 text-white shadow-lg"
+            >
               <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
             </button>
           </div>
@@ -3536,8 +3570,16 @@ function NewsUpdatesCenter() {
                       <NewsroomFallback />
                     </div>
                   )}
-                  <img src={atfunLogo} alt="ATFUN watermark" className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(72vw,460px)] w-[min(72vw,460px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25" />
-                  <img src={atfunLogo} alt="ATFUN logo" className="pointer-events-none absolute right-3 top-3 z-20 h-11 w-11 object-contain drop-shadow-lg" />
+                  <img
+                    src={atfunLogo}
+                    alt="ATFUN watermark"
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(72vw,460px)] w-[min(72vw,460px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25"
+                  />
+                  <img
+                    src={atfunLogo}
+                    alt="ATFUN logo"
+                    className="pointer-events-none absolute right-3 top-3 z-20 h-11 w-11 object-contain drop-shadow-lg"
+                  />
                 </div>
                 <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
                   <p className="mb-1 text-[10px] font-semibold text-white/65">{story.source}</p>
@@ -3553,11 +3595,57 @@ function NewsUpdatesCenter() {
                     {new Date(story.publishedAt).toLocaleDateString()}
                   </p>
                   <div className="mt-3 flex min-h-12 items-center justify-between gap-1 border-t border-white/20 pt-2">
-                    <button type="button" onClick={() => setLikedNews((current) => current.includes(story.id) ? current.filter((id) => id !== story.id) : [...current, story.id])} aria-pressed={likedNews.includes(story.id)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Heart className={`h-5 w-5 ${likedNews.includes(story.id) ? "fill-current text-red-500" : "text-white"}`} /> LIKE</button>
-                    <button type="button" onClick={() => setCommentingNews(story)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><MessageCircle className="h-5 w-5" /> COMMENT</button>
-                    <button type="button" onClick={() => toggleSavedNews(story.id)} aria-pressed={savedNewsIds.includes(story.id)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Bookmark className={`h-5 w-5 ${savedNewsIds.includes(story.id) ? "fill-current text-yellow-300" : "text-white"}`} /> SAVE</button>
-                    {story.videoUrl && <button type="button" onClick={() => void downloadNewsVideo(story.videoUrl!, story.title)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Download className="h-5 w-5" /> VIDEO</button>}
-                    <button type="button" onClick={() => void shareNews(story)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Share2 className="h-5 w-5" /> SHARE</button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLikedNews((current) =>
+                          current.includes(story.id)
+                            ? current.filter((id) => id !== story.id)
+                            : [...current, story.id],
+                        )
+                      }
+                      aria-pressed={likedNews.includes(story.id)}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"
+                    >
+                      <Heart
+                        className={`h-5 w-5 ${likedNews.includes(story.id) ? "fill-current text-red-500" : "text-white"}`}
+                      />{" "}
+                      LIKE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCommentingNews(story)}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"
+                    >
+                      <MessageCircle className="h-5 w-5" /> COMMENT
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSavedNews(story.id)}
+                      aria-pressed={savedNewsIds.includes(story.id)}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"
+                    >
+                      <Bookmark
+                        className={`h-5 w-5 ${savedNewsIds.includes(story.id) ? "fill-current text-yellow-300" : "text-white"}`}
+                      />{" "}
+                      SAVE
+                    </button>
+                    {story.videoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => void downloadNewsVideo(story.videoUrl!, story.title)}
+                        className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"
+                      >
+                        <Download className="h-5 w-5" /> VIDEO
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void shareNews(story)}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"
+                    >
+                      <Share2 className="h-5 w-5" /> SHARE
+                    </button>
                   </div>
                   <ATFUNSocialBranding />
                 </div>
@@ -3654,15 +3742,38 @@ function NewsUpdatesCenter() {
         </div>
       )}
       {!fullScreenNews && (
-        <nav aria-label="News sections" className="fixed inset-x-0 bottom-0 z-[1200] w-full border-t-2 border-blue-800 bg-blue-700 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
+        <nav
+          aria-label="News sections"
+          className="fixed inset-x-0 bottom-0 z-[1200] w-full border-t-2 border-blue-800 bg-blue-700 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]"
+        >
           <div className="flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
-              <button key={tab} type="button" onClick={() => setActiveNewsTab(tab)} aria-pressed={activeNewsTab === tab} className={`min-h-11 shrink-0 rounded-lg px-2 text-[9px] font-black tracking-wide ${activeNewsTab === tab ? "bg-white text-blue-800" : "text-white hover:bg-blue-800"}`}>
-                {tab}{tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
-              </button>
-            ))}
-            <button type="button" onClick={() => { setCountrySearch(""); setCountryPickerOpen(true); }} aria-haspopup="dialog" aria-expanded={countryPickerOpen} className="min-h-11 shrink-0 rounded-lg bg-blue-800 px-2 text-[9px] font-black text-white">
-              {selectedNewsCountry ? newsCountryFlag(selectedNewsCountry) + " " + selectedNewsCountry : "COUNTRY"}
+            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map(
+              (tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveNewsTab(tab)}
+                  aria-pressed={activeNewsTab === tab}
+                  className={`min-h-11 shrink-0 rounded-lg px-2 text-[9px] font-black tracking-wide ${activeNewsTab === tab ? "bg-white text-blue-800" : "text-white hover:bg-blue-800"}`}
+                >
+                  {tab}
+                  {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setCountrySearch("");
+                setCountryPickerOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={countryPickerOpen}
+              className="min-h-11 shrink-0 rounded-lg bg-blue-800 px-2 text-[9px] font-black text-white"
+            >
+              {selectedNewsCountry
+                ? newsCountryFlag(selectedNewsCountry) + " " + selectedNewsCountry
+                : "COUNTRY"}
             </button>
           </div>
         </nav>
