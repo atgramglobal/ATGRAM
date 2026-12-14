@@ -364,7 +364,11 @@ function extractImage(xml: string): string {
   candidates.sort((a, b) => b.score - a.score);
   return candidates[0]?.url ?? "";
 }
-async function findRelatedImage(title: string, summary: string, category: PublicNewsItem["category"]): Promise<string> {
+async function findRelatedImage(
+  title: string,
+  summary: string,
+  category: PublicNewsItem["category"],
+): Promise<string> {
   try {
     // Wikimedia Commons provides reusable editorial images when a publisher
     // feed has no photograph. Search using the actual story wording.
@@ -458,10 +462,15 @@ async function findRelatedImage(title: string, summary: string, category: Public
     // search using the strongest headline terms and its news category.
     const fallbackTerms = titleTerms.slice(0, 4).join(" ");
     endpoint.search = new URLSearchParams({
-      action: "query", generator: "search",
+      action: "query",
+      generator: "search",
       gsrsearch: `${fallbackTerms} ${category.toLowerCase()} news`,
-      gsrnamespace: "6", gsrlimit: "20", prop: "imageinfo",
-      iiprop: "url|size|mime", iiurlwidth: "1600", format: "json",
+      gsrnamespace: "6",
+      gsrlimit: "20",
+      prop: "imageinfo",
+      iiprop: "url|size|mime",
+      iiurlwidth: "1600",
+      format: "json",
     }).toString();
     const fallbackResponse = await fetch(endpoint, {
       headers: { "User-Agent": "ATFUN-NewsAggregator/1.0 (news image matching)" },
@@ -474,7 +483,9 @@ async function findRelatedImage(title: string, summary: string, category: Public
         const info = page.imageinfo?.[0];
         if (!info || (info.width ?? 0) < 700 || (info.height ?? 0) < 400) return [];
         if (!/^image\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
-        return [{ url: info.url || info.thumburl || "", area: (info.width ?? 0) * (info.height ?? 0) }];
+        return [
+          { url: info.url || info.thumburl || "", area: (info.width ?? 0) * (info.height ?? 0) },
+        ];
       })
       .filter((candidate) => /^https?:\/\//i.test(candidate.url))
       .sort((a, b) => b.area - a.area);
@@ -553,7 +564,9 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
     .slice(0, 100);
   return Promise.all(
     latest.map(async (item) =>
-      item.image ? item : { ...item, image: await findRelatedImage(item.title, item.summary, item.category) },
+      item.image
+        ? item
+        : { ...item, image: await findRelatedImage(item.title, item.summary, item.category) },
     ),
   );
 }
