@@ -14,6 +14,8 @@ import {
   MessageCircle,
   Share2,
   Download,
+  Pause,
+  Play,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -2838,6 +2840,9 @@ function NewsUpdatesCenter() {
   const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">(
     "intro",
   );
+  const [newsPresentationPaused, setNewsPresentationPaused] = useState(false);
+  const [newsPresentationRemaining, setNewsPresentationRemaining] = useState(12_000);
+  const expandedNewsVideoRef = useRef<HTMLVideoElement | null>(null);
   const [autoPlayingNewsId, setAutoPlayingNewsId] = useState<string | null>(null);
   const [autoPlayPhase, setAutoPlayPhase] = useState<"intro" | "story" | "outro" | "done">("done");
   const autoPlayedNewsIds = useRef(new Set<string>());
@@ -2846,12 +2851,15 @@ function NewsUpdatesCenter() {
     stopNewsAmbient();
     setExpandedNews(item);
     setNewsPresentationPhase("intro");
+    setNewsPresentationPaused(false);
+    setNewsPresentationRemaining(12_000);
     playNewsWhoosh();
   }
 
   function closeNewsPresentation() {
     if (!expandedNews || newsPresentationPhase === "outro") return;
     stopNewsAmbient();
+    setNewsPresentationPaused(false);
     setNewsPresentationPhase("outro");
     playNewsWhoosh();
   }
@@ -2869,19 +2877,25 @@ function NewsUpdatesCenter() {
   }, [expandedNews?.id, newsPresentationPhase]);
 
   useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story") {
+    if (!expandedNews || newsPresentationPhase !== "story" || newsPresentationPaused) {
       stopNewsAmbient();
       return;
     }
     startNewsAmbient(expandedNews.category);
     return () => stopNewsAmbient();
-  }, [expandedNews?.id, expandedNews?.category, newsPresentationPhase]);
+  }, [expandedNews?.id, expandedNews?.category, newsPresentationPhase, newsPresentationPaused]);
 
   useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story") return;
-    const timer = window.setTimeout(closeNewsPresentation, 12_000);
-    return () => window.clearTimeout(timer);
-  }, [expandedNews?.id, newsPresentationPhase]);
+    if (!expandedNews || newsPresentationPhase !== "story" || newsPresentationPaused) return;
+    if (newsPresentationRemaining <= 0) {
+      closeNewsPresentation();
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setNewsPresentationRemaining((remaining) => Math.max(0, remaining - 250));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [expandedNews?.id, newsPresentationPhase, newsPresentationPaused, newsPresentationRemaining]);
 
   useEffect(() => {
     try {
@@ -3595,6 +3609,7 @@ function NewsUpdatesCenter() {
                   />
                 ) : (
                   <video
+                    ref={expandedNewsVideoRef}
                     src={expandedNews.videoUrl}
                     autoPlay
                     controls
@@ -3616,6 +3631,25 @@ function NewsUpdatesCenter() {
                   className="absolute inset-0 h-full w-full object-contain"
                   referrerPolicy="no-referrer"
                 />
+              )}
+              {newsPresentationPhase === "story" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextPaused = !newsPresentationPaused;
+                    setNewsPresentationPaused(nextPaused);
+                    const video = expandedNewsVideoRef.current;
+                    if (video) {
+                      if (nextPaused) video.pause();
+                      else void video.play().catch(() => toast.error("Tap the video to resume playback."));
+                    }
+                  }}
+                  aria-label={newsPresentationPaused ? "Continue news presentation" : "Pause news presentation"}
+                  className="absolute right-4 top-4 z-20 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/70 bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow-lg"
+                >
+                  {newsPresentationPaused ? <Play className="h-4 w-4" fill="currentColor" /> : <Pause className="h-4 w-4" fill="currentColor" />}
+                  {newsPresentationPaused ? "CONTINUE" : "PAUSE"}
+                </button>
               )}
               <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
                 {Number.isNaN(Date.parse(expandedNews.publishedAt))
