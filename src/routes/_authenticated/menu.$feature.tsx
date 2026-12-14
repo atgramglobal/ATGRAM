@@ -3412,7 +3412,7 @@ function NewsUpdatesCenter() {
                   />
                 )}
                 {showAutoPlayLogo && (
-                  <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]/35">
+                  <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
                     <img
                       src={atfunPresentationLogo}
                       alt="ATFUN opening and closing logo"
@@ -3747,7 +3747,7 @@ function NewsUpdatesCenter() {
             </div>
           </>
           {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") && (
-            <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#073bff]/35">
+            <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#073bff]">
               <img
                 src={atfunPresentationLogo}
                 alt="ATFUN opening and closing logo"
