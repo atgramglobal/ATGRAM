@@ -2486,7 +2486,10 @@ type LiveNewsItem = {
   verifiedSource?: boolean;
 };
 
-const newsCountries = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Türkiye|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split("|");
+const newsCountries =
+  "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Türkiye|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split(
+    "|",
+  );
 
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
@@ -2496,11 +2499,7 @@ function NewsUpdatesCenter() {
   const [selectedNewsCountry, setSelectedNewsCountry] = useState("");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [activeNewsTab, setActiveNewsTab] = useState<
-    | "ALL"
-    | "SAVED"
-    | "SPORTS"
-    | "TRENDING"
-    | "TECHNOLOGY & BUSINESS"
+    "ALL" | "SAVED" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS"
   >("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
   const [news, setNews] = useState<LiveNewsItem[]>([]);
@@ -2813,7 +2812,11 @@ function NewsUpdatesCenter() {
       });
     }
     if (selectedNewsCountry) {
-      items = items.filter((item) => (item.title + " " + (item.summary || "") + " " + item.source).toLowerCase().includes(selectedNewsCountry.toLowerCase()));
+      items = items.filter((item) =>
+        (item.title + " " + (item.summary || "") + " " + item.source)
+          .toLowerCase()
+          .includes(selectedNewsCountry.toLowerCase()),
+      );
     }
     return items;
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
@@ -2851,15 +2854,7 @@ function NewsUpdatesCenter() {
 
       <div className="sticky top-14 z-10 -mx-3 overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <nav className="flex w-max min-w-full flex-nowrap gap-2" aria-label="News sections">
-          {(
-            [
-              "ALL",
-              "SAVED",
-              "SPORTS",
-              "TRENDING",
-              "TECHNOLOGY & BUSINESS",
-            ] as const
-          ).map((tab) => (
+          {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -2871,7 +2866,16 @@ function NewsUpdatesCenter() {
               {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
             </button>
           ))}
-          <button type="button" onClick={() => { setCountrySearch(""); setCountryPickerOpen(true); }} aria-haspopup="dialog" aria-expanded={countryPickerOpen} className="min-h-10 shrink-0 whitespace-nowrap rounded-lg border-2 border-blue-700 bg-background px-3 text-[10px] font-black tracking-wide text-foreground">
+          <button
+            type="button"
+            onClick={() => {
+              setCountrySearch("");
+              setCountryPickerOpen(true);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={countryPickerOpen}
+            className="min-h-10 shrink-0 whitespace-nowrap rounded-lg border-2 border-blue-700 bg-background px-3 text-[10px] font-black tracking-wide text-foreground"
+          >
             {selectedNewsCountry ? "COUNTRY: " + selectedNewsCountry : "COUNTRIES"}
           </button>
         </nav>
@@ -3229,16 +3233,78 @@ function NewsUpdatesCenter() {
         </div>
       </div>
       {countryPickerOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Choose a country" className="fixed inset-0 z-[1200] flex h-[100dvh] w-full flex-col bg-background text-foreground">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Choose a country"
+          className="fixed inset-0 z-[1200] flex h-[100dvh] w-full flex-col bg-background text-foreground"
+        >
           <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-blue-700 bg-blue-700 px-3 text-white">
-            <button type="button" onClick={() => setCountryPickerOpen(false)} aria-label="Close country selector" className="grid size-10 shrink-0 place-items-center"><ArrowLeft className="h-7 w-7" strokeWidth={3} /></button>
+            <button
+              type="button"
+              onClick={() => setCountryPickerOpen(false)}
+              aria-label="Close country selector"
+              className="grid size-10 shrink-0 place-items-center"
+            >
+              <ArrowLeft className="h-7 w-7" strokeWidth={3} />
+            </button>
             <h2 className="text-base font-black">SELECT COUNTRY</h2>
           </header>
-          <div className="border-b border-blue-700 p-3"><input type="search" autoFocus value={countrySearch} onChange={(event) => setCountrySearch(event.target.value)} placeholder="SEARCH COUNTRY" aria-label="Search countries" className="h-12 w-full rounded-xl border-2 border-blue-700 bg-background px-3 font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-blue-600" /></div>
+          <div className="border-b border-blue-700 p-3">
+            <input
+              type="search"
+              autoFocus
+              value={countrySearch}
+              onChange={(event) => setCountrySearch(event.target.value)}
+              placeholder="SEARCH COUNTRY"
+              aria-label="Search countries"
+              className="h-12 w-full rounded-xl border-2 border-blue-700 bg-background px-3 font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            />
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <button type="button" onClick={() => { setSelectedNewsCountry(""); setCountryPickerOpen(false); }} className={"flex min-h-12 w-full items-center justify-between border-b border-border px-4 text-left font-bold " + (!selectedNewsCountry ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "")}>ALL COUNTRIES{!selectedNewsCountry && <span>SELECTED</span>}</button>
-            {newsCountries.filter((country) => country.toLowerCase().includes(countrySearch.trim().toLowerCase())).map((country) => <button key={country} type="button" onClick={() => { setSelectedNewsCountry(country); setCountryPickerOpen(false); }} className={"flex min-h-12 w-full items-center justify-between border-b border-border px-4 text-left font-bold " + (selectedNewsCountry === country ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "")}>{country}{selectedNewsCountry === country && <span>SELECTED</span>}</button>)}
-            {newsCountries.filter((country) => country.toLowerCase().includes(countrySearch.trim().toLowerCase())).length === 0 && <p className="p-5 text-center text-sm font-semibold">NO COUNTRIES FOUND</p>}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedNewsCountry("");
+                setCountryPickerOpen(false);
+              }}
+              className={
+                "flex min-h-12 w-full items-center justify-between border-b border-border px-4 text-left font-bold " +
+                (!selectedNewsCountry
+                  ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200"
+                  : "")
+              }
+            >
+              ALL COUNTRIES{!selectedNewsCountry && <span>SELECTED</span>}
+            </button>
+            {newsCountries
+              .filter((country) =>
+                country.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+              )
+              .map((country) => (
+                <button
+                  key={country}
+                  type="button"
+                  onClick={() => {
+                    setSelectedNewsCountry(country);
+                    setCountryPickerOpen(false);
+                  }}
+                  className={
+                    "flex min-h-12 w-full items-center justify-between border-b border-border px-4 text-left font-bold " +
+                    (selectedNewsCountry === country
+                      ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200"
+                      : "")
+                  }
+                >
+                  {country}
+                  {selectedNewsCountry === country && <span>SELECTED</span>}
+                </button>
+              ))}
+            {newsCountries.filter((country) =>
+              country.toLowerCase().includes(countrySearch.trim().toLowerCase()),
+            ).length === 0 && (
+              <p className="p-5 text-center text-sm font-semibold">NO COUNTRIES FOUND</p>
+            )}
           </div>
         </div>
       )}
