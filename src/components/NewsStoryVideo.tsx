@@ -62,7 +62,7 @@ export function NewsStoryVideo({ sourceUrl, headline }: NewsStoryVideoProps) {
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-black tracking-wide">SAWYER · ATFUN NEWS PRESENTER</span>
         <span className="text-[10px] font-bold text-blue-200">
-          {loading ? "CHECKING VIDEO…" : videoUrl ? "SPEAKING VIDEO READY" : "PRESENTER"}
+          {loading ? "CHECKING VIDEO…" : videoUrl ? "SPEAKING VIDEO READY" : "VIDEO NOT GENERATED"}
         </span>
       </div>
       {videoUrl ? (
