@@ -3230,6 +3230,11 @@ function NewsUpdatesCenter() {
                 )}
                 <img
                   src={atfunLogo}
+                  alt="ATFUN logo"
+                  className="pointer-events-none absolute right-3 top-3 z-20 h-12 w-12 object-contain drop-shadow-lg"
+                />
+                <img
+                  src={atfunLogo}
                   alt="ATFUN watermark"
                   className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(78vw,560px)] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow-2xl"
                 />
