@@ -3394,8 +3394,18 @@ function NewsUpdatesCenter() {
                     strokeWidth={2.7}
                   />
                 </button>
-                <span className="flex min-w-0 flex-1 items-center justify-center px-1" title={item.source} aria-label={`Publisher: ${item.source}`}>
-                  <img src={newsPublisherLogo(item.source, item.url)} alt={`${item.source} logo`} loading="lazy" referrerPolicy="no-referrer" className="h-7 max-w-[84px] object-contain" />
+                <span
+                  className="flex min-w-0 flex-1 items-center justify-center px-1"
+                  title={item.source}
+                  aria-label={`Publisher: ${item.source}`}
+                >
+                  <img
+                    src={newsPublisherLogo(item.source, item.url)}
+                    alt={`${item.source} logo`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="h-7 max-w-[84px] object-contain"
+                  />
                 </span>
                 <span className="shrink-0 text-[10px]">
                   {Number.isNaN(Date.parse(item.publishedAt))
@@ -3630,7 +3640,14 @@ function NewsUpdatesCenter() {
                 </div>
                 <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
                   <div className="mb-2 flex items-center">
-                    <img src={newsPublisherLogo(story.source, story.url)} alt={`${story.source} logo`} title={story.source} loading="lazy" referrerPolicy="no-referrer" className="h-7 max-w-[100px] object-contain" />
+                    <img
+                      src={newsPublisherLogo(story.source, story.url)}
+                      alt={`${story.source} logo`}
+                      title={story.source}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-7 max-w-[100px] object-contain"
+                    />
                   </div>
                   <h2 className="font-sans text-base font-medium leading-snug">
                     {shortNewsHeadline(story.title)}
