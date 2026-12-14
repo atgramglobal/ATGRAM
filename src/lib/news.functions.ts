@@ -440,7 +440,8 @@ async function findRelatedImage(title: string, summary: string): Promise<string>
         if (score < 0.2) return [];
         return [
           {
-            url: info.thumburl || info.url || "",
+            // Use the original full-resolution file, not a resized thumbnail.
+            url: info.url || info.thumburl || "",
             score,
             area: (info.width ?? 0) * (info.height ?? 0),
           },
