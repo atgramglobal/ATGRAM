@@ -2487,7 +2487,8 @@ type LiveNewsItem = {
 
 const presenterVideoSources = {
   cora: "https://files2.heygen.ai/aws_pacific/avatar_tmp/81026372e8364ed9b58121b800cf7793/1ee3c0c12d635d35548fe32fa03f5b00.mp4?Expires=1797897600&Signature=FiW0bGqDcn2fHuR9mNKdjCjo9nreidOrBjSBl7k7W4NQk48MRsI78dGSBqPbRwNaK0k2Pd9VYbW1dNtyl7dhBLjon-wtgJNEkHWkAVN8W0ZntkAUqUnzR63munU6E~BzBHvKIItOIbu-CXiMwgkU2QomWw16P0q77xTaRZ1I1lWY1lUgfJoNfzZcQX0BpteSbaeQdrzdrMlhX7qVWZjDG0~ebB7C2Yn9bZhOoBNajSYo-sO1XEI51j75QVmr5IQ-bn2KYc5gbIpN~jANT2c2MjxFGgRXAb97gVe-HsAuUjTfY~51fjkCAXyO2B4PDfatDB6djUg7p5F8pmO9asUTyQ__&Key-Pair-Id=K3H8X2ML80PLF9",
-  sawyer: "https://files2.heygen.ai/aws_pacific/avatar_tmp/81026372e8364ed9b58121b800cf7793/faf384491edc1b5134832c7412fd7331.mp4?Expires=1797897600&Signature=HKPPegv~vygYgVaM-ZOYkiuu1JZfaR15ia44k9ePqx1ZObarhZe-U-AiM2xXDjfV5R63eIgi8pnfetQheXEA~KEmZp4LpzfTFhJou2SBvwelisBxV3YzdD7BqhAoqzeY3wfvLHoeS~CmS3c3GV9E3gi8Mf6x3K4aUYetU17DBLE7Ft~O6Tm7Uo8rsLYVVRSflvOVWl9PIMP3UbJYIdbNoyjDCVesF~PSASYBhdF38tID6mxtWKgCSqgRpggcq2Zq5e7Mxl10rgKX475eO3Ph8vgN8obo584J5VUCfqe2~xI7PQfTaCaflihNcLAmf10HSbldPLYbxuoh2ZTBCkIe7Q__&Key-Pair-Id=K3H8X2ML80PLF9",
+  sawyer:
+    "https://files2.heygen.ai/aws_pacific/avatar_tmp/81026372e8364ed9b58121b800cf7793/faf384491edc1b5134832c7412fd7331.mp4?Expires=1797897600&Signature=HKPPegv~vygYgVaM-ZOYkiuu1JZfaR15ia44k9ePqx1ZObarhZe-U-AiM2xXDjfV5R63eIgi8pnfetQheXEA~KEmZp4LpzfTFhJou2SBvwelisBxV3YzdD7BqhAoqzeY3wfvLHoeS~CmS3c3GV9E3gi8Mf6x3K4aUYetU17DBLE7Ft~O6Tm7Uo8rsLYVVRSflvOVWl9PIMP3UbJYIdbNoyjDCVesF~PSASYBhdF38tID6mxtWKgCSqgRpggcq2Zq5e7Mxl10rgKX475eO3Ph8vgN8obo584J5VUCfqe2~xI7PQfTaCaflihNcLAmf10HSbldPLYbxuoh2ZTBCkIe7Q__&Key-Pair-Id=K3H8X2ML80PLF9",
 } as const;
 
 const newsCountries =
@@ -2945,7 +2946,11 @@ function NewsUpdatesCenter() {
             ) : (
               <video
                 key={activePresenter + "-" + presenterRetryKey}
-                src={activePresenter === "cora" ? presenterVideoSources.cora : presenterVideoSources.sawyer}
+                src={
+                  activePresenter === "cora"
+                    ? presenterVideoSources.cora
+                    : presenterVideoSources.sawyer
+                }
                 controls
                 playsInline
                 preload="metadata"
@@ -2958,13 +2963,20 @@ function NewsUpdatesCenter() {
                 }}
                 onError={() => setPresenterVideoError(true)}
                 className="aspect-[9/16] max-h-[70vh] w-full object-contain"
-                aria-label={activePresenter === "cora" ? "Cora female AI news presenter" : "Sawyer male AI news presenter"}
+                aria-label={
+                  activePresenter === "cora"
+                    ? "Cora female AI news presenter"
+                    : "Sawyer male AI news presenter"
+                }
               />
             )}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold text-foreground">
-              NOW PLAYING: {activePresenter === "cora" ? "CORA · KENYA HEADLINES DEMO" : "SAWYER · WORLD HEADLINES DEMO"}
+              NOW PLAYING:{" "}
+              {activePresenter === "cora"
+                ? "CORA · KENYA HEADLINES DEMO"
+                : "SAWYER · WORLD HEADLINES DEMO"}
             </p>
             <label className="flex items-center gap-2 text-xs font-bold">
               <input
@@ -2977,7 +2989,9 @@ function NewsUpdatesCenter() {
             </label>
           </div>
           <p className="text-[11px] leading-5 text-muted-foreground">
-            These are demonstration videos, not verified live news bulletins. The current HeyGen playback links are temporary and must be replaced with permanent storage URLs before they expire.
+            These are demonstration videos, not verified live news bulletins. The current HeyGen
+            playback links are temporary and must be replaced with permanent storage URLs before
+            they expire.
           </p>
         </div>
       </section>
