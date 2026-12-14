@@ -54,7 +54,9 @@ export function NewsPresenterStudio({
     setSourceUrl(selectedStory.url);
     if (!summary) {
       setScriptDraft("");
-      toast.error("No feed summary is available. Review the source article and write the narration manually.");
+      toast.error(
+        "No feed summary is available. Review the source article and write the narration manually.",
+      );
       return;
     }
     setScriptDraft(`${selectedStory.title}. ${summary} Reported by ${selectedStory.source}.`);
@@ -324,7 +326,8 @@ export function NewsPresenterStudio({
         <section className="space-y-3 border-2 border-blue-700 bg-card p-3">
           <h3 className="text-sm font-black">PREPARE A SAWYER NEWS SCRIPT</h3>
           <p className="text-xs font-semibold text-muted-foreground">
-            Select a story from a recognised publisher feed. This draft uses the feed headline and summary; it does not independently fact-check the article.
+            Select a story from a recognised publisher feed. This draft uses the feed headline and
+            summary; it does not independently fact-check the article.
           </p>
           <label className="block space-y-1 text-xs font-bold">
             SELECT NEWS STORY
