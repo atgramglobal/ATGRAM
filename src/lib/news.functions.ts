@@ -128,35 +128,35 @@ function extractImage(xml: string): string {
   const addCandidate = (rawUrl: string | undefined, width = 0, height = 0, priority = 0) => {
     if (!rawUrl) return;
     const url = decodeXml(rawUrl.trim());
-    if (!/^https?:\\/\\//i.test(url)) return;
+    if (!/^https?:\/\//i.test(url)) return;
     const resolution = Math.max(0, width) * Math.max(0, height);
     candidates.push({ url, score: priority + Math.min(resolution, 12_000_000) / 1000 });
   };
 
   // Prefer full-size media:content images over thumbnail tags and small previews.
-  const mediaTags = xml.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*>/gi) ?? [];
+  const mediaTags = xml.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*>/gi) ?? [];
   for (const tag of mediaTags) {
-    const tagName = tag.match(/^<\\s*([\\w:.-]+)/)?.[1]?.toLowerCase() ?? "";
-    const url = tag.match(/\\b(?:url|href)\\s*=\\s*["']([^"']+)["']/i)?.[1];
-    const width = Number(tag.match(/\\bwidth\\s*=\\s*["'](\\d+)["']/i)?.[1] ?? 0);
-    const height = Number(tag.match(/\\bheight\\s*=\\s*["'](\\d+)["']/i)?.[1] ?? 0);
+    const tagName = tag.match(/^<\s*([\w:.-]+)/)?.[1]?.toLowerCase() ?? "";
+    const url = tag.match(/\b(?:url|href)\s*=\s*["']([^"']+)["']/i)?.[1];
+    const width = Number(tag.match(/\bwidth\s*=\s*["'](\d+)["']/i)?.[1] ?? 0);
+    const height = Number(tag.match(/\bheight\s*=\s*["'](\d+)["']/i)?.[1] ?? 0);
     const isThumbnail = tagName === "media:thumbnail";
-    const isImageEnclosure = /type=["']image\\//i.test(tag);
+    const isImageEnclosure = /type=["']image\//i.test(tag);
     addCandidate(url, width, height, isThumbnail ? 0 : isImageEnclosure ? 20_000 : 10_000);
   }
 
   // If the feed includes srcset variants, select the largest advertised image.
   const content = tagValue(xml, ["encoded", "description", "summary", "content"]);
-  const imageTags = content.match(/<img\\b[^>]*>/gi) ?? [];
+  const imageTags = content.match(/<img\b[^>]*>/gi) ?? [];
   for (const tag of imageTags) {
-    const src = tag.match(/\\bsrc\\s*=\\s*["']([^"']+)["']/i)?.[1];
-    const width = Number(tag.match(/\\bwidth\\s*=\\s*["'](\\d+)["']/i)?.[1] ?? 0);
-    const height = Number(tag.match(/\\bheight\\s*=\\s*["'](\\d+)["']/i)?.[1] ?? 0);
+    const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    const width = Number(tag.match(/\bwidth\s*=\s*["'](\d+)["']/i)?.[1] ?? 0);
+    const height = Number(tag.match(/\bheight\s*=\s*["'](\d+)["']/i)?.[1] ?? 0);
     addCandidate(src, width, height, 5_000);
-    const srcset = tag.match(/\\bsrcset\\s*=\\s*["']([^"']+)["']/i)?.[1];
+    const srcset = tag.match(/\bsrcset\s*=\s*["']([^"']+)["']/i)?.[1];
     if (srcset) {
       for (const variant of srcset.split(",")) {
-        const match = variant.trim().match(/^(\\S+)(?:\\s+(\\d+)(w|x))?$/i);
+        const match = variant.trim().match(/^(\S+)(?:\s+(\d+)(w|x))?$/i);
         if (!match) continue;
         const descriptor = Number(match[2] ?? 0);
         const scale = match[3]?.toLowerCase() === "x" ? descriptor : 0;
@@ -170,7 +170,7 @@ function extractImage(xml: string): string {
     }
   }
 
-  const channelImage = xml.match(/<image>\\s*<url>([\\s\\S]*?)<\\/url>/i)?.[1];
+  const channelImage = xml.match(/<image>\s*<url>([\s\S]*?)<\/url>/i)?.[1];
   addCandidate(channelImage, 0, 0, 1_000);
 
   candidates.sort((a, b) => b.score - a.score);
