@@ -3467,7 +3467,7 @@ function NewsUpdatesCenter() {
               </div>
               <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
                 {expandedNews.videoUrl ? (
-                  /(?:youtube\\.com\\/(?:embed|watch)|youtu\\.be|vimeo\\.com)/i.test(expandedNews.videoUrl) ? (
+                  /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(expandedNews.videoUrl) ? (
                     <iframe
                       src={expandedNews.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
                       title={expandedNews.title}
