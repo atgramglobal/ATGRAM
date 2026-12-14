@@ -119,6 +119,49 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("atfun-theme")||localStorage.getItem(String.fromCharCode(97,116,103,114,97,109,45,116,104,101,109,101))||"dark";localStorage.setItem("atfun-theme",t);localStorage.removeItem(String.fromCharCode(97,116,103,114,97,109,45,116,104,101,109,101));var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()`;
 
+function StartupCurtain() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const splashTimer = window.setTimeout(() => setVisible(false), 4000);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      id="atfun-startup-curtain"
+      role="status"
+      aria-label="ATFUN is starting"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 2147483647,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        background: "#06213a",
+      }}
+    >
+      <img
+        src={startupArtwork}
+        alt="ATFUN"
+        draggable={false}
+        style={{
+          display: "block",
+          width: "min(68vw, 420px)",
+          maxWidth: "88vw",
+          maxHeight: "78vh",
+          height: "auto",
+          objectFit: "contain",
+        }}
+      />
+    </div>
+  );
+}
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -127,6 +170,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <StartupCurtain />
         {children}
         <Scripts />
       </body>
@@ -137,12 +181,6 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const [showStartupSplash, setShowStartupSplash] = useState(true);
-
-  useEffect(() => {
-    const splashTimer = window.setTimeout(() => setShowStartupSplash(false), 4000);
-    return () => window.clearTimeout(splashTimer);
-  }, []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -163,16 +201,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {showStartupSplash ? (
-        <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
-          <img className="atfun-startup-image" src={startupArtwork} alt="ATFUN" draggable={false} />
-        </div>
-      ) : (
-        <>
-          <Outlet />
-          <Toaster />
-        </>
-      )}
+      <Outlet />
+      <Toaster />
     </QueryClientProvider>
   );
 }
