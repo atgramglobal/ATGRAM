@@ -13,9 +13,6 @@ import {
   Heart,
   MessageCircle,
   Share2,
-  Download,
-  Pause,
-  Play,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -2851,16 +2848,6 @@ function NewsUpdatesCenter() {
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
-  const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
-
-  function openNewsPresentation(item: LiveNewsItem) {
-    setExpandedNews(item);
-  }
-
-  function closeNewsPresentation() {
-    setExpandedNews(null);
-  }
-
   async function shareNews(item: LiveNewsItem) {
     const shareUrl = item.url || window.location.href;
     try {
@@ -3383,56 +3370,6 @@ function NewsUpdatesCenter() {
               )}
             </form>
           </section>
-        </div>
-      )}
-      {expandedNews && (
-        <div
-          className="fixed inset-0 z-[1200] flex flex-col bg-black"
-          role="dialog"
-          aria-modal="true"
-          aria-label="ATFUN news photo"
-        >
-          <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
-            <span className="text-sm font-black">ATFUN NEWS</span>
-            <button
-              type="button"
-              onClick={closeNewsPresentation}
-              aria-label="Close news photo"
-              className="grid size-10 place-items-center rounded-full text-white"
-            >
-              <X className="h-7 w-7" strokeWidth={3} />
-            </button>
-          </div>
-          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
-            {expandedNews.image ? (
-              <img
-                src={expandedNews.image}
-                alt={expandedNews.title}
-                className="absolute inset-0 h-full w-full object-contain"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <p className="px-6 text-center text-sm font-black text-white">PHOTO UNAVAILABLE</p>
-            )}
-            <img
-              src={atfunLogo}
-              alt="ATFUN watermark"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(82vw,620px)] w-[min(82vw,620px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
-              <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
-                NEWS ALERTS
-              </span>
-              <p className="text-xl font-black leading-snug text-white sm:text-2xl">
-                {expandedNews.title}
-              </p>
-              {expandedNews.summary && (
-                <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                  {expandedNews.summary}
-                </p>
-              )}
-            </div>
-          </div>
         </div>
       )}
       <nav
