@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
 const SAWYER_NEWS_VIDEO_URL =
-  "https://files2.heygen.ai/movio/video/faf384491edc1b5134832c7412fd7331/bb421598ca834fc588bacf0538bce1d1/caption.mp4";
+  "/news-presenters/sawyer.mp4";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
