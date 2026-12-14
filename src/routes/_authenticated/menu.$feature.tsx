@@ -2807,13 +2807,13 @@ function NewsUpdatesCenter() {
       index += 1;
       setTypedNewsHeadline(headline.slice(0, index));
       if (index >= headline.length) window.clearInterval(timer);
-    }, 22);
+    }, 5);
     return () => window.clearInterval(timer);
   }, [expandedNews?.id, newsPresentationPhase]);
 
   useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story" || expandedNews.videoUrl) return;
-    const duration = Math.max(8000, expandedNews.title.length * 22 + 4500);
+    if (!expandedNews || newsPresentationPhase !== "story") return;
+    const duration = expandedNews.title.length * 5 + 5000;
     const timer = window.setTimeout(closeNewsPresentation, duration);
     return () => window.clearTimeout(timer);
   }, [expandedNews?.id, newsPresentationPhase]);
@@ -3459,15 +3459,26 @@ function NewsUpdatesCenter() {
               </div>
               <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
                 {expandedNews.videoUrl ? (
-                  <video
-                    src={expandedNews.videoUrl}
-                    autoPlay
-                    muted
-                    controls
-                    playsInline
-                    onEnded={closeNewsPresentation}
-                    className="absolute inset-0 h-full w-full object-contain"
-                  />
+                  /(?:youtube\\.com\\/(?:embed|watch)|youtu\\.be|vimeo\\.com)/i.test(expandedNews.videoUrl) ? (
+                    <iframe
+                      src={expandedNews.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                      title={expandedNews.title}
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
+                  ) : (
+                    <video
+                      src={expandedNews.videoUrl}
+                      autoPlay
+                      muted
+                      controls
+                      playsInline
+                      preload="auto"
+                      onError={() => setExpandedNews((current) => current ? { ...current, videoUrl: undefined } : current)}
+                      className="absolute inset-0 h-full w-full object-contain"
+                    />
+                  )
                 ) : (
                   <img
                     src={expandedNews.image}
