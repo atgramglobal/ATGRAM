@@ -189,7 +189,7 @@ export function NewsStoryVideo({
       aria-label={`Sawyer news broadcast: ${headline}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-black tracking-wide">SAWYER · ATFUN NEWS PRESENTER</span>
+        <span className="text-base font-black tracking-wide">SAWYER · ATFUN NEWS PRESENTER</span>
         <span className="text-[10px] font-bold text-blue-200">
           {loading ? "CHECKING VIDEO…" : videoUrl ? "VIDEO AVAILABLE" : "READY TO BROADCAST"}
         </span>
@@ -245,10 +245,10 @@ export function NewsStoryVideo({
           </svg>
         </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
-          <p className="text-lg font-black tracking-wide">
+          <p className="text-2xl font-black tracking-wide drop-shadow-lg">
             {phase === "intro" ? "NEWS ALERTS" : phase === "news" ? headline : "FOLLOW ATFUN"}
           </p>
-          <p className="text-xs font-semibold text-white/90">
+          <p className="text-sm font-bold text-white drop-shadow-lg">
             {phase === "intro"
               ? "ATFUN AI NEWS PRESENTER"
               : phase === "news"
@@ -262,7 +262,7 @@ export function NewsStoryVideo({
             onClick={isSpeaking ? stop : play}
             disabled={loading}
             aria-label={isSpeaking ? "Stop Sawyer broadcast" : "Play Sawyer broadcast"}
-            className="absolute left-1/2 top-1/2 z-20 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-blue-700/95 text-4xl font-black text-white shadow-2xl transition hover:scale-105 hover:bg-blue-600 disabled:opacity-50"
+            className="absolute left-1/2 top-1/2 z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/80 bg-black text-2xl font-black text-white shadow-xl transition hover:scale-105 hover:bg-black/90 disabled:opacity-50"
           >
             {isSpeaking ? "Ⅱ" : "▶"}
           </button>
