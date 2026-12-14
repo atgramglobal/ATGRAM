@@ -14,6 +14,18 @@ type NewsStoryVideoProps = {
 
 type Phase = "intro" | "news" | "outro";
 
+function findMaleEnglishVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const english = window.speechSynthesis.getVoices().filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en"),
+  );
+  const maleName =
+    /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah|andrew|matthew|christopher|edward|richard|kevin|paul|peter|sean|simon|nathan|brandon|stephen|tony|michael|john|chilemba)\b/i;
+  const femaleName =
+    /\b(female|zira|susan|hazel|heera|karen|samantha|victoria|moira|tessa|fiona|aria|jenny|emma|ava|libby|sonia|maisie|olivia|neerja|asilia)\b/i;
+  return english.find((voice) => maleName.test(voice.name) && !femaleName.test(voice.name)) ?? null;
+}
+
 export function NewsStoryVideo({
   sourceUrl,
   headline,
@@ -71,16 +83,7 @@ export function NewsStoryVideo({
   useEffect(() => {
     if (!("speechSynthesis" in window)) return;
     const chooseVoice = () => {
-      const english = window.speechSynthesis
-        .getVoices()
-        .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
-      const maleName =
-        /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
-      const chosen =
-        english.find((voice) => maleName.test(voice.name)) ||
-        english.find((voice) => /en-KE|kenya/i.test(voice.lang + " " + voice.name)) ||
-        english.find((voice) => /en-GB|en-US/i.test(voice.lang)) ||
-        english[0];
+      const chosen = findMaleEnglishVoice();
       setMaleVoiceName(chosen?.name ?? "");
     };
     chooseVoice();
@@ -116,23 +119,22 @@ export function NewsStoryVideo({
     if (timer.current) clearTimeout(timer.current);
     setSpeechError("");
     setPhase("intro");
-    const english = window.speechSynthesis
-      .getVoices()
-      .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
-    const maleName =
-      /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
-    const voice =
-      english.find((candidate) => maleName.test(candidate.name)) ||
-      english.find((candidate) => /en-KE|kenya/i.test(candidate.lang + " " + candidate.name)) ||
-      english.find((candidate) => /en-GB|en-US/i.test(candidate.lang)) ||
-      english[0];
+    const voice = findMaleEnglishVoice();
+    if (!voice) {
+      setMaleVoiceName("");
+      setSpeechError(
+        "No identifiable male English voice is installed on this device. Install or enable an English male text-to-speech voice in Android settings, then try again. ATFUN will not substitute a female voice.",
+      );
+      return;
+    }
+    setMaleVoiceName(voice.name);
 
     const makeUtterance = (text: string, rate = 0.92) => {
       const utterance = new SpeechSynthesisUtterance(text);
-      if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang || "en-GB";
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
       utterance.rate = rate;
-      utterance.pitch = 0.72;
+      utterance.pitch = 1;
       return utterance;
     };
 
