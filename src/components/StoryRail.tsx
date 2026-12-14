@@ -740,11 +740,11 @@ function StoryViewer({
                   muted
                   controls
                   playsInline
-                  className={
+                  className={`atfun-camera-media ${
                     mediaFull
                       ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
                       : "absolute inset-0 h-full w-full object-cover"
-                  }
+                  }`}
                   onClick={() => setMediaFull((full) => !full)}
                   onTimeUpdate={(event) => {
                     const video = event.currentTarget;
@@ -761,11 +761,11 @@ function StoryViewer({
                 <img
                   src={media}
                   alt={story.caption || "Story"}
-                  className={
+                  className={`atfun-camera-media ${
                     mediaFull
                       ? "h-[100dvh] w-screen max-h-[100dvh] max-w-screen object-contain"
                       : "absolute inset-0 h-full w-full object-cover"
-                  }
+                  }`}
                   onClick={() => setMediaFull((full) => !full)}
                 />
               ))}
