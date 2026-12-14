@@ -3429,9 +3429,7 @@ function NewsUpdatesCenter() {
                   <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
                     NEWS ALERTS
                   </span>
-                  <h2 className="text-base font-black leading-tight sm:text-lg">
-                    {item.title}
-                  </h2>
+                  <h2 className="text-base font-black leading-tight sm:text-lg">{item.title}</h2>
                   {item.summary && (
                     <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-relaxed text-white/90">
                       {item.summary}
@@ -3458,7 +3456,9 @@ function NewsUpdatesCenter() {
                     READ FULL STORY
                   </a>
                 ) : (
-                  <span className="text-[10px] font-bold text-blue-100">FULL STORY LINK UNAVAILABLE</span>
+                  <span className="text-[10px] font-bold text-blue-100">
+                    FULL STORY LINK UNAVAILABLE
+                  </span>
                 )}
               </div>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
