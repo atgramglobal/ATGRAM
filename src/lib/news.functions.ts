@@ -5,6 +5,7 @@ export type PublicNewsItem = {
   title: string;
   url: string;
   image: string;
+  videoUrl?: string;
   source: string;
   publishedAt: string;
   summary: string;
@@ -123,6 +124,20 @@ function tagValue(xml: string, names: string[]): string {
   return "";
 }
 
+function extractVideo(xml: string): string {
+  const tags = xml.match(/<(?:media:content|enclosure)\b[^>]*>/gi) ?? [];
+  for (const tag of tags) {
+    const url = tag.match(/\b(?:url|href)\s*=\s*["']([^"']+)["']/i)?.[1];
+    const type = tag.match(/\btype\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
+    const medium = tag.match(/\bmedium\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
+    if (url && (type.toLowerCase().startsWith("video/") || medium.toLowerCase() === "video")) {
+      const decoded = decodeXml(url.trim());
+      if (/^https?:\/\//i.test(decoded)) return decoded;
+    }
+  }
+  return "";
+}
+
 function extractImage(xml: string): string {
   const candidates: Array<{ url: string; score: number }> = [];
   const addCandidate = (rawUrl: string | undefined, width = 0, height = 0, priority = 0) => {
@@ -198,12 +213,13 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
       const linkText = tagValue(entry, ["link"]);
       const url = decodeXml(linkTag || linkText);
       const image = extractImage(entry);
+      const videoUrl = extractVideo(entry);
       const published = tagValue(entry, ["pubDate", "published", "updated", "date"]);
       const summary = decodeXml(tagValue(entry, ["description", "summary", "content"])).slice(
         0,
         420,
       );
-      if (!title || !url || !/^https?:\/\//i.test(url) || !image) return [];
+      if (!title || !url || !/^https?:\/\//i.test(url) || (!image && !videoUrl)) return [];
       const publishedAt =
         published && !Number.isNaN(Date.parse(published))
           ? new Date(published).toISOString()
@@ -215,6 +231,7 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
           title,
           url,
           image,
+          ...(videoUrl ? { videoUrl } : {}),
           source: feed.source,
           publishedAt,
           summary,
