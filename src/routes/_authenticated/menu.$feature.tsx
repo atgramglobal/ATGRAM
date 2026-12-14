@@ -2960,6 +2960,10 @@ function NewsUpdatesCenter() {
   }
 
   async function downloadNewsImage(item: LiveNewsItem) {
+    if (!item.image) {
+      toast.error("No photo is available for this headline.");
+      return;
+    }
     try {
       const image = new Image();
       image.crossOrigin = "anonymous";
@@ -3508,7 +3512,7 @@ function NewsUpdatesCenter() {
                     }
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
-                ) : (
+                ) : item.image ? (
                   <img
                     src={item.image}
                     alt={item.title}
@@ -3516,6 +3520,14 @@ function NewsUpdatesCenter() {
                     referrerPolicy="no-referrer"
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
+                ) : (
+                  <div
+                    role="img"
+                    aria-label={`No photo available for: ${item.title}`}
+                    className="flex min-h-40 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-black px-6 py-12 text-center text-white"
+                  >
+                    <span className="text-sm font-black tracking-widest">NEWS PHOTO UNAVAILABLE</span>
+                  </div>
                 )}
                 {showAutoPlayLogo && (
                   <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
@@ -3548,7 +3560,9 @@ function NewsUpdatesCenter() {
                   <button
                     type="button"
                     onClick={() => void downloadNewsImage(item)}
-                    className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black"
+                    disabled={!item.image}
+                    title={item.image ? "Download news photo" : "No photo is available for this headline"}
+                    className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Download className="h-4 w-4" strokeWidth={2.7} />
                     DOWNLOAD PHOTO
