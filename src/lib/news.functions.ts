@@ -94,7 +94,7 @@ function isVerifiedPublisherUrl(url: string, source: string): boolean {
 let cachedItems: PublicNewsItem[] = [];
 let cachedAt = 0;
 let inFlight: Promise<PublicNewsItem[]> | null = null;
-const CACHE_TTL_MS = 3 * 60 * 1000;
+const CACHE_TTL_MS = 60 * 1000;
 
 function decodeXml(value: string): string {
   return value
