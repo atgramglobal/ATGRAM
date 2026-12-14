@@ -15,6 +15,8 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
   const [isStaff, setIsStaff] = useState(false);
   const [records, setRecords] = useState<PresenterBulletin[]>([]);
   const [videoUrls, setVideoUrls] = useState<Record<string, string>>({});
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [autoAdvance, setAutoAdvance] = useState(true);
   const [headline, setHeadline] = useState("");
   const [presenter, setPresenter] = useState<"cora" | "sawyer">("cora");
   const [sourceUrl, setSourceUrl] = useState("");
@@ -44,8 +46,9 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       return;
     }
 
-    const rows = (data ?? []) as PresenterBulletin[];
+    const rows = ((data ?? []) as PresenterBulletin[]).reverse();
     setRecords(rows);
+    setActiveId((current) => current && rows.some((row) => row.id === current) ? current : rows[0]?.id ?? null);
     if (!rows.length) {
       setVideoUrls({});
       return;
@@ -149,7 +152,9 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       if (signedError) throw signedError;
 
       const saved = data as PresenterBulletin;
-      setRecords((current) => [saved, ...current].slice(0, 20));
+      setRecords((current) => [...current.filter((row) => row.id !== saved.id), saved].slice(-20));
+      setActiveId(saved.id);
+      setPresenter(saved.presenter === "cora" ? "sawyer" : "cora");
       if (signed.signedUrl)
         setVideoUrls((current) => ({ ...current, [saved.id]: signed.signedUrl }));
       setHeadline("");
@@ -182,57 +187,90 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
           Loading presenter videos…
         </p>
       ) : records.length ? (
-        <div className="space-y-4">
-          {records.map((record) => (
-            <article
-              key={record.id}
-              className="overflow-hidden border border-blue-700 bg-black text-white"
-            >
-              <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
-                <span>
-                  {record.presenter === "cora"
-                    ? "CORA · FEMALE PRESENTER"
-                    : "SAWYER · MALE PRESENTER"}
-                </span>
-                <time dateTime={record.created_at}>
-                  {new Date(record.created_at).toLocaleDateString()}
-                </time>
-              </div>
-              {videoUrls[record.id] ? (
-                <video
-                  src={videoUrls[record.id]}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="aspect-[9/16] max-h-[70vh] w-full object-contain"
-                  aria-label={record.headline}
-                />
-              ) : (
-                <div className="flex aspect-[9/16] items-center justify-center px-4 text-center text-sm font-bold">
-                  This video is temporarily unavailable. Refresh NEWS ALERTS to retry.
+        <div className="space-y-3">
+          {(() => {
+            const activeIndex = Math.max(0, records.findIndex((row) => row.id === activeId));
+            const active = records[activeIndex] ?? records[0];
+            return (
+              <article className="overflow-hidden border border-blue-700 bg-black text-white">
+                <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
+                  <span>
+                    {active.presenter === "cora"
+                      ? "CORA · FEMALE PRESENTER"
+                      : "SAWYER · MALE PRESENTER"}
+                  </span>
+                  <time dateTime={active.created_at}>
+                    {new Date(active.created_at).toLocaleDateString()}
+                  </time>
                 </div>
-              )}
-              <div className="space-y-2 p-3">
-                <h4 className="text-base font-black leading-snug">{record.headline}</h4>
-                {record.source_url && (
-                  <a
-                    href={record.source_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-sky-300 underline"
-                  >
-                    VIEW NEWS SOURCE
-                  </a>
+                {videoUrls[active.id] ? (
+                  <video
+                    key={active.id}
+                    src={videoUrls[active.id]}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onEnded={() => {
+                      if (!autoAdvance || records.length < 2) return;
+                      const next = records[(activeIndex + 1) % records.length];
+                      setActiveId(next.id);
+                    }}
+                    className="aspect-[9/16] max-h-[70vh] w-full object-contain"
+                    aria-label={active.headline}
+                  />
+                ) : (
+                  <div className="flex aspect-[9/16] items-center justify-center px-4 text-center text-sm font-bold">
+                    This video is temporarily unavailable. Refresh NEWS ALERTS to retry.
+                  </div>
                 )}
-              </div>
-            </article>
-          ))}
+                <div className="space-y-2 p-3">
+                  <h4 className="text-base font-black leading-snug">{active.headline}</h4>
+                  {active.source_url && (
+                    <a
+                      href={active.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-sky-300 underline"
+                    >
+                      VIEW NEWS SOURCE
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })()}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-black">NEWS VIDEO QUEUE · {records.length}</span>
+            <label className="flex items-center gap-2 text-xs font-bold">
+              <input
+                type="checkbox"
+                checked={autoAdvance}
+                onChange={(event) => setAutoAdvance(event.target.checked)}
+                className="h-4 w-4 accent-blue-700"
+              />
+              AUTO-PLAY NEXT
+            </label>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {records.map((record, index) => (
+              <button
+                key={record.id}
+                type="button"
+                onClick={() => setActiveId(record.id)}
+                aria-pressed={activeId === record.id}
+                className={`min-w-36 max-w-48 border-2 p-2 text-left text-xs font-bold ${activeId === record.id ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-background text-foreground"}`}
+              >
+                <span className="block">{index + 1}. {record.presenter.toUpperCase()}</span>
+                <span className="mt-1 block line-clamp-2">{record.headline}</span>
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <p className="py-4 text-center text-xs font-semibold text-muted-foreground">
           No new AI news videos have been published yet. Upload the first video when it is ready.
         </p>
-      )}
+      )
 
       {isStaff && (
         <form onSubmit={publishBulletin} className="space-y-3 border-2 border-blue-700 bg-card p-3">
