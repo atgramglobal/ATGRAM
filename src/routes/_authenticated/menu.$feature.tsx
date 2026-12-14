@@ -2717,16 +2717,23 @@ function playNewsWhoosh() {
     filter.frequency.exponentialRampToValueAtTime(5200, audioContext.currentTime + 0.42);
     filter.frequency.exponentialRampToValueAtTime(380, audioContext.currentTime + duration);
     const gain = audioContext.createGain();
+    const compressor = audioContext.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-12, audioContext.currentTime);
+    compressor.knee.setValueAtTime(8, audioContext.currentTime);
+    compressor.ratio.setValueAtTime(8, audioContext.currentTime);
+    compressor.attack.setValueAtTime(0.003, audioContext.currentTime);
+    compressor.release.setValueAtTime(0.18, audioContext.currentTime);
     gain.gain.setValueAtTime(0.001, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.24, audioContext.currentTime + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.58, audioContext.currentTime + 0.14);
     gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(audioContext.destination);
+    gain.connect(compressor);
+    compressor.connect(audioContext.destination);
     source.onended = () => {
       source.disconnect();
       filter.disconnect();
-      gain.disconnect();
+      gain.disconnect();\n      compressor.disconnect();
     };
     source.start();
     source.stop(audioContext.currentTime + duration);
