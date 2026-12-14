@@ -2815,8 +2815,23 @@ function NewsUpdatesCenter() {
     "ALL" | "SAVED" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS"
   >("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
-  const [news, setNews] = useState<LiveNewsItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [news, setNews] = useState<LiveNewsItem[]>(() => {
+    try {
+      const cached = window.localStorage.getItem("atfun_news_headlines_cache_v1");
+      const parsed = cached ? JSON.parse(cached) : [];
+      return Array.isArray(parsed) ? (parsed as LiveNewsItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => {
+    try {
+      const cached = window.localStorage.getItem("atfun_news_headlines_cache_v1");
+      return !cached || !Array.isArray(JSON.parse(cached)) || JSON.parse(cached).length === 0;
+    } catch {
+      return true;
+    }
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [newsIsStale, setNewsIsStale] = useState(false);
@@ -3140,12 +3155,20 @@ function NewsUpdatesCenter() {
     let active = true;
     const loadNews = async (manual = false) => {
       if (manual) setRefreshing(true);
-      else setLoading(true);
+      else if (news.length === 0) setLoading(true);
       setError("");
       try {
         const result = await getPublicNews();
         if (!active) return;
-        setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        const nextItems = Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : [];
+        setNews(nextItems);
+        if (nextItems.length) {
+          try {
+            window.localStorage.setItem("atfun_news_headlines_cache_v1", JSON.stringify(nextItems));
+          } catch {
+            // Keep the live feed usable when device storage is full or unavailable.
+          }
+        }
         setNewsIsStale(Boolean(result.stale));
         if (!result.items?.length)
           setError(
@@ -3305,7 +3328,15 @@ function NewsUpdatesCenter() {
     setError("");
     void getPublicNews()
       .then((result) => {
-        setNews(Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : []);
+        const nextItems = Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : [];
+        setNews(nextItems);
+        if (nextItems.length) {
+          try {
+            window.localStorage.setItem("atfun_news_headlines_cache_v1", JSON.stringify(nextItems));
+          } catch {
+            // Keep the live feed usable when device storage is full or unavailable.
+          }
+        }
         setNewsIsStale(Boolean(result.stale));
         if (!result.items?.length)
           setError("Live news feeds are temporarily unavailable. Please try again shortly.");
