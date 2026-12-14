@@ -2725,8 +2725,7 @@ function stopNewsAmbient() {
 function startNewsAmbient(category?: string) {
   try {
     stopNewsAmbient();
-    const audioContext =
-      newsWhooshAudioContext ?? (newsWhooshAudioContext = new AudioContext());
+    const audioContext = newsWhooshAudioContext ?? (newsWhooshAudioContext = new AudioContext());
     if (audioContext.state === "suspended") void audioContext.resume();
 
     // Original, quiet synthesized news bed; the tone changes with the story desk.
@@ -3583,8 +3582,7 @@ function NewsUpdatesCenter() {
                     key={expandedNews.id}
                     className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl"
                     style={{
-                      animation:
-                        "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                      animation: "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
                     }}
                   >
                     {expandedNews.title}
