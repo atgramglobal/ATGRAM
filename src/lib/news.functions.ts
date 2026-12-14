@@ -96,6 +96,26 @@ const feeds = [
     category: "AFRICA" as const,
   },
   {
+    url: "https://citizen.digital/feed.xml",
+    source: "Citizen Digital",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://feeds.bbci.co.uk/news/special/2015/newsspec_11385/index.xml",
+    source: "BBC News Swahili",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.dw.com/en/top-stories/rss",
+    source: "DW News",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://www.france24.com/en/africa/rss",
+    source: "France 24",
+    category: "AFRICA" as const,
+  },
+  {
     url: "https://feeds.bbci.co.uk/sport/rss.xml",
     source: "BBC Sport",
     category: "SPORTS" as const,
@@ -122,6 +142,10 @@ const publisherDomains: Record<string, string[]> = {
   "Nation Africa": ["nation.africa"],
   "The Standard": ["standardmedia.co.ke"],
   Africanews: ["africanews.com"],
+  "Citizen Digital": ["citizen.digital"],
+  "BBC News Swahili": ["bbc.com", "bbc.co.uk"],
+  "DW News": ["dw.com"],
+  "France 24": ["france24.com"],
   "BBC Sport": ["bbc.co.uk", "bbc.com"],
   "Sky Sports": ["skysports.com"],
   TechCrunch: ["techcrunch.com"],
