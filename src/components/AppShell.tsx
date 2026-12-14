@@ -455,7 +455,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Home className="h-[22px] w-[22px]" />
               <span>Home</span>
             </Link>
-            <Link to="/explore" search={{}} className={bottomCls} activeProps={bottomActive} aria-label="Search">
+            <Link
+              to="/explore"
+              search={{}}
+              className={bottomCls}
+              activeProps={bottomActive}
+              aria-label="Search"
+            >
               <Search className="h-[22px] w-[22px]" strokeWidth={3} />
               <span>Search</span>
             </Link>
