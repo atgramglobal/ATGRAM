@@ -13,6 +13,7 @@ import {
   Heart,
   MessageCircle,
   Share2,
+  Download,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -2801,6 +2802,35 @@ function playNewsWhoosh() {
   }
 }
 
+function shortNewsHeadline(title: string) {
+  const clean = title.replace(/\s+/g, " ").trim();
+  if (clean.length <= 88) return clean;
+  const shortened = clean.slice(0, 85);
+  const lastSpace = shortened.lastIndexOf(" ");
+  return `${shortened.slice(0, lastSpace > 55 ? lastSpace : 85).trimEnd()}…`;
+}
+
+async function downloadNewsVideo(videoUrl: string, title: string) {
+  const safeName = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "atfun-news-video";
+  try {
+    const response = await fetch(videoUrl);
+    if (!response.ok) throw new Error("Video download failed");
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = `${safeName}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    toast.success("Full video download started.");
+  } catch {
+    window.open(videoUrl, "_blank", "noopener,noreferrer");
+    toast.info("Opened the original video. Use the video player's download or save option if available.");
+  }
+}
+
 function NewsPhotoMotion({ src, title }: { src: string; title: string }) {
   return (
     <div className="relative flex h-[min(75vh,680px)] w-full items-center justify-center overflow-hidden bg-black">
@@ -3344,7 +3374,7 @@ function NewsUpdatesCenter() {
                           event.currentTarget.parentElement?.querySelector("[data-video-fallback]");
                         if (fallback instanceof HTMLElement) fallback.style.display = "block";
                       }}
-                      className="block h-auto max-h-[75vh] w-full bg-black object-contain"
+                      className="mx-auto block aspect-[9/16] max-h-[80svh] w-full max-w-[min(100%,480px)] bg-black object-contain"
                     />
                     <div data-video-fallback style={{ display: "none" }}>
                       {item.image ? (
@@ -3374,17 +3404,17 @@ function NewsUpdatesCenter() {
                   <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
                     NEWS ALERTS
                   </span>
-                  <h2 className="relative z-20 block w-full break-words text-lg font-black leading-tight text-white sm:text-xl">
-                    {item.title?.trim() || "HEADLINE UNAVAILABLE"}
+                  <h2 className="relative z-20 block w-full break-words font-sans text-base font-medium leading-snug tracking-normal text-white sm:text-lg">
+                    {shortNewsHeadline(item.title?.trim() || "HEADLINE UNAVAILABLE")}
                   </h2>
                   {item.summary && (
-                    <h3 className="relative z-20 mt-3 block w-full whitespace-pre-line break-words text-base font-black leading-snug text-white sm:text-lg">
+                    <p className="relative z-20 mt-2 block w-full whitespace-pre-line break-words font-sans text-sm font-normal leading-relaxed text-white sm:text-base">
                       {item.summary}
-                    </h3>
+                    </p>
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
+              <div className={`grid ${item.videoUrl ? "grid-cols-4" : "grid-cols-3"} items-center bg-blue-700 text-white`}>
                 <button
                   type="button"
                   aria-label={likedNews.includes(item.id) ? "Unlike news" : "Like news"}
@@ -3413,6 +3443,17 @@ function NewsUpdatesCenter() {
                   <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
                   COMMENT
                 </button>
+                {item.videoUrl && (
+                  <button
+                    type="button"
+                    aria-label="Download full original video"
+                    onClick={() => void downloadNewsVideo(item.videoUrl!, item.title)}
+                    className="flex min-h-12 items-center justify-center gap-1 text-[10px] font-black hover:bg-blue-800"
+                  >
+                    <Download className="h-5 w-5" strokeWidth={2.7} />
+                    SAVE VIDEO
+                  </button>
+                )}
                 <div className="flex min-h-12 items-center justify-end gap-1 px-1">
                   <button
                     type="button"
