@@ -13,7 +13,12 @@ type NewsStoryVideoProps = {
 
 type Phase = "intro" | "news" | "outro";
 
-export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: NewsStoryVideoProps) {
+export function NewsStoryVideo({
+  sourceUrl,
+  headline,
+  summary,
+  storyImageUrl,
+}: NewsStoryVideoProps) {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(sourceUrl));
   const [phase, setPhase] = useState<Phase>("intro");
@@ -65,8 +70,11 @@ export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: 
   useEffect(() => {
     if (!("speechSynthesis" in window)) return;
     const chooseVoice = () => {
-      const english = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("en"));
-      const maleName = /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
+      const english = window.speechSynthesis
+        .getVoices()
+        .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+      const maleName =
+        /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
       const chosen =
         english.find((voice) => maleName.test(voice.name)) ||
         english.find((voice) => /en-KE|kenya/i.test(voice.lang + " " + voice.name)) ||
@@ -98,15 +106,20 @@ export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: 
 
   const play = () => {
     if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      setSpeechError("Speech playback is not supported in this browser. Please open ATFUN in Chrome.");
+      setSpeechError(
+        "Speech playback is not supported in this browser. Please open ATFUN in Chrome.",
+      );
       return;
     }
     window.speechSynthesis.cancel();
     if (timer.current) clearTimeout(timer.current);
     setSpeechError("");
     setPhase("intro");
-    const english = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("en"));
-    const maleName = /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
+    const english = window.speechSynthesis
+      .getVoices()
+      .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+    const maleName =
+      /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah)\b/i;
     const voice =
       english.find((candidate) => maleName.test(candidate.name)) ||
       english.find((candidate) => /en-KE|kenya/i.test(candidate.lang + " " + candidate.name)) ||
@@ -123,7 +136,10 @@ export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: 
     };
 
     const intro = makeUtterance("NEWS ALERTS");
-    const report = makeUtterance([headline.trim(), summary?.trim()].filter(Boolean).join(". "), 0.94);
+    const report = makeUtterance(
+      [headline.trim(), summary?.trim()].filter(Boolean).join(". "),
+      0.94,
+    );
     const outro = makeUtterance("FOLLOW ATFUN ON ALL SOCIAL MEDIA PLATFORMS FOR LATEST UPDATES.");
 
     intro.onstart = () => setPhase("intro");
@@ -150,7 +166,10 @@ export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: 
   const visualIsSawyer = phase !== "news";
 
   return (
-    <section className="w-full space-y-2 bg-black px-3 py-3 text-white" aria-label={`Sawyer news broadcast: ${headline}`}>
+    <section
+      className="w-full space-y-2 bg-black px-3 py-3 text-white"
+      aria-label={`Sawyer news broadcast: ${headline}`}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-black tracking-wide">SAWYER · ATFUN NEWS PRESENTER</span>
         <span className="text-[10px] font-bold text-blue-200">
@@ -159,35 +178,79 @@ export function NewsStoryVideo({ sourceUrl, headline, summary, storyImageUrl }: 
       </div>
       <div className="relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden bg-slate-950">
         {videoUrl ? (
-          <video key={videoUrl} src={videoUrl} controls playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" />
+          <video
+            key={videoUrl}
+            src={videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 h-full w-full bg-black object-contain"
+          />
         ) : visualIsSawyer ? (
           !portraitFailed ? (
-            <img src={SAWYER_PORTRAIT_URL} alt="Sawyer, ATFUN AI news presenter" loading="lazy" onError={() => setPortraitFailed(true)} className="absolute inset-0 h-full w-full object-cover object-top" />
+            <img
+              src={SAWYER_PORTRAIT_URL}
+              alt="Sawyer, ATFUN AI news presenter"
+              loading="lazy"
+              onError={() => setPortraitFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900 text-3xl font-black">SAWYER</div>
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-900 text-3xl font-black">
+              SAWYER
+            </div>
           )
         ) : storyImageUrl ? (
-          <img src={storyImageUrl} alt={`News visual: ${headline}`} className="absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={storyImageUrl}
+            alt={`News visual: ${headline}`}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-900 px-6 text-center text-xl font-black">{headline}</div>
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-900 px-6 text-center text-xl font-black">
+            {headline}
+          </div>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
-          <p className="text-lg font-black tracking-wide">{phase === "intro" ? "NEWS ALERTS" : phase === "news" ? headline : "FOLLOW ATFUN"}</p>
+          <p className="text-lg font-black tracking-wide">
+            {phase === "intro" ? "NEWS ALERTS" : phase === "news" ? headline : "FOLLOW ATFUN"}
+          </p>
           <p className="text-xs font-semibold text-white/90">
-            {phase === "intro" ? "ATFUN AI NEWS PRESENTER" : phase === "news" ? "LATEST NEWS UPDATE" : "FOLLOW ATFUN ON ALL SOCIAL MEDIA PLATFORMS FOR LATEST UPDATES"}
+            {phase === "intro"
+              ? "ATFUN AI NEWS PRESENTER"
+              : phase === "news"
+                ? "LATEST NEWS UPDATE"
+                : "FOLLOW ATFUN ON ALL SOCIAL MEDIA PLATFORMS FOR LATEST UPDATES"}
           </p>
         </div>
       </div>
       {!videoUrl && (
         <>
-          <button type="button" onClick={isSpeaking ? stop : play} disabled={loading} className="min-h-12 w-full border-2 border-blue-500 bg-blue-700 px-4 text-sm font-black text-white hover:bg-blue-800 disabled:opacity-50">
+          <button
+            type="button"
+            onClick={isSpeaking ? stop : play}
+            disabled={loading}
+            className="min-h-12 w-full border-2 border-blue-500 bg-blue-700 px-4 text-sm font-black text-white hover:bg-blue-800 disabled:opacity-50"
+          >
             {isSpeaking ? "STOP SAWYER" : "▶ PLAY SAWYER"}
           </button>
           <p className="text-center text-[11px] font-semibold text-white/70">
-            {isSpeaking ? phase === "intro" ? "Sawyer is opening the broadcast." : phase === "news" ? "The news visual is on screen while the report is read." : "Sawyer is delivering the closing message." : "Sawyer opens, the news visual follows, and Sawyer returns with the closing message."}
+            {isSpeaking
+              ? phase === "intro"
+                ? "Sawyer is opening the broadcast."
+                : phase === "news"
+                  ? "The news visual is on screen while the report is read."
+                  : "Sawyer is delivering the closing message."
+              : "Sawyer opens, the news visual follows, and Sawyer returns with the closing message."}
           </p>
-          {maleVoiceName && <p className="text-center text-[10px] text-white/50">Selected voice: {maleVoiceName}</p>}
-          {speechError && <p role="alert" className="text-center text-xs font-bold text-amber-300">{speechError}</p>}
+          {maleVoiceName && (
+            <p className="text-center text-[10px] text-white/50">Selected voice: {maleVoiceName}</p>
+          )}
+          {speechError && (
+            <p role="alert" className="text-center text-xs font-bold text-amber-300">
+              {speechError}
+            </p>
+          )}
         </>
       )}
     </section>
