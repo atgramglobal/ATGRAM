@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import { NewsPresenterStudio } from "@/components/NewsPresenterStudio";
 import { NewsStoryVideo } from "@/components/NewsStoryVideo";
+import { NewsPresenterStage } from "@/components/NewsPresenterStage";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicNews } from "@/lib/news.functions";
@@ -2881,14 +2882,16 @@ function NewsUpdatesCenter() {
         </nav>
       </div>
 
+      <NewsPresenterStage />
+
       <section
-        aria-label="ATFUN AI news presenters"
+        aria-label="ATFUN news presenter publishing studio"
         className="mx-3 mt-3 overflow-hidden border-2 border-blue-700 bg-card"
       >
         <div className="bg-blue-700 px-3 py-2 text-white">
-          <h2 className="text-sm font-black tracking-wide">ATFUN AI NEWS PRESENTERS</h2>
+          <h2 className="text-sm font-black tracking-wide">NEWS PRESENTER STUDIO</h2>
           <p className="mt-0.5 text-[11px] font-semibold text-blue-100">
-            Each news story has its own Sawyer video player.
+            Prepare and publish a verified Sawyer video for an individual story.
           </p>
         </div>
         <NewsPresenterStudio userId={userId} stories={news} />
