@@ -16,17 +16,19 @@ type Phase = "intro" | "news" | "outro";
 
 function findMaleEnglishVoice() {
   if (!("speechSynthesis" in window)) return null;
-  const english = window.speechSynthesis.getVoices().filter((voice) =>
-    voice.lang.toLowerCase().startsWith("en"),
-  );
+  const english = window.speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
   const maleName =
     /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah|andrew|matthew|christopher|edward|richard|kevin|paul|peter|sean|simon|nathan|brandon|stephen|tony|michael|john|chilemba)\b/i;
   const femaleName =
     /\b(female|zira|susan|hazel|heera|karen|samantha|victoria|moira|tessa|fiona|aria|jenny|emma|ava|libby|sonia|maisie|olivia|neerja|asilia)\b/i;
-  return english.find((voice) => {
-    const identity = voice.name + " " + voice.voiceURI;
-    return maleName.test(identity) && !femaleName.test(identity);
-  }) ?? null;
+  return (
+    english.find((voice) => {
+      const identity = voice.name + " " + voice.voiceURI;
+      return maleName.test(identity) && !femaleName.test(identity);
+    }) ?? null
+  );
 }
 
 export function NewsStoryVideo({
@@ -55,7 +57,9 @@ export function NewsStoryVideo({
         await document.exitFullscreen();
       }
     } catch {
-      setSpeechError("Full-screen playback is not available in this browser. Try opening ATFUN in Chrome.");
+      setSpeechError(
+        "Full-screen playback is not available in this browser. Try opening ATFUN in Chrome.",
+      );
     }
   };
 
@@ -243,7 +247,16 @@ export function NewsStoryVideo({
           title="Full screen"
           className="absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/75 text-2xl font-black text-white shadow-lg ring-1 ring-white/60"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" />
           </svg>
         </button>
