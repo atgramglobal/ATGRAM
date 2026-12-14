@@ -2970,6 +2970,8 @@ function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
   const [searchQuery, setSearchQuery] = useState("");
+  const [newsSearchOpen, setNewsSearchOpen] = useState(false);
+  const [fullScreenStartId, setFullScreenStartId] = useState<string | null>(null);
   const [countrySearch, setCountrySearch] = useState("");
   const [selectedNewsCountry, setSelectedNewsCountry] = useState("");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
@@ -3208,13 +3210,12 @@ function NewsUpdatesCenter() {
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
 
   useEffect(() => {
-    if (!fullScreenNews) return;
+    if (!fullScreenStartId || !fullScreenNews) return;
     const container = fullScreenNewsScrollRef.current;
-    const index = filteredNews.findIndex((story) => story.id === fullScreenNews.id);
-    if (container && index >= 0) {
-      container.scrollTop = index * container.clientHeight;
-    }
-  }, [fullScreenNews?.id]);
+    const index = filteredNews.findIndex((story) => story.id === fullScreenStartId);
+    if (container && index >= 0) container.scrollTop = index * container.clientHeight;
+    setFullScreenStartId(null);
+  }, [fullScreenStartId, fullScreenNews, filteredNews]);
 
   function refreshNews() {
     setRefreshing(true);
@@ -3242,50 +3243,24 @@ function NewsUpdatesCenter() {
 
   return (
     <section className="w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(7rem+env(safe-area-inset-top))]">
-      <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1100] flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
-        <Link
-          to="/feed"
-          aria-label="Back to ATFUN"
-          className="absolute left-3 inline-flex size-10 items-center justify-center rounded-full text-white"
-        >
-          <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
-        </Link>
-        <h1 className="text-base font-semibold normal-case tracking-normal text-white">
-          NEWS ALERTS
-        </h1>
-      </header>
-
-      <div className="fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[1090] overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <nav className="flex w-max min-w-full flex-nowrap gap-2" aria-label="News sections">
-          {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveNewsTab(tab)}
-              aria-pressed={activeNewsTab === tab}
-              className={`min-h-10 shrink-0 whitespace-nowrap rounded-lg border-2 px-3 text-[10px] font-black tracking-wide transition-colors ${activeNewsTab === tab ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
-            >
-              {tab}
-              {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
+      {!fullScreenNews && (
+        <>
+          <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1100] flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
+            <Link to="/feed" aria-label="Back to ATFUN" className="absolute left-3 inline-flex size-10 items-center justify-center rounded-full text-white">
+              <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
+            </Link>
+            <h1 className="text-base font-semibold normal-case tracking-normal text-white">NEWS ALERTS</h1>
+            <button type="button" onClick={() => setNewsSearchOpen((open) => !open)} aria-label={newsSearchOpen ? "Close news search" : "Open news search"} aria-expanded={newsSearchOpen} className="absolute right-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-800">
+              {newsSearchOpen ? <X className="h-6 w-6" strokeWidth={3} /> : <Search className="h-6 w-6" strokeWidth={3} />}
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              setCountrySearch("");
-              setCountryPickerOpen(true);
-            }}
-            aria-haspopup="dialog"
-            aria-expanded={countryPickerOpen}
-            className="min-h-10 shrink-0 whitespace-nowrap rounded-lg border-2 border-blue-700 bg-background px-3 text-[10px] font-black tracking-wide text-foreground"
-          >
-            {selectedNewsCountry
-              ? newsCountryFlag(selectedNewsCountry) + "  COUNTRY: " + selectedNewsCountry
-              : "COUNTRIES"}
-          </button>
-        </nav>
-      </div>
-
+          </header>
+          {newsSearchOpen && (
+            <div className="fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[1095] border-b border-blue-700 bg-blue-800 p-3 text-white">
+              <input type="search" autoFocus aria-label="Search news alerts" placeholder="SEARCH NEWS ALERTS" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="h-11 w-full rounded-xl border-2 border-blue-300 bg-blue-900 px-3 text-sm font-bold text-white outline-none placeholder:text-blue-100 focus:border-white" />
+            </div>
+          )}
+        </>
+      )}
       <div className="space-y-2 bg-white pt-2 dark:bg-black">
         {loading && (
           <p className="text-center text-xs font-semibold text-muted-foreground">
@@ -3372,10 +3347,11 @@ function NewsUpdatesCenter() {
                 role="button"
                 tabIndex={0}
                 aria-label={`Open ${item.title} in full screen`}
-                onClick={() => setFullScreenNews(item)}
+                onClick={() => { setFullScreenStartId(item.id); setFullScreenNews(item); }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
+                    setFullScreenStartId(item.id);
                     setFullScreenNews(item);
                   }
                 }}
@@ -3509,21 +3485,14 @@ function NewsUpdatesCenter() {
           aria-modal="true"
           aria-label="Full-screen news. Swipe up or down to change stories."
         >
-          <div className="flex min-h-14 shrink-0 items-center justify-between bg-black/95 px-4">
-            <span className="truncate pr-3 text-sm font-semibold">ATFUN NEWS</span>
-            <span className="mr-2 text-[10px] font-semibold text-white/60">SWIPE UP / DOWN</span>
-            <button
-              type="button"
-              onClick={() => setFullScreenNews(null)}
-              aria-label="Close full-screen news"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"
-            >
-              <X className="h-6 w-6" strokeWidth={3} />
+          <div className="pointer-events-none absolute left-0 top-0 z-30 p-3 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
+            <button type="button" onClick={() => setFullScreenNews(null)} aria-label="Back to news alerts" className="pointer-events-auto grid size-11 place-items-center rounded-full bg-black/65 text-white shadow-lg">
+              <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
             </button>
           </div>
           <div
             ref={fullScreenNewsScrollRef}
-            className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
+            className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             onScroll={(event) => {
               const container = event.currentTarget;
               if (!container.clientHeight) return;
@@ -3546,7 +3515,7 @@ function NewsUpdatesCenter() {
                 className="relative flex h-full min-h-full snap-start snap-always flex-col bg-black"
                 aria-label={story.title}
               >
-                <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+                <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
                   {story.videoUrl ? (
                     <video
                       src={story.videoUrl}
@@ -3567,8 +3536,10 @@ function NewsUpdatesCenter() {
                       <NewsroomFallback />
                     </div>
                   )}
+                  <img src={atfunLogo} alt="ATFUN watermark" className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(72vw,460px)] w-[min(72vw,460px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25" />
+                  <img src={atfunLogo} alt="ATFUN logo" className="pointer-events-none absolute right-3 top-3 z-20 h-11 w-11 object-contain drop-shadow-lg" />
                 </div>
-                <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-5 pt-4">
+                <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
                   <p className="mb-1 text-[10px] font-semibold text-white/65">{story.source}</p>
                   <h2 className="font-sans text-base font-medium leading-snug">
                     {shortNewsHeadline(story.title)}
@@ -3581,6 +3552,14 @@ function NewsUpdatesCenter() {
                   <p className="mt-2 text-[10px] font-semibold text-white/55">
                     {new Date(story.publishedAt).toLocaleDateString()}
                   </p>
+                  <div className="mt-3 flex min-h-12 items-center justify-between gap-1 border-t border-white/20 pt-2">
+                    <button type="button" onClick={() => setLikedNews((current) => current.includes(story.id) ? current.filter((id) => id !== story.id) : [...current, story.id])} aria-pressed={likedNews.includes(story.id)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Heart className={`h-5 w-5 ${likedNews.includes(story.id) ? "fill-current text-red-500" : "text-white"}`} /> LIKE</button>
+                    <button type="button" onClick={() => setCommentingNews(story)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><MessageCircle className="h-5 w-5" /> COMMENT</button>
+                    <button type="button" onClick={() => toggleSavedNews(story.id)} aria-pressed={savedNewsIds.includes(story.id)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Bookmark className={`h-5 w-5 ${savedNewsIds.includes(story.id) ? "fill-current text-yellow-300" : "text-white"}`} /> SAVE</button>
+                    {story.videoUrl && <button type="button" onClick={() => void downloadNewsVideo(story.videoUrl!, story.title)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Download className="h-5 w-5" /> VIDEO</button>}
+                    <button type="button" onClick={() => void shareNews(story)} className="flex min-h-11 flex-1 items-center justify-center gap-1 text-[11px] font-black"><Share2 className="h-5 w-5" /> SHARE</button>
+                  </div>
+                  <ATFUNSocialBranding />
                 </div>
               </section>
             ))}
@@ -3674,22 +3653,20 @@ function NewsUpdatesCenter() {
           </section>
         </div>
       )}
-      <nav
-        aria-label="NEWS ALERTS search"
-        className="fixed inset-x-0 bottom-0 z-[1200] mx-auto w-full max-w-none border-t-2 border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]"
-      >
-        <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-blue-300 bg-blue-800 px-3 text-white shadow-sm focus-within:border-white">
-          <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
-          <input
-            type="search"
-            aria-label="Search news alerts"
-            placeholder="SEARCH NEWS ALERTS"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="h-full min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-blue-100"
-          />
-        </div>
-      </nav>
+      {!fullScreenNews && (
+        <nav aria-label="News sections" className="fixed inset-x-0 bottom-0 z-[1200] w-full border-t-2 border-blue-800 bg-blue-700 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
+          <div className="flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
+              <button key={tab} type="button" onClick={() => setActiveNewsTab(tab)} aria-pressed={activeNewsTab === tab} className={`min-h-11 shrink-0 rounded-lg px-2 text-[9px] font-black tracking-wide ${activeNewsTab === tab ? "bg-white text-blue-800" : "text-white hover:bg-blue-800"}`}>
+                {tab}{tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
+              </button>
+            ))}
+            <button type="button" onClick={() => { setCountrySearch(""); setCountryPickerOpen(true); }} aria-haspopup="dialog" aria-expanded={countryPickerOpen} className="min-h-11 shrink-0 rounded-lg bg-blue-800 px-2 text-[9px] font-black text-white">
+              {selectedNewsCountry ? newsCountryFlag(selectedNewsCountry) + " " + selectedNewsCountry : "COUNTRY"}
+            </button>
+          </div>
+        </nav>
+      )}
       {countryPickerOpen && (
         <div
           role="dialog"
