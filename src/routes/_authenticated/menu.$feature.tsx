@@ -3396,22 +3396,17 @@ function NewsUpdatesCenter() {
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 )}
-                {showAutoPlayLogo ? (
-                  <span className="absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
-                    <img
-                      src={atfunLogo}
-                      alt="ATFUN"
-                      className="max-h-[55%] w-[min(62%,20rem)] object-contain drop-shadow-2xl"
-                    />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-16 text-left text-white">
+                  <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
+                    NEWS ALERTS
                   </span>
-                ) : (
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-16 text-left text-white">
-                    <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
-                      NEWS ALERTS
-                    </span>
-                    <span className="block text-base font-black leading-tight sm:text-lg">
-                      {item.title}
-                    </span>
+                  <span className="block text-base font-black leading-tight sm:text-lg">
+                    {item.title}
+                  </span>
+                </span>
+                {showAutoPlayLogo && (
+                  <span className="pointer-events-none absolute right-3 top-12 z-20 grid size-16 place-items-center rounded-full bg-[#073bff]/90 p-2 shadow-xl">
+                    <img src={atfunLogo} alt="ATFUN" className="max-h-full max-w-full object-contain" />
                   </span>
                 )}
                 {item.videoUrl && (
@@ -3568,18 +3563,7 @@ function NewsUpdatesCenter() {
           aria-modal="true"
           aria-label="ATFUN news presentation"
         >
-          {newsPresentationPhase === "intro" || newsPresentationPhase === "outro" ? (
-            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#073bff]">
-              <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(82vw,34rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/35 animate-ping" />
-              <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(64vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.35)]" />
-              <img
-                src={atfunLogo}
-                alt="ATFUN"
-                className="relative z-10 max-h-[62vh] w-[min(76vw,28rem)] object-contain drop-shadow-2xl"
-              />
-            </div>
-          ) : (
-            <>
+          <>
               <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
                 <span className="text-sm font-black">ATFUN NEWS</span>
                 <button
@@ -3685,6 +3669,10 @@ function NewsUpdatesCenter() {
                 )}
               </div>
             </>
+          <div className="pointer-events-none absolute right-4 top-16 z-30 grid size-16 place-items-center rounded-full bg-[#073bff]/90 p-2 shadow-xl">
+            <img src={atfunLogo} alt="ATFUN" className="max-h-full max-w-full object-contain" />
+          </div>
+
           )}
         </div>
       )}
