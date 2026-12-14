@@ -2848,12 +2848,14 @@ function NewsUpdatesCenter() {
   const [autoPlayPhase, setAutoPlayPhase] = useState<"intro" | "story" | "outro" | "done">("done");
   const autoPlayedNewsIds = useRef(new Set<string>());
   const scrollingNewsVideos = useRef(new Map<string, HTMLVideoElement>());
+  const manuallyPausedNewsVideos = useRef(new Set<string>());
   const [pausedScrollingNews, setPausedScrollingNews] = useState<Record<string, boolean>>({});
 
   function toggleScrollingNewsVideo(itemId: string) {
     const video = scrollingNewsVideos.current.get(itemId);
     if (!video) return;
     if (video.paused) {
+      manuallyPausedNewsVideos.current.delete(itemId);
       void video
         .play()
         .then(() => {
@@ -2861,6 +2863,7 @@ function NewsUpdatesCenter() {
         })
         .catch(() => toast.error("This news video could not be resumed."));
     } else {
+      manuallyPausedNewsVideos.current.add(itemId);
       video.pause();
       setPausedScrollingNews((current) => ({ ...current, [itemId]: true }));
     }
@@ -3256,7 +3259,7 @@ function NewsUpdatesCenter() {
         scrollingNewsVideos.current.forEach((video, id) => {
           if (id !== activeVideoId) {
             if (!video.paused) video.pause();
-          } else if (!pausedScrollingNews[id] && video.paused) {
+          } else if (!manuallyPausedNewsVideos.current.has(id) && video.paused) {
             void video.play().catch(() => {
               setPausedScrollingNews((current) => ({ ...current, [id]: true }));
             });
@@ -3277,7 +3280,7 @@ function NewsUpdatesCenter() {
         if (!video.paused) video.pause();
       });
     };
-  }, [filteredNews, pausedScrollingNews]);
+  }, [filteredNews]);
 
   useEffect(() => {
     if (!autoPlayingNewsId) return;
@@ -3469,9 +3472,6 @@ function NewsUpdatesCenter() {
                     preload="metadata"
                     onPlay={() =>
                       setPausedScrollingNews((current) => ({ ...current, [item.id]: false }))
-                    }
-                    onPause={() =>
-                      setPausedScrollingNews((current) => ({ ...current, [item.id]: true }))
                     }
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
