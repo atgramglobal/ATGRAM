@@ -198,9 +198,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
             return (
               <article className="overflow-hidden border border-blue-700 bg-black text-white">
                 <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
-                  <span>
-                    SAWYER · MALE NEWS PRESENTER
-                  </span>
+                  <span>SAWYER · MALE NEWS PRESENTER</span>
                   <time dateTime={active.created_at}>
                     {new Date(active.created_at).toLocaleDateString()}
                   </time>
@@ -263,9 +261,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
                 aria-pressed={activeId === record.id}
                 className={`min-w-36 max-w-48 border-2 p-2 text-left text-xs font-bold ${activeId === record.id ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-background text-foreground"}`}
               >
-                <span className="block">
-                  {index + 1}. SAWYER
-                </span>
+                <span className="block">{index + 1}. SAWYER</span>
                 <span className="mt-1 block line-clamp-2">{record.headline}</span>
               </button>
             ))}
