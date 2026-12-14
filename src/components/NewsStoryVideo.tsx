@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 // The exact Sawyer look selected by the ATFUN owner in the HeyGen avatar picker.
-const SAWYER_PORTRAIT_URL = "https://files2.heygen.ai/avatar/v3/d053c86337324512bef7ad909eb8a45b/half/2.2/raw_preview_image.webp?Expires=1797811200&Signature=F~Me8f1BXaBQW5McLgYSWXD227RerVMGqEsP5YquDI8ysXsZH9LkZ9DEdsn1P-8N2e0EVKlKzuGxaisS~IKFye~rnG7cSyMfOENGidAUG7ZQJ6MOxSxeVmnkqWIak0vSXj84k2HWbU8BoMd9cLg871kd6wTqWfKOX7JZQpgb9E5H93G--Mb0nndTYf5oDv6F9z48LylKQmsJe2U0m3rfY3rqgFDkVMfuYeMwXLlV3QVk5lWHsyZblrMdf8OE5t1VFYXG33y0LGM~xiXzi6kfQY0t5dIj66oqae0-L25YfTg~xLj2K7WTfPNLFSXns~Nmm3pQ3n~j5y2qKmpkLE5zfQ__&Key-Pair-Id=K3H8X2ML80PLF9";
+const SAWYER_PORTRAIT_URL =
+  "https://files2.heygen.ai/avatar/v3/d053c86337324512bef7ad909eb8a45b/half/2.2/raw_preview_image.webp?Expires=1797811200&Signature=F~Me8f1BXaBQW5McLgYSWXD227RerVMGqEsP5YquDI8ysXsZH9LkZ9DEdsn1P-8N2e0EVKlKzuGxaisS~IKFye~rnG7cSyMfOENGidAUG7ZQJ6MOxSxeVmnkqWIak0vSXj84k2HWbU8BoMd9cLg871kd6wTqWfKOX7JZQpgb9E5H93G--Mb0nndTYf5oDv6F9z48LylKQmsJe2U0m3rfY3rqgFDkVMfuYeMwXLlV3QVk5lWHsyZblrMdf8OE5t1VFYXG33y0LGM~xiXzi6kfQY0t5dIj66oqae0-L25YfTg~xLj2K7WTfPNLFSXns~Nmm3pQ3n~j5y2qKmpkLE5zfQ__&Key-Pair-Id=K3H8X2ML80PLF9";
 
 type NewsStoryVideoProps = {
   sourceUrl?: string | null;
