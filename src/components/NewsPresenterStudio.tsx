@@ -18,7 +18,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [headline, setHeadline] = useState("");
-    const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -199,7 +199,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
               <article className="overflow-hidden border border-blue-700 bg-black text-white">
                 <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
                   <span>
-                    "SAWYER · MALE NEWS PRESENTER"
+                    SAWYER · MALE NEWS PRESENTER
                   </span>
                   <time dateTime={active.created_at}>
                     {new Date(active.created_at).toLocaleDateString()}
