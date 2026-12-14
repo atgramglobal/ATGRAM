@@ -532,49 +532,55 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
 
 export const getPublicNews = createServerFn({ method: "GET" }).handler(async () => {
   const now = Date.now();
-  if (cachedItems.length && now - cachedAt < CACHE_TTL_MS) {
+  const sourcesAvailable = (items: PublicNewsItem[]) => [
+    ...new Set(items.map((item) => item.source)),
+  ];
+
+  // Serve the last successful headlines immediately, even while refreshing them.
+  if (cachedItems.length) {
+    const stale = now - cachedAt >= CACHE_TTL_MS;
+    if (stale && !inFlight) {
+      inFlight = aggregateNews()
+        .then((items) => {
+          if (items.length) {
+            cachedItems = items;
+            cachedAt = Date.now();
+          }
+          return items;
+        })
+        .catch(() => [])
+        .finally(() => {
+          inFlight = null;
+        });
+    }
     return {
       items: cachedItems,
       fetchedAt: new Date(cachedAt).toISOString(),
       cached: true,
-      stale: false,
-      sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))],
-    };
-  }
-  if (!inFlight) {
-    inFlight = aggregateNews().finally(() => {
-      inFlight = null;
-    });
-  }
-  const items = await inFlight;
-  if (items.length) {
-    cachedItems = items;
-    cachedAt = Date.now();
-    return {
-      items,
-      fetchedAt: new Date(cachedAt).toISOString(),
-      cached: false,
-      stale: false,
-      sourcesAvailable: [...new Set(items.map((item) => item.source))],
+      stale,
+      sourcesAvailable: sourcesAvailable(cachedItems),
     };
   }
 
-  // Keep the last successful feed visible during a temporary upstream outage.
-  // The UI can identify it as cached/stale rather than presenting it as fresh.
-  if (cachedItems.length) {
-    return {
-      items: cachedItems,
-      fetchedAt: new Date(cachedAt).toISOString(),
-      cached: true,
-      stale: true,
-      sourcesAvailable: [...new Set(cachedItems.map((item) => item.source))],
-    };
+  if (!inFlight) {
+    inFlight = aggregateNews()
+      .then((items) => {
+        if (items.length) {
+          cachedItems = items;
+          cachedAt = Date.now();
+        }
+        return items;
+      })
+      .finally(() => {
+        inFlight = null;
+      });
   }
+  const items = await inFlight;
   return {
-    items: [],
-    fetchedAt: new Date().toISOString(),
+    items,
+    fetchedAt: new Date(cachedAt || Date.now()).toISOString(),
     cached: false,
     stale: false,
-    sourcesAvailable: [],
+    sourcesAvailable: sourcesAvailable(items),
   };
 });
