@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 type PresenterBulletin = {
   id: string;
   headline: string;
-  presenter: "cora" | "sawyer";
+  presenter: "sawyer";
   storage_path: string;
   source_url: string | null;
   created_at: string;
@@ -18,8 +18,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [headline, setHeadline] = useState("");
-  const [presenter, setPresenter] = useState<"cora" | "sawyer">("cora");
-  const [sourceUrl, setSourceUrl] = useState("");
+    const [sourceUrl, setSourceUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -34,6 +33,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       .from("news_presenter_videos")
       .select("id, headline, presenter, storage_path, source_url, created_at")
       .eq("is_published", true)
+      .eq("presenter", "sawyer")
       .order("created_at", { ascending: false })
       .limit(20);
 
@@ -135,7 +135,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
         .from("news_presenter_videos")
         .insert({
           headline: cleanHeadline,
-          presenter,
+          presenter: "sawyer",
           storage_path: storagePath,
           source_url: cleanSourceUrl,
           created_by: userId,
@@ -156,7 +156,6 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       const saved = data as PresenterBulletin;
       setRecords((current) => [...current.filter((row) => row.id !== saved.id), saved].slice(-20));
       setActiveId(saved.id);
-      setPresenter(saved.presenter === "cora" ? "sawyer" : "cora");
       if (signed.signedUrl)
         setVideoUrls((current) => ({ ...current, [saved.id]: signed.signedUrl }));
       setHeadline("");
@@ -200,9 +199,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
               <article className="overflow-hidden border border-blue-700 bg-black text-white">
                 <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
                   <span>
-                    {active.presenter === "cora"
-                      ? "CORA · FEMALE PRESENTER"
-                      : "SAWYER · MALE PRESENTER"}
+                    "SAWYER · MALE NEWS PRESENTER"
                   </span>
                   <time dateTime={active.created_at}>
                     {new Date(active.created_at).toLocaleDateString()}
@@ -267,7 +264,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
                 className={`min-w-36 max-w-48 border-2 p-2 text-left text-xs font-bold ${activeId === record.id ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-background text-foreground"}`}
               >
                 <span className="block">
-                  {index + 1}. {record.presenter.toUpperCase()}
+                  {index + 1}. SAWYER
                 </span>
                 <span className="mt-1 block line-clamp-2">{record.headline}</span>
               </button>
@@ -282,7 +279,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
 
       {isStaff && (
         <form onSubmit={publishBulletin} className="space-y-3 border-2 border-blue-700 bg-card p-3">
-          <h3 className="text-sm font-black">PUBLISH A CORA OR SAWYER VIDEO</h3>
+          <h3 className="text-sm font-black">PUBLISH A SAWYER NEWS VIDEO</h3>
           <label className="block space-y-1 text-xs font-bold">
             NEWS HEADLINE
             <input
@@ -293,17 +290,6 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
               placeholder="Enter the headline shown below the video"
               className="min-h-11 w-full border border-border bg-background px-3 text-sm font-semibold"
             />
-          </label>
-          <label className="block space-y-1 text-xs font-bold">
-            PRESENTER
-            <select
-              value={presenter}
-              onChange={(event) => setPresenter(event.target.value as "cora" | "sawyer")}
-              className="min-h-11 w-full border border-border bg-background px-3 text-sm font-semibold"
-            >
-              <option value="cora">CORA · FEMALE</option>
-              <option value="sawyer">SAWYER · MALE</option>
-            </select>
           </label>
           <label className="block space-y-1 text-xs font-bold">
             VERIFIED NEWS SOURCE LINK (OPTIONAL)
