@@ -3530,28 +3530,6 @@ function NewsUpdatesCenter() {
             onChange={(event) => setSearchQuery(event.target.value)}
             className="h-full min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-blue-100"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setSearchQuery("")}
-              className="grid size-7 shrink-0 place-items-center rounded-full text-white"
-            >
-              <X className="h-4 w-4" strokeWidth={3} />
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Refresh live news"
-            onClick={refreshNews}
-            disabled={refreshing}
-            className="grid size-8 shrink-0 place-items-center rounded-full text-white disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`}
-              strokeWidth={2.8}
-            />
-          </button>
         </div>
       </div>
       {countryPickerOpen && (
