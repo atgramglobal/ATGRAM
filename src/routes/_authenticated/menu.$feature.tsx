@@ -3513,14 +3513,33 @@ function NewsUpdatesCenter() {
                 </div>
               </div>
               <div className="flex min-h-11 items-center justify-between gap-2 border-t border-blue-500 bg-blue-800 px-3 py-2 text-white">
-                <button
-                  type="button"
-                  onClick={() => void downloadNewsImage(item)}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black"
-                >
-                  <Download className="h-4 w-4" strokeWidth={2.7} />
-                  DOWNLOAD PHOTO
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void downloadNewsImage(item)}
+                    className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black"
+                  >
+                    <Download className="h-4 w-4" strokeWidth={2.7} />
+                    DOWNLOAD PHOTO
+                  </button>
+                  {item.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => toggleScrollingNewsVideo(item.id)}
+                      aria-label={
+                        pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"
+                      }
+                      title={pausedScrollingNews[item.id] ? "Continue" : "Pause"}
+                      className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/60 text-white hover:bg-blue-700"
+                    >
+                      {pausedScrollingNews[item.id] ? (
+                        <Play className="h-4 w-4" fill="currentColor" strokeWidth={2.7} />
+                      ) : (
+                        <Pause className="h-4 w-4" fill="currentColor" strokeWidth={2.7} />
+                      )}
+                    </button>
+                  )}
+                </div>
                 {item.url ? (
                   <a
                     href={item.url}
@@ -3584,23 +3603,6 @@ function NewsUpdatesCenter() {
                   >
                     <Download className="h-5 w-5" strokeWidth={2.7} />
                   </button>
-                  {item.videoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => toggleScrollingNewsVideo(item.id)}
-                      aria-label={
-                        pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"
-                      }
-                      title={pausedScrollingNews[item.id] ? "Continue" : "Pause"}
-                      className="grid min-h-12 w-11 shrink-0 place-items-center rounded-md text-white hover:bg-blue-800"
-                    >
-                      {pausedScrollingNews[item.id] ? (
-                        <Play className="h-5 w-5" fill="currentColor" strokeWidth={2.7} />
-                      ) : (
-                        <Pause className="h-5 w-5" fill="currentColor" strokeWidth={2.7} />
-                      )}
-                    </button>
-                  )}
                 </div>
               </div>
             </article>
