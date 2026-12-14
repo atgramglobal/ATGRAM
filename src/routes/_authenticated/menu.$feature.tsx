@@ -3062,7 +3062,7 @@ function NewsUpdatesCenter() {
       }
     };
     void loadNews();
-    const timer = window.setInterval(() => void loadNews(true), 5 * 60 * 1000);
+    const timer = window.setInterval(() => void loadNews(true), 60 * 1000);
     const onVisible = () => {
       if (document.visibilityState === "visible") void loadNews(true);
     };
