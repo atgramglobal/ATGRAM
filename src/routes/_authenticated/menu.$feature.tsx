@@ -3406,7 +3406,11 @@ function NewsUpdatesCenter() {
                 </span>
                 {showAutoPlayLogo && (
                   <span className="pointer-events-none absolute right-3 top-12 z-20 grid size-16 place-items-center rounded-full bg-[#073bff]/90 p-2 shadow-xl">
-                    <img src={atfunLogo} alt="ATFUN" className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={atfunLogo}
+                      alt="ATFUN"
+                      className="max-h-full max-w-full object-contain"
+                    />
                   </span>
                 )}
                 {item.videoUrl && (
@@ -3564,111 +3568,111 @@ function NewsUpdatesCenter() {
           aria-label="ATFUN news presentation"
         >
           <>
-              <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
-                <span className="text-sm font-black">ATFUN NEWS</span>
+            <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
+              <span className="text-sm font-black">ATFUN NEWS</span>
+              <button
+                type="button"
+                onClick={closeNewsPresentation}
+                aria-label="Close news presentation"
+                className="grid size-10 place-items-center rounded-full text-white"
+              >
+                <X className="h-7 w-7" strokeWidth={3} />
+              </button>
+            </div>
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+              {expandedNews.videoUrl ? (
+                /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(
+                  expandedNews.videoUrl,
+                ) ? (
+                  <iframe
+                    src={expandedNews.videoUrl
+                      .replace("watch?v=", "embed/")
+                      .replace("youtu.be/", "www.youtube.com/embed/")}
+                    title={expandedNews.title}
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full border-0"
+                  />
+                ) : (
+                  <video
+                    src={expandedNews.videoUrl}
+                    autoPlay
+                    controls
+                    playsInline
+                    muted={false}
+                    preload="auto"
+                    onError={() =>
+                      setExpandedNews((current) =>
+                        current ? { ...current, videoUrl: undefined } : current,
+                      )
+                    }
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                )
+              ) : (
+                <img
+                  src={expandedNews.image}
+                  alt={expandedNews.title}
+                  className="absolute inset-0 h-full w-full object-contain"
+                  referrerPolicy="no-referrer"
+                />
+              )}
+              <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
+                {Number.isNaN(Date.parse(expandedNews.publishedAt))
+                  ? "DATE UNAVAILABLE"
+                  : new Date(expandedNews.publishedAt).toLocaleDateString(undefined, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+              </span>
+              <img
+                src={atfunLogo}
+                alt="ATFUN watermark"
+                className="pointer-events-none absolute right-4 top-4 z-10 h-14 w-14 object-contain opacity-75 drop-shadow"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
+                <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
+                  NEWS ALERTS
+                </span>
+                <p
+                  key={expandedNews.id}
+                  className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl"
+                  style={{
+                    animation: "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                  }}
+                >
+                  {expandedNews.title}
+                </p>
+                {expandedNews.summary && (
+                  <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                    {expandedNews.summary}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
+              {expandedNews.image && (
                 <button
                   type="button"
-                  onClick={closeNewsPresentation}
-                  aria-label="Close news presentation"
-                  className="grid size-10 place-items-center rounded-full text-white"
+                  onClick={() => void downloadNewsImage(expandedNews)}
+                  className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
                 >
-                  <X className="h-7 w-7" strokeWidth={3} />
+                  DOWNLOAD PHOTO
                 </button>
-              </div>
-              <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
-                {expandedNews.videoUrl ? (
-                  /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(
-                    expandedNews.videoUrl,
-                  ) ? (
-                    <iframe
-                      src={expandedNews.videoUrl
-                        .replace("watch?v=", "embed/")
-                        .replace("youtu.be/", "www.youtube.com/embed/")}
-                      title={expandedNews.title}
-                      allow="autoplay; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                      className="absolute inset-0 h-full w-full border-0"
-                    />
-                  ) : (
-                    <video
-                      src={expandedNews.videoUrl}
-                      autoPlay
-                      controls
-                      playsInline
-                      muted={false}
-                      preload="auto"
-                      onError={() =>
-                        setExpandedNews((current) =>
-                          current ? { ...current, videoUrl: undefined } : current,
-                        )
-                      }
-                      className="absolute inset-0 h-full w-full object-contain"
-                    />
-                  )
-                ) : (
-                  <img
-                    src={expandedNews.image}
-                    alt={expandedNews.title}
-                    className="absolute inset-0 h-full w-full object-contain"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
-                  {Number.isNaN(Date.parse(expandedNews.publishedAt))
-                    ? "DATE UNAVAILABLE"
-                    : new Date(expandedNews.publishedAt).toLocaleDateString(undefined, {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                </span>
-                <img
-                  src={atfunLogo}
-                  alt="ATFUN watermark"
-                  className="pointer-events-none absolute right-4 top-4 z-10 h-14 w-14 object-contain opacity-75 drop-shadow"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
-                  <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
-                    NEWS ALERTS
-                  </span>
-                  <p
-                    key={expandedNews.id}
-                    className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl"
-                    style={{
-                      animation: "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
-                    }}
-                  >
-                    {expandedNews.title}
-                  </p>
-                  {expandedNews.summary && (
-                    <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                      {expandedNews.summary}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
-                {expandedNews.image && (
-                  <button
-                    type="button"
-                    onClick={() => void downloadNewsImage(expandedNews)}
-                    className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-                  >
-                    DOWNLOAD PHOTO
-                  </button>
-                )}
-                {expandedNews.url && (
-                  <a
-                    href={expandedNews.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-                  >
-                    READ FULL STORY
-                  </a>
-                )}
-              </div>
-            </>
+              )}
+              {expandedNews.url && (
+                <a
+                  href={expandedNews.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
+                >
+                  READ FULL STORY
+                </a>
+              )}
+            </div>
+          </>
           <div className="pointer-events-none absolute right-4 top-16 z-30 grid size-16 place-items-center rounded-full bg-[#073bff]/90 p-2 shadow-xl">
             <img src={atfunLogo} alt="ATFUN" className="max-h-full max-w-full object-contain" />
           </div>
