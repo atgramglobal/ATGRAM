@@ -3234,31 +3234,41 @@ function NewsUpdatesCenter() {
                       })}
                 </span>
                 {item.videoUrl ? (
-                  <video
-                    src={item.videoUrl}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    poster={item.image || undefined}
-                    aria-label={item.title}
-                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
-                  />
+                  <>
+                    <video
+                      src={item.videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      poster={item.image || undefined}
+                      aria-label={item.title}
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                        const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
+                        if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+                      }}
+                      className="block h-auto max-h-[75vh] w-full bg-black object-contain"
+                    />
+                    <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
+                  </>
                 ) : item.image ? (
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                      const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
-                      if (fallback instanceof HTMLElement) fallback.style.display = "flex";
-                    }}
-                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
-                  />
-                  <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
+                  <>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                        const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
+                        if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+                      }}
+                      className="block h-auto max-h-[75vh] w-full bg-black object-contain"
+                    />
+                    <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
+                  </>
                 ) : (
-                  <div data-newsroom-fallback><NewsroomFallback /></div>
+                  <NewsroomFallback />
                 )}
                 <img
                   src={atfunLogo}
