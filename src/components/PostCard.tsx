@@ -584,7 +584,7 @@ export function PostCard({
               onEnded={() => setReelProgress(100)}
               aria-label={post.alt_text || post.caption || "Reel video"}
               className={cn(
-                "absolute inset-0 h-full w-full bg-black",
+                "atfun-camera-media absolute inset-0 h-full w-full bg-black",
                 reelFullScreen && reelLandscapeFallback
                   ? "absolute left-1/2 top-1/2 h-[100vw] w-[100dvh] -translate-x-1/2 -translate-y-1/2 rotate-90 object-contain"
                   : "object-contain",
@@ -1047,7 +1047,7 @@ export function PostCard({
               autoPlay={immersive}
               preload="metadata"
               aria-label={post.alt_text || post.caption || "Video post"}
-              className="h-auto w-full bg-muted object-contain"
+              className="atfun-camera-media h-auto w-full bg-muted object-contain"
             />
           ) : (
             activeMedia && (
@@ -1060,7 +1060,7 @@ export function PostCard({
                   src={activeMedia}
                   alt={post.alt_text || post.caption || "Post"}
                   className={cn(
-                    "block w-full",
+                    "atfun-camera-media block w-full",
                     immersive ? "h-full object-contain" : "h-auto object-contain",
                   )}
                   loading="lazy"
