@@ -3237,13 +3237,11 @@ function NewsUpdatesCenter() {
                   <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
                     NEWS ALERTS
                   </span>
-                  <h2 className="relative z-20 block w-full break-words text-base font-black leading-tight text-white sm:text-lg">
-                    {item.title?.trim() || "HEADLINE UNAVAILABLE"}
-                  </h2>
+                  <h2 className="relative z-20 block w-full break-words text-lg font-black leading-tight text-white sm:text-xl">{item.title?.trim() || "HEADLINE UNAVAILABLE"}</h2>
                   {item.summary && (
-                    <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-relaxed text-white/90">
+                    <h3 className="relative z-20 mt-3 block w-full whitespace-pre-line break-words text-base font-black leading-snug text-white sm:text-lg">
                       {item.summary}
-                    </p>
+                    </h3>
                   )}
                 </div>
               </div>
