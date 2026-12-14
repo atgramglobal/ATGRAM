@@ -163,12 +163,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
-      <Toaster />
-      {showStartupSplash && (
+      {showStartupSplash ? (
         <div className="atfun-startup-splash" role="status" aria-label="ATFUN is starting">
           <img className="atfun-startup-image" src={startupArtwork} alt="ATFUN" draggable={false} />
         </div>
+      ) : (
+        <>
+          <Outlet />
+          <Toaster />
+        </>
       )}
     </QueryClientProvider>
   );
