@@ -20,6 +20,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import { NewsPresenterStudio } from "@/components/NewsPresenterStudio";
+import { NewsStoryVideo } from "@/components/NewsStoryVideo";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicNews } from "@/lib/news.functions";
@@ -2887,8 +2888,7 @@ function NewsUpdatesCenter() {
         <div className="bg-blue-700 px-3 py-2 text-white">
           <h2 className="text-sm font-black tracking-wide">ATFUN AI NEWS PRESENTERS</h2>
           <p className="mt-0.5 text-[11px] font-semibold text-blue-100">
-            Cora and Sawyer report one verified story per short video. New videos are stored in
-            ATFUN.
+            Sawyer videos are attached to their matching news stories. Each story has its own video player.
           </p>
         </div>
         <NewsPresenterStudio userId={userId} stories={news} />
@@ -3007,6 +3007,7 @@ function NewsUpdatesCenter() {
               >
                 {storyContent}
               </button>
+              <NewsStoryVideo sourceUrl={item.url} headline={item.title} />
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
                   type="button"
