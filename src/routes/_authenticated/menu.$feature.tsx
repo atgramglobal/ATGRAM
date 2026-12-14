@@ -3529,7 +3529,10 @@ function NewsUpdatesCenter() {
               if (!container.clientHeight) return;
               const index = Math.max(
                 0,
-                Math.min(filteredNews.length - 1, Math.round(container.scrollTop / container.clientHeight)),
+                Math.min(
+                  filteredNews.length - 1,
+                  Math.round(container.scrollTop / container.clientHeight),
+                ),
               );
               const nextStory = filteredNews[index];
               if (nextStory && nextStory.id !== fullScreenNews.id) {
