@@ -2932,31 +2932,6 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {filteredNews.map((item) => {
-          const storyContent = (
-            <>
-              <img
-                src={item.image}
-                alt=""
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-              <img
-                src={atfunLogo}
-                alt="ATFUN"
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow sm:h-24 sm:w-24"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
-                <p className="text-base font-black leading-snug text-white drop-shadow sm:text-lg">
-                  {item.title}
-                </p>
-              </div>
-            </>
-          );
           return (
             <article
               key={item.id}
@@ -3002,14 +2977,6 @@ function NewsUpdatesCenter() {
                       })()}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setExpandedNews(item)}
-                className="group relative block aspect-[2/3] w-full overflow-hidden rounded-none bg-slate-900 text-left"
-                aria-label={"View full-screen: " + item.title}
-              >
-                {storyContent}
-              </button>
               <NewsStoryVideo
                 sourceUrl={item.url}
                 headline={item.title}
