@@ -277,7 +277,7 @@ export function NewsStoryVideo({
                 : phase === "news"
                   ? "The news visual is on screen while the report is read."
                   : "Sawyer is delivering the closing message."
-              : "Sawyer opens, the news visual follows, and Sawyer returns with the closing message."}
+              : ""}
           </p>
           {maleVoiceName && (
             <p className="text-center text-[10px] text-white/50">Selected voice: {maleVoiceName}</p>
