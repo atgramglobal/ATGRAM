@@ -59,7 +59,7 @@ export function NewsPresenterStudio({
       );
       return;
     }
-    setScriptDraft(`${selectedStory.title}\n\n${summary}\n\nSource: ${selectedStory.source}.`);
+    setScriptDraft(`${selectedStory.title}\n\n${summary}`);
     toast.success("Draft prepared. Verify every detail against the source before recording.");
   }
 
@@ -329,6 +329,14 @@ export function NewsPresenterStudio({
             Select a story from a recognised publisher feed. This draft uses the feed headline and
             summary; it does not independently fact-check the article.
           </p>
+          <a
+            href="https://colab.research.google.com/github/atgramglobal/ATGRAM/blob/main/tools/ATFUN_AI_News_Video_Maker_Colab.ipynb"
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-12 items-center justify-center border-2 border-blue-700 bg-blue-700 px-3 text-center text-xs font-black text-white"
+          >
+            OPEN FREE SAWYER VIDEO MAKER · NO HEYGEN CREDITS
+          </a>
           <label className="block space-y-1 text-xs font-bold">
             SELECT NEWS STORY
             <select
