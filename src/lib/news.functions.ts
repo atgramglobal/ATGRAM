@@ -519,9 +519,16 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
       .toLowerCase();
     if (!unique.has(key)) unique.set(key, item);
   }
-  return [...unique.values()]
+  const latest = [...unique.values()]
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, 100);
+  return Promise.all(
+    latest.map(async (item) =>
+      item.image
+        ? item
+        : { ...item, image: await findRelatedImage(item.title, item.summary) },
+    ),
+  );
 }
 
 export const getPublicNews = createServerFn({ method: "GET" }).handler(async () => {
