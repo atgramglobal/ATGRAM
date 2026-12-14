@@ -2968,6 +2968,15 @@ function NewsroomFallback() {
 
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
+  useEffect(() => {
+    if (!fullScreenNews) return;
+    const container = fullScreenNewsScrollRef.current;
+    const index = filteredNews.findIndex((story) => story.id === fullScreenNews.id);
+    if (container && index >= 0) {
+      container.scrollTop = index * container.clientHeight;
+    }
+  }, [fullScreenNews?.id]);
+
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
   const [searchQuery, setSearchQuery] = useState("");
   const [countrySearch, setCountrySearch] = useState("");
@@ -2999,6 +3008,7 @@ function NewsUpdatesCenter() {
   const [newsIsStale, setNewsIsStale] = useState(false);
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [fullScreenNews, setFullScreenNews] = useState<LiveNewsItem | null>(null);
+  const fullScreenNewsScrollRef = useRef<HTMLDivElement | null>(null);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
   const [newsComments, setNewsComments] = useState<
     Array<{
@@ -3512,6 +3522,7 @@ function NewsUpdatesCenter() {
             </button>
           </div>
           <div
+            ref={fullScreenNewsScrollRef}
             className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
             onScroll={(event) => {
               const container = event.currentTarget;
