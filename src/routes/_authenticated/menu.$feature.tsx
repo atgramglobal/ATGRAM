@@ -2533,6 +2533,18 @@ function NewsUpdatesCenter() {
   const [autoAdvancePresenters, setAutoAdvancePresenters] = useState(true);
   const [presenterVideoError, setPresenterVideoError] = useState(false);
   const [presenterRetryKey, setPresenterRetryKey] = useState(0);
+  const [autoPlayNextPresenter, setAutoPlayNextPresenter] = useState(false);
+  const presenterVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    if (!autoPlayNextPresenter) return;
+    const player = presenterVideoRef.current;
+    if (!player) return;
+    void player.play().catch(() => {
+      toast.message("The next presenter is ready. Tap play to continue.");
+    });
+    setAutoPlayNextPresenter(false);
+  }, [activePresenter, autoPlayNextPresenter]);
 
   useEffect(() => {
     try {
@@ -2908,6 +2920,7 @@ function NewsUpdatesCenter() {
               onClick={() => {
                 setActivePresenter("cora");
                 setPresenterVideoError(false);
+                setAutoPlayNextPresenter(false);
                 setPresenterRetryKey((key) => key + 1);
               }}
               aria-pressed={activePresenter === "cora"}
@@ -2946,6 +2959,7 @@ function NewsUpdatesCenter() {
             ) : (
               <video
                 key={activePresenter + "-" + presenterRetryKey}
+                ref={presenterVideoRef}
                 src={
                   activePresenter === "cora"
                     ? presenterVideoSources.cora
@@ -2956,6 +2970,7 @@ function NewsUpdatesCenter() {
                 preload="metadata"
                 onEnded={() => {
                   if (autoAdvancePresenters) {
+                    setAutoPlayNextPresenter(true);
                     setActivePresenter((current) => (current === "cora" ? "sawyer" : "cora"));
                     setPresenterVideoError(false);
                     setPresenterRetryKey((key) => key + 1);
