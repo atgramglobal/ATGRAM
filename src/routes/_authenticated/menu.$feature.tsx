@@ -3086,7 +3086,6 @@ function NewsUpdatesCenter() {
         </nav>
       </div>
 
-
       <div className="space-y-2 bg-white pt-2 dark:bg-black">
         {loading && (
           <p className="text-center text-xs font-semibold text-muted-foreground">
