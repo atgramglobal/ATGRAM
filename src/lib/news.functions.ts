@@ -101,10 +101,6 @@ const feeds = [
     category: "KENYA & EAST AFRICA" as const,
   },
   {
-    url: "https://feeds.bbci.co.uk/swahili/rss.xml",
-    source: "BBC News Swahili",
-    category: "KENYA & EAST AFRICA" as const,
-  },
   {
     url: "https://www.dw.com/en/top-stories/rss",
     source: "DW News",
@@ -214,7 +210,6 @@ const publisherDomains: Record<string, string[]> = {
   "The Standard": ["standardmedia.co.ke"],
   Africanews: ["africanews.com"],
   "Citizen Digital": ["citizen.digital"],
-  "BBC News Swahili": ["bbc.com", "bbc.co.uk"],
   "DW News": ["dw.com"],
   "France 24": ["france24.com"],
   NPR: ["npr.org"],
@@ -279,17 +274,30 @@ function tagValue(xml: string, names: string[]): string {
 }
 
 function extractVideo(xml: string): string {
-  const tags = xml.match(/<(?:media:content|enclosure)\b[^>]*>/gi) ?? [];
+  const tags = xml.match(/<(?:media:content|media:player|enclosure|video|source)\\b[^>]*>/gi) ?? [];
   for (const tag of tags) {
-    const url = tag.match(/\b(?:url|href)\s*=\s*["']([^"']+)["']/i)?.[1];
-    const type = tag.match(/\btype\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
-    const medium = tag.match(/\bmedium\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
-    if (url && (type.toLowerCase().startsWith("video/") || medium.toLowerCase() === "video")) {
-      const decoded = decodeXml(url.trim());
-      if (/^https?:\/\//i.test(decoded)) return decoded;
-    }
+    const url = tag.match(/\\b(?:url|href|src)\\s*=\\s*["']([^"']+)["']/i)?.[1];
+    const type = tag.match(/\\btype\\s*=\\s*["']([^"']+)["']/i)?.[1] ?? "";
+    const medium = tag.match(/\\bmedium\\s*=\\s*["']([^"']+)["']/i)?.[1] ?? "";
+    if (!url) continue;
+    const decoded = decodeXml(url.trim());
+    if ((type.toLowerCase().startsWith("video/") || medium.toLowerCase() === "video" ||
+      /\\.(mp4|webm|m4v|mov|m3u8)(?:[?#].*)?$/i.test(decoded)) && /^https?:\\/\\//i.test(decoded)) return decoded;
   }
+  const html = tagValue(xml, ["encoded", "description", "summary", "content"]);
+  const videoSrc = html.match(/<(?:video|source)\\b[^>]*(?:src|href)=["']([^"']+)["']/i)?.[1];
+  if (videoSrc) {
+    const decoded = decodeXml(videoSrc.trim());
+    if (/^https?:\\/\\//i.test(decoded)) return decoded;
+  }
+  const iframeSrc = html.match(/<iframe\\b[^>]*src=["']([^"']+)["']/i)?.[1];
+  if (iframeSrc && /(?:youtube\\.com|youtu\\.be|vimeo\\.com)/i.test(iframeSrc)) return decodeXml(iframeSrc.trim());
   return "";
+}
+
+function isEnglishStory(title: string, summary: string): boolean {
+  const text = title + " " + summary;
+  return !/[\\u0400-\\u04FF\\u0600-\\u06FF\\u0900-\\u0DFF\\u3040-\\u30FF\\u3400-\\u9FFF]/.test(text);
 }
 
 function extractImage(xml: string): string {
@@ -373,7 +381,7 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
         0,
         420,
       );
-      if (!title || !url || !/^https?:\/\//i.test(url) || (!image && !videoUrl)) return [];
+      if (!title || !url || !/^https?:\/\//i.test(url) || (!image && !videoUrl) || !isEnglishStory(title, summary)) return [];
       const publishedAt =
         published && !Number.isNaN(Date.parse(published))
           ? new Date(published).toISOString()
