@@ -3201,12 +3201,17 @@ function NewsUpdatesCenter() {
                         year: "numeric",
                       })}
                 </span>
-                <img
-                  src={atfunLogo}
-                  alt="ATFUN watermark"
-                  className="pointer-events-none absolute right-3 top-3 z-10 h-12 w-12 object-contain opacity-80 drop-shadow"
-                />
-                {item.image ? (
+                {item.videoUrl ? (
+                  <video
+                    src={item.videoUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={item.image || undefined}
+                    aria-label={item.title}
+                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
+                  />
+                ) : item.image ? (
                   <img
                     src={item.image}
                     alt={item.title}
