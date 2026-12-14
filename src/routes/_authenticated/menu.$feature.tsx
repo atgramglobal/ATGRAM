@@ -2838,7 +2838,7 @@ function NewsUpdatesCenter() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-2xl px-3 pb-32 pt-0">
+    <section className="w-full max-w-none px-0 pb-32 pt-0">
       <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
@@ -2852,7 +2852,7 @@ function NewsUpdatesCenter() {
         </h1>
       </header>
 
-      <div className="sticky top-14 z-10 -mx-3 overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-14 z-10 overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <nav className="flex w-max min-w-full flex-nowrap gap-2" aria-label="News sections">
           {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
             <button
@@ -2881,7 +2881,7 @@ function NewsUpdatesCenter() {
         </nav>
       </div>
 
-      <div className="space-y-4 pt-4">
+      <div className="space-y-2 bg-white pt-2 dark:bg-black">
         {loading && (
           <p className="text-center text-xs font-semibold text-muted-foreground">
             Checking for live news…
@@ -2944,7 +2944,7 @@ function NewsUpdatesCenter() {
           return (
             <article
               key={item.id}
-              className="overflow-hidden rounded-xl border-2 border-blue-700 bg-card shadow-sm"
+              className="w-full overflow-hidden rounded-none border-x-0 border-y-2 border-blue-700 bg-card shadow-none"
             >
               <div className="flex min-h-9 items-center justify-between bg-blue-700 px-2 py-1.5 text-[11px] font-bold text-white">
                 <button
@@ -2989,7 +2989,7 @@ function NewsUpdatesCenter() {
               <button
                 type="button"
                 onClick={() => setExpandedNews(item)}
-                className="group relative block aspect-[2/3] w-full overflow-hidden bg-slate-900 text-left"
+                className="group relative block aspect-[2/3] w-full overflow-hidden rounded-none bg-slate-900 text-left"
                 aria-label={"View full-screen: " + item.title}
               >
                 {storyContent}
@@ -3197,7 +3197,7 @@ function NewsUpdatesCenter() {
           </div>
         </div>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-2xl border-t border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
+      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-none border-t border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
         <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-blue-300 bg-blue-800 px-3 text-white shadow-sm focus-within:border-white">
           <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
           <input
