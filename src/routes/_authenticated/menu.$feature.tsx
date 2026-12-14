@@ -2968,15 +2968,6 @@ function NewsroomFallback() {
 
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
-  useEffect(() => {
-    if (!fullScreenNews) return;
-    const container = fullScreenNewsScrollRef.current;
-    const index = filteredNews.findIndex((story) => story.id === fullScreenNews.id);
-    if (container && index >= 0) {
-      container.scrollTop = index * container.clientHeight;
-    }
-  }, [fullScreenNews?.id]);
-
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
   const [searchQuery, setSearchQuery] = useState("");
   const [countrySearch, setCountrySearch] = useState("");
@@ -3215,6 +3206,15 @@ function NewsUpdatesCenter() {
     }
     return items;
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
+
+  useEffect(() => {
+    if (!fullScreenNews) return;
+    const container = fullScreenNewsScrollRef.current;
+    const index = filteredNews.findIndex((story) => story.id === fullScreenNews.id);
+    if (container && index >= 0) {
+      container.scrollTop = index * container.clientHeight;
+    }
+  }, [fullScreenNews?.id]);
 
   function refreshNews() {
     setRefreshing(true);
