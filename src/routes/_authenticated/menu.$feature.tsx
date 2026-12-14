@@ -2486,6 +2486,54 @@ type LiveNewsItem = {
   videoUrl?: string;
 };
 
+const newsPublisherLogoDomains: Record<string, string> = {
+  "BBC News": "bbc.com",
+  "BBC News Africa": "bbc.com",
+  "BBC News Asia": "bbc.com",
+  "BBC News Europe": "bbc.com",
+  "BBC News US & Canada": "bbc.com",
+  "BBC Sport": "bbc.com",
+  "BBC Business": "bbc.com",
+  "Al Jazeera": "aljazeera.com",
+  "The Guardian": "theguardian.com",
+  "The EastAfrican": "theeastafrican.co.ke",
+  "Nation Africa": "nation.africa",
+  "The Standard": "standardmedia.co.ke",
+  "Kenya News Agency": "kenyanews.go.ke",
+  KBC: "kbc.co.ke",
+  "Kenyans.co.ke": "kenyans.co.ke",
+  "Business Daily Africa": "businessdailyafrica.com",
+  "Capital FM": "capitalfm.africa",
+  "Nairobi Wire": "nairobiwire.com",
+  AllAfrica: "allafrica.com",
+  Africanews: "africanews.com",
+  "Citizen Digital": "citizen.digital",
+  "DW News": "dw.com",
+  "France 24": "france24.com",
+  NPR: "npr.org",
+  "The New York Times": "nytimes.com",
+  "Associated Press": "apnews.com",
+  Reuters: "reuters.com",
+  "Sky News": "skynews.com",
+  "CBC News": "cbc.ca",
+  "ABC News Australia": "abc.net.au",
+  CNA: "channelnewsasia.com",
+  "Sky Sports": "skysports.com",
+  TechCrunch: "techcrunch.com",
+};
+
+function newsPublisherLogo(source: string, articleUrl: string): string {
+  let domain = newsPublisherLogoDomains[source];
+  if (!domain) {
+    try {
+      domain = new URL(articleUrl).hostname.replace(/^www\\./, "");
+    } catch {
+      domain = "";
+    }
+  }
+  return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=96` : "";
+}
+
 const newsCountries =
   "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Türkiye|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split(
     "|",
@@ -3346,9 +3394,8 @@ function NewsUpdatesCenter() {
                     strokeWidth={2.7}
                   />
                 </button>
-                <span className="min-w-0 flex-1 truncate px-1 text-center text-[9px] font-black uppercase">
-                  {item.verifiedSource ? "✓ " : ""}
-                  {item.source}
+                <span className="flex min-w-0 flex-1 items-center justify-center px-1" title={item.source} aria-label={`Publisher: ${item.source}`}>
+                  <img src={newsPublisherLogo(item.source, item.url)} alt={`${item.source} logo`} loading="lazy" referrerPolicy="no-referrer" className="h-7 max-w-[84px] object-contain" />
                 </span>
                 <span className="shrink-0 text-[10px]">
                   {Number.isNaN(Date.parse(item.publishedAt))
@@ -3582,7 +3629,9 @@ function NewsUpdatesCenter() {
                   />
                 </div>
                 <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
-                  <p className="mb-1 text-[10px] font-semibold text-white/65">{story.source}</p>
+                  <div className="mb-2 flex items-center">
+                    <img src={newsPublisherLogo(story.source, story.url)} alt={`${story.source} logo`} title={story.source} loading="lazy" referrerPolicy="no-referrer" className="h-7 max-w-[100px] object-contain" />
+                  </div>
                   <h2 className="font-sans text-base font-medium leading-snug">
                     {shortNewsHeadline(story.title)}
                   </h2>
