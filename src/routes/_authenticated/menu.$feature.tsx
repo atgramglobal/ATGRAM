@@ -2847,6 +2847,21 @@ function NewsUpdatesCenter() {
   const [autoPlayingNewsId, setAutoPlayingNewsId] = useState<string | null>(null);
   const [autoPlayPhase, setAutoPlayPhase] = useState<"intro" | "story" | "outro" | "done">("done");
   const autoPlayedNewsIds = useRef(new Set<string>());
+  const scrollingNewsVideos = useRef(new Map<string, HTMLVideoElement>());
+  const [pausedScrollingNews, setPausedScrollingNews] = useState<Record<string, boolean>>({});
+
+  function toggleScrollingNewsVideo(itemId: string) {
+    const video = scrollingNewsVideos.current.get(itemId);
+    if (!video) return;
+    if (video.paused) {
+      void video.play().then(() => {
+        setPausedScrollingNews((current) => ({ ...current, [itemId]: false }));
+      }).catch(() => toast.error("This news video could not be resumed."));
+    } else {
+      video.pause();
+      setPausedScrollingNews((current) => ({ ...current, [itemId]: true }));
+    }
+  }
 
   function openNewsPresentation(item: LiveNewsItem) {
     stopNewsAmbient();
@@ -3393,13 +3408,22 @@ function NewsUpdatesCenter() {
                 />
                 {item.videoUrl ? (
                   <video
+                    ref={(video) => {
+                      if (video) scrollingNewsVideos.current.set(item.id, video);
+                      else scrollingNewsVideos.current.delete(item.id);
+                    }}
                     src={item.videoUrl}
                     autoPlay
                     loop
-                    controls
                     playsInline
                     muted={false}
                     preload="metadata"
+                    onPlay={() =>
+                      setPausedScrollingNews((current) => ({ ...current, [item.id]: false }))
+                    }
+                    onPause={() =>
+                      setPausedScrollingNews((current) => ({ ...current, [item.id]: true }))
+                    }
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 ) : (
@@ -3490,7 +3514,7 @@ function NewsUpdatesCenter() {
                   <MessageCircle className="h-5 w-5" strokeWidth={2.7} />
                   COMMENT
                 </button>
-                <div className="flex min-h-12 items-center justify-center gap-1 px-1">
+                <div className="flex min-h-12 items-center justify-end gap-1 px-1">
                   <button
                     type="button"
                     aria-label="Share news"
@@ -3509,6 +3533,21 @@ function NewsUpdatesCenter() {
                   >
                     <Download className="h-5 w-5" strokeWidth={2.7} />
                   </button>
+                  {item.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => toggleScrollingNewsVideo(item.id)}
+                      aria-label={pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"}
+                      title={pausedScrollingNews[item.id] ? "Continue" : "Pause"}
+                      className="grid min-h-12 w-11 shrink-0 place-items-center rounded-md text-white hover:bg-blue-800"
+                    >
+                      {pausedScrollingNews[item.id] ? (
+                        <Play className="h-5 w-5" fill="currentColor" strokeWidth={2.7} />
+                      ) : (
+                        <Pause className="h-5 w-5" fill="currentColor" strokeWidth={2.7} />
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             </article>
@@ -3621,7 +3660,23 @@ function NewsUpdatesCenter() {
                 <X className="h-7 w-7" strokeWidth={3} />
               </button>
             </div>
-            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+            <div
+              className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black"
+              onClick={() => {
+                if (newsPresentationPhase !== "story") return;
+                const nextPaused = !newsPresentationPaused;
+                setNewsPresentationPaused(nextPaused);
+                const video = expandedNewsVideoRef.current;
+                if (video) {
+                  if (nextPaused) video.pause();
+                  else
+                    void video.play().catch(() => {
+                      setNewsPresentationPaused(true);
+                      toast.error("This news video could not be resumed.");
+                    });
+                }
+              }}
+            >
               {expandedNews.videoUrl ? (
                 /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(
                   expandedNews.videoUrl,
@@ -3640,7 +3695,6 @@ function NewsUpdatesCenter() {
                     ref={expandedNewsVideoRef}
                     src={expandedNews.videoUrl}
                     autoPlay
-                    controls
                     playsInline
                     muted={false}
                     preload="auto"
@@ -3660,34 +3714,24 @@ function NewsUpdatesCenter() {
                   referrerPolicy="no-referrer"
                 />
               )}
-              {newsPresentationPhase === "story" && (
+              {newsPresentationPhase === "story" && newsPresentationPaused && (
                 <button
                   type="button"
-                  onClick={() => {
-                    const nextPaused = !newsPresentationPaused;
-                    setNewsPresentationPaused(nextPaused);
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setNewsPresentationPaused(false);
                     const video = expandedNewsVideoRef.current;
                     if (video) {
-                      if (nextPaused) video.pause();
-                      else
-                        void video
-                          .play()
-                          .catch(() => toast.error("Tap the video to resume playback."));
+                      void video.play().catch(() => {
+                        setNewsPresentationPaused(true);
+                        toast.error("This news video could not be resumed.");
+                      });
                     }
                   }}
-                  aria-label={
-                    newsPresentationPaused
-                      ? "Continue news presentation"
-                      : "Pause news presentation"
-                  }
-                  className="absolute right-4 top-4 z-20 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/70 bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow-lg"
+                  aria-label="Continue news video"
+                  className="absolute left-1/2 top-1/2 z-30 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/75 text-white shadow-xl"
                 >
-                  {newsPresentationPaused ? (
-                    <Play className="h-4 w-4" fill="currentColor" />
-                  ) : (
-                    <Pause className="h-4 w-4" fill="currentColor" />
-                  )}
-                  {newsPresentationPaused ? "CONTINUE" : "PAUSE"}
+                  <Play className="ml-1 h-9 w-9" fill="currentColor" strokeWidth={2.5} />
                 </button>
               )}
               <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
