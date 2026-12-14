@@ -5,7 +5,6 @@ import {
   Upload,
   X,
   FileText,
-  ExternalLink,
   Pencil,
   Trash2,
   Bookmark,
