@@ -29,10 +29,12 @@ export const Route = createFileRoute("/")({
 function Index() {
   const navigate = useNavigate();
   const [checkingSession, setCheckingSession] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
+      setSignedIn(Boolean(data.session));
       if (data.session) {
         void navigate({ to: "/feed", replace: true });
       } else {
