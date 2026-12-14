@@ -2854,9 +2854,12 @@ function NewsUpdatesCenter() {
     const video = scrollingNewsVideos.current.get(itemId);
     if (!video) return;
     if (video.paused) {
-      void video.play().then(() => {
-        setPausedScrollingNews((current) => ({ ...current, [itemId]: false }));
-      }).catch(() => toast.error("This news video could not be resumed."));
+      void video
+        .play()
+        .then(() => {
+          setPausedScrollingNews((current) => ({ ...current, [itemId]: false }));
+        })
+        .catch(() => toast.error("This news video could not be resumed."));
     } else {
       video.pause();
       setPausedScrollingNews((current) => ({ ...current, [itemId]: true }));
@@ -3537,7 +3540,9 @@ function NewsUpdatesCenter() {
                     <button
                       type="button"
                       onClick={() => toggleScrollingNewsVideo(item.id)}
-                      aria-label={pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"}
+                      aria-label={
+                        pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"
+                      }
                       title={pausedScrollingNews[item.id] ? "Continue" : "Pause"}
                       className="grid min-h-12 w-11 shrink-0 place-items-center rounded-md text-white hover:bg-blue-800"
                     >
