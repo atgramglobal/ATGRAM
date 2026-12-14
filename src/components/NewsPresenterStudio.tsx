@@ -410,7 +410,8 @@ export function NewsPresenterStudio({
               </div>
               {!storyVisualUrl && (
                 <p className="text-[11px] font-semibold text-amber-600">
-                  This feed item has no image URL. Add a direct news image or video URL in the free video maker.
+                  This feed item has no image URL. Add a direct news image or video URL in the free
+                  video maker.
                 </p>
               )}
             </>
