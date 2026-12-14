@@ -2826,6 +2826,26 @@ function NewsPhotoMotion({ src, title }: { src: string; title: string }) {
   );
 }
 
+function ATFUNSocialBranding() {
+  const iconClass = "h-4 w-4 shrink-0 text-white";
+  return (
+    <div
+      role="img"
+      aria-label="Find ATFUN on Facebook, Instagram, TikTok, YouTube, X, Snapchat and Threads"
+      className="flex min-h-9 w-full items-center justify-center gap-2 bg-black/90 px-2 py-2 text-white sm:gap-3"
+    >
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true"><path fill="currentColor" d="M16.7 3c.3 2.3 1.6 3.7 3.8 3.9v3.2a8.2 8.2 0 0 1-3.8-1.1v6.5a6.3 6.3 0 1 1-6.3-6.3c.4 0 .8 0 1.2.1v3.3a3 3 0 1 0 1.8 2.8V3z"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.5v-7l6 3.5z"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.8 5.7 22H2.5l7.3-8.4L1.8 2h6.5l4.5 6.7zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true"><path fill="currentColor" d="M12 2.2c-4.1 0-6.3 3-6.3 6.6 0 1.1.2 2.1.5 3.1-.5.5-1.4.9-2.4 1.1-.5.1-.8.6-.5 1 .7 1.1 2 1.6 3.3 1.6 1.1 2.7 3.1 4.2 5.4 4.2s4.3-1.5 5.4-4.2c1.3 0 2.6-.5 3.3-1.6.3-.4 0-.9-.5-1-1-.2-1.9-.6-2.4-1.1.3-1 .5-2 .5-3.1 0-3.6-2.2-6.6-6.3-6.6Z"/></svg>
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19.5 8.5c0-3.8-2.8-6.5-6.8-6.5-4.2 0-7.5 3.1-7.5 7.4 0 4.2 2.7 7.1 6.4 7.1 1.8 0 3.1-.8 4-2.2"/><path d="M16 8.5v4.8c0 1.4.8 2.2 2 2.2 1.8 0 3-2 3-5 0-5.3-3.8-9-9.2-9C6.4 1.5 2 5.9 2 11.5c0 5.8 4.2 10 10 10 2.2 0 4.1-.5 5.8-1.6"/><path d="M16 8.5c-.7-1-1.7-1.5-3-1.5-2.2 0-3.8 1.7-3.8 4s1.4 3.8 3.4 3.8c1.4 0 2.6-.8 3.4-2.2"/></svg>
+      <span className="ml-1 text-xs font-black tracking-[0.16em]">ATFUN</span>
+    </div>
+  );
+}
+
 function NewsroomFallback() {
   return (
     <div
@@ -3287,6 +3307,7 @@ function NewsUpdatesCenter() {
                 ) : (
                   <NewsroomFallback />
                 )}
+                <ATFUNSocialBranding />
                 <img
                   src={atfunLogo}
                   alt="ATFUN logo"
