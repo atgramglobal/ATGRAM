@@ -2855,7 +2855,7 @@ function NewsUpdatesCenter() {
 
   useEffect(() => {
     if (!expandedNews || newsPresentationPhase !== "intro") return;
-    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 4000);
+    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 2000);
     return () => window.clearTimeout(timer);
   }, [expandedNews?.id, newsPresentationPhase]);
 
