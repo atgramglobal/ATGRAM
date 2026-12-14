@@ -50,7 +50,10 @@ export function NewsStoryVideo({ sourceUrl, headline }: NewsStoryVideoProps) {
   }, [sourceUrl]);
 
   return (
-    <section className="space-y-2 border-y border-border bg-black px-3 py-3 text-white" aria-label={`Video for ${headline}`}>
+    <section
+      className="space-y-2 border-y border-border bg-black px-3 py-3 text-white"
+      aria-label={`Video for ${headline}`}
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-black tracking-wide">SAWYER NEWS VIDEO</span>
         <span className="text-[10px] font-bold text-blue-200">
