@@ -55,7 +55,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
     }
 
     const { data: signed, error: signedError } = await supabase.storage
-      .from("media")
+      .from("atfun-news-videos")
       .createSignedUrls(
         rows.map((row) => row.storage_path),
         60 * 60,
@@ -121,7 +121,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
     const storagePath = `${userId}/news-presenters/${objectId}.mp4`;
     try {
       const { error: uploadError } = await supabase.storage
-        .from("media")
+        .from("atfun-news-videos")
         .upload(storagePath, file, {
           contentType: "video/mp4",
           upsert: false,
@@ -142,12 +142,12 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
         .single();
 
       if (error) {
-        await supabase.storage.from("media").remove([storagePath]);
+        await supabase.storage.from("atfun-news-videos").remove([storagePath]);
         throw error;
       }
 
       const { data: signed, error: signedError } = await supabase.storage
-        .from("media")
+        .from("atfun-news-videos")
         .createSignedUrl(storagePath, 60 * 60);
       if (signedError) throw signedError;
 
@@ -210,6 +210,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
                     controls
                     playsInline
                     preload="metadata"
+                    autoPlay={autoAdvance}
                     onEnded={() => {
                       if (!autoAdvance || records.length < 2) return;
                       const next = records[(activeIndex + 1) % records.length];
