@@ -2811,7 +2811,12 @@ function shortNewsHeadline(title: string) {
 }
 
 async function downloadNewsVideo(videoUrl: string, title: string) {
-  const safeName = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "atfun-news-video";
+  const safeName =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60) || "atfun-news-video";
   try {
     const response = await fetch(videoUrl);
     if (!response.ok) throw new Error("Video download failed");
@@ -2827,7 +2832,9 @@ async function downloadNewsVideo(videoUrl: string, title: string) {
     toast.success("Full video download started.");
   } catch {
     window.open(videoUrl, "_blank", "noopener,noreferrer");
-    toast.info("Opened the original video. Use the video player's download or save option if available.");
+    toast.info(
+      "Opened the original video. Use the video player's download or save option if available.",
+    );
   }
 }
 
@@ -3414,7 +3421,9 @@ function NewsUpdatesCenter() {
                   )}
                 </div>
               </div>
-              <div className={`grid ${item.videoUrl ? "grid-cols-4" : "grid-cols-3"} items-center bg-blue-700 text-white`}>
+              <div
+                className={`grid ${item.videoUrl ? "grid-cols-4" : "grid-cols-3"} items-center bg-blue-700 text-white`}
+              >
                 <button
                   type="button"
                   aria-label={likedNews.includes(item.id) ? "Unlike news" : "Like news"}
