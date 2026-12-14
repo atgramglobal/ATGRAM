@@ -2733,7 +2733,8 @@ function playNewsWhoosh() {
     source.onended = () => {
       source.disconnect();
       filter.disconnect();
-      gain.disconnect();\n      compressor.disconnect();
+      gain.disconnect();
+      compressor.disconnect();
     };
     source.start();
     source.stop(audioContext.currentTime + duration);
@@ -3537,7 +3538,7 @@ function NewsUpdatesCenter() {
           )}
         </div>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-none border-t border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
+      <nav aria-label="NEWS ALERTS search" className="fixed inset-x-0 bottom-0 z-[1200] mx-auto w-full max-w-none border-t-2 border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
         <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-blue-300 bg-blue-800 px-3 text-white shadow-sm focus-within:border-white">
           <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
           <input
@@ -3549,7 +3550,7 @@ function NewsUpdatesCenter() {
             className="h-full min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-blue-100"
           />
         </div>
-      </div>
+      </nav>
       {countryPickerOpen && (
         <div
           role="dialog"
