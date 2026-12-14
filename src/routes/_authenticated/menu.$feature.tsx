@@ -22,7 +22,6 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import atfunLogo from "@/assets/atfun-logo.svg";
-import atfunPresentationLogo from "@/assets/atfun-logo-no-circle.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicNews } from "@/lib/news.functions";
 
@@ -3490,7 +3489,7 @@ function NewsUpdatesCenter() {
                 {showAutoPlayLogo && (
                   <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
                     <img
-                      src={atfunPresentationLogo}
+                      src={atfunLogo}
                       alt="ATFUN opening and closing logo"
                       className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
                     />
@@ -3847,7 +3846,7 @@ function NewsUpdatesCenter() {
           {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") && (
             <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#073bff]">
               <img
-                src={atfunPresentationLogo}
+                src={atfunLogo}
                 alt="ATFUN opening and closing logo"
                 className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
               />
