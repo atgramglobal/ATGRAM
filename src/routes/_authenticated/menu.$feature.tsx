@@ -2891,7 +2891,7 @@ function NewsUpdatesCenter() {
             ATFUN.
           </p>
         </div>
-        <NewsPresenterStudio userId={userId} />
+        <NewsPresenterStudio userId={userId} stories={news} />
       </section>
 
       <div className="space-y-2 bg-white pt-2 dark:bg-black">
