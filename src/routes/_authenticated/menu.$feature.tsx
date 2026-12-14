@@ -19,6 +19,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
+import { NewsPresenterStudio } from "@/components/NewsPresenterStudio";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { getPublicNews } from "@/lib/news.functions";
@@ -2909,11 +2910,12 @@ function NewsUpdatesCenter() {
         <div className="bg-blue-700 px-3 py-2 text-white">
           <h2 className="text-sm font-black tracking-wide">ATFUN AI NEWS PRESENTERS</h2>
           <p className="mt-0.5 text-[11px] font-semibold text-blue-100">
-            Separate male and female presenter previews. These are demonstration bulletins, not live
-            news updates.
+            Cora and Sawyer report one verified story per short video. New videos are stored in ATFUN.
           </p>
         </div>
+        <NewsPresenterStudio userId={userId} />
         <div className="space-y-3 bg-background p-3">
+          <p className="text-xs font-black text-muted-foreground">OLDER DEMO PREVIEW CLIPS</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
