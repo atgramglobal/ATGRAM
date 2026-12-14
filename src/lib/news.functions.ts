@@ -101,7 +101,6 @@ const feeds = [
     category: "KENYA & EAST AFRICA" as const,
   },
   {
-  {
     url: "https://www.dw.com/en/top-stories/rss",
     source: "DW News",
     category: "WORLD" as const,
@@ -357,6 +356,51 @@ function extractImage(xml: string): string {
   candidates.sort((a, b) => b.score - a.score);
   return candidates[0]?.url ?? "";
 }
+async function findRelatedImage(title: string, summary: string): Promise<string> {
+  try {
+    // Wikimedia Commons provides reusable editorial images when a publisher
+    // feed has no photograph. Search using the actual story wording.
+    const query = [title, summary.slice(0, 140)].filter(Boolean).join(" ");
+    const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
+    endpoint.search = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: query,
+      gsrnamespace: "6",
+      gsrlimit: "10",
+      prop: "imageinfo",
+      iiprop: "url|size|mime",
+      iiurlwidth: "1600",
+      format: "json",
+    }).toString();
+    const response = await fetch(endpoint, {
+      headers: { "User-Agent": "ATFUN-NewsAggregator/1.0 (news image matching)" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) return "";
+    const data = await response.json() as {
+      query?: { pages?: Record<string, { title?: string; imageinfo?: Array<{ thumburl?: string; url?: string; width?: number; height?: number; mime?: string }> }> };
+    };
+    const words = title.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
+    const stop = new Set(["about","after","against","among","could","first","from","into","more","over","says","that","their","there","these","they","this","were","what","when","which","will","with","world"]);
+    const keywords = [...new Set(words.filter((word) => !stop.has(word)))];
+    const candidates = Object.values(data.query?.pages ?? []).flatMap((page) => {
+      const info = page.imageinfo?.[0];
+      if (!info || (info.width ?? 0) < 900 || (info.height ?? 0) < 500) return [];
+      if (!/^image\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
+      const fileName = (page.title ?? "").toLowerCase();
+      const matches = keywords.filter((word) => fileName.includes(word)).length;
+      const score = keywords.length ? matches / Math.min(keywords.length, 8) : 0;
+      if (score < 0.2) return [];
+      return [{ url: info.thumburl || info.url || "", score, area: (info.width ?? 0) * (info.height ?? 0) }];
+    }).filter((item) => /^https?:\/\//i.test(item.url));
+    candidates.sort((a, b) => b.score - a.score || b.area - a.area);
+    return candidates[0]?.url ?? "";
+  } catch {
+    return "";
+  }
+}
+
 async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]> {
   try {
     const response = await fetch(feed.url, {
@@ -381,7 +425,7 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
         0,
         420,
       );
-      if (!title || !url || !/^https?:\/\//i.test(url) || (!image && !videoUrl) || !isEnglishStory(title, summary)) return [];
+      if (!title || !url || !/^https?:\/\//i.test(url) || !isEnglishStory(title, summary)) return [];
       const publishedAt =
         published && !Number.isNaN(Date.parse(published))
           ? new Date(published).toISOString()
@@ -409,8 +453,15 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
 
 async function aggregateNews(): Promise<PublicNewsItem[]> {
   const results = await Promise.all(feeds.map(readFeed));
+  const collected = results.flat();
+  const imageFallbacks = await Promise.all(collected.map(async (item) => {
+    if (item.image) return item;
+    const image = await findRelatedImage(item.title, item.summary);
+    return { ...item, image };
+  }));
   const unique = new Map<string, PublicNewsItem>();
-  for (const item of results.flat()) {
+  for (const item of imageFallbacks) {
+    if (!item.image && !item.videoUrl) continue;
     const key = item.url
       .replace(/[?#].*$/, "")
       .replace(/\/$/, "")
