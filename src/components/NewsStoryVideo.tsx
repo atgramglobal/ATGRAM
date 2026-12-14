@@ -23,7 +23,10 @@ function findMaleEnglishVoice() {
     /\b(male|david|mark|george|james|guy|ryan|brian|eric|roger|daniel|thomas|aaron|fred|oliver|arthur|liam|noah|andrew|matthew|christopher|edward|richard|kevin|paul|peter|sean|simon|nathan|brandon|stephen|tony|michael|john|chilemba)\b/i;
   const femaleName =
     /\b(female|zira|susan|hazel|heera|karen|samantha|victoria|moira|tessa|fiona|aria|jenny|emma|ava|libby|sonia|maisie|olivia|neerja|asilia)\b/i;
-  return english.find((voice) => {\n    const identity = voice.name + " " + voice.voiceURI;\n    return maleName.test(identity) && !femaleName.test(identity);\n  }) ?? null;
+  return english.find((voice) => {
+    const identity = voice.name + " " + voice.voiceURI;
+    return maleName.test(identity) && !femaleName.test(identity);
+  }) ?? null;
 }
 
 export function NewsStoryVideo({
