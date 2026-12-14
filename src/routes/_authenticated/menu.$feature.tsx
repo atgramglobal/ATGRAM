@@ -3641,13 +3641,24 @@ function NewsUpdatesCenter() {
                     const video = expandedNewsVideoRef.current;
                     if (video) {
                       if (nextPaused) video.pause();
-                      else void video.play().catch(() => toast.error("Tap the video to resume playback."));
+                      else
+                        void video
+                          .play()
+                          .catch(() => toast.error("Tap the video to resume playback."));
                     }
                   }}
-                  aria-label={newsPresentationPaused ? "Continue news presentation" : "Pause news presentation"}
+                  aria-label={
+                    newsPresentationPaused
+                      ? "Continue news presentation"
+                      : "Pause news presentation"
+                  }
                   className="absolute right-4 top-4 z-20 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/70 bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow-lg"
                 >
-                  {newsPresentationPaused ? <Play className="h-4 w-4" fill="currentColor" /> : <Pause className="h-4 w-4" fill="currentColor" />}
+                  {newsPresentationPaused ? (
+                    <Play className="h-4 w-4" fill="currentColor" />
+                  ) : (
+                    <Pause className="h-4 w-4" fill="currentColor" />
+                  )}
                   {newsPresentationPaused ? "CONTINUE" : "PAUSE"}
                 </button>
               )}
