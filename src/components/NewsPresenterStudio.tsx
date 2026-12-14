@@ -59,7 +59,7 @@ export function NewsPresenterStudio({
       );
       return;
     }
-    setScriptDraft(`${selectedStory.title}. ${summary} Reported by ${selectedStory.source}.`);
+    setScriptDraft(`${selectedStory.title}\n\n${summary}\n\nSource: ${selectedStory.source}.`);
     toast.success("Draft prepared. Verify every detail against the source before recording.");
   }
 
