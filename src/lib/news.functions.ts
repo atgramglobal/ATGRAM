@@ -364,10 +364,11 @@ function extractImage(xml: string): string {
   candidates.sort((a, b) => b.score - a.score);
   return candidates[0]?.url ?? "";
 }
-async function findRelatedImage(title: string, summary: string): Promise<string> {
+async function findRelatedImage(title: string, summary: string, category: PublicNewsItem["category"]): Promise<string> {
   try {
     // Wikimedia Commons provides reusable editorial images when a publisher
     // feed has no photograph. Search using the actual story wording.
+    const titleTerms = title.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
     const query = [title, summary.slice(0, 140)].filter(Boolean).join(" ");
     const endpoint = new URL("https://commons.wikimedia.org/w/api.php");
     endpoint.search = new URLSearchParams({
@@ -375,7 +376,7 @@ async function findRelatedImage(title: string, summary: string): Promise<string>
       generator: "search",
       gsrsearch: query,
       gsrnamespace: "6",
-      gsrlimit: "10",
+      gsrlimit: "20",
       prop: "imageinfo",
       iiprop: "url|size|mime",
       iiurlwidth: "1600",
@@ -451,7 +452,33 @@ async function findRelatedImage(title: string, summary: string): Promise<string>
       })
       .filter((item) => /^https?:\/\//i.test(item.url));
     candidates.sort((a, b) => b.score - a.score || b.area - a.area);
-    return candidates[0]?.url ?? "";
+    if (candidates[0]?.url) return candidates[0].url;
+
+    // If the exact story search has no usable result, try a broader image
+    // search using the strongest headline terms and its news category.
+    const fallbackTerms = titleTerms.slice(0, 4).join(" ");
+    endpoint.search = new URLSearchParams({
+      action: "query", generator: "search",
+      gsrsearch: `${fallbackTerms} ${category.toLowerCase()} news`,
+      gsrnamespace: "6", gsrlimit: "20", prop: "imageinfo",
+      iiprop: "url|size|mime", iiurlwidth: "1600", format: "json",
+    }).toString();
+    const fallbackResponse = await fetch(endpoint, {
+      headers: { "User-Agent": "ATFUN-NewsAggregator/1.0 (news image matching)" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!fallbackResponse.ok) return "";
+    const fallbackData = (await fallbackResponse.json()) as typeof data;
+    const fallbackImages = Object.values(fallbackData.query?.pages ?? {})
+      .flatMap((page) => {
+        const info = page.imageinfo?.[0];
+        if (!info || (info.width ?? 0) < 700 || (info.height ?? 0) < 400) return [];
+        if (!/^image\\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
+        return [{ url: info.url || info.thumburl || "", area: (info.width ?? 0) * (info.height ?? 0) }];
+      })
+      .filter((candidate) => /^https?:\\/\\//i.test(candidate.url))
+      .sort((a, b) => b.area - a.area);
+    return fallbackImages[0]?.url ?? "";
   } catch {
     return "";
   }
@@ -526,7 +553,7 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
     .slice(0, 100);
   return Promise.all(
     latest.map(async (item) =>
-      item.image ? item : { ...item, image: await findRelatedImage(item.title, item.summary) },
+      item.image ? item : { ...item, image: await findRelatedImage(item.title, item.summary, item.category) },
     ),
   );
 }
