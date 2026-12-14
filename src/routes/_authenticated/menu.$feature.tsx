@@ -2852,229 +2852,13 @@ function NewsUpdatesCenter() {
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
-  const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">(
-    "intro",
-  );
-  const [newsPresentationPaused, setNewsPresentationPaused] = useState(false);
-  const [newsPresentationRemaining, setNewsPresentationRemaining] = useState(12_000);
-  const expandedNewsVideoRef = useRef<HTMLVideoElement | null>(null);
-  const [autoPlayingNewsId, setAutoPlayingNewsId] = useState<string | null>(null);
-  const [autoPlayPhase, setAutoPlayPhase] = useState<"intro" | "story" | "outro" | "done">("done");
-  const autoPlayedNewsIds = useRef(new Set<string>());
-  const scrollingNewsVideos = useRef(new Map<string, HTMLVideoElement>());
-  const manuallyPausedNewsVideos = useRef(new Set<string>());
-  const [pausedScrollingNews, setPausedScrollingNews] = useState<Record<string, boolean>>({});
-  const [newsVideoTimes, setNewsVideoTimes] = useState<
-    Record<string, { currentTime: number; duration: number }>
-  >({});
-
-  function formatNewsVideoTime(seconds: number) {
-    if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
-    const wholeSeconds = Math.floor(seconds);
-    const minutes = Math.floor(wholeSeconds / 60);
-    const remainder = wholeSeconds % 60;
-    return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-  }
-
-  function updateNewsVideoTime(itemId: string, video: HTMLVideoElement) {
-    setNewsVideoTimes((current) => ({
-      ...current,
-      [itemId]: {
-        currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
-        duration: Number.isFinite(video.duration) ? video.duration : 0,
-      },
-    }));
-  }
-
-  function seekNewsVideo(itemId: string, seconds: number) {
-    const video = scrollingNewsVideos.current.get(itemId);
-    if (!video || !Number.isFinite(seconds)) return;
-    video.currentTime = seconds;
-    updateNewsVideoTime(itemId, video);
-  }
-
-  function toggleScrollingNewsVideo(itemId: string) {
-    const video = scrollingNewsVideos.current.get(itemId);
-    if (!video) return;
-    if (video.paused) {
-      manuallyPausedNewsVideos.current.delete(itemId);
-      void video
-        .play()
-        .then(() => {
-          setPausedScrollingNews((current) => ({ ...current, [itemId]: false }));
-        })
-        .catch(() => toast.error("This news video could not be resumed."));
-    } else {
-      manuallyPausedNewsVideos.current.add(itemId);
-      video.pause();
-      setPausedScrollingNews((current) => ({ ...current, [itemId]: true }));
-    }
-  }
 
   function openNewsPresentation(item: LiveNewsItem) {
-    stopNewsAmbient();
     setExpandedNews(item);
-    setNewsPresentationPhase("intro");
-    setNewsPresentationPaused(false);
-    setNewsPresentationRemaining(12_000);
-    playNewsWhoosh();
   }
 
   function closeNewsPresentation() {
-    if (!expandedNews || newsPresentationPhase === "outro") return;
-    stopNewsAmbient();
-    setNewsPresentationPaused(false);
-    setNewsPresentationPhase("outro");
-    playNewsWhoosh();
-  }
-
-  useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "intro") return;
-    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 2000);
-    return () => window.clearTimeout(timer);
-  }, [expandedNews?.id, newsPresentationPhase]);
-
-  useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "outro") return;
-    const timer = window.setTimeout(() => setExpandedNews(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [expandedNews?.id, newsPresentationPhase]);
-
-  useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story" || newsPresentationPaused) {
-      stopNewsAmbient();
-      return;
-    }
-    startNewsAmbient(expandedNews.category);
-    return () => stopNewsAmbient();
-  }, [expandedNews?.id, expandedNews?.category, newsPresentationPhase, newsPresentationPaused]);
-
-  useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story" || newsPresentationPaused) return;
-    if (newsPresentationRemaining <= 0) {
-      closeNewsPresentation();
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setNewsPresentationRemaining((remaining) => Math.max(0, remaining - 250));
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, [expandedNews?.id, newsPresentationPhase, newsPresentationPaused, newsPresentationRemaining]);
-
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
-      setSavedNewsIds(
-        Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : [],
-      );
-    } catch {
-      toast.error("Saved news could not be loaded on this device.");
-    }
-  }, [savedNewsStorageKey]);
-
-  function toggleSavedNews(itemId: string) {
-    setSavedNewsIds((current) => {
-      const next = current.includes(itemId)
-        ? current.filter((id) => id !== itemId)
-        : [...current, itemId];
-      try {
-        window.localStorage.setItem(savedNewsStorageKey, JSON.stringify(next));
-      } catch {
-        toast.error("Could not save this news item on this device.");
-        return current;
-      }
-      return next;
-    });
-  }
-
-  async function downloadNewsImage(item: LiveNewsItem) {
-    if (!item.image) {
-      toast.error("No photo is available for this headline.");
-      return;
-    }
-    try {
-      const image = new Image();
-      image.crossOrigin = "anonymous";
-      image.src = item.image;
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error("The news photo could not be loaded."));
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1620;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Image export is not supported on this device.");
-      const scale = Math.max(
-        canvas.width / image.naturalWidth,
-        canvas.height / image.naturalHeight,
-      );
-      const width = image.naturalWidth * scale;
-      const height = image.naturalHeight * scale;
-      context.drawImage(
-        image,
-        (canvas.width - width) / 2,
-        (canvas.height - height) / 2,
-        width,
-        height,
-      );
-      const gradient = context.createLinearGradient(0, 900, 0, 1620);
-      gradient.addColorStop(0, "rgba(0,0,0,0)");
-      gradient.addColorStop(0.45, "rgba(0,0,0,0.78)");
-      gradient.addColorStop(1, "rgba(0,0,0,0.94)");
-      context.fillStyle = gradient;
-      context.fillRect(0, 900, canvas.width, 720);
-      const logo = new Image();
-      logo.src = atfunLogo;
-      await new Promise<void>((resolve) => {
-        logo.onload = () => resolve();
-        logo.onerror = () => resolve();
-      });
-      if (logo.complete && logo.naturalWidth) {
-        context.save();
-        context.globalAlpha = 0.28;
-        context.drawImage(logo, 465, 735, 150, 150);
-        context.restore();
-      }
-      context.fillStyle = "#ffffff";
-      context.font = "900 58px Arial, sans-serif";
-      context.textBaseline = "top";
-      const words = item.title.split(/\s+/);
-      const lines: string[] = [];
-      let line = "";
-      for (const word of words) {
-        const candidate = line ? line + " " + word : word;
-        if (context.measureText(candidate).width > 960 && line) {
-          lines.push(line);
-          line = word;
-        } else line = candidate;
-      }
-      if (line) lines.push(line);
-      lines
-        .slice(0, 6)
-        .forEach((text, index) => context.fillText(text, 60, 1330 + index * 72, 960));
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(
-          (value) => (value ? resolve(value) : reject(new Error("Could not create the download."))),
-          "image/png",
-        ),
-      );
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "ATFUN-news-" + item.id + ".png";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      setShareMenuNewsId(null);
-      toast.success("News photo downloaded with its headline and ATFUN watermark.");
-    } catch (downloadError) {
-      toast.error(
-        (downloadError as Error)?.message ||
-          "Unable to download this photo. The image source may block downloads.",
-      );
-    }
+    setExpandedNews(null);
   }
 
   async function shareNews(item: LiveNewsItem) {
@@ -3269,92 +3053,6 @@ function NewsUpdatesCenter() {
     return items;
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
 
-  useEffect(() => {
-    const cards = document.querySelectorAll<HTMLElement>("[data-news-id]");
-    if (!cards.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.6)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const id = visible?.target.getAttribute("data-news-id");
-        if (!id || autoPlayedNewsIds.current.has(id)) return;
-        autoPlayedNewsIds.current.add(id);
-        setAutoPlayingNewsId(id);
-        setAutoPlayPhase("intro");
-      },
-      { threshold: [0.6, 0.75, 0.9] },
-    );
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [filteredNews]);
-
-  useEffect(() => {
-    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-news-id]"));
-    const videoCards = cards.filter((card) =>
-      scrollingNewsVideos.current.has(card.dataset.newsId || ""),
-    );
-    if (!videoCards.length) return;
-
-    const visibility = new Map<string, number>();
-    let activeVideoId: string | null = null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.getAttribute("data-news-id");
-          if (id) visibility.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        });
-
-        const nextActive =
-          [...visibility.entries()]
-            .filter(([, ratio]) => ratio >= 0.6)
-            .sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-
-        if (nextActive === activeVideoId) return;
-        activeVideoId = nextActive;
-
-        scrollingNewsVideos.current.forEach((video, id) => {
-          if (id !== activeVideoId) {
-            if (!video.paused) video.pause();
-          } else if (!manuallyPausedNewsVideos.current.has(id) && video.paused) {
-            void video.play().catch(() => {
-              setPausedScrollingNews((current) => ({ ...current, [id]: true }));
-            });
-          }
-        });
-      },
-      { threshold: [0, 0.25, 0.4, 0.6, 0.75, 0.9] },
-    );
-
-    videoCards.forEach((card) => {
-      const id = card.dataset.newsId;
-      if (id) visibility.set(id, 0);
-      observer.observe(card);
-    });
-    return () => {
-      observer.disconnect();
-      scrollingNewsVideos.current.forEach((video) => {
-        if (!video.paused) video.pause();
-      });
-    };
-  }, [filteredNews]);
-
-  useEffect(() => {
-    if (!autoPlayingNewsId) return;
-    if (autoPlayPhase === "intro") {
-      const timer = window.setTimeout(() => setAutoPlayPhase("story"), 2000);
-      return () => window.clearTimeout(timer);
-    }
-    if (autoPlayPhase === "story") {
-      const timer = window.setTimeout(() => setAutoPlayPhase("outro"), 12_000);
-      return () => window.clearTimeout(timer);
-    }
-    if (autoPlayPhase === "outro") {
-      const timer = window.setTimeout(() => setAutoPlayPhase("done"), 4000);
-      return () => window.clearTimeout(timer);
-    }
-  }, [autoPlayingNewsId, autoPlayPhase]);
-
   function refreshNews() {
     setRefreshing(true);
     setError("");
@@ -3460,9 +3158,6 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {filteredNews.map((item) => {
-          const isAutoPlaying = autoPlayingNewsId === item.id;
-          const showAutoPlayLogo =
-            isAutoPlaying && (autoPlayPhase === "intro" || autoPlayPhase === "outro");
           return (
             <article
               key={item.id}
@@ -3524,26 +3219,7 @@ function NewsUpdatesCenter() {
                   alt="ATFUN watermark"
                   className="pointer-events-none absolute right-3 top-3 z-10 h-12 w-12 object-contain opacity-80 drop-shadow"
                 />
-                {item.videoUrl ? (
-                  <video
-                    ref={(video) => {
-                      if (video) scrollingNewsVideos.current.set(item.id, video);
-                      else scrollingNewsVideos.current.delete(item.id);
-                    }}
-                    src={item.videoUrl}
-                    loop
-                    playsInline
-                    muted={false}
-                    preload="metadata"
-                    onLoadedMetadata={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
-                    onDurationChange={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
-                    onTimeUpdate={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
-                    onPlay={() =>
-                      setPausedScrollingNews((current) => ({ ...current, [item.id]: false }))
-                    }
-                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
-                  />
-                ) : item.image ? (
+                {item.image ? (
                   <img
                     src={item.image}
                     alt={item.title}
@@ -3554,52 +3230,19 @@ function NewsUpdatesCenter() {
                 ) : (
                   <div
                     role="img"
-                    aria-label={`No photo available for: ${item.title}`}
+                    aria-label={`Photo unavailable for: ${item.title}`}
                     className="flex min-h-40 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-black px-6 py-12 text-center text-white"
                   >
                     <span className="text-sm font-black tracking-widest">
-                      NEWS PHOTO UNAVAILABLE
+                      PHOTO UNAVAILABLE
                     </span>
                   </div>
                 )}
-                {item.videoUrl && (
-                  <div className="absolute inset-x-0 bottom-0 z-30 bg-black/85 px-3 pb-2 pt-1.5 text-white">
-                    <div className="mb-1 flex items-center justify-between text-[10px] font-bold tabular-nums">
-                      <span>{formatNewsVideoTime(newsVideoTimes[item.id]?.currentTime ?? 0)}</span>
-                      <span>{formatNewsVideoTime(newsVideoTimes[item.id]?.duration ?? 0)}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={Math.max(newsVideoTimes[item.id]?.duration ?? 0, 0)}
-                      step={0.1}
-                      value={Math.min(
-                        newsVideoTimes[item.id]?.currentTime ?? 0,
-                        newsVideoTimes[item.id]?.duration ?? 0,
-                      )}
-                      disabled={!newsVideoTimes[item.id]?.duration}
-                      onChange={(event) =>
-                        seekNewsVideo(item.id, Number(event.currentTarget.value))
-                      }
-                      aria-label={`Video progress for ${item.title}`}
-                      className="block h-1.5 w-full cursor-pointer accent-blue-500 disabled:cursor-default"
-                    />
-                  </div>
-                )}
-                {showAutoPlayLogo && (
-                  <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
-                    <img
-                      src={atfunLogo}
-                      alt="ATFUN opening and closing logo"
-                      className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
-                    />
-                  </span>
-                )}
-                {item.videoUrl && (
-                  <span className="pointer-events-none absolute right-3 top-16 z-10 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
-                    VIDEO
-                  </span>
-                )}
+                <img
+                  src={atfunLogo}
+                  alt="ATFUN watermark"
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(78vw,560px)] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow-2xl"
+                />
                 <div className="bg-gradient-to-t from-black via-black to-neutral-900 px-4 pb-5 pt-5 text-left text-white">
                   <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
                     NEWS ALERTS
@@ -3611,53 +3254,6 @@ function NewsUpdatesCenter() {
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="flex min-h-11 items-center justify-between gap-2 border-t border-blue-500 bg-blue-800 px-3 py-2 text-white">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void downloadNewsImage(item)}
-                    disabled={!item.image}
-                    title={
-                      item.image ? "Download news photo" : "No photo is available for this headline"
-                    }
-                    className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Download className="h-4 w-4" strokeWidth={2.7} />
-                    DOWNLOAD PHOTO
-                  </button>
-                  {item.videoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => toggleScrollingNewsVideo(item.id)}
-                      aria-label={
-                        pausedScrollingNews[item.id] ? "Continue news video" : "Pause news video"
-                      }
-                      title={pausedScrollingNews[item.id] ? "Continue" : "Pause"}
-                      className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/60 text-white hover:bg-blue-700"
-                    >
-                      {pausedScrollingNews[item.id] ? (
-                        <Play className="h-4 w-4" fill="currentColor" strokeWidth={2.7} />
-                      ) : (
-                        <Pause className="h-4 w-4" fill="currentColor" strokeWidth={2.7} />
-                      )}
-                    </button>
-                  )}
-                </div>
-                {item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-9 items-center rounded-lg border border-white/60 px-3 text-[10px] font-black"
-                  >
-                    READ FULL STORY
-                  </a>
-                ) : (
-                  <span className="text-[10px] font-bold text-blue-100">
-                    FULL STORY LINK UNAVAILABLE
-                  </span>
-                )}
               </div>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
@@ -3697,15 +3293,6 @@ function NewsUpdatesCenter() {
                   >
                     <Share2 className="h-5 w-5" strokeWidth={2.7} />
                     SHARE
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Download news photo with headline"
-                    title="Download photo with headline"
-                    onClick={() => void downloadNewsImage(item)}
-                    className="grid min-h-12 w-10 shrink-0 place-items-center rounded-md text-white hover:bg-blue-800"
-                  >
-                    <Download className="h-5 w-5" strokeWidth={2.7} />
                   </button>
                 </div>
               </div>
@@ -3805,159 +3392,49 @@ function NewsUpdatesCenter() {
           className="fixed inset-0 z-[1200] flex flex-col bg-black"
           role="dialog"
           aria-modal="true"
-          aria-label="ATFUN news presentation"
+          aria-label="ATFUN news photo"
         >
-          <>
-            <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
-              <span className="text-sm font-black">ATFUN NEWS</span>
-              <button
-                type="button"
-                onClick={closeNewsPresentation}
-                aria-label="Close news presentation"
-                className="grid size-10 place-items-center rounded-full text-white"
-              >
-                <X className="h-7 w-7" strokeWidth={3} />
-              </button>
-            </div>
-            <div
-              className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black"
-              onClick={() => {
-                if (newsPresentationPhase !== "story") return;
-                const nextPaused = !newsPresentationPaused;
-                setNewsPresentationPaused(nextPaused);
-                const video = expandedNewsVideoRef.current;
-                if (video) {
-                  if (nextPaused) video.pause();
-                  else
-                    void video.play().catch(() => {
-                      setNewsPresentationPaused(true);
-                      toast.error("This news video could not be resumed.");
-                    });
-                }
-              }}
+          <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
+            <span className="text-sm font-black">ATFUN NEWS</span>
+            <button
+              type="button"
+              onClick={closeNewsPresentation}
+              aria-label="Close news photo"
+              className="grid size-10 place-items-center rounded-full text-white"
             >
-              {expandedNews.videoUrl ? (
-                /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(
-                  expandedNews.videoUrl,
-                ) ? (
-                  <iframe
-                    src={expandedNews.videoUrl
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "www.youtube.com/embed/")}
-                    title={expandedNews.title}
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    className="absolute inset-0 h-full w-full border-0"
-                  />
-                ) : (
-                  <video
-                    ref={expandedNewsVideoRef}
-                    src={expandedNews.videoUrl}
-                    autoPlay
-                    playsInline
-                    muted={false}
-                    preload="auto"
-                    onError={() =>
-                      setExpandedNews((current) =>
-                        current ? { ...current, videoUrl: undefined } : current,
-                      )
-                    }
-                    className="absolute inset-0 h-full w-full object-contain"
-                  />
-                )
-              ) : (
-                <img
-                  src={expandedNews.image}
-                  alt={expandedNews.title}
-                  className="absolute inset-0 h-full w-full object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              )}
-              {newsPresentationPhase === "story" && newsPresentationPaused && (
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setNewsPresentationPaused(false);
-                    const video = expandedNewsVideoRef.current;
-                    if (video) {
-                      void video.play().catch(() => {
-                        setNewsPresentationPaused(true);
-                        toast.error("This news video could not be resumed.");
-                      });
-                    }
-                  }}
-                  aria-label="Continue news video"
-                  className="absolute left-1/2 top-1/2 z-30 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/75 text-white shadow-xl"
-                >
-                  <Play className="ml-1 h-9 w-9" fill="currentColor" strokeWidth={2.5} />
-                </button>
-              )}
-              <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
-                {Number.isNaN(Date.parse(expandedNews.publishedAt))
-                  ? "DATE UNAVAILABLE"
-                  : new Date(expandedNews.publishedAt).toLocaleDateString(undefined, {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+              <X className="h-7 w-7" strokeWidth={3} />
+            </button>
+          </div>
+          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+            {expandedNews.image ? (
+              <img
+                src={expandedNews.image}
+                alt={expandedNews.title}
+                className="absolute inset-0 h-full w-full object-contain"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <p className="px-6 text-center text-sm font-black text-white">PHOTO UNAVAILABLE</p>
+            )}
+            <img
+              src={atfunLogo}
+              alt="ATFUN watermark"
+              className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(82vw,620px)] w-[min(82vw,620px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
+              <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
+                NEWS ALERTS
               </span>
-              <img
-                src={atfunLogo}
-                alt="ATFUN watermark"
-                className="pointer-events-none absolute right-4 top-4 z-10 h-14 w-14 object-contain opacity-75 drop-shadow"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
-                <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
-                  NEWS ALERTS
-                </span>
-                <p
-                  key={expandedNews.id}
-                  className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl"
-                  style={{
-                    animation: "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
-                  }}
-                >
-                  {expandedNews.title}
+              <p className="text-xl font-black leading-snug text-white sm:text-2xl">
+                {expandedNews.title}
+              </p>
+              {expandedNews.summary && (
+                <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                  {expandedNews.summary}
                 </p>
-                {expandedNews.summary && (
-                  <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                    {expandedNews.summary}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
-              {expandedNews.image && (
-                <button
-                  type="button"
-                  onClick={() => void downloadNewsImage(expandedNews)}
-                  className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-                >
-                  DOWNLOAD PHOTO
-                </button>
-              )}
-              {expandedNews.url && (
-                <a
-                  href={expandedNews.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-                >
-                  READ FULL STORY
-                </a>
               )}
             </div>
-          </>
-          {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") && (
-            <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#073bff]">
-              <img
-                src={atfunLogo}
-                alt="ATFUN opening and closing logo"
-                className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
-              />
-            </div>
-          )}
+          </div>
         </div>
       )}
       <nav
