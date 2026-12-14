@@ -48,7 +48,9 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
 
     const rows = ((data ?? []) as PresenterBulletin[]).reverse();
     setRecords(rows);
-    setActiveId((current) => current && rows.some((row) => row.id === current) ? current : rows[0]?.id ?? null);
+    setActiveId((current) =>
+      current && rows.some((row) => row.id === current) ? current : (rows[0]?.id ?? null),
+    );
     if (!rows.length) {
       setVideoUrls({});
       return;
@@ -189,7 +191,10 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       ) : records.length ? (
         <div className="space-y-3">
           {(() => {
-            const activeIndex = Math.max(0, records.findIndex((row) => row.id === activeId));
+            const activeIndex = Math.max(
+              0,
+              records.findIndex((row) => row.id === activeId),
+            );
             const active = records[activeIndex] ?? records[0];
             return (
               <article className="overflow-hidden border border-blue-700 bg-black text-white">
@@ -261,7 +266,9 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
                 aria-pressed={activeId === record.id}
                 className={`min-w-36 max-w-48 border-2 p-2 text-left text-xs font-bold ${activeId === record.id ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-background text-foreground"}`}
               >
-                <span className="block">{index + 1}. {record.presenter.toUpperCase()}</span>
+                <span className="block">
+                  {index + 1}. {record.presenter.toUpperCase()}
+                </span>
                 <span className="mt-1 block line-clamp-2">{record.headline}</span>
               </button>
             ))}
