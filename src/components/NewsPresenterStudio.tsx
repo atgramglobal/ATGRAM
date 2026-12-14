@@ -17,6 +17,7 @@ type NewsScriptSource = {
   url: string;
   source: string;
   summary?: string;
+  image?: string;
   verifiedSource?: boolean;
 };
 
@@ -40,6 +41,7 @@ export function NewsPresenterStudio({
   const [fileInputKey, setFileInputKey] = useState(0);
   const [selectedStoryId, setSelectedStoryId] = useState("");
   const [scriptDraft, setScriptDraft] = useState("");
+  const [storyVisualUrl, setStoryVisualUrl] = useState("");
 
   const eligibleStories = stories.filter((story) => story.verifiedSource && story.url);
   const selectedStory = eligibleStories.find((story) => story.id === selectedStoryId);
@@ -52,6 +54,7 @@ export function NewsPresenterStudio({
     const summary = (selectedStory.summary || "").trim();
     setHeadline(selectedStory.title.slice(0, 220));
     setSourceUrl(selectedStory.url);
+    setStoryVisualUrl(selectedStory.image || "");
     if (!summary) {
       setScriptDraft("");
       toast.error(
@@ -378,6 +381,28 @@ export function NewsPresenterStudio({
               >
                 COPY SAWYER NARRATION
               </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void navigator.clipboard.writeText(sourceUrl).then(() => toast.success("News source link copied.")).catch(() => toast.error("Could not copy the source link."))}
+                  className="min-h-10 border border-blue-700 px-2 text-[11px] font-black text-blue-700 dark:text-blue-300"
+                >
+                  COPY SOURCE LINK
+                </button>
+                <button
+                  type="button"
+                  disabled={!storyVisualUrl}
+                  onClick={() => void navigator.clipboard.writeText(storyVisualUrl).then(() => toast.success("Story visual link copied.")).catch(() => toast.error("Could not copy the story visual link."))}
+                  className="min-h-10 border border-blue-700 px-2 text-[11px] font-black text-blue-700 dark:text-blue-300 disabled:opacity-40"
+                >
+                  COPY STORY VISUAL LINK
+                </button>
+              </div>
+              {!storyVisualUrl && (
+                <p className="text-[11px] font-semibold text-amber-600">
+                  This feed item has no image URL. Add a direct news image or video URL in the free video maker.
+                </p>
+              )}
             </>
           )}
         </section>
