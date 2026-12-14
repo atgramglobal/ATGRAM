@@ -2875,6 +2875,12 @@ function NewsUpdatesCenter() {
   }, [expandedNews?.id, expandedNews?.category, newsPresentationPhase]);
 
   useEffect(() => {
+    if (!expandedNews || newsPresentationPhase !== "story") return;
+    const timer = window.setTimeout(closeNewsPresentation, 12_000);
+    return () => window.clearTimeout(timer);
+  }, [expandedNews?.id, newsPresentationPhase]);
+
+  useEffect(() => {
     try {
       const stored = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
       setSavedNewsIds(
