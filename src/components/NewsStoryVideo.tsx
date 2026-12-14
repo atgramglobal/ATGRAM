@@ -224,17 +224,20 @@ export function NewsStoryVideo({
                 : "FOLLOW ATFUN ON ALL SOCIAL MEDIA PLATFORMS FOR LATEST UPDATES"}
           </p>
         </div>
-      </div>
-      {!videoUrl && (
-        <>
+        {!videoUrl && (
           <button
             type="button"
             onClick={isSpeaking ? stop : play}
             disabled={loading}
-            className="min-h-12 w-full border-2 border-blue-500 bg-blue-700 px-4 text-sm font-black text-white hover:bg-blue-800 disabled:opacity-50"
+            aria-label={isSpeaking ? "Stop Sawyer broadcast" : "Play Sawyer broadcast"}
+            className="absolute left-1/2 top-1/2 z-20 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-blue-700/95 text-4xl font-black text-white shadow-2xl transition hover:scale-105 hover:bg-blue-600 disabled:opacity-50"
           >
-            {isSpeaking ? "STOP SAWYER" : "▶ PLAY SAWYER"}
+            {isSpeaking ? "Ⅱ" : "▶"}
           </button>
+        )}
+      </div>
+      {!videoUrl && (
+        <>
           <p className="text-center text-[11px] font-semibold text-white/70">
             {isSpeaking
               ? phase === "intro"
