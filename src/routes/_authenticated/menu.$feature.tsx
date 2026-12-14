@@ -3672,8 +3672,6 @@ function NewsUpdatesCenter() {
           <div className="pointer-events-none absolute right-4 top-16 z-30 grid size-16 place-items-center rounded-full bg-[#073bff]/90 p-2 shadow-xl">
             <img src={atfunLogo} alt="ATFUN" className="max-h-full max-w-full object-contain" />
           </div>
-
-          )}
         </div>
       )}
       <nav
