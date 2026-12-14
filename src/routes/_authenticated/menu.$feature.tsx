@@ -7478,7 +7478,8 @@ type SupportRequest = {
 const supportFaqs: Array<{ question: string; answer: string }> = [
   {
     question: "How do I secure my ATFUN account?",
-    answer: "Use a unique password, keep your recovery details private, and never share verification codes.",
+    answer:
+      "Use a unique password, keep your recovery details private, and never share verification codes.",
   },
   {
     question: "How can I report harmful content?",
@@ -7493,7 +7494,10 @@ const supportFaqs: Array<{ question: string; answer: string }> = [
 function FeatureCenterPlaceholder({ title, description }: { title: string; description: string }) {
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
-      <Link to="/feed" className="inline-flex min-h-10 items-center font-semibold text-primary underline">
+      <Link
+        to="/feed"
+        className="inline-flex min-h-10 items-center font-semibold text-primary underline"
+      >
         ← Back to ATFUN
       </Link>
       <div className="space-y-3 rounded-xl border-2 border-ink bg-card p-5">
@@ -7508,27 +7512,57 @@ function FeatureCenterPlaceholder({ title, description }: { title: string; descr
 }
 
 function AdvertisingCenter() {
-  return <FeatureCenterPlaceholder title="Advertising Center" description="Manage advertising campaigns, placements, and campaign performance." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="Advertising Center"
+      description="Manage advertising campaigns, placements, and campaign performance."
+    />
+  );
 }
 
 function OfficeCenter() {
-  return <FeatureCenterPlaceholder title="ATFUN Office" description="Access productivity tools and workspace services." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="ATFUN Office"
+      description="Access productivity tools and workspace services."
+    />
+  );
 }
 
 function LanguageTranslationCenter() {
-  return <FeatureCenterPlaceholder title="Language & Translation" description="Explore language tools and translation services." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="Language & Translation"
+      description="Explore language tools and translation services."
+    />
+  );
 }
 
 function RadioCenter() {
-  return <FeatureCenterPlaceholder title="ATFUN Radio" description="Listen to and manage ATFUN radio programming." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="ATFUN Radio"
+      description="Listen to and manage ATFUN radio programming."
+    />
+  );
 }
 
 function LiveTVCenter() {
-  return <FeatureCenterPlaceholder title="ATFUN Live TV" description="Explore live television channels and programming." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="ATFUN Live TV"
+      description="Explore live television channels and programming."
+    />
+  );
 }
 
 function OfflineCenter() {
-  return <FeatureCenterPlaceholder title="Offline Center" description="Manage content saved for offline access." />;
+  return (
+    <FeatureCenterPlaceholder
+      title="Offline Center"
+      description="Manage content saved for offline access."
+    />
+  );
 }
 
 function MenuFeature() {

@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
 import { Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
-const SAWYER_NEWS_VIDEO_URL =
-  "/news-presenters/sawyer.mp4";
+const SAWYER_NEWS_VIDEO_URL = "/news-presenters/sawyer.mp4";
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
