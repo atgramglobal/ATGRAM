@@ -11,7 +11,22 @@ type PresenterBulletin = {
   created_at: string;
 };
 
-export function NewsPresenterStudio({ userId }: { userId: string }) {
+type NewsScriptSource = {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  summary?: string;
+  verifiedSource?: boolean;
+};
+
+export function NewsPresenterStudio({
+  userId,
+  stories,
+}: {
+  userId: string;
+  stories: NewsScriptSource[];
+}) {
   const [isStaff, setIsStaff] = useState(false);
   const [records, setRecords] = useState<PresenterBulletin[]>([]);
   const [videoUrls, setVideoUrls] = useState<Record<string, string>>({});
@@ -23,6 +38,38 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [fileInputKey, setFileInputKey] = useState(0);
+  const [selectedStoryId, setSelectedStoryId] = useState("");
+  const [scriptDraft, setScriptDraft] = useState("");
+
+  const eligibleStories = stories.filter((story) => story.verifiedSource && story.url);
+  const selectedStory = eligibleStories.find((story) => story.id === selectedStoryId);
+
+  function prepareStoryScript() {
+    if (!selectedStory) {
+      toast.error("Choose a story from a publisher-verified news feed.");
+      return;
+    }
+    const summary = (selectedStory.summary || "").trim();
+    setHeadline(selectedStory.title.slice(0, 220));
+    setSourceUrl(selectedStory.url);
+    if (!summary) {
+      setScriptDraft("");
+      toast.error("No feed summary is available. Review the source article and write the narration manually.");
+      return;
+    }
+    setScriptDraft(`${selectedStory.title}. ${summary} Reported by ${selectedStory.source}.`);
+    toast.success("Draft prepared. Verify every detail against the source before recording.");
+  }
+
+  async function copyScriptDraft() {
+    if (!scriptDraft.trim()) return;
+    try {
+      await navigator.clipboard.writeText(scriptDraft);
+      toast.success("Sawyer narration copied.");
+    } catch {
+      toast.error("Could not copy the script on this device.");
+    }
+  }
 
   async function loadBulletins() {
     const db = supabase as any;
@@ -271,6 +318,58 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
         <p className="py-4 text-center text-xs font-semibold text-muted-foreground">
           No new AI news videos have been published yet. Upload the first video when it is ready.
         </p>
+      )}
+
+      {isStaff && (
+        <section className="space-y-3 border-2 border-blue-700 bg-card p-3">
+          <h3 className="text-sm font-black">PREPARE A SAWYER NEWS SCRIPT</h3>
+          <p className="text-xs font-semibold text-muted-foreground">
+            Select a story from a recognised publisher feed. This draft uses the feed headline and summary; it does not independently fact-check the article.
+          </p>
+          <label className="block space-y-1 text-xs font-bold">
+            SELECT NEWS STORY
+            <select
+              value={selectedStoryId}
+              onChange={(event) => setSelectedStoryId(event.target.value)}
+              className="min-h-11 w-full border border-border bg-background px-3 text-sm font-semibold"
+            >
+              <option value="">Choose a publisher-verified story</option>
+              {eligibleStories.map((story) => (
+                <option key={story.id} value={story.id}>
+                  {story.source} — {story.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={prepareStoryScript}
+            disabled={!selectedStory}
+            className="min-h-11 w-full bg-blue-700 px-4 text-sm font-black text-white disabled:opacity-50"
+          >
+            PREPARE SAWYER SCRIPT
+          </button>
+          {scriptDraft && (
+            <>
+              <label className="block space-y-1 text-xs font-bold">
+                ONE-STORY NARRATION — REVIEW BEFORE USE
+                <textarea
+                  value={scriptDraft}
+                  onChange={(event) => setScriptDraft(event.target.value)}
+                  rows={6}
+                  className="w-full border border-border bg-background p-3 text-sm font-medium"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => void copyScriptDraft()}
+                className="min-h-10 w-full border-2 border-blue-700 px-3 text-xs font-black text-blue-700 dark:text-blue-300"
+              >
+                COPY SAWYER NARRATION
+              </button>
+            </>
+          )}
+        </section>
       )}
 
       {isStaff && (
