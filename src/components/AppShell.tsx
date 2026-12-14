@@ -445,7 +445,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {(isHomePage || isNewsAlertsPage) && !storyOverlayOpen && !mobileMenuOpen && (
+      {isHomePage && !storyOverlayOpen && !mobileMenuOpen && (
         <nav
           aria-label="Main navigation"
           className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
