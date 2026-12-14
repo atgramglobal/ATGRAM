@@ -524,9 +524,7 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
     .slice(0, 100);
   return Promise.all(
     latest.map(async (item) =>
-      item.image
-        ? item
-        : { ...item, image: await findRelatedImage(item.title, item.summary) },
+      item.image ? item : { ...item, image: await findRelatedImage(item.title, item.summary) },
     ),
   );
 }

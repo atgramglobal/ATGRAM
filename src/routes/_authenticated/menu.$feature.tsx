@@ -3233,9 +3233,7 @@ function NewsUpdatesCenter() {
                     aria-label={`Photo unavailable for: ${item.title}`}
                     className="flex min-h-40 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-black px-6 py-12 text-center text-white"
                   >
-                    <span className="text-sm font-black tracking-widest">
-                      PHOTO UNAVAILABLE
-                    </span>
+                    <span className="text-sm font-black tracking-widest">PHOTO UNAVAILABLE</span>
                   </div>
                 )}
                 <img
