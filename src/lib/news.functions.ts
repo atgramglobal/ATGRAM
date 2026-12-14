@@ -509,16 +509,10 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
 async function aggregateNews(): Promise<PublicNewsItem[]> {
   const results = await Promise.all(feeds.map(readFeed));
   const collected = results.flat();
-  const imageFallbacks = await Promise.all(
-    collected.map(async (item) => {
-      if (item.image) return item;
-      const image = await findRelatedImage(item.title, item.summary);
-      return { ...item, image };
-    }),
-  );
   const unique = new Map<string, PublicNewsItem>();
-  for (const item of imageFallbacks) {
-    if (!item.image && !item.videoUrl) continue;
+  for (const item of collected) {
+    // Keep valid headlines even when a publisher has no usable photo or video.
+    // Image availability must never decide whether a news story is published.
     const key = item.url
       .replace(/[?#].*$/, "")
       .replace(/\/$/, "")
