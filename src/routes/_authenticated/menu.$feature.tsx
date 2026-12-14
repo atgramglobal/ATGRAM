@@ -2801,6 +2801,38 @@ function playNewsWhoosh() {
   }
 }
 
+function NewsroomFallback() {
+  return (
+    <div
+      role="img"
+      aria-label="Animated ATFUN newsroom illustration"
+      className="relative flex min-h-64 w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-black px-5 py-8 text-center text-white"
+    >
+      <div className="absolute inset-x-0 top-0 h-1 animate-pulse bg-red-600" />
+      <div className="relative mb-4 flex items-center gap-2">
+        <span className="size-3 animate-ping rounded-full bg-red-500" />
+        <span className="text-xs font-black tracking-[0.3em] text-red-300">LIVE NEWSROOM</span>
+      </div>
+      <div className="relative flex h-24 items-end justify-center gap-3">
+        <div className="h-12 w-14 animate-pulse rounded-t-lg border-2 border-sky-300 bg-blue-700 shadow-[0_0_24px_rgba(59,130,246,0.45)]" />
+        <div className="flex h-20 w-28 animate-[pulse_2s_ease-in-out_infinite] flex-col items-center justify-center rounded-t-xl border-2 border-white/70 bg-slate-800">
+          <div className="mb-2 h-1.5 w-16 animate-pulse rounded bg-red-500" />
+          <span className="text-2xl font-black tracking-widest">NEWS</span>
+          <div className="mt-2 h-1 w-20 rounded bg-sky-300" />
+        </div>
+        <div className="h-14 w-14 animate-pulse rounded-t-lg border-2 border-sky-300 bg-blue-700" />
+      </div>
+      <p className="relative mt-5 text-sm font-black tracking-widest">ATFUN NEWS DESK</p>
+      <p className="relative mt-1 text-[10px] font-bold text-slate-300">STAY INFORMED · STAY CONNECTED</p>
+      <div className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-red-500/60 bg-red-700 py-1.5">
+        <div className="animate-[marquee_14s_linear_infinite] whitespace-nowrap text-[10px] font-black tracking-widest">
+          BREAKING NEWS • ATFUN NEWSROOM • LATEST UPDATES • BREAKING NEWS •
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
@@ -3217,16 +3249,16 @@ function NewsUpdatesCenter() {
                     alt={item.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                      const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
+                      if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+                    }}
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
+                  <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
                 ) : (
-                  <div
-                    role="img"
-                    aria-label={`Photo unavailable for: ${item.title}`}
-                    className="flex min-h-40 w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-black px-6 py-12 text-center text-white"
-                  >
-                    <span className="text-sm font-black tracking-widest">PHOTO UNAVAILABLE</span>
-                  </div>
+                  <div data-newsroom-fallback><NewsroomFallback /></div>
                 )}
                 <img
                   src={atfunLogo}
