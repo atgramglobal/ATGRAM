@@ -3376,12 +3376,7 @@ function NewsUpdatesCenter() {
                       })()}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => openNewsPresentation(item)}
-                aria-label={"Play news presentation: " + item.title}
-                className="relative block w-full overflow-hidden bg-black"
-              >
+              <div className="relative block w-full overflow-hidden bg-black">
                 <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
                   {Number.isNaN(Date.parse(item.publishedAt))
                     ? "DATE UNAVAILABLE"
@@ -3391,6 +3386,11 @@ function NewsUpdatesCenter() {
                         year: "numeric",
                       })}
                 </span>
+                <img
+                  src={atfunLogo}
+                  alt="ATFUN watermark"
+                  className="pointer-events-none absolute right-3 top-3 z-10 h-12 w-12 object-contain opacity-80 drop-shadow"
+                />
                 {item.videoUrl ? (
                   <video
                     src={item.videoUrl}
@@ -3411,14 +3411,6 @@ function NewsUpdatesCenter() {
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 )}
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-16 text-left text-white">
-                  <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
-                    NEWS ALERTS
-                  </span>
-                  <span className="block text-base font-black leading-tight sm:text-lg">
-                    {item.title}
-                  </span>
-                </span>
                 {showAutoPlayLogo && (
                   <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]/35">
                     <img
@@ -3429,11 +3421,46 @@ function NewsUpdatesCenter() {
                   </span>
                 )}
                 {item.videoUrl && (
-                  <span className="absolute right-3 top-3 z-30 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
+                  <span className="pointer-events-none absolute right-3 top-16 z-10 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
                     VIDEO
                   </span>
                 )}
-              </button>
+                <div className="bg-gradient-to-t from-black via-black to-neutral-900 px-4 pb-5 pt-5 text-left text-white">
+                  <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
+                    NEWS ALERTS
+                  </span>
+                  <h2 className="text-base font-black leading-tight sm:text-lg">
+                    {item.title}
+                  </h2>
+                  {item.summary && (
+                    <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-relaxed text-white/90">
+                      {item.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex min-h-11 items-center justify-between gap-2 border-t border-blue-500 bg-blue-800 px-3 py-2 text-white">
+                <button
+                  type="button"
+                  onClick={() => void downloadNewsImage(item)}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/60 px-3 text-[10px] font-black"
+                >
+                  <Download className="h-4 w-4" strokeWidth={2.7} />
+                  DOWNLOAD PHOTO
+                </button>
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-9 items-center rounded-lg border border-white/60 px-3 text-[10px] font-black"
+                  >
+                    READ FULL STORY
+                  </a>
+                ) : (
+                  <span className="text-[10px] font-bold text-blue-100">FULL STORY LINK UNAVAILABLE</span>
+                )}
+              </div>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
                   type="button"
