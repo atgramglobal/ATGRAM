@@ -36,7 +36,9 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
       .limit(20);
 
     if (error) {
-      toast.error("Presenter videos are not ready yet. The database migration may still be pending.");
+      toast.error(
+        "Presenter videos are not ready yet. The database migration may still be pending.",
+      );
       setRecords([]);
       setVideoUrls({});
       return;
@@ -51,7 +53,10 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
 
     const { data: signed, error: signedError } = await supabase.storage
       .from("media")
-      .createSignedUrls(rows.map((row) => row.storage_path), 60 * 60);
+      .createSignedUrls(
+        rows.map((row) => row.storage_path),
+        60 * 60,
+      );
 
     if (signedError) {
       toast.error("ATFUN could not open the stored presenter videos.");
@@ -112,10 +117,12 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
     const objectId = crypto.randomUUID();
     const storagePath = `${userId}/news-presenters/${objectId}.mp4`;
     try {
-      const { error: uploadError } = await supabase.storage.from("media").upload(storagePath, file, {
-        contentType: "video/mp4",
-        upsert: false,
-      });
+      const { error: uploadError } = await supabase.storage
+        .from("media")
+        .upload(storagePath, file, {
+          contentType: "video/mp4",
+          upsert: false,
+        });
       if (uploadError) throw uploadError;
 
       const db = supabase as any;
@@ -143,7 +150,8 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
 
       const saved = data as PresenterBulletin;
       setRecords((current) => [saved, ...current].slice(0, 20));
-      if (signed.signedUrl) setVideoUrls((current) => ({ ...current, [saved.id]: signed.signedUrl }));
+      if (signed.signedUrl)
+        setVideoUrls((current) => ({ ...current, [saved.id]: signed.signedUrl }));
       setHeadline("");
       setSourceUrl("");
       setFile(null);
@@ -157,23 +165,38 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
   }
 
   return (
-    <section className="space-y-3 border-b border-border bg-background p-3" aria-label="ATFUN presenter bulletins">
+    <section
+      className="space-y-3 border-b border-border bg-background p-3"
+      aria-label="ATFUN presenter bulletins"
+    >
       <div>
         <h3 className="text-sm font-black">LATEST AI NEWS BULLETINS</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          One verified news story per video. Each video is stored in ATFUN media storage, not a temporary HeyGen link.
+          One verified news story per video. Each video is stored in ATFUN media storage, not a
+          temporary HeyGen link.
         </p>
       </div>
 
       {loading ? (
-        <p className="py-4 text-center text-xs font-semibold text-muted-foreground">Loading presenter videos…</p>
+        <p className="py-4 text-center text-xs font-semibold text-muted-foreground">
+          Loading presenter videos…
+        </p>
       ) : records.length ? (
         <div className="space-y-4">
           {records.map((record) => (
-            <article key={record.id} className="overflow-hidden border border-blue-700 bg-black text-white">
+            <article
+              key={record.id}
+              className="overflow-hidden border border-blue-700 bg-black text-white"
+            >
               <div className="flex items-center justify-between gap-2 bg-blue-700 px-3 py-2 text-xs font-black">
-                <span>{record.presenter === "cora" ? "CORA · FEMALE PRESENTER" : "SAWYER · MALE PRESENTER"}</span>
-                <time dateTime={record.created_at}>{new Date(record.created_at).toLocaleDateString()}</time>
+                <span>
+                  {record.presenter === "cora"
+                    ? "CORA · FEMALE PRESENTER"
+                    : "SAWYER · MALE PRESENTER"}
+                </span>
+                <time dateTime={record.created_at}>
+                  {new Date(record.created_at).toLocaleDateString()}
+                </time>
               </div>
               {videoUrls[record.id] ? (
                 <video
@@ -192,7 +215,12 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
               <div className="space-y-2 p-3">
                 <h4 className="text-base font-black leading-snug">{record.headline}</h4>
                 {record.source_url && (
-                  <a href={record.source_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-sky-300 underline">
+                  <a
+                    href={record.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-bold text-sky-300 underline"
+                  >
                     VIEW NEWS SOURCE
                   </a>
                 )}
