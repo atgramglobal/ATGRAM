@@ -2839,8 +2839,8 @@ function NewsUpdatesCenter() {
   }
 
   return (
-    <section className="w-full max-w-none px-0 pb-32 pt-0">
-      <header className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
+    <section className="w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(7rem+env(safe-area-inset-top))]">
+      <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1100] flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
         <Link
           to="/feed"
           aria-label="Back to ATFUN"
@@ -2853,7 +2853,7 @@ function NewsUpdatesCenter() {
         </h1>
       </header>
 
-      <div className="sticky top-14 z-10 overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-[1090] overflow-x-auto border-b border-blue-700 bg-background px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <nav className="flex w-max min-w-full flex-nowrap gap-2" aria-label="News sections">
           {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map((tab) => (
             <button
