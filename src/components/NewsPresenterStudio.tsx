@@ -384,7 +384,12 @@ export function NewsPresenterStudio({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => void navigator.clipboard.writeText(sourceUrl).then(() => toast.success("News source link copied.")).catch(() => toast.error("Could not copy the source link."))}
+                  onClick={() =>
+                    void navigator.clipboard
+                      .writeText(sourceUrl)
+                      .then(() => toast.success("News source link copied."))
+                      .catch(() => toast.error("Could not copy the source link."))
+                  }
                   className="min-h-10 border border-blue-700 px-2 text-[11px] font-black text-blue-700 dark:text-blue-300"
                 >
                   COPY SOURCE LINK
@@ -392,7 +397,12 @@ export function NewsPresenterStudio({
                 <button
                   type="button"
                   disabled={!storyVisualUrl}
-                  onClick={() => void navigator.clipboard.writeText(storyVisualUrl).then(() => toast.success("Story visual link copied.")).catch(() => toast.error("Could not copy the story visual link."))}
+                  onClick={() =>
+                    void navigator.clipboard
+                      .writeText(storyVisualUrl)
+                      .then(() => toast.success("Story visual link copied."))
+                      .catch(() => toast.error("Could not copy the story visual link."))
+                  }
                   className="min-h-10 border border-blue-700 px-2 text-[11px] font-black text-blue-700 dark:text-blue-300 disabled:opacity-40"
                 >
                   COPY STORY VISUAL LINK
