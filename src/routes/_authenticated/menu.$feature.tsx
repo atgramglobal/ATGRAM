@@ -3467,9 +3467,13 @@ function NewsUpdatesCenter() {
               </div>
               <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
                 {expandedNews.videoUrl ? (
-                  /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(expandedNews.videoUrl) ? (
+                  /(?:youtube\.com\/(?:embed|watch)|youtu\.be|vimeo\.com)/i.test(
+                    expandedNews.videoUrl,
+                  ) ? (
                     <iframe
-                      src={expandedNews.videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                      src={expandedNews.videoUrl
+                        .replace("watch?v=", "embed/")
+                        .replace("youtu.be/", "www.youtube.com/embed/")}
                       title={expandedNews.title}
                       allow="autoplay; encrypted-media; picture-in-picture"
                       allowFullScreen
@@ -3483,7 +3487,11 @@ function NewsUpdatesCenter() {
                       controls
                       playsInline
                       preload="auto"
-                      onError={() => setExpandedNews((current) => current ? { ...current, videoUrl: undefined } : current)}
+                      onError={() =>
+                        setExpandedNews((current) =>
+                          current ? { ...current, videoUrl: undefined } : current,
+                        )
+                      }
                       className="absolute inset-0 h-full w-full object-contain"
                     />
                   )
@@ -3538,7 +3546,10 @@ function NewsUpdatesCenter() {
           )}
         </div>
       )}
-      <nav aria-label="NEWS ALERTS search" className="fixed inset-x-0 bottom-0 z-[1200] mx-auto w-full max-w-none border-t-2 border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
+      <nav
+        aria-label="NEWS ALERTS search"
+        className="fixed inset-x-0 bottom-0 z-[1200] mx-auto w-full max-w-none border-t-2 border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]"
+      >
         <div className="flex h-11 items-center gap-3 rounded-xl border-2 border-blue-300 bg-blue-800 px-3 text-white shadow-sm focus-within:border-white">
           <Search className="h-5 w-5 shrink-0" strokeWidth={2.8} />
           <input

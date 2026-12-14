@@ -280,8 +280,13 @@ function extractVideo(xml: string): string {
     const medium = tag.match(/\bmedium\s*=\s*["']([^"']+)["']/i)?.[1] ?? "";
     if (!url) continue;
     const decoded = decodeXml(url.trim());
-    if ((type.toLowerCase().startsWith("video/") || medium.toLowerCase() === "video" ||
-      /\.(mp4|webm|m4v|mov|m3u8)(?:[?#].*)?$/i.test(decoded)) && /^https?:\/\//i.test(decoded)) return decoded;
+    if (
+      (type.toLowerCase().startsWith("video/") ||
+        medium.toLowerCase() === "video" ||
+        /\.(mp4|webm|m4v|mov|m3u8)(?:[?#].*)?$/i.test(decoded)) &&
+      /^https?:\/\//i.test(decoded)
+    )
+      return decoded;
   }
   const html = tagValue(xml, ["encoded", "description", "summary", "content"]);
   const videoSrc = html.match(/<(?:video|source)\b[^>]*(?:src|href)=["']([^"']+)["']/i)?.[1];
@@ -290,7 +295,8 @@ function extractVideo(xml: string): string {
     if (/^https?:\/\//i.test(decoded)) return decoded;
   }
   const iframeSrc = html.match(/<iframe\b[^>]*src=["']([^"']+)["']/i)?.[1];
-  if (iframeSrc && /(?:youtube\.com|youtu\.be|vimeo\.com)/i.test(iframeSrc)) return decodeXml(iframeSrc.trim());
+  if (iframeSrc && /(?:youtube\.com|youtu\.be|vimeo\.com)/i.test(iframeSrc))
+    return decodeXml(iframeSrc.trim());
   return "";
 }
 
@@ -378,22 +384,69 @@ async function findRelatedImage(title: string, summary: string): Promise<string>
       signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return "";
-    const data = await response.json() as {
-      query?: { pages?: Record<string, { title?: string; imageinfo?: Array<{ thumburl?: string; url?: string; width?: number; height?: number; mime?: string }> }> };
+    const data = (await response.json()) as {
+      query?: {
+        pages?: Record<
+          string,
+          {
+            title?: string;
+            imageinfo?: Array<{
+              thumburl?: string;
+              url?: string;
+              width?: number;
+              height?: number;
+              mime?: string;
+            }>;
+          }
+        >;
+      };
     };
     const words = title.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
-    const stop = new Set(["about","after","against","among","could","first","from","into","more","over","says","that","their","there","these","they","this","were","what","when","which","will","with","world"]);
+    const stop = new Set([
+      "about",
+      "after",
+      "against",
+      "among",
+      "could",
+      "first",
+      "from",
+      "into",
+      "more",
+      "over",
+      "says",
+      "that",
+      "their",
+      "there",
+      "these",
+      "they",
+      "this",
+      "were",
+      "what",
+      "when",
+      "which",
+      "will",
+      "with",
+      "world",
+    ]);
     const keywords = [...new Set(words.filter((word) => !stop.has(word)))];
-    const candidates = Object.values(data.query?.pages ?? []).flatMap((page) => {
-      const info = page.imageinfo?.[0];
-      if (!info || (info.width ?? 0) < 900 || (info.height ?? 0) < 500) return [];
-      if (!/^image\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
-      const fileName = (page.title ?? "").toLowerCase();
-      const matches = keywords.filter((word) => fileName.includes(word)).length;
-      const score = keywords.length ? matches / Math.min(keywords.length, 8) : 0;
-      if (score < 0.2) return [];
-      return [{ url: info.thumburl || info.url || "", score, area: (info.width ?? 0) * (info.height ?? 0) }];
-    }).filter((item) => /^https?:\/\//i.test(item.url));
+    const candidates = Object.values(data.query?.pages ?? [])
+      .flatMap((page) => {
+        const info = page.imageinfo?.[0];
+        if (!info || (info.width ?? 0) < 900 || (info.height ?? 0) < 500) return [];
+        if (!/^image\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
+        const fileName = (page.title ?? "").toLowerCase();
+        const matches = keywords.filter((word) => fileName.includes(word)).length;
+        const score = keywords.length ? matches / Math.min(keywords.length, 8) : 0;
+        if (score < 0.2) return [];
+        return [
+          {
+            url: info.thumburl || info.url || "",
+            score,
+            area: (info.width ?? 0) * (info.height ?? 0),
+          },
+        ];
+      })
+      .filter((item) => /^https?:\/\//i.test(item.url));
     candidates.sort((a, b) => b.score - a.score || b.area - a.area);
     return candidates[0]?.url ?? "";
   } catch {
@@ -425,7 +478,8 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
         0,
         420,
       );
-      if (!title || !url || !/^https?:\/\//i.test(url) || !isEnglishStory(title, summary)) return [];
+      if (!title || !url || !/^https?:\/\//i.test(url) || !isEnglishStory(title, summary))
+        return [];
       const publishedAt =
         published && !Number.isNaN(Date.parse(published))
           ? new Date(published).toISOString()
@@ -454,11 +508,13 @@ async function readFeed(feed: (typeof feeds)[number]): Promise<PublicNewsItem[]>
 async function aggregateNews(): Promise<PublicNewsItem[]> {
   const results = await Promise.all(feeds.map(readFeed));
   const collected = results.flat();
-  const imageFallbacks = await Promise.all(collected.map(async (item) => {
-    if (item.image) return item;
-    const image = await findRelatedImage(item.title, item.summary);
-    return { ...item, image };
-  }));
+  const imageFallbacks = await Promise.all(
+    collected.map(async (item) => {
+      if (item.image) return item;
+      const image = await findRelatedImage(item.title, item.summary);
+      return { ...item, image };
+    }),
+  );
   const unique = new Map<string, PublicNewsItem>();
   for (const item of imageFallbacks) {
     if (!item.image && !item.videoUrl) continue;
