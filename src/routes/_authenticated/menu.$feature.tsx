@@ -3406,7 +3406,11 @@ function NewsUpdatesCenter() {
                 </span>
                 {showAutoPlayLogo && (
                   <span className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]/35">
-                    <img src={atfunLogo} alt="ATFUN opening and closing logo" className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl" />
+                    <img
+                      src={atfunLogo}
+                      alt="ATFUN opening and closing logo"
+                      className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
+                    />
                   </span>
                 )}
                 {item.videoUrl && (
@@ -3671,7 +3675,11 @@ function NewsUpdatesCenter() {
           </>
           {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") && (
             <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#073bff]/35">
-              <img src={atfunLogo} alt="ATFUN opening and closing logo" className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl" />
+              <img
+                src={atfunLogo}
+                alt="ATFUN opening and closing logo"
+                className="max-h-[48%] w-[min(58%,18rem)] object-contain drop-shadow-2xl"
+              />
             </div>
           )}
         </div>
