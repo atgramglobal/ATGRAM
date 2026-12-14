@@ -650,3 +650,12 @@ html.atfun-reduce-motion *::after {
 .atfun-home-feed :where(svg) {
   stroke-width: 2.75;
 }
+
+
+/* Natural, crisp camera-style rendering for feed and story media. */
+.atfun-camera-media {
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  filter: saturate(1.035) contrast(1.015);
+}
