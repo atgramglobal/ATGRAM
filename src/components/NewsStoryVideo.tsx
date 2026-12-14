@@ -84,9 +84,7 @@ export function NewsStoryVideo({
     setSpeechError("");
     setShowStoryVisual(false);
 
-    const script = [headline.trim(), summary?.trim()]
-      .filter(Boolean)
-      .join(". ");
+    const script = [headline.trim(), summary?.trim()].filter(Boolean).join(". ");
     const narration = new SpeechSynthesisUtterance(script);
     const voices = window.speechSynthesis.getVoices();
     const voice =

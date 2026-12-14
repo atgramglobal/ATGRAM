@@ -3010,7 +3010,12 @@ function NewsUpdatesCenter() {
               >
                 {storyContent}
               </button>
-              <NewsStoryVideo sourceUrl={item.url} headline={item.title} summary={item.summary} storyImageUrl={item.image} />
+              <NewsStoryVideo
+                sourceUrl={item.url}
+                headline={item.title}
+                summary={item.summary}
+                storyImageUrl={item.image}
+              />
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
                   type="button"
