@@ -163,7 +163,11 @@ function extractImage(xml: string): string {
         addCandidate(
           match[1],
           scale ? width * scale : descriptor || width,
-          scale ? height * scale : descriptor && match[3]?.toLowerCase() === "w" ? descriptor : height,
+          scale
+            ? height * scale
+            : descriptor && match[3]?.toLowerCase() === "w"
+              ? descriptor
+              : height,
           6_000,
         );
       }
