@@ -2697,6 +2697,66 @@ function newsCountryFlag(country: string) {
 }
 
 let newsWhooshAudioContext: AudioContext | null = null;
+let newsAmbientOscillators: OscillatorNode[] = [];
+let newsAmbientGain: GainNode | null = null;
+
+function stopNewsAmbient() {
+  const audioContext = newsWhooshAudioContext;
+  if (!audioContext || !newsAmbientGain) return;
+  const gain = newsAmbientGain;
+  const oscillators = [...newsAmbientOscillators];
+  newsAmbientGain = null;
+  newsAmbientOscillators = [];
+  gain.gain.cancelScheduledValues(audioContext.currentTime);
+  gain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.12);
+  oscillators.forEach((oscillator) => {
+    try {
+      oscillator.stop(audioContext.currentTime + 0.5);
+    } catch {
+      // An oscillator may already have stopped.
+    }
+  });
+  window.setTimeout(() => {
+    gain.disconnect();
+    oscillators.forEach((oscillator) => oscillator.disconnect());
+  }, 700);
+}
+
+function startNewsAmbient(category?: string) {
+  try {
+    stopNewsAmbient();
+    const audioContext =
+      newsWhooshAudioContext ?? (newsWhooshAudioContext = new AudioContext());
+    if (audioContext.state === "suspended") void audioContext.resume();
+
+    // Original, quiet synthesized news bed; the tone changes with the story desk.
+    const tones =
+      category === "SPORTS"
+        ? [146.83, 220, 293.66]
+        : category === "TECHNOLOGY & BUSINESS"
+          ? [174.61, 261.63, 349.23]
+          : [130.81, 196, 261.63];
+    const master = audioContext.createGain();
+    master.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    master.gain.setTargetAtTime(0.014, audioContext.currentTime, 0.8);
+    master.connect(audioContext.destination);
+    newsAmbientGain = master;
+
+    newsAmbientOscillators = tones.map((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const voiceGain = audioContext.createGain();
+      oscillator.type = index === 1 ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+      voiceGain.gain.setValueAtTime(index === 0 ? 0.42 : 0.2, audioContext.currentTime);
+      oscillator.connect(voiceGain);
+      voiceGain.connect(master);
+      oscillator.start();
+      return oscillator;
+    });
+  } catch {
+    // Reading remains available if audio is blocked or unsupported.
+  }
+}
 
 function playNewsWhoosh() {
   try {
@@ -2779,52 +2839,41 @@ function NewsUpdatesCenter() {
   const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">(
     "intro",
   );
-  const [typedNewsHeadline, setTypedNewsHeadline] = useState("");
 
   function openNewsPresentation(item: LiveNewsItem) {
+    stopNewsAmbient();
     setExpandedNews(item);
     setNewsPresentationPhase("intro");
-    setTypedNewsHeadline("");
     playNewsWhoosh();
   }
 
   function closeNewsPresentation() {
     if (!expandedNews || newsPresentationPhase === "outro") return;
+    stopNewsAmbient();
     setNewsPresentationPhase("outro");
     playNewsWhoosh();
   }
 
   useEffect(() => {
     if (!expandedNews || newsPresentationPhase !== "intro") return;
-    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 1500);
+    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 4000);
     return () => window.clearTimeout(timer);
   }, [expandedNews?.id, newsPresentationPhase]);
 
   useEffect(() => {
     if (!expandedNews || newsPresentationPhase !== "outro") return;
-    const timer = window.setTimeout(() => setExpandedNews(null), 1350);
+    const timer = window.setTimeout(() => setExpandedNews(null), 4000);
     return () => window.clearTimeout(timer);
   }, [expandedNews?.id, newsPresentationPhase]);
 
   useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story") return;
-    const headline = expandedNews.title;
-    let index = 0;
-    setTypedNewsHeadline("");
-    const timer = window.setInterval(() => {
-      index += 1;
-      setTypedNewsHeadline(headline.slice(0, index));
-      if (index >= headline.length) window.clearInterval(timer);
-    }, 5);
-    return () => window.clearInterval(timer);
-  }, [expandedNews?.id, newsPresentationPhase]);
-
-  useEffect(() => {
-    if (!expandedNews || newsPresentationPhase !== "story") return;
-    const duration = expandedNews.title.length * 5 + 5000;
-    const timer = window.setTimeout(closeNewsPresentation, duration);
-    return () => window.clearTimeout(timer);
-  }, [expandedNews?.id, newsPresentationPhase]);
+    if (!expandedNews || newsPresentationPhase !== "story") {
+      stopNewsAmbient();
+      return;
+    }
+    startNewsAmbient(expandedNews.category);
+    return () => stopNewsAmbient();
+  }, [expandedNews?.id, expandedNews?.category, newsPresentationPhase]);
 
   useEffect(() => {
     try {
@@ -3270,6 +3319,15 @@ function NewsUpdatesCenter() {
                 aria-label={"Play news presentation: " + item.title}
                 className="relative block w-full overflow-hidden bg-black"
               >
+                <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
+                  {Number.isNaN(Date.parse(item.publishedAt))
+                    ? "DATE UNAVAILABLE"
+                    : new Date(item.publishedAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                </span>
                 {item.videoUrl ? (
                   <video
                     src={item.videoUrl}
@@ -3503,22 +3561,39 @@ function NewsUpdatesCenter() {
                     referrerPolicy="no-referrer"
                   />
                 )}
+                <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
+                  {Number.isNaN(Date.parse(expandedNews.publishedAt))
+                    ? "DATE UNAVAILABLE"
+                    : new Date(expandedNews.publishedAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                </span>
                 <img
                   src={atfunLogo}
                   alt="ATFUN watermark"
                   className="pointer-events-none absolute right-4 top-4 z-10 h-14 w-14 object-contain opacity-75 drop-shadow"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
-                  <p className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">
-                    {typedNewsHeadline}
-                    <span className="ml-1 inline-block h-5 w-[2px] animate-pulse bg-white align-middle" />
+                  <span className="mb-3 inline-flex rounded-md bg-red-600 px-3 py-1.5 text-xs font-black tracking-wider text-white shadow-lg">
+                    NEWS ALERTS
+                  </span>
+                  <p
+                    key={expandedNews.id}
+                    className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl"
+                    style={{
+                      animation:
+                        "atfun-news-headline-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                    }}
+                  >
+                    {expandedNews.title}
                   </p>
-                  {typedNewsHeadline.length >= expandedNews.title.length &&
-                    expandedNews.summary && (
-                      <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                        {expandedNews.summary}
-                      </p>
-                    )}
+                  {expandedNews.summary && (
+                    <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                      {expandedNews.summary}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
