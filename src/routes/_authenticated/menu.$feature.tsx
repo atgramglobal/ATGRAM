@@ -3379,10 +3379,12 @@ function NewsUpdatesCenter() {
                 {item.videoUrl ? (
                   <video
                     src={item.videoUrl}
-                    muted
                     autoPlay
                     loop
+                    controls
                     playsInline
+                    muted={false}
+                    preload="metadata"
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 ) : (
@@ -3607,9 +3609,9 @@ function NewsUpdatesCenter() {
                     <video
                       src={expandedNews.videoUrl}
                       autoPlay
-                      muted
                       controls
                       playsInline
+                      muted={false}
                       preload="auto"
                       onError={() =>
                         setExpandedNews((current) =>
