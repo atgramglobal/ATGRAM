@@ -3497,10 +3497,11 @@ function NewsUpdatesCenter() {
           className="fixed inset-0 z-[140] flex flex-col bg-black text-white"
           role="dialog"
           aria-modal="true"
-          aria-label="Full-screen news"
+          aria-label="Full-screen news. Swipe up or down to change stories."
         >
           <div className="flex min-h-14 shrink-0 items-center justify-between bg-black/95 px-4">
             <span className="truncate pr-3 text-sm font-semibold">ATFUN NEWS</span>
+            <span className="mr-2 text-[10px] font-semibold text-white/60">SWIPE UP / DOWN</span>
             <button
               type="button"
               onClick={() => setFullScreenNews(null)}
@@ -3510,38 +3511,65 @@ function NewsUpdatesCenter() {
               <X className="h-6 w-6" strokeWidth={3} />
             </button>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
-            {fullScreenNews.videoUrl ? (
-              <video
-                src={fullScreenNews.videoUrl}
-                controls
-                autoPlay
-                playsInline
-                poster={fullScreenNews.image || undefined}
-                className="h-full max-h-full w-full bg-black object-contain"
-              />
-            ) : fullScreenNews.image ? (
-              <img
-                src={fullScreenNews.image}
-                alt={fullScreenNews.title}
-                className="max-h-full w-full object-contain"
-              />
-            ) : (
-              <div className="w-full">
-                <NewsroomFallback />
-              </div>
-            )}
-          </div>
-          <div className="max-h-[30dvh] shrink-0 overflow-y-auto bg-black px-4 py-3">
-            <h2 className="font-sans text-base font-medium leading-snug">
-              {shortNewsHeadline(fullScreenNews.title)}
-            </h2>
-            {fullScreenNews.summary && (
-              <p className="mt-2 whitespace-pre-line text-sm font-normal leading-relaxed text-white/90">
-                {fullScreenNews.summary}
-              </p>
-            )}
-            <p className="mt-2 text-xs text-white/60">{fullScreenNews.source}</p>
+          <div
+            className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
+            onScroll={(event) => {
+              const container = event.currentTarget;
+              if (!container.clientHeight) return;
+              const index = Math.max(
+                0,
+                Math.min(filteredNews.length - 1, Math.round(container.scrollTop / container.clientHeight)),
+              );
+              const nextStory = filteredNews[index];
+              if (nextStory && nextStory.id !== fullScreenNews.id) {
+                setFullScreenNews(nextStory);
+              }
+            }}
+          >
+            {filteredNews.map((story) => (
+              <section
+                key={story.id}
+                className="relative flex h-full min-h-full snap-start snap-always flex-col bg-black"
+                aria-label={story.title}
+              >
+                <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+                  {story.videoUrl ? (
+                    <video
+                      src={story.videoUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      poster={story.image || undefined}
+                      className="h-full max-h-full w-full bg-black object-contain"
+                    />
+                  ) : story.image ? (
+                    <img
+                      src={story.image}
+                      alt={story.title}
+                      className="h-full max-h-full w-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full">
+                      <NewsroomFallback />
+                    </div>
+                  )}
+                </div>
+                <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-5 pt-4">
+                  <p className="mb-1 text-[10px] font-semibold text-white/65">{story.source}</p>
+                  <h2 className="font-sans text-base font-medium leading-snug">
+                    {shortNewsHeadline(story.title)}
+                  </h2>
+                  {story.summary && (
+                    <p className="mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90">
+                      {story.summary}
+                    </p>
+                  )}
+                  <p className="mt-2 text-[10px] font-semibold text-white/55">
+                    {new Date(story.publishedAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </section>
+            ))}
           </div>
         </div>
       )}
