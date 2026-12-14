@@ -2761,7 +2761,9 @@ function NewsUpdatesCenter() {
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
-  const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">("intro");
+  const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">(
+    "intro",
+  );
   const [typedNewsHeadline, setTypedNewsHeadline] = useState("");
 
   function openNewsPresentation(item: LiveNewsItem) {
@@ -3425,7 +3427,7 @@ function NewsUpdatesCenter() {
           aria-modal="true"
           aria-label="ATFUN news presentation"
         >
-          {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") ? (
+          {newsPresentationPhase === "intro" || newsPresentationPhase === "outro" ? (
             <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#073bff]">
               <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(82vw,34rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/35 animate-ping" />
               <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(64vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.35)]" />
@@ -3476,11 +3478,12 @@ function NewsUpdatesCenter() {
                     {typedNewsHeadline}
                     <span className="ml-1 inline-block h-5 w-[2px] animate-pulse bg-white align-middle" />
                   </p>
-                  {typedNewsHeadline.length >= expandedNews.title.length && expandedNews.summary && (
-                    <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                      {expandedNews.summary}
-                    </p>
-                  )}
+                  {typedNewsHeadline.length >= expandedNews.title.length &&
+                    expandedNews.summary && (
+                      <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                        {expandedNews.summary}
+                      </p>
+                    )}
                 </div>
               </div>
               <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
