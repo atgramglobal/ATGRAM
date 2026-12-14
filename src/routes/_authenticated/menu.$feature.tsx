@@ -2486,11 +2486,7 @@ type LiveNewsItem = {
   verifiedSource?: boolean;
 };
 
-const presenterVideoSources = {
-  cora: "https://files2.heygen.ai/aws_pacific/avatar_tmp/81026372e8364ed9b58121b800cf7793/1ee3c0c12d635d35548fe32fa03f5b00.mp4?Expires=1797897600&Signature=FiW0bGqDcn2fHuR9mNKdjCjo9nreidOrBjSBl7k7W4NQk48MRsI78dGSBqPbRwNaK0k2Pd9VYbW1dNtyl7dhBLjon-wtgJNEkHWkAVN8W0ZntkAUqUnzR63munU6E~BzBHvKIItOIbu-CXiMwgkU2QomWw16P0q77xTaRZ1I1lWY1lUgfJoNfzZcQX0BpteSbaeQdrzdrMlhX7qVWZjDG0~ebB7C2Yn9bZhOoBNajSYo-sO1XEI51j75QVmr5IQ-bn2KYc5gbIpN~jANT2c2MjxFGgRXAb97gVe-HsAuUjTfY~51fjkCAXyO2B4PDfatDB6djUg7p5F8pmO9asUTyQ__&Key-Pair-Id=K3H8X2ML80PLF9",
-  sawyer:
-    "https://files2.heygen.ai/aws_pacific/avatar_tmp/81026372e8364ed9b58121b800cf7793/faf384491edc1b5134832c7412fd7331.mp4?Expires=1797897600&Signature=HKPPegv~vygYgVaM-ZOYkiuu1JZfaR15ia44k9ePqx1ZObarhZe-U-AiM2xXDjfV5R63eIgi8pnfetQheXEA~KEmZp4LpzfTFhJou2SBvwelisBxV3YzdD7BqhAoqzeY3wfvLHoeS~CmS3c3GV9E3gi8Mf6x3K4aUYetU17DBLE7Ft~O6Tm7Uo8rsLYVVRSflvOVWl9PIMP3UbJYIdbNoyjDCVesF~PSASYBhdF38tID6mxtWKgCSqgRpggcq2Zq5e7Mxl10rgKX475eO3Ph8vgN8obo584J5VUCfqe2~xI7PQfTaCaflihNcLAmf10HSbldPLYbxuoh2ZTBCkIe7Q__&Key-Pair-Id=K3H8X2ML80PLF9",
-} as const;
+
 
 const newsCountries =
   "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Türkiye|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split(
@@ -2530,23 +2526,6 @@ function NewsUpdatesCenter() {
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
-  const [activePresenter, setActivePresenter] = useState<"cora" | "sawyer">("cora");
-  const [autoAdvancePresenters, setAutoAdvancePresenters] = useState(true);
-  const [presenterVideoError, setPresenterVideoError] = useState(false);
-  const [presenterRetryKey, setPresenterRetryKey] = useState(0);
-  const [autoPlayNextPresenter, setAutoPlayNextPresenter] = useState(false);
-  const presenterVideoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    if (!autoPlayNextPresenter) return;
-    const player = presenterVideoRef.current;
-    if (!player) return;
-    void player.play().catch(() => {
-      toast.message("The next presenter is ready. Tap play to continue.");
-    });
-    setAutoPlayNextPresenter(false);
-  }, [activePresenter, autoPlayNextPresenter]);
-
   useEffect(() => {
     try {
       const stored = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
@@ -2915,103 +2894,6 @@ function NewsUpdatesCenter() {
           </p>
         </div>
         <NewsPresenterStudio userId={userId} />
-        <div className="space-y-3 bg-background p-3">
-          <p className="text-xs font-black text-muted-foreground">OLDER DEMO PREVIEW CLIPS</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setActivePresenter("cora");
-                setPresenterVideoError(false);
-                setAutoPlayNextPresenter(false);
-                setPresenterRetryKey((key) => key + 1);
-              }}
-              aria-pressed={activePresenter === "cora"}
-              className={`min-h-11 border-2 px-3 text-sm font-black transition-colors ${activePresenter === "cora" ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
-            >
-              CORA · FEMALE
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActivePresenter("sawyer");
-                setPresenterVideoError(false);
-                setPresenterRetryKey((key) => key + 1);
-              }}
-              aria-pressed={activePresenter === "sawyer"}
-              className={`min-h-11 border-2 px-3 text-sm font-black transition-colors ${activePresenter === "sawyer" ? "border-blue-700 bg-blue-700 text-white" : "border-blue-700 bg-background text-foreground"}`}
-            >
-              SAWYER · MALE
-            </button>
-          </div>
-          <div className="mx-auto w-full max-w-sm overflow-hidden bg-black">
-            {presenterVideoError ? (
-              <div className="flex aspect-[9/16] flex-col items-center justify-center gap-3 px-5 text-center text-white">
-                <p className="text-sm font-bold">This presenter video could not be loaded.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPresenterVideoError(false);
-                    setPresenterRetryKey((key) => key + 1);
-                  }}
-                  className="min-h-10 border border-white px-4 text-sm font-bold"
-                >
-                  TRY AGAIN
-                </button>
-              </div>
-            ) : (
-              <video
-                key={activePresenter + "-" + presenterRetryKey}
-                ref={presenterVideoRef}
-                src={
-                  activePresenter === "cora"
-                    ? presenterVideoSources.cora
-                    : presenterVideoSources.sawyer
-                }
-                controls
-                playsInline
-                preload="metadata"
-                onEnded={() => {
-                  if (autoAdvancePresenters) {
-                    setAutoPlayNextPresenter(true);
-                    setActivePresenter((current) => (current === "cora" ? "sawyer" : "cora"));
-                    setPresenterVideoError(false);
-                    setPresenterRetryKey((key) => key + 1);
-                  }
-                }}
-                onError={() => setPresenterVideoError(true)}
-                className="aspect-[9/16] max-h-[70vh] w-full object-contain"
-                aria-label={
-                  activePresenter === "cora"
-                    ? "Cora female AI news presenter"
-                    : "Sawyer male AI news presenter"
-                }
-              />
-            )}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold text-foreground">
-              NOW PLAYING:{" "}
-              {activePresenter === "cora"
-                ? "CORA · KENYA HEADLINES DEMO"
-                : "SAWYER · WORLD HEADLINES DEMO"}
-            </p>
-            <label className="flex items-center gap-2 text-xs font-bold">
-              <input
-                type="checkbox"
-                checked={autoAdvancePresenters}
-                onChange={(event) => setAutoAdvancePresenters(event.target.checked)}
-                className="h-4 w-4 accent-blue-700"
-              />
-              AUTO-ADVANCE
-            </label>
-          </div>
-          <p className="text-[11px] leading-5 text-muted-foreground">
-            These are demonstration videos, not verified live news bulletins. The current HeyGen
-            playback links are temporary and must be replaced with permanent storage URLs before
-            they expire.
-          </p>
-        </div>
       </section>
 
       <div className="space-y-2 bg-white pt-2 dark:bg-black">
