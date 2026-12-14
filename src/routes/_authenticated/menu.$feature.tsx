@@ -3455,6 +3455,7 @@ function NewsUpdatesCenter() {
                   <video
                     src={expandedNews.videoUrl}
                     autoPlay
+                    muted
                     controls
                     playsInline
                     onEnded={closeNewsPresentation}
