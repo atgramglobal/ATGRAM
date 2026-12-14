@@ -40,6 +40,21 @@ export function NewsStoryVideo({
   const [speechError, setSpeechError] = useState("");
   const [maleVoiceName, setMaleVoiceName] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playerRef = useRef<HTMLDivElement | null>(null);
+
+  const enterFullscreen = async () => {
+    const player = playerRef.current;
+    if (!player) return;
+    try {
+      if (document.fullscreenElement !== player) {
+        await player.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setSpeechError("Full-screen playback is not available in this browser. Try opening ATFUN in Chrome.");
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -179,7 +194,10 @@ export function NewsStoryVideo({
           {loading ? "CHECKING VIDEO…" : videoUrl ? "VIDEO AVAILABLE" : "READY TO BROADCAST"}
         </span>
       </div>
-      <div className="relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden bg-slate-950">
+      <div
+        ref={playerRef}
+        className="relative mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden bg-slate-950 [&:fullscreen]:h-screen [&:fullscreen]:max-h-screen [&:fullscreen]:w-screen [&:fullscreen]:max-w-none [&:fullscreen]:aspect-auto"
+      >
         {videoUrl ? (
           <video
             key={videoUrl}
@@ -187,6 +205,7 @@ export function NewsStoryVideo({
             controls
             playsInline
             preload="metadata"
+            onClick={enterFullscreen}
             className="absolute inset-0 h-full w-full bg-black object-contain"
           />
         ) : visualIsSawyer ? (
@@ -214,6 +233,17 @@ export function NewsStoryVideo({
             {headline}
           </div>
         )}
+        <button
+          type="button"
+          onClick={enterFullscreen}
+          aria-label="View news video full screen"
+          title="Full screen"
+          className="absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-black/75 text-2xl font-black text-white shadow-lg ring-1 ring-white/60"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" />
+          </svg>
+        </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-12">
           <p className="text-lg font-black tracking-wide">
             {phase === "intro" ? "NEWS ALERTS" : phase === "news" ? headline : "FOLLOW ATFUN"}
