@@ -2881,23 +2881,43 @@ function NewsUpdatesCenter() {
         </nav>
       </div>
 
-      <section aria-label="ATFUN AI news presenters" className="mx-3 mt-3 overflow-hidden border-2 border-blue-700 bg-card">
+      <section
+        aria-label="ATFUN AI news presenters"
+        className="mx-3 mt-3 overflow-hidden border-2 border-blue-700 bg-card"
+      >
         <div className="bg-blue-700 px-3 py-2 text-white">
           <h2 className="text-sm font-black tracking-wide">ATFUN AI NEWS PRESENTERS</h2>
-          <p className="mt-0.5 text-[11px] font-semibold text-blue-100">Separate male and female presenter previews. These are demonstration bulletins, not live news updates.</p>
+          <p className="mt-0.5 text-[11px] font-semibold text-blue-100">
+            Separate male and female presenter previews. These are demonstration bulletins, not live
+            news updates.
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-px bg-blue-700">
           <article className="min-w-0 bg-background p-3">
             <p className="text-sm font-black">CORA</p>
-            <p className="mt-1 text-[11px] font-semibold text-muted-foreground">Female presenter · Kenya headlines demo</p>
-            <a href="https://app.heygen.com/videos/1ee3c0c12d635d35548fe32fa03f5b00" target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-10 items-center justify-center gap-2 bg-blue-700 px-2 text-center text-xs font-black text-white hover:bg-blue-800">
+            <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+              Female presenter · Kenya headlines demo
+            </p>
+            <a
+              href="https://app.heygen.com/videos/1ee3c0c12d635d35548fe32fa03f5b00"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex min-h-10 items-center justify-center gap-2 bg-blue-700 px-2 text-center text-xs font-black text-white hover:bg-blue-800"
+            >
               WATCH CORA <ExternalLink className="h-4 w-4" />
             </a>
           </article>
           <article className="min-w-0 bg-background p-3">
             <p className="text-sm font-black">SAWYER</p>
-            <p className="mt-1 text-[11px] font-semibold text-muted-foreground">Male presenter · World headlines demo</p>
-            <a href="https://app.heygen.com/videos/faf384491edc1b5134832c7412fd7331" target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-10 items-center justify-center gap-2 bg-blue-700 px-2 text-center text-xs font-black text-white hover:bg-blue-800">
+            <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+              Male presenter · World headlines demo
+            </p>
+            <a
+              href="https://app.heygen.com/videos/faf384491edc1b5134832c7412fd7331"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex min-h-10 items-center justify-center gap-2 bg-blue-700 px-2 text-center text-xs font-black text-white hover:bg-blue-800"
+            >
               WATCH SAWYER <ExternalLink className="h-4 w-4" />
             </a>
           </article>
