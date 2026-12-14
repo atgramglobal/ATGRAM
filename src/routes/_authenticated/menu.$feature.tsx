@@ -19,7 +19,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
-import { NewsPresenterStudio } from "@/components/NewsPresenterStudio";
 import { NewsStoryVideo } from "@/components/NewsStoryVideo";
 import { NewsPresenterStage } from "@/components/NewsPresenterStage";
 import atfunLogo from "@/assets/atfun-logo.svg";
