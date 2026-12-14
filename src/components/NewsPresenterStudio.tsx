@@ -271,7 +271,7 @@ export function NewsPresenterStudio({ userId }: { userId: string }) {
         <p className="py-4 text-center text-xs font-semibold text-muted-foreground">
           No new AI news videos have been published yet. Upload the first video when it is ready.
         </p>
-      )
+      )}
 
       {isStaff && (
         <form onSubmit={publishBulletin} className="space-y-3 border-2 border-blue-700 bg-card p-3">
