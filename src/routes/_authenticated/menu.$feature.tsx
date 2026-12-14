@@ -2998,6 +2998,7 @@ function NewsUpdatesCenter() {
   const [error, setError] = useState("");
   const [newsIsStale, setNewsIsStale] = useState(false);
   const [likedNews, setLikedNews] = useState<string[]>([]);
+  const [fullScreenNews, setFullScreenNews] = useState<LiveNewsItem | null>(null);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
   const [newsComments, setNewsComments] = useState<
     Array<{
@@ -3356,7 +3357,19 @@ function NewsUpdatesCenter() {
                       })()}
                 </span>
               </div>
-              <div className="relative block w-full overflow-hidden bg-black">
+              <div
+                className="relative block w-full cursor-pointer overflow-hidden bg-black"
+                role="button"
+                tabIndex={0}
+                aria-label={`Open ${item.title} in full screen`}
+                onClick={() => setFullScreenNews(item)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setFullScreenNews(item);
+                  }
+                }}
+              >
                 <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md bg-black/75 px-3 py-1.5 text-xs font-black text-white shadow">
                   {Number.isNaN(Date.parse(item.publishedAt))
                     ? "DATE UNAVAILABLE"
@@ -3479,6 +3492,59 @@ function NewsUpdatesCenter() {
           );
         })}
       </div>
+      {fullScreenNews && (
+        <div
+          className="fixed inset-0 z-[140] flex flex-col bg-black text-white"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen news"
+        >
+          <div className="flex min-h-14 shrink-0 items-center justify-between bg-black/95 px-4">
+            <span className="truncate pr-3 text-sm font-semibold">ATFUN NEWS</span>
+            <button
+              type="button"
+              onClick={() => setFullScreenNews(null)}
+              aria-label="Close full-screen news"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"
+            >
+              <X className="h-6 w-6" strokeWidth={3} />
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
+            {fullScreenNews.videoUrl ? (
+              <video
+                src={fullScreenNews.videoUrl}
+                controls
+                autoPlay
+                playsInline
+                poster={fullScreenNews.image || undefined}
+                className="h-full max-h-full w-full bg-black object-contain"
+              />
+            ) : fullScreenNews.image ? (
+              <img
+                src={fullScreenNews.image}
+                alt={fullScreenNews.title}
+                className="max-h-full w-full object-contain"
+              />
+            ) : (
+              <div className="w-full">
+                <NewsroomFallback />
+              </div>
+            )}
+          </div>
+          <div className="max-h-[30dvh] shrink-0 overflow-y-auto bg-black px-4 py-3">
+            <h2 className="font-sans text-base font-medium leading-snug">
+              {shortNewsHeadline(fullScreenNews.title)}
+            </h2>
+            {fullScreenNews.summary && (
+              <p className="mt-2 whitespace-pre-line text-sm font-normal leading-relaxed text-white/90">
+                {fullScreenNews.summary}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-white/60">{fullScreenNews.source}</p>
+          </div>
+        </div>
+      )}
       {commentingNews && (
         <div
           className="fixed inset-0 z-[110] flex flex-col bg-black/70 p-0 sm:items-center sm:justify-center sm:p-4"
