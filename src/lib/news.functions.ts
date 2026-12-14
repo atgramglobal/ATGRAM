@@ -473,10 +473,10 @@ async function findRelatedImage(title: string, summary: string, category: Public
       .flatMap((page) => {
         const info = page.imageinfo?.[0];
         if (!info || (info.width ?? 0) < 700 || (info.height ?? 0) < 400) return [];
-        if (!/^image\\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
+        if (!/^image\/(jpeg|png|webp)$/i.test(info.mime ?? "")) return [];
         return [{ url: info.url || info.thumburl || "", area: (info.width ?? 0) * (info.height ?? 0) }];
       })
-      .filter((candidate) => /^https?:\\/\\//i.test(candidate.url))
+      .filter((candidate) => /^https?:\/\//i.test(candidate.url))
       .sort((a, b) => b.area - a.area);
     return fallbackImages[0]?.url ?? "";
   } catch {
