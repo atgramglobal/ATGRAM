@@ -2696,9 +2696,12 @@ function newsCountryFlag(country: string) {
   return String.fromCodePoint(...[...code].map((letter) => 127397 + letter.charCodeAt(0)));
 }
 
+let newsWhooshAudioContext: AudioContext | null = null;
+
 function playNewsWhoosh() {
   try {
-    const audioContext = new AudioContext();
+    const audioContext = newsWhooshAudioContext ?? (newsWhooshAudioContext = new AudioContext());
+    if (audioContext.state === "suspended") void audioContext.resume();
     const duration = 1.35;
     const frameCount = Math.ceil(audioContext.sampleRate * duration);
     const buffer = audioContext.createBuffer(1, frameCount, audioContext.sampleRate);
@@ -2720,7 +2723,11 @@ function playNewsWhoosh() {
     source.connect(filter);
     filter.connect(gain);
     gain.connect(audioContext.destination);
-    source.onended = () => void audioContext.close();
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
     source.start();
     source.stop(audioContext.currentTime + duration);
   } catch {
