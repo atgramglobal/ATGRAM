@@ -49,6 +49,52 @@ const feeds = [
     source: "Nation Africa",
     category: "KENYA & EAST AFRICA" as const,
   },
+  // The Standard publishes separate official feeds for major coverage desks.
+  {
+    url: "https://www.standardmedia.co.ke/rss/headlines.php",
+    source: "The Standard",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/kenya.php",
+    source: "The Standard",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/world.php",
+    source: "The Standard",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/politics.php",
+    source: "The Standard",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/sports.php",
+    source: "The Standard",
+    category: "SPORTS" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/business.php",
+    source: "The Standard",
+    category: "TECHNOLOGY & BUSINESS" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/agriculture.php",
+    source: "The Standard",
+    category: "KENYA & EAST AFRICA" as const,
+  },
+  {
+    url: "https://www.standardmedia.co.ke/rss/ktnvideos.php",
+    source: "The Standard",
+    category: "AFRICA" as const,
+  },
+  {
+    url: "https://africanews.com/feed/rss",
+    source: "Africanews",
+    category: "AFRICA" as const,
+  },
   {
     url: "https://feeds.bbci.co.uk/sport/rss.xml",
     source: "BBC Sport",
@@ -74,6 +120,8 @@ const publisherDomains: Record<string, string[]> = {
   "The Guardian": ["theguardian.com"],
   "The EastAfrican": ["theeastafrican.co.ke"],
   "Nation Africa": ["nation.africa"],
+  "The Standard": ["standardmedia.co.ke"],
+  Africanews: ["africanews.com"],
   "BBC Sport": ["bbc.co.uk", "bbc.com"],
   "Sky Sports": ["skysports.com"],
   TechCrunch: ["techcrunch.com"],
