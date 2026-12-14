@@ -2801,6 +2801,31 @@ function playNewsWhoosh() {
   }
 }
 
+function NewsPhotoMotion({ src, title }: { src: string; title: string }) {
+  return (
+    <div className="relative flex h-[min(75vh,680px)] w-full items-center justify-center overflow-hidden bg-black">
+      <img
+        src={src}
+        alt={title}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+          const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
+          if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+        }}
+        className="atfun-news-photo-video absolute inset-0 h-full w-full object-cover"
+      />
+      <div data-newsroom-fallback style={{ display: "none" }} className="h-full w-full">
+        <NewsroomFallback />
+      </div>
+      <span className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-black tracking-wider text-white">
+        10-SECOND VIDEO
+      </span>
+    </div>
+  );
+}
+
 function NewsroomFallback() {
   return (
     <div
@@ -3244,29 +3269,21 @@ function NewsUpdatesCenter() {
                       aria-label={item.title}
                       onError={(event) => {
                         event.currentTarget.style.display = "none";
-                        const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
-                        if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+                        const fallback = event.currentTarget.parentElement?.querySelector("[data-video-fallback]");
+                        if (fallback instanceof HTMLElement) fallback.style.display = "block";
                       }}
                       className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                     />
-                    <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
+                    <div data-video-fallback style={{ display: "none" }}>
+                      {item.image ? (
+                        <NewsPhotoMotion src={item.image} title={item.title} />
+                      ) : (
+                        <NewsroomFallback />
+                      )}
+                    </div>
                   </>
                 ) : item.image ? (
-                  <>
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                        const fallback = event.currentTarget.parentElement?.querySelector("[data-newsroom-fallback]");
-                        if (fallback instanceof HTMLElement) fallback.style.display = "flex";
-                      }}
-                      className="block h-auto max-h-[75vh] w-full bg-black object-contain"
-                    />
-                    <div data-newsroom-fallback style={{ display: "none" }}><NewsroomFallback /></div>
-                  </>
+                  <NewsPhotoMotion src={item.image} title={item.title} />
                 ) : (
                   <NewsroomFallback />
                 )}
