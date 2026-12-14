@@ -450,20 +450,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Main navigation"
           className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
         >
-          <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-8 items-stretch">
+          <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-7 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
               <Home className="h-[22px] w-[22px]" />
               <span>Home</span>
-            </Link>
-            <Link
-              to="/explore"
-              search={{}}
-              className={bottomCls}
-              activeProps={bottomActive}
-              aria-label="Search"
-            >
-              <Search className="h-[22px] w-[22px]" strokeWidth={3} />
-              <span>Search</span>
             </Link>
             <Link to="/reels" className={bottomCls} activeProps={bottomActive} aria-label="Posts">
               <Grid3X3 className="h-[27px] w-[27px]" strokeWidth={3} />
