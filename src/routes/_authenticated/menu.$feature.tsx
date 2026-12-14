@@ -2483,6 +2483,7 @@ type LiveNewsItem = {
   summary?: string;
   category?: string;
   verifiedSource?: boolean;
+  videoUrl?: string;
 };
 
 const newsCountries =
@@ -2695,6 +2696,38 @@ function newsCountryFlag(country: string) {
   return String.fromCodePoint(...[...code].map((letter) => 127397 + letter.charCodeAt(0)));
 }
 
+function playNewsWhoosh() {
+  try {
+    const audioContext = new AudioContext();
+    const duration = 1.35;
+    const frameCount = Math.ceil(audioContext.sampleRate * duration);
+    const buffer = audioContext.createBuffer(1, frameCount, audioContext.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let index = 0; index < frameCount; index += 1) {
+      channel[index] = (Math.random() * 2 - 1) * (1 - index / frameCount);
+    }
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    const filter = audioContext.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(420, audioContext.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(5200, audioContext.currentTime + 0.42);
+    filter.frequency.exponentialRampToValueAtTime(380, audioContext.currentTime + duration);
+    const gain = audioContext.createGain();
+    gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.24, audioContext.currentTime + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioContext.destination);
+    source.onended = () => void audioContext.close();
+    source.start();
+    source.stop(audioContext.currentTime + duration);
+  } catch {
+    // The visual transition still works when browser audio is unavailable.
+  }
+}
+
 function NewsUpdatesCenter() {
   const { userId } = Route.useRouteContext();
   const savedNewsStorageKey = `atfun_saved_news_alerts_${userId}`;
@@ -2728,6 +2761,54 @@ function NewsUpdatesCenter() {
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
   const [expandedNews, setExpandedNews] = useState<LiveNewsItem | null>(null);
+  const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">("intro");
+  const [typedNewsHeadline, setTypedNewsHeadline] = useState("");
+
+  function openNewsPresentation(item: LiveNewsItem) {
+    setExpandedNews(item);
+    setNewsPresentationPhase("intro");
+    setTypedNewsHeadline("");
+    playNewsWhoosh();
+  }
+
+  function closeNewsPresentation() {
+    if (!expandedNews || newsPresentationPhase === "outro") return;
+    setNewsPresentationPhase("outro");
+    playNewsWhoosh();
+  }
+
+  useEffect(() => {
+    if (!expandedNews || newsPresentationPhase !== "intro") return;
+    const timer = window.setTimeout(() => setNewsPresentationPhase("story"), 1500);
+    return () => window.clearTimeout(timer);
+  }, [expandedNews?.id, newsPresentationPhase]);
+
+  useEffect(() => {
+    if (!expandedNews || newsPresentationPhase !== "outro") return;
+    const timer = window.setTimeout(() => setExpandedNews(null), 1350);
+    return () => window.clearTimeout(timer);
+  }, [expandedNews?.id, newsPresentationPhase]);
+
+  useEffect(() => {
+    if (!expandedNews || newsPresentationPhase !== "story") return;
+    const headline = expandedNews.title;
+    let index = 0;
+    setTypedNewsHeadline("");
+    const timer = window.setInterval(() => {
+      index += 1;
+      setTypedNewsHeadline(headline.slice(0, index));
+      if (index >= headline.length) window.clearInterval(timer);
+    }, 22);
+    return () => window.clearInterval(timer);
+  }, [expandedNews?.id, newsPresentationPhase]);
+
+  useEffect(() => {
+    if (!expandedNews || newsPresentationPhase !== "story" || expandedNews.videoUrl) return;
+    const duration = Math.max(8000, expandedNews.title.length * 22 + 4500);
+    const timer = window.setTimeout(closeNewsPresentation, duration);
+    return () => window.clearTimeout(timer);
+  }, [expandedNews?.id, newsPresentationPhase]);
+
   useEffect(() => {
     try {
       const stored = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
@@ -3168,17 +3249,33 @@ function NewsUpdatesCenter() {
               </div>
               <button
                 type="button"
-                onClick={() => setExpandedNews(item)}
-                aria-label={"View news photo: " + item.title}
-                className="block w-full overflow-hidden bg-black"
+                onClick={() => openNewsPresentation(item)}
+                aria-label={"Play news presentation: " + item.title}
+                className="relative block w-full overflow-hidden bg-black"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="block aspect-[9/16] w-full object-cover"
-                />
+                {item.videoUrl ? (
+                  <video
+                    src={item.videoUrl}
+                    muted
+                    autoPlay
+                    loop
+                    playsInline
+                    className="block aspect-[9/16] w-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="block aspect-[9/16] w-full object-cover"
+                  />
+                )}
+                {item.videoUrl && (
+                  <span className="absolute bottom-3 right-3 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
+                    VIDEO
+                  </span>
+                )}
               </button>
               <div className="grid grid-cols-3 items-center bg-blue-700 text-white">
                 <button
@@ -3323,64 +3420,92 @@ function NewsUpdatesCenter() {
       )}
       {expandedNews && (
         <div
-          className="fixed inset-0 z-[100] flex flex-col bg-black"
+          className="fixed inset-0 z-[1200] flex flex-col bg-black"
           role="dialog"
           aria-modal="true"
-          aria-label="Full-screen news photo"
+          aria-label="ATFUN news presentation"
         >
-          <div className="flex min-h-14 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
-            <span className="text-sm font-black">NEWS ALERTS</span>
-            <button
-              type="button"
-              onClick={() => setExpandedNews(null)}
-              aria-label="Close full-screen photo"
-              className="grid size-10 place-items-center rounded-full text-white"
-            >
-              <X className="h-7 w-7" strokeWidth={3} />
-            </button>
-          </div>
-          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-            <img
-              src={expandedNews.image}
-              alt={expandedNews.title}
-              className="absolute inset-0 h-full w-full object-contain"
-              referrerPolicy="no-referrer"
-            />
-            <img
-              src={atfunLogo}
-              alt="ATFUN watermark"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 object-contain opacity-30 drop-shadow"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-5 pb-8 pt-24">
-              <p className="text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">
-                {expandedNews.title}
-              </p>
-              {expandedNews.summary && (
-                <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
-                  {expandedNews.summary}
-                </p>
-              )}
+          {(newsPresentationPhase === "intro" || newsPresentationPhase === "outro") ? (
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#073bff]">
+              <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(82vw,34rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/35 animate-ping" />
+              <div className="pointer-events-none absolute left-1/2 top-1/2 size-[min(64vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 shadow-[0_0_80px_rgba(255,255,255,0.35)]" />
+              <img
+                src={atfunLogo}
+                alt="ATFUN"
+                className="relative z-10 max-h-[62vh] w-[min(76vw,28rem)] object-contain drop-shadow-2xl"
+              />
             </div>
-          </div>
-          <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
-            <button
-              type="button"
-              onClick={() => void downloadNewsImage(expandedNews)}
-              className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-            >
-              DOWNLOAD PHOTO
-            </button>
-            {expandedNews.url && (
-              <a
-                href={expandedNews.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
-              >
-                READ FULL STORY
-              </a>
-            )}
-          </div>
+          ) : (
+            <>
+              <div className="flex min-h-12 shrink-0 items-center justify-between bg-blue-700 px-4 text-white">
+                <span className="text-sm font-black">ATFUN NEWS</span>
+                <button
+                  type="button"
+                  onClick={closeNewsPresentation}
+                  aria-label="Close news presentation"
+                  className="grid size-10 place-items-center rounded-full text-white"
+                >
+                  <X className="h-7 w-7" strokeWidth={3} />
+                </button>
+              </div>
+              <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-black">
+                {expandedNews.videoUrl ? (
+                  <video
+                    src={expandedNews.videoUrl}
+                    autoPlay
+                    controls
+                    playsInline
+                    onEnded={closeNewsPresentation}
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                ) : (
+                  <img
+                    src={expandedNews.image}
+                    alt={expandedNews.title}
+                    className="absolute inset-0 h-full w-full object-contain"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+                <img
+                  src={atfunLogo}
+                  alt="ATFUN watermark"
+                  className="pointer-events-none absolute right-4 top-4 z-10 h-14 w-14 object-contain opacity-75 drop-shadow"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-8 pt-24">
+                  <p className="min-h-[3.5rem] text-xl font-black leading-snug text-white drop-shadow sm:text-2xl">
+                    {typedNewsHeadline}
+                    <span className="ml-1 inline-block h-5 w-[2px] animate-pulse bg-white align-middle" />
+                  </p>
+                  {typedNewsHeadline.length >= expandedNews.title.length && expandedNews.summary && (
+                    <p className="mt-3 text-sm font-semibold leading-relaxed text-white/90">
+                      {expandedNews.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center justify-center gap-3 bg-blue-700 p-3 text-white">
+                {expandedNews.image && (
+                  <button
+                    type="button"
+                    onClick={() => void downloadNewsImage(expandedNews)}
+                    className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
+                  >
+                    DOWNLOAD PHOTO
+                  </button>
+                )}
+                {expandedNews.url && (
+                  <a
+                    href={expandedNews.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-white/70 px-5 py-2 text-xs font-black"
+                  >
+                    READ FULL STORY
+                  </a>
+                )}
+              </div>
+            </>
+          )}
         </div>
       )}
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-none border-t border-blue-800 bg-blue-700 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]">
