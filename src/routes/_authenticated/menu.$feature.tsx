@@ -3340,7 +3340,7 @@ function NewsUpdatesCenter() {
                     autoPlay
                     loop
                     playsInline
-                    className="block aspect-[9/16] w-full object-cover"
+                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 ) : (
                   <img
@@ -3348,7 +3348,7 @@ function NewsUpdatesCenter() {
                     alt={item.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="block aspect-[9/16] w-full object-cover"
+                    className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 )}
                 {item.videoUrl && (
