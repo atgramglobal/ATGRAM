@@ -3578,7 +3578,9 @@ function NewsUpdatesCenter() {
                         newsVideoTimes[item.id]?.duration ?? 0,
                       )}
                       disabled={!newsVideoTimes[item.id]?.duration}
-                      onChange={(event) => seekNewsVideo(item.id, Number(event.currentTarget.value))}
+                      onChange={(event) =>
+                        seekNewsVideo(item.id, Number(event.currentTarget.value))
+                      }
                       aria-label={`Video progress for ${item.title}`}
                       className="block h-1.5 w-full cursor-pointer accent-blue-500 disabled:cursor-default"
                     />
