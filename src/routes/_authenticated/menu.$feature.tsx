@@ -3233,11 +3233,11 @@ function NewsUpdatesCenter() {
                   alt="ATFUN watermark"
                   className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[min(78vw,560px)] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2 object-contain opacity-25 drop-shadow-2xl"
                 />
-                <div className="bg-gradient-to-t from-black via-black to-neutral-900 px-4 pb-5 pt-5 text-left text-white">
+                <div className="relative z-20 bg-gradient-to-t from-black via-black to-neutral-900 px-4 pb-5 pt-5 text-left text-white">
                   <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
                     NEWS ALERTS
                   </span>
-                  <h2 className="text-base font-black leading-tight sm:text-lg">{item.title}</h2>
+                  <h2 className="relative z-20 block w-full break-words text-base font-black leading-tight text-white sm:text-lg">{item.title?.trim() || "HEADLINE UNAVAILABLE"}</h2>
                   {item.summary && (
                     <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-relaxed text-white/90">
                       {item.summary}
