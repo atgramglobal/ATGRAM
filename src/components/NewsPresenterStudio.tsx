@@ -46,7 +46,7 @@ export function NewsPresenterStudio({
 
   function prepareStoryScript() {
     if (!selectedStory) {
-      toast.error("Choose a story from a publisher-verified news feed.");
+      toast.error("Choose a story from a recognised publisher feed.");
       return;
     }
     const summary = (selectedStory.summary || "").trim();
@@ -336,7 +336,7 @@ export function NewsPresenterStudio({
               onChange={(event) => setSelectedStoryId(event.target.value)}
               className="min-h-11 w-full border border-border bg-background px-3 text-sm font-semibold"
             >
-              <option value="">Choose a publisher-verified story</option>
+              <option value="">Choose a story from a recognised publisher</option>
               {eligibleStories.map((story) => (
                 <option key={story.id} value={story.id}>
                   {story.source} — {story.title}
