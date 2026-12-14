@@ -2838,6 +2838,9 @@ function NewsUpdatesCenter() {
   const [newsPresentationPhase, setNewsPresentationPhase] = useState<"intro" | "story" | "outro">(
     "intro",
   );
+  const [autoPlayingNewsId, setAutoPlayingNewsId] = useState<string | null>(null);
+  const [autoPlayPhase, setAutoPlayPhase] = useState<"intro" | "story" | "outro" | "done">("done");
+  const autoPlayedNewsIds = useRef(new Set<string>());
 
   function openNewsPresentation(item: LiveNewsItem) {
     stopNewsAmbient();
@@ -3176,6 +3179,42 @@ function NewsUpdatesCenter() {
     return items;
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
 
+  useEffect(() => {
+    const cards = document.querySelectorAll<HTMLElement>("[data-news-id]");
+    if (!cards.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.6)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const id = visible?.target.getAttribute("data-news-id");
+        if (!id || autoPlayedNewsIds.current.has(id)) return;
+        autoPlayedNewsIds.current.add(id);
+        setAutoPlayingNewsId(id);
+        setAutoPlayPhase("intro");
+      },
+      { threshold: [0.6, 0.75, 0.9] },
+    );
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [filteredNews]);
+
+  useEffect(() => {
+    if (!autoPlayingNewsId) return;
+    if (autoPlayPhase === "intro") {
+      const timer = window.setTimeout(() => setAutoPlayPhase("story"), 2000);
+      return () => window.clearTimeout(timer);
+    }
+    if (autoPlayPhase === "story") {
+      const timer = window.setTimeout(() => setAutoPlayPhase("outro"), 12_000);
+      return () => window.clearTimeout(timer);
+    }
+    if (autoPlayPhase === "outro") {
+      const timer = window.setTimeout(() => setAutoPlayPhase("done"), 4000);
+      return () => window.clearTimeout(timer);
+    }
+  }, [autoPlayingNewsId, autoPlayPhase]);
+
   function refreshNews() {
     setRefreshing(true);
     setError("");
@@ -3273,9 +3312,13 @@ function NewsUpdatesCenter() {
           </p>
         )}
         {filteredNews.map((item) => {
+          const isAutoPlaying = autoPlayingNewsId === item.id;
+          const showAutoPlayLogo =
+            isAutoPlaying && (autoPlayPhase === "intro" || autoPlayPhase === "outro");
           return (
             <article
               key={item.id}
+              data-news-id={item.id}
               className="w-full overflow-hidden rounded-none border-x-0 border-y-2 border-blue-700 bg-card shadow-none"
             >
               <div className="flex min-h-9 items-center justify-between bg-blue-700 px-2 py-1.5 text-[11px] font-bold text-white">
@@ -3351,8 +3394,26 @@ function NewsUpdatesCenter() {
                     className="block h-auto max-h-[75vh] w-full bg-black object-contain"
                   />
                 )}
+                {showAutoPlayLogo ? (
+                  <span className="absolute inset-0 z-20 flex items-center justify-center bg-[#073bff]">
+                    <img
+                      src={atfunLogo}
+                      alt="ATFUN"
+                      className="max-h-[55%] w-[min(62%,20rem)] object-contain drop-shadow-2xl"
+                    />
+                  </span>
+                ) : (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pb-4 pt-16 text-left text-white">
+                    <span className="mb-2 inline-flex rounded-md bg-red-600 px-3 py-1 text-[10px] font-black tracking-wide">
+                      NEWS ALERTS
+                    </span>
+                    <span className="block text-base font-black leading-tight sm:text-lg">
+                      {item.title}
+                    </span>
+                  </span>
+                )}
                 {item.videoUrl && (
-                  <span className="absolute bottom-3 right-3 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
+                  <span className="absolute right-3 top-3 z-30 rounded-full bg-black/75 px-3 py-1 text-[10px] font-black text-white">
                     VIDEO
                   </span>
                 )}
