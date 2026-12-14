@@ -3242,7 +3242,7 @@ function NewsUpdatesCenter() {
   }
 
   return (
-    <section className="w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(7rem+env(safe-area-inset-top))]">
+    <section className={`w-full max-w-none px-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] ${newsSearchOpen ? "pt-[calc(7rem+env(safe-area-inset-top))]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"}`}>
       {!fullScreenNews && (
         <>
           <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1100] flex min-h-14 items-center justify-center border-b border-blue-800 bg-blue-700 px-3 text-white shadow-sm">
