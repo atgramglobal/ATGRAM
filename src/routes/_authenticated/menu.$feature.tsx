@@ -3237,7 +3237,9 @@ function NewsUpdatesCenter() {
 
   useEffect(() => {
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-news-id]"));
-    const videoCards = cards.filter((card) => scrollingNewsVideos.current.has(card.dataset.newsId || ""));
+    const videoCards = cards.filter((card) =>
+      scrollingNewsVideos.current.has(card.dataset.newsId || ""),
+    );
     if (!videoCards.length) return;
 
     const visibility = new Map<string, number>();
@@ -3249,9 +3251,10 @@ function NewsUpdatesCenter() {
           if (id) visibility.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
         });
 
-        const nextActive = [...visibility.entries()]
-          .filter(([, ratio]) => ratio >= 0.6)
-          .sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+        const nextActive =
+          [...visibility.entries()]
+            .filter(([, ratio]) => ratio >= 0.6)
+            .sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
         if (nextActive === activeVideoId) return;
         activeVideoId = nextActive;
