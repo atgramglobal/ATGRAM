@@ -63,16 +63,8 @@ export function NewsPresenterStage() {
   return (
     <section
       aria-label="Sawyer AI news broadcast"
-      className="mx-3 mt-3 overflow-hidden border border-cyan-400/50 bg-slate-950 text-white shadow-xl"
+      className="w-full overflow-hidden bg-slate-950 text-white"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900 px-3 py-3">
-        <h2 className="text-sm font-black tracking-wide">ATFUN GLOBAL NEWS</h2>
-        <span className="inline-flex items-center gap-2 rounded-full border border-rose-400/40 bg-rose-500/15 px-3 py-1 text-[10px] font-black tracking-wider text-rose-200">
-          <span className="size-2 animate-pulse rounded-full bg-rose-400" />
-          AI WORLD DESK
-        </span>
-      </div>
-
       <div className="bg-gradient-to-br from-[#0a1020] to-[#020617] p-3">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-black text-cyan-100">Sawyer · Global Headlines</span>
