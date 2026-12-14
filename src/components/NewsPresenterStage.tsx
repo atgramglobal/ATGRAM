@@ -1,13 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  Maximize,
-  Pause,
-  Play,
-  RotateCcw,
-  RotateCw,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
 const SAWYER_NEWS_VIDEO_URL =
   "https://files2.heygen.ai/movio/video/faf384491edc1b5134832c7412fd7331/bb421598ca834fc588bacf0538bce1d1/caption.mp4";
@@ -17,7 +9,9 @@ type Anchor = "cora" | "sawyer";
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
   const minutes = Math.floor(seconds / 60);
-  const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
+  const remainder = Math.floor(seconds % 60)
+    .toString()
+    .padStart(2, "0");
   return minutes + ":" + remainder;
 }
 
@@ -122,10 +116,7 @@ export function NewsPresenterStage() {
           </span>
         </div>
 
-        <div
-          ref={stageRef}
-          className="relative overflow-hidden border border-cyan-300/30 bg-black"
-        >
+        <div ref={stageRef} className="relative overflow-hidden border border-cyan-300/30 bg-black">
           {anchor === "sawyer" ? (
             <>
               <video
@@ -197,8 +188,8 @@ export function NewsPresenterStage() {
               <span className="text-4xl">🎙️</span>
               <p className="text-sm font-black">Cora’s Kenya Headlines</p>
               <p className="max-w-sm text-xs leading-5 text-slate-300">
-                Cora’s video stream has not been supplied or published yet. Her tab is ready, but
-                no broadcast is shown until a real Cora MP4 is connected.
+                Cora’s video stream has not been supplied or published yet. Her tab is ready, but no
+                broadcast is shown until a real Cora MP4 is connected.
               </p>
             </div>
           )}
@@ -208,10 +199,15 @@ export function NewsPresenterStage() {
           <div className="mt-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-200">
               <span>SAWYER · GLOBAL HEADLINES</span>
-              <span>{duration ? formatTime(duration) : "Duration loading"} · Captions availability depends on the source video</span>
+              <span>
+                {duration ? formatTime(duration) : "Duration loading"} · Captions availability
+                depends on the source video
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="min-w-10 text-right text-[10px] tabular-nums">{formatTime(currentTime)}</span>
+              <span className="min-w-10 text-right text-[10px] tabular-nums">
+                {formatTime(currentTime)}
+              </span>
               <input
                 aria-label="Seek through Sawyer broadcast"
                 type="range"
@@ -227,11 +223,47 @@ export function NewsPresenterStage() {
               <span className="min-w-10 text-[10px] tabular-nums">{formatTime(duration)}</span>
             </div>
             <div className="flex items-center justify-center gap-2">
-              <button type="button" onClick={() => seekBy(-10)} aria-label="Back 10 seconds" className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"><RotateCcw className="size-5" /><span className="sr-only">10</span></button>
-              <button type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? "Pause" : "Play"} className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800">{isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}</button>
-              <button type="button" onClick={() => seekBy(10)} aria-label="Forward 10 seconds" className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"><RotateCw className="size-5" /></button>
-              <button type="button" onClick={() => setIsMuted((value) => !value)} aria-label={isMuted ? "Unmute" : "Mute"} className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800">{isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}</button>
-              <button type="button" onClick={() => void toggleFullscreen()} aria-label="Fullscreen" className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"><Maximize className="size-5" /></button>
+              <button
+                type="button"
+                onClick={() => seekBy(-10)}
+                aria-label="Back 10 seconds"
+                className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"
+              >
+                <RotateCcw className="size-5" />
+                <span className="sr-only">10</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void togglePlayback()}
+                aria-label={isPlaying ? "Pause" : "Play"}
+                className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"
+              >
+                {isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => seekBy(10)}
+                aria-label="Forward 10 seconds"
+                className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"
+              >
+                <RotateCw className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMuted((value) => !value)}
+                aria-label={isMuted ? "Unmute" : "Mute"}
+                className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"
+              >
+                {isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => void toggleFullscreen()}
+                aria-label="Fullscreen"
+                className="grid size-10 place-items-center rounded-lg border border-white/15 bg-slate-800"
+              >
+                <Maximize className="size-5" />
+              </button>
             </div>
           </div>
         )}
