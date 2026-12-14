@@ -2864,6 +2864,34 @@ function NewsUpdatesCenter() {
   const scrollingNewsVideos = useRef(new Map<string, HTMLVideoElement>());
   const manuallyPausedNewsVideos = useRef(new Set<string>());
   const [pausedScrollingNews, setPausedScrollingNews] = useState<Record<string, boolean>>({});
+  const [newsVideoTimes, setNewsVideoTimes] = useState<
+    Record<string, { currentTime: number; duration: number }>
+  >({});
+
+  function formatNewsVideoTime(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+    const wholeSeconds = Math.floor(seconds);
+    const minutes = Math.floor(wholeSeconds / 60);
+    const remainder = wholeSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+  }
+
+  function updateNewsVideoTime(itemId: string, video: HTMLVideoElement) {
+    setNewsVideoTimes((current) => ({
+      ...current,
+      [itemId]: {
+        currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+        duration: Number.isFinite(video.duration) ? video.duration : 0,
+      },
+    }));
+  }
+
+  function seekNewsVideo(itemId: string, seconds: number) {
+    const video = scrollingNewsVideos.current.get(itemId);
+    if (!video || !Number.isFinite(seconds)) return;
+    video.currentTime = seconds;
+    updateNewsVideoTime(itemId, video);
+  }
 
   function toggleScrollingNewsVideo(itemId: string) {
     const video = scrollingNewsVideos.current.get(itemId);
@@ -3507,6 +3535,9 @@ function NewsUpdatesCenter() {
                     playsInline
                     muted={false}
                     preload="metadata"
+                    onLoadedMetadata={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
+                    onDurationChange={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
+                    onTimeUpdate={(event) => updateNewsVideoTime(item.id, event.currentTarget)}
                     onPlay={() =>
                       setPausedScrollingNews((current) => ({ ...current, [item.id]: false }))
                     }
@@ -3529,6 +3560,28 @@ function NewsUpdatesCenter() {
                     <span className="text-sm font-black tracking-widest">
                       NEWS PHOTO UNAVAILABLE
                     </span>
+                  </div>
+                )}
+                {item.videoUrl && (
+                  <div className="absolute inset-x-0 bottom-0 z-30 bg-black/85 px-3 pb-2 pt-1.5 text-white">
+                    <div className="mb-1 flex items-center justify-between text-[10px] font-bold tabular-nums">
+                      <span>{formatNewsVideoTime(newsVideoTimes[item.id]?.currentTime ?? 0)}</span>
+                      <span>{formatNewsVideoTime(newsVideoTimes[item.id]?.duration ?? 0)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={Math.max(newsVideoTimes[item.id]?.duration ?? 0, 0)}
+                      step={0.1}
+                      value={Math.min(
+                        newsVideoTimes[item.id]?.currentTime ?? 0,
+                        newsVideoTimes[item.id]?.duration ?? 0,
+                      )}
+                      disabled={!newsVideoTimes[item.id]?.duration}
+                      onChange={(event) => seekNewsVideo(item.id, Number(event.currentTarget.value))}
+                      aria-label={`Video progress for ${item.title}`}
+                      className="block h-1.5 w-full cursor-pointer accent-blue-500 disabled:cursor-default"
+                    />
                   </div>
                 )}
                 {showAutoPlayLogo && (
