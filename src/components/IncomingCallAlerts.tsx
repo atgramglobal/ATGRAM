@@ -31,7 +31,8 @@ export function IncomingCallAlerts({ userId }: { userId: string }) {
         const enabled = localStorage.getItem("atfun_call_alerts_" + userId) === "true";
         if (!enabled) return;
 
-        localStorage.setItem("atfun_pending_call_" + userId, JSON.stringify(signal));\n        const title = signal.mode === "video" ? "Incoming video call" : "Incoming audio call";
+        localStorage.setItem("atfun_pending_call_" + userId, JSON.stringify(signal));
+        const title = signal.mode === "video" ? "Incoming video call" : "Incoming audio call";
         const body = "Someone is calling you on ATFUN. Open ATFUN to answer.";
         if (document.visibilityState === "visible") {
           toast(title, {
