@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle } from "lucide-react";
+import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +30,8 @@ type Msg = {
   recipient_id: string;
   body: string;
   created_at: string;
+  delivered_at: string | null;
+  read_at: string | null;
 };
 type DirectMessageAttachment = {
   id: string;
@@ -161,7 +163,9 @@ function Chat() {
           (m.sender_id === userId && m.recipient_id === otherId);
         if (!relevant) return;
         qc.setQueryData<Msg[]>(key, (old = []) =>
-          old.some((x) => x.id === m.id) ? old : [...old, m],
+          old.some((x) => x.id === m.id)
+            ? old.map((message) => (message.id === m.id ? { ...message, ...m } : message))
+            : [...old, m],
         );
       })
       .subscribe((status) => {
@@ -175,6 +179,23 @@ function Chat() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, otherId]);
+
+  useEffect(() => {
+    const incomingUnread = (msgs.data ?? []).filter(
+      (message) => message.recipient_id === userId && !message.read_at,
+    );
+    if (!incomingUnread.length) return;
+    const now = new Date().toISOString();
+    void supabase
+      .from("messages")
+      .update({ delivered_at: now, read_at: now })
+      .in("id", incomingUnread.map((message) => message.id))
+      .eq("recipient_id", userId)
+      .is("read_at", null)
+      .then(({ error }) => {
+        if (error) toast.error("Could not update message read receipts.");
+      });
+  }, [msgs.data, userId]);
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
@@ -430,6 +451,15 @@ function Chat() {
                     </span>
                   </a>
                 ))}
+              {m.sender_id === userId && (
+                <span
+                  className="mt-1 flex items-center justify-end gap-1 text-[10px] font-semibold opacity-80"
+                  aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                >
+                  {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                  <CheckCheck className="h-3 w-3" />
+                </span>
+              )}
             </p>
           </div>
         ))}
