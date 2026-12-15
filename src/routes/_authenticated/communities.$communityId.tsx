@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Users, MoreVertical, Copy, Trash2 } from "lucide-react";
+import { ArrowLeft, Send, Users, MoreVertical, Copy, Trash2, Pencil, Forward, Reply, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,8 @@ function CommunityPage() {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(null);
+  const [editingPost, setEditingPost] = useState<GroupPost | null>(null);
+  const [replyToPost, setReplyToPost] = useState<GroupPost | null>(null);
   const [sending, setSending] = useState(false);
   const latestPostRef = useRef<HTMLDivElement>(null);
   const { data, isLoading, isError, refetch } = useQuery<{
@@ -86,6 +88,19 @@ function CommunityPage() {
     },
   });
 
+  const reactions = useQuery<any[]>({
+    queryKey: ["community-post-reactions", communityId],
+    queryFn: async () => {
+      const { data, error } = await pendingCommunitySchemaClient
+        .from("community_post_reactions")
+        .select("id,post_id,user_id,emoji")
+        .eq("community_id", communityId);
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: Boolean(data?.community),
+  });
+
   useEffect(() => {
     const channel = supabase
       .channel("community-live-posts-" + communityId)
@@ -116,17 +131,41 @@ function CommunityPage() {
     const clean = body.trim();
     if (!clean || sending) return;
     setSending(true);
-    const { error } = await pendingCommunitySchemaClient
-      .from("community_posts")
-      .insert({ community_id: communityId, user_id: userId, body: clean });
+    const result = editingPost
+      ? await pendingCommunitySchemaClient.from("community_posts").update({ body: clean, edited_at: new Date().toISOString() }).eq("id", editingPost.id).eq("user_id", userId)
+      : await pendingCommunitySchemaClient.from("community_posts").insert({ community_id: communityId, user_id: userId, body: clean, reply_to_post_id: replyToPost?.id ?? null });
+    const { error } = result;
     setSending(false);
     if (error) {
       toast.error(error.message);
       return;
     }
     setBody("");
+    setEditingPost(null);
+    setReplyToPost(null);
     await qc.invalidateQueries({ queryKey: ["community-detail", communityId] });
-    toast.success("Discussion posted");
+    toast.success(editingPost ? "Discussion updated" : replyToPost ? "Reply posted" : "Discussion posted");
+  }
+
+  async function toggleReaction(postId: string, emoji: string) {
+    const existing = (reactions.data ?? []).find((item) => item.post_id === postId && item.user_id === userId && item.emoji === emoji);
+    const result = existing
+      ? await pendingCommunitySchemaClient.from("community_post_reactions").delete().eq("id", existing.id)
+      : await pendingCommunitySchemaClient.from("community_post_reactions").insert({ post_id: postId, community_id: communityId, user_id: userId, emoji });
+    if (result.error) { toast.error("Reaction could not be saved."); return; }
+    await qc.invalidateQueries({ queryKey: ["community-post-reactions", communityId] });
+  }
+
+  async function forwardPost(post: GroupPost) {
+    const raw = window.prompt("Enter the ATFUN username to forward this discussion to:");
+    if (!raw?.trim()) return;
+    const username = raw.trim().replace(/^@/, "");
+    const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
+    if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
+    if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:\\n" + post.body });
+    if (error) { toast.error("Discussion could not be forwarded."); return; }
+    toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
 
   async function remove(postId: string) {
@@ -214,13 +253,20 @@ function CommunityPage() {
                 </p>
               )}
               <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {["👍", "❤️", "😂"].map((emoji) => {
+                  const count = (reactions.data ?? []).filter((item) => item.post_id === post.id && item.emoji === emoji).length;
+                  const mine = (reactions.data ?? []).some((item) => item.post_id === post.id && item.user_id === userId && item.emoji === emoji);
+                  return <button key={emoji} type="button" onClick={() => void toggleReaction(post.id, emoji)} className={"rounded-full px-2 py-1 text-xs " + (mine ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground")}>{emoji} {count || ""}</button>;
+                })}
+              </div>
               <div
                 className={
                   "flex items-center justify-end gap-2 text-[10px] " +
                   (ownPost ? "text-white/75" : "text-muted-foreground")
                 }
               >
-                <span>{timeAgo(post.created_at)}</span>
+                <span>{post.edited_at ? "Edited · " : ""}{timeAgo(post.created_at)}</span>
               </div>
               <div className="absolute -right-9 top-1 z-20">
                 <button
@@ -247,6 +293,11 @@ function CommunityPage() {
                     >
                       <Copy className="h-4 w-4" /> Copy
                     </button>
+                    {ownPost && (
+                      <button type="button" onClick={() => { setEditingPost(post); setReplyToPost(null); setBody(post.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                    )}
+                    <button type="button" onClick={() => { void forwardPost(post); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
+                    {canPost && <button type="button" onClick={() => { setReplyToPost(post); setEditingPost(null); setBody(""); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Reply className="h-4 w-4" /> Reply</button>}
                     {(ownPost || canModerate) && (
                       <button
                         type="button"
@@ -272,14 +323,14 @@ function CommunityPage() {
           onSubmit={publish}
           className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
         >
-          <div className="mx-auto flex max-w-3xl items-end gap-2">
+          <div className="mx-auto max-w-3xl space-y-2">\n            {(editingPost || replyToPost) && <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs"><span>{editingPost ? "Editing your discussion" : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}</span><button type="button" onClick={() => { setEditingPost(null); setReplyToPost(null); setBody(""); }} aria-label="Cancel edit or reply">✕</button></div>}\n            <div className="flex items-end gap-2">
             <textarea
               value={body}
               onChange={(event) => setBody(event.target.value.slice(0, 2000))}
               maxLength={2000}
               rows={1}
               required
-              placeholder="Message the group…"
+              placeholder={editingPost ? "Edit your discussion…" : replyToPost ? "Write a reply…" : "Message the group…"}
               className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             <Button
@@ -291,7 +342,7 @@ function CommunityPage() {
             >
               <Send className="h-5 w-5" />
             </Button>
-          </div>
+            </div>\n          </div>
         </form>
       ) : (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground">
