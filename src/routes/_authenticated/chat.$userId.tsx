@@ -8,7 +8,6 @@ import {
   X,
   Mic,
   Square,
-  MessageCircle,
   CheckCheck,
   Reply,
   Pencil,
@@ -26,7 +25,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
-import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 import { ScheduledMessagesPanel } from "@/components/ScheduledMessagesPanel";
 
@@ -113,6 +111,7 @@ function Chat() {
   const lastTypingSent = useRef(0);
   const [otherTyping, setOtherTyping] = useState(false);
   const attachmentInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["chat", userId, otherId];
@@ -991,6 +990,14 @@ function Chat() {
       <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
       <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
         <input
+          ref={cameraInput}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+        />
+        <input
           ref={attachmentInput}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf"
@@ -1013,6 +1020,15 @@ function Chat() {
           className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50 dark:text-slate-200"
         >
           <Paperclip className="h-6 w-6" />
+        </button>
+        <button
+          type="button"
+          aria-label="Take a photo"
+          disabled={sending || recording || otherId === userId}
+          onClick={() => cameraInput.current?.click()}
+          className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 dark:text-slate-200"
+        >
+          <span className="text-2xl">▣</span>
         </button>
         <button
           type="button"
