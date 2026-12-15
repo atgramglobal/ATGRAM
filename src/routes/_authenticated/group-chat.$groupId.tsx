@@ -787,7 +787,10 @@ function GroupChat() {
                   {member.role === "admin" ? "Remove admin" : "Make admin"}
                 </Button>
               )}
-              {canManageMembers && member.user_id !== userId && member.role !== "owner" && (
+              {canManageMembers &&
+                member.user_id !== userId &&
+                member.role !== "owner" &&
+                (isOwner || member.role === "member") && (
                 <Button
                   size="icon"
                   variant="ghost"
