@@ -13,6 +13,10 @@ import {
   Reply,
   Pencil,
   Trash2,
+  Pin,
+  PinOff,
+  Forward,
+  Timer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -45,6 +49,7 @@ type Msg = {
   delivered_at: string | null;
   read_at: string | null;
   reply_to_id: string | null;
+  expires_at: string | null;
 };
 type MessageReaction = {
   message_id: string;
@@ -72,6 +77,7 @@ function Chat() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [disappearingEnabled, setDisappearingEnabled] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -141,6 +147,19 @@ function Chat() {
     },
   });
 
+  const pins = useQuery<{ message_id: string; user_id: string }[]>({
+    queryKey: ["message-pins", userId, otherId],
+    enabled: otherId !== userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("message_pins")
+        .select("message_id,user_id")
+        .eq("user_id", userId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const reactions = useQuery<MessageReaction[]>({
     queryKey: [
       "message-reactions",
@@ -182,6 +201,9 @@ function Chat() {
       )
       .on("postgres_changes", { event: "*", schema: "public", table: "message_reactions" }, () => {
         void qc.invalidateQueries({ queryKey: ["message-reactions", userId, otherId] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "message_pins" }, () => {
+        void qc.invalidateQueries({ queryKey: ["message-pins", userId, otherId] });
       })
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (!payload?.userId || payload.userId === userId || payload.userId !== otherId) return;
@@ -303,6 +325,9 @@ function Chat() {
           recipient_id: otherId,
           body: text || (file ? "Shared an attachment" : ""),
           reply_to_id: replyTo?.id ?? null,
+          expires_at: disappearingEnabled
+            ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+            : null,
         })
         .select()
         .single();
@@ -330,6 +355,7 @@ function Chat() {
       }
       setBody("");
       setReplyTo(null);
+      setDisappearingEnabled(false);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       publishTyping(false);
       setSelectedFile(null);
@@ -389,6 +415,47 @@ function Chat() {
       }
     }
     void qc.invalidateQueries({ queryKey: ["message-reactions", userId, otherId] });
+  }
+
+  async function togglePin(messageId: string) {
+    const pinned = (pins.data ?? []).some((pin) => pin.message_id === messageId);
+    const result = pinned
+      ? await supabase.from("message_pins").delete().eq("message_id", messageId).eq("user_id", userId)
+      : await supabase.from("message_pins").insert({ message_id: messageId, user_id: userId });
+    if (result.error) {
+      toast.error(pinned ? "Message could not be unpinned." : "Message could not be pinned.");
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: ["message-pins", userId, otherId] });
+  }
+
+  async function forwardMessage(message: Msg) {
+    const rawUsername = window.prompt("Enter the ATFUN username to forward this message to:");
+    if (!rawUsername?.trim()) return;
+    const username = rawUsername.trim().replace(/^@/, "");
+    const { data: recipient, error: profileError } = await supabase
+      .from("profiles")
+      .select("id,username")
+      .ilike("username", username)
+      .maybeSingle();
+    if (profileError || !recipient) {
+      toast.error("That ATFUN username could not be found.");
+      return;
+    }
+    if (recipient.id === userId) {
+      toast.error("You cannot forward a message to yourself.");
+      return;
+    }
+    const { error } = await supabase.from("messages").insert({
+      sender_id: userId,
+      recipient_id: recipient.id,
+      body: `Forwarded message:\n${message.body}`,
+    });
+    if (error) {
+      toast.error("Message could not be forwarded.");
+      return;
+    }
+    toast.success(`Message forwarded to @${recipient.username}.`);
   }
 
   async function deleteMessage(messageId: string) {
@@ -582,7 +649,17 @@ function Chat() {
                       {reply.body.slice(0, 100)}
                     </span>
                   )}
+                  {(pins.data ?? []).some((pin) => pin.message_id === m.id) && (
+                    <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase opacity-80">
+                      <Pin className="h-3 w-3" /> Pinned for you
+                    </span>
+                  )}
                   {m.body}
+                  {m.expires_at && (
+                    <span className="mt-1 flex items-center gap-1 text-[10px] opacity-75">
+                      <Timer className="h-3 w-3" /> Disappears {new Date(m.expires_at).toLocaleString()}
+                    </span>
+                  )}
                   {(attachments.data ?? [])
                     .filter((item) => item.message_id === m.id)
                     .map((item) => (
@@ -626,6 +703,26 @@ function Chat() {
                   )}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => void togglePin(m.id)}
+                    className="rounded-full border px-2 py-1"
+                    aria-label={(pins.data ?? []).some((pin) => pin.message_id === m.id) ? "Unpin message" : "Pin message"}
+                  >
+                    {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? (
+                      <PinOff className="h-3 w-3" />
+                    ) : (
+                      <Pin className="h-3 w-3" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void forwardMessage(m)}
+                    className="rounded-full border px-2 py-1"
+                    aria-label="Forward message"
+                  >
+                    <Forward className="h-3 w-3" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => beginReply(m)}
@@ -727,6 +824,17 @@ function Chat() {
           </button>
         </div>
       )}
+      <label className="mb-2 flex items-center gap-2 text-xs font-semibold">
+        <input
+          type="checkbox"
+          checked={disappearingEnabled}
+          onChange={(event) => setDisappearingEnabled(event.target.checked)}
+          disabled={sending || recording || otherId === userId || Boolean(editingMessageId)}
+          className="h-4 w-4 accent-primary"
+        />
+        <Timer className="h-4 w-4" />
+        Disappearing message (24 hours)
+      </label>
       <form onSubmit={send} className="flex gap-2">
         <input
           ref={attachmentInput}
