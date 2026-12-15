@@ -65,7 +65,6 @@ function PublicGroups() {
     },
   });
 
-
   const visibleGroups = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return (query.data?.groups ?? []).filter((group) => {
@@ -214,7 +213,13 @@ function PublicGroups() {
           <h2 className="text-lg font-bold">Discover public groups</h2>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{visibleGroups.length} shown</span>
-            <Button type="button" size="icon" variant="outline" aria-label="Refresh public groups" onClick={() => void query.refetch()}>
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              aria-label="Refresh public groups"
+              onClick={() => void query.refetch()}
+            >
               <RefreshCw className="h-4 w-4" />
             </Button>
           </div>
@@ -230,8 +235,22 @@ function PublicGroups() {
           />
         </div>
         <div className="flex gap-2" role="group" aria-label="Filter public groups">
-          <Button type="button" size="sm" variant={groupFilter === "all" ? "default" : "outline"} onClick={() => setGroupFilter("all")}>All groups</Button>
-          <Button type="button" size="sm" variant={groupFilter === "joined" ? "default" : "outline"} onClick={() => setGroupFilter("joined")}>Joined groups</Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={groupFilter === "all" ? "default" : "outline"}
+            onClick={() => setGroupFilter("all")}
+          >
+            All groups
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={groupFilter === "joined" ? "default" : "outline"}
+            onClick={() => setGroupFilter("joined")}
+          >
+            Joined groups
+          </Button>
         </div>
         {query.data.groups.length === 0 && (
           <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">
