@@ -50,6 +50,10 @@ function CommunityPage() {
   const [editingPost, setEditingPost] = useState<GroupPost | null>(null);
   const [replyToPost, setReplyToPost] = useState<GroupPost | null>(null);
   const [sending, setSending] = useState(false);
+  const [otherTyping, setOtherTyping] = useState(false);
+  const typingChannel = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestPostRef = useRef<HTMLDivElement>(null);
   const { data, isLoading, isError, refetch } = useQuery<{
     community: Community | null;
@@ -102,6 +106,50 @@ function CommunityPage() {
   });
 
   useEffect(() => {
+    const channel = supabase.channel("community-typing-" + communityId, {
+      config: { broadcast: { self: false } },
+    });
+    typingChannel.current = channel;
+    channel
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (payload?.userId === userId) return;
+        setOtherTyping(Boolean(payload?.isTyping));
+        if (typingTimer.current) clearTimeout(typingTimer.current);
+        if (payload?.isTyping) {
+          typingTimer.current = setTimeout(() => setOtherTyping(false), 2500);
+        }
+      })
+      .subscribe();
+    return () => {
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+      if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+      typingChannel.current = null;
+      void supabase.removeChannel(channel);
+    };
+  }, [communityId, userId]);
+
+  function updateBody(value: string) {
+    setBody(value);
+    const channel = typingChannel.current;
+    if (channel) void channel.send({ type: "broadcast", event: "typing", payload: { userId, isTyping: Boolean(value.trim()) } });
+    if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
+    if (value.trim()) typingStopTimer.current = setTimeout(() => {
+      if (typingChannel.current) void typingChannel.current.send({ type: "broadcast", event: "typing", payload: { userId, isTyping: false } });
+    }, 1800);
+  }
+
+  useEffect(() => {
+    const draftKey = "atfun-community-draft:" + userId + ":" + communityId;
+    const saved = window.localStorage.getItem(draftKey);
+    if (saved) setBody((current) => current || saved);
+    return () => {
+      const current = body;
+      if (current.trim()) window.localStorage.setItem(draftKey, current);
+      else window.localStorage.removeItem(draftKey);
+    };
+  }, [communityId, userId]);
+
+  useEffect(() => {
     const channel = supabase
       .channel("community-live-posts-" + communityId)
       .on(
@@ -141,6 +189,7 @@ function CommunityPage() {
       return;
     }
     setBody("");
+    window.localStorage.removeItem("atfun-community-draft:" + userId + ":" + communityId);
     setEditingPost(null);
     setReplyToPost(null);
     await qc.invalidateQueries({ queryKey: ["community-detail", communityId] });
@@ -163,8 +212,7 @@ function CommunityPage() {
     const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
     if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
     if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:
-" + post.body });
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:\n" + post.body });
     if (error) { toast.error("Discussion could not be forwarded."); return; }
     toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
@@ -236,7 +284,7 @@ function CommunityPage() {
             No discussions yet. Start the conversation.
           </p>
         )}
-        {data.posts.map((post) => {
+        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">A member is typing…</p>}\n        {data.posts.map((post) => {
           const ownPost = post.user_id === userId;
           return (
             <article
@@ -335,7 +383,7 @@ function CommunityPage() {
           <div className="mx-auto max-w-3xl space-y-2">\n            {(editingPost || replyToPost) && <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs"><span>{editingPost ? "Editing your discussion" : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}</span><button type="button" onClick={() => { setEditingPost(null); setReplyToPost(null); setBody(""); }} aria-label="Cancel edit or reply">✕</button></div>}\n            <div className="flex items-end gap-2">
             <textarea
               value={body}
-              onChange={(event) => setBody(event.target.value.slice(0, 2000))}
+              onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
               maxLength={2000}
               rows={1}
               required
