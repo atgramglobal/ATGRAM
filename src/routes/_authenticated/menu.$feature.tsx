@@ -3377,17 +3377,20 @@ function NewsUpdatesCenter() {
                   />
                 </button>
                 <span
-                  className="flex min-w-0 flex-1 items-center justify-center px-1"
+                  className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2"
                   title={item.source}
                   aria-label={`Publisher: ${item.source}`}
                 >
                   <img
                     src={newsPublisherLogo(item.source, item.url)}
-                    alt={`${item.source} logo`}
+                    alt=""
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="h-7 max-w-[84px] object-contain"
+                    className="h-7 w-7 shrink-0 rounded-sm bg-white object-contain p-0.5"
                   />
+                  <span className="min-w-0 truncate text-center text-[11px] font-bold text-white">
+                    {item.source}
+                  </span>
                 </span>
                 <span className="shrink-0 text-[10px]">
                   {Number.isNaN(Date.parse(item.publishedAt))
@@ -3621,15 +3624,18 @@ function NewsUpdatesCenter() {
                   />
                 </div>
                 <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
-                  <div className="mb-2 flex items-center">
+                  <div className="mb-2 flex min-w-0 items-center gap-2">
                     <img
                       src={newsPublisherLogo(story.source, story.url)}
-                      alt={`${story.source} logo`}
+                      alt=""
                       title={story.source}
                       loading="lazy"
                       referrerPolicy="no-referrer"
-                      className="h-7 max-w-[100px] object-contain"
+                      className="h-7 w-7 shrink-0 rounded-sm bg-white object-contain p-0.5"
                     />
+                    <span className="min-w-0 truncate text-xs font-bold text-white">
+                      {story.source}
+                    </span>
                   </div>
                   <h2 className="font-sans text-base font-medium leading-snug">
                     {shortNewsHeadline(story.title)}
