@@ -141,8 +141,11 @@ function GroupChat() {
   const polls = useQuery({
     queryKey: ["group-polls", groupId],
     queryFn: async () => {
-      const { data, error } = await db.from("group_polls").select("*")
-        .eq("conversation_id", groupId).order("created_at", { ascending: false });
+      const { data, error } = await db
+        .from("group_polls")
+        .select("*")
+        .eq("conversation_id", groupId)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -150,8 +153,13 @@ function GroupChat() {
   const pollVotes = useQuery({
     queryKey: ["group-poll-votes", groupId],
     queryFn: async () => {
-      const { data, error } = await db.from("group_poll_votes")
-        .select("poll_id,user_id,option_index").in("poll_id", (polls.data ?? []).map((p: any) => p.id));
+      const { data, error } = await db
+        .from("group_poll_votes")
+        .select("poll_id,user_id,option_index")
+        .in(
+          "poll_id",
+          (polls.data ?? []).map((p: any) => p.id),
+        );
       if (error) throw error;
       return data ?? [];
     },
@@ -449,7 +457,10 @@ function GroupChat() {
       return;
     }
     const { error } = await db.from("group_polls").insert({
-      conversation_id: groupId, created_by: userId, question, options,
+      conversation_id: groupId,
+      created_by: userId,
+      question,
+      options,
     });
     if (error) {
       toast.error(error.message || "Poll could not be created.");
@@ -463,9 +474,14 @@ function GroupChat() {
   }
 
   async function voteInPoll(pollId: string, optionIndex: number) {
-    const { error } = await db.from("group_poll_votes").upsert({
-      poll_id: pollId, user_id: userId, option_index: optionIndex,
-    }, { onConflict: "poll_id,user_id" });
+    const { error } = await db.from("group_poll_votes").upsert(
+      {
+        poll_id: pollId,
+        user_id: userId,
+        option_index: optionIndex,
+      },
+      { onConflict: "poll_id,user_id" },
+    );
     if (error) {
       toast.error(error.message || "Your vote could not be saved.");
       return;
@@ -824,16 +840,38 @@ function GroupChat() {
       {showCreatePoll && (
         <form onSubmit={createPoll} className="space-y-2 border-b border-ink/20 py-3">
           <h2 className="text-sm font-bold">Create a poll</h2>
-          <Input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)}
-            placeholder="Ask the group a question" maxLength={300} />
+          <Input
+            value={pollQuestion}
+            onChange={(event) => setPollQuestion(event.target.value)}
+            placeholder="Ask the group a question"
+            maxLength={300}
+          />
           {pollOptions.map((option, index) => (
             <div key={index} className="flex gap-2">
-              <Input value={option} onChange={(event) => setPollOptions((current) =>
-                current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}
-                placeholder={`Option ${index + 1}`} maxLength={120} />
+              <Input
+                value={option}
+                onChange={(event) =>
+                  setPollOptions((current) =>
+                    current.map((item, itemIndex) =>
+                      itemIndex === index ? event.target.value : item,
+                    ),
+                  )
+                }
+                placeholder={`Option ${index + 1}`}
+                maxLength={120}
+              />
               {pollOptions.length > 2 && (
-                <Button type="button" size="icon" variant="ghost" aria-label="Remove option"
-                  onClick={() => setPollOptions((current) => current.filter((_, itemIndex) => itemIndex !== index))}>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Remove option"
+                  onClick={() =>
+                    setPollOptions((current) =>
+                      current.filter((_, itemIndex) => itemIndex !== index),
+                    )
+                  }
+                >
                   <X className="h-4 w-4" />
                 </Button>
               )}
@@ -841,13 +879,32 @@ function GroupChat() {
           ))}
           <div className="flex flex-wrap gap-2">
             {pollOptions.length < 6 && (
-              <Button type="button" size="sm" variant="outline"
-                onClick={() => setPollOptions((current) => [...current, ""])}>Add option</Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setPollOptions((current) => [...current, ""])}
+              >
+                Add option
+              </Button>
             )}
-            <Button type="submit" size="sm" disabled={!pollQuestion.trim() || pollOptions.filter((item) => item.trim()).length < 2}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={
+                !pollQuestion.trim() || pollOptions.filter((item) => item.trim()).length < 2
+              }
+            >
               Share poll
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setShowCreatePoll(false)}>Cancel</Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setShowCreatePoll(false)}
+            >
+              Cancel
+            </Button>
           </div>
         </form>
       )}
@@ -862,18 +919,37 @@ function GroupChat() {
                 <p className="font-semibold">{poll.question}</p>
                 {poll.options.map((option: string, index: number) => {
                   const count = votes.filter((vote: any) => vote.option_index === index).length;
-                  const percent = votes.length ? Math.round(count / votes.length * 100) : 0;
+                  const percent = votes.length ? Math.round((count / votes.length) * 100) : 0;
                   return (
-                    <button key={index} type="button" onClick={() => void voteInPoll(poll.id, index)}
-                      className={cn("relative flex w-full items-center justify-between overflow-hidden rounded-lg border px-3 py-2 text-left text-sm",
-                        myVote === index ? "border-primary bg-primary/10" : "border-ink/20 hover:bg-muted")}>
-                      <span className="relative z-10">{option}{myVote === index ? " · Your vote" : ""}</span>
-                      <span className="relative z-10 tabular-nums">{count} · {percent}%</span>
-                      <span className="absolute inset-y-0 left-0 bg-primary/10" style={{ width: `${percent}%` }} />
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => void voteInPoll(poll.id, index)}
+                      className={cn(
+                        "relative flex w-full items-center justify-between overflow-hidden rounded-lg border px-3 py-2 text-left text-sm",
+                        myVote === index
+                          ? "border-primary bg-primary/10"
+                          : "border-ink/20 hover:bg-muted",
+                      )}
+                    >
+                      <span className="relative z-10">
+                        {option}
+                        {myVote === index ? " · Your vote" : ""}
+                      </span>
+                      <span className="relative z-10 tabular-nums">
+                        {count} · {percent}%
+                      </span>
+                      <span
+                        className="absolute inset-y-0 left-0 bg-primary/10"
+                        style={{ width: `${percent}%` }}
+                      />
                     </button>
                   );
                 })}
-                <p className="text-xs text-muted-foreground">{votes.length} {votes.length === 1 ? "vote" : "votes"} · Tap an option to vote or change your vote</p>
+                <p className="text-xs text-muted-foreground">
+                  {votes.length} {votes.length === 1 ? "vote" : "votes"} · Tap an option to vote or
+                  change your vote
+                </p>
               </div>
             );
           })}
