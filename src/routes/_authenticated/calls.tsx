@@ -49,6 +49,8 @@ function Calls() {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [error, setError] = useState("");
+  const [callHistory, setCallHistory] = useState<any[]>([]);
+  const callStartedAt = useRef<number | null>(null);
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const remoteAudio = useRef<HTMLAudioElement>(null);
@@ -280,14 +282,14 @@ function Calls() {
     if (currentCall.current || !signalReady) return;
     setError("");
     const callId = crypto.randomUUID();
-    currentCall.current = { id: callId, peerId: contact.id, mode: callMode };
+    currentCall.current = { id: callId, peerId: contact.id, mode: callMode };\n    callStartedAt.current = Date.now();
     setActiveContact(contact);
     setMode(callMode);
     setCalling(true);
     try {
       await prepareMedia(callMode);
       const connection = createPeer(contact.id, callId, callMode);
-      const offer = await connection.createOffer();
+      const { error: historyInsertError } = await (supabase as any).from("call_history").insert({\n        id: callId, caller_id: userId, receiver_id: contact.id, call_type: callMode, status: "ringing",\n      });\n      if (historyInsertError) toast.error("Call history could not be saved. Apply the latest database migration.");\n      const offer = await connection.createOffer();
       await connection.setLocalDescription(offer);
       await sendSignal({
         type: "invite",
