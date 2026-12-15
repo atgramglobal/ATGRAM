@@ -3362,7 +3362,7 @@ function NewsUpdatesCenter() {
               <article
                 key={item.id}
                 data-news-id={item.id}
-                className="min-w-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm"
+                className="flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm"
               >
                 <div className="flex min-h-8 items-center gap-1.5 border-b border-border px-1.5 py-1">
                   <img
@@ -3397,7 +3397,7 @@ function NewsUpdatesCenter() {
                   className="block w-full min-w-0 text-left"
                   aria-label={`Open ${item.title} in full-screen news viewer`}
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
                     {item.image ? (
                       <img
                         src={item.image}
@@ -3427,7 +3427,7 @@ function NewsUpdatesCenter() {
                           })}
                     </span>
                   </div>
-                  <div className="space-y-1 px-1.5 py-2">
+                  <div className="min-h-[112px] flex-1 space-y-1 px-1.5 py-2">
                     <h2 className="break-words text-[11px] font-extrabold leading-snug line-clamp-3 sm:text-xs">
                       {item.title?.trim() || "HEADLINE UNAVAILABLE"}
                     </h2>
