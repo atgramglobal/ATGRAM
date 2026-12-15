@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, FileText, X, Mic, Square } from "lucide-react";
+import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -369,8 +369,8 @@ function Chat() {
     );
 
   return (
-    <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
-      <ChatsHubNav />
+    <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
+      <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
       <div className="flex items-center gap-3 border-b-2 border-ink pb-3">
         <Link to="/inbox" className="font-bold text-primary">
           ←
