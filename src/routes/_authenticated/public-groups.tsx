@@ -64,7 +64,9 @@ function PublicGroups() {
       const { data: posts, error: postsError } = groupIds.length
         ? await pendingCommunitySchemaClient
             .from("community_posts")
-            .select("id,community_id,user_id,body,created_at,profiles!community_posts_user_id_fkey(username)")
+            .select(
+              "id,community_id,user_id,body,created_at,profiles!community_posts_user_id_fkey(username)",
+            )
             .in("community_id", groupIds)
             .order("created_at", { ascending: false })
             .limit(300)
@@ -289,7 +291,10 @@ function PublicGroups() {
             (member) => member.community_id === group.id && member.status === "active",
           ).length;
           return (
-            <article key={group.id} className="flex items-center gap-3 border-b border-border/70 px-1 py-4 last:border-b-0">
+            <article
+              key={group.id}
+              className="flex items-center gap-3 border-b border-border/70 px-1 py-4 last:border-b-0"
+            >
               <Link
                 to="/communities/$communityId"
                 params={{ communityId: group.id }}
@@ -301,17 +306,27 @@ function PublicGroups() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate font-bold">
-                    <Link to="/communities/$communityId" params={{ communityId: group.id }} className="hover:text-primary">
+                    <Link
+                      to="/communities/$communityId"
+                      params={{ communityId: group.id }}
+                      className="hover:text-primary"
+                    >
                       {group.name}
                     </Link>
                   </h3>
-                  <time className="shrink-0 text-xs text-muted-foreground" dateTime={group.latestPost?.created_at ?? group.created_at}>
+                  <time
+                    className="shrink-0 text-xs text-muted-foreground"
+                    dateTime={group.latestPost?.created_at ?? group.created_at}
+                  >
                     {timeAgo(group.latestPost?.created_at ?? group.created_at)}
                   </time>
                 </div>
                 <p className="truncate text-sm text-muted-foreground">
                   {group.latestPost
-                    ? "@" + (group.latestPost.profiles?.username ?? "member") + ": " + group.latestPost.body
+                    ? "@" +
+                      (group.latestPost.profiles?.username ?? "member") +
+                      ": " +
+                      group.latestPost.body
                     : group.description || "A public group on ATFUN."}
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-2">
@@ -320,8 +335,12 @@ function PublicGroups() {
                     {group.owner_id === userId ? " · Owner" : ""}
                   </span>
                   {group.owner_id !== userId && (
-                    <Button size="sm" className="h-7 px-3 text-xs" variant={membership?.status === "active" ? "outline" : "default"}
-                      onClick={() => void toggleMembership(group, membership)}>
+                    <Button
+                      size="sm"
+                      className="h-7 px-3 text-xs"
+                      variant={membership?.status === "active" ? "outline" : "default"}
+                      onClick={() => void toggleMembership(group, membership)}
+                    >
                       {membership?.status === "active" ? "Leave" : "Join"}
                     </Button>
                   )}
