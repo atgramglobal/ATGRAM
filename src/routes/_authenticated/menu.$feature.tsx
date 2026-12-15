@@ -3413,13 +3413,18 @@ function NewsUpdatesCenter() {
                     )}
                     {item.videoUrl && (
                       <span className="absolute inset-0 grid place-items-center bg-black/15">
-                        <span className="grid size-8 place-items-center rounded-full bg-black/65 text-sm text-white">▶</span>
+                        <span className="grid size-8 place-items-center rounded-full bg-black/65 text-sm text-white">
+                          ▶
+                        </span>
                       </span>
                     )}
                     <span className="absolute bottom-1 left-1 rounded bg-black/75 px-1 py-0.5 text-[8px] font-bold text-white">
                       {Number.isNaN(Date.parse(item.publishedAt))
                         ? ""
-                        : new Date(item.publishedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                        : new Date(item.publishedAt).toLocaleDateString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                          })}
                     </span>
                   </div>
                   <div className="space-y-1 px-1.5 py-2">
@@ -3427,7 +3432,9 @@ function NewsUpdatesCenter() {
                       {item.title?.trim() || "HEADLINE UNAVAILABLE"}
                     </h2>
                     {item.summary && (
-                      <p className={`break-words text-[10px] leading-snug text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}>
+                      <p
+                        className={`break-words text-[10px] leading-snug text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}
+                      >
                         {item.summary}
                       </p>
                     )}
@@ -3462,7 +3469,9 @@ function NewsUpdatesCenter() {
                     }
                     className="flex min-h-9 items-center justify-center hover:bg-blue-800"
                   >
-                    <Heart className={`h-4 w-4 ${likedNews.includes(item.id) ? "fill-current text-red-400" : ""}`} />
+                    <Heart
+                      className={`h-4 w-4 ${likedNews.includes(item.id) ? "fill-current text-red-400" : ""}`}
+                    />
                   </button>
                   <button
                     type="button"
@@ -3484,7 +3493,8 @@ function NewsUpdatesCenter() {
               </article>
             );
           })}
-        </div>      </div>
+        </div>{" "}
+      </div>
       {fullScreenNews && (
         <div
           className="fixed inset-0 z-[140] flex flex-col bg-black text-white"
