@@ -634,10 +634,25 @@ function Chat() {
     );
 
   return (
-    <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
-      <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
-      <ScheduledMessagesPanel senderId={userId} recipientId={otherId} />
-      <div className="flex items-center gap-3 border-b-2 border-ink pb-3">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
+      <header className="fixed inset-x-0 top-0 z-[1400] flex h-[calc(68px+env(safe-area-inset-top))] items-end bg-[#f0f0f0] px-3 pb-2 pt-[env(safe-area-inset-top)] text-slate-950 shadow-sm dark:bg-[#171717] dark:text-white">
+        <div className="mx-auto flex h-14 w-full max-w-[720px] items-center gap-3">
+          <Link to="/inbox" aria-label="Back to messages" className="grid h-10 w-10 shrink-0 place-items-center text-4xl font-light">‹</Link>
+          {other.data && (
+            <Link to="/u/$username" params={{ username: other.data.username }} className="flex min-w-0 flex-1 items-center gap-3">
+              <UserAvatar profile={other.data} size={52} ring />
+              <span className="truncate text-lg font-extrabold">{other.data.display_name || other.data.username}</span>
+            </Link>
+          )}
+          <Link to="/calls" aria-label="Open calls" className="grid h-10 w-10 shrink-0 place-items-center text-2xl">☎</Link>
+          <Button type="button" size="icon" variant="ghost" aria-label="Chat options" onClick={() => setShowGallery((value) => !value)}>
+            <span className="text-2xl leading-none">⋮</span>
+          </Button>
+        </div>
+      </header>
+      <main className="absolute inset-x-0 top-[calc(68px+env(safe-area-inset-top))] bottom-[calc(104px+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-black px-3">
+        <ScheduledMessagesPanel senderId={userId} recipientId={otherId} />
+      <div className="flex items-center gap-3 border-b border-white/10 pb-3">
         <Link to="/inbox" className="font-bold text-primary">
           ←
         </Link>
@@ -770,8 +785,8 @@ function Chat() {
               <div className="max-w-[88%]">
                 <div
                   className={cn(
-                    "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
-                    m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
+                    "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
+                    m.sender_id === userId ? "border-blue-600 bg-blue-600 text-white" : "border-white bg-white text-slate-950",
                   )}
                 >
                   {reply && (
@@ -828,7 +843,7 @@ function Chat() {
                     ))}
                   {m.sender_id === userId && (
                     <span
-                      className="mt-1 flex items-center justify-end gap-1 text-[10px] font-semibold opacity-80"
+                      className="mt-1 flex items-center justify-end gap-1 text-[10px] font-bold text-sky-300"
                       aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
                     >
                       {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
