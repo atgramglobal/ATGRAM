@@ -507,7 +507,7 @@ function GroupChat() {
     if (message.sender_id !== userId && !isOwner) return;
     if (!window.confirm("Delete this group message for everyone?")) return;
     const ownAttachments = (attachments.data ?? []).filter(
-      (item: any) => item.message_id === message.id && (item.sender_id === userId || isOwner),
+      (item: any) => item.message_id === message.id && (item.sender_id === userId || canManageMembers),
     );
     const { error } = await db
       .from("group_messages")
