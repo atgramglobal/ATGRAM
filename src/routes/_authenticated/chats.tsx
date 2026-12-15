@@ -6,7 +6,6 @@ import {
   Radio,
   UsersRound,
   Phone,
-  Video,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/chats")({
@@ -21,10 +20,10 @@ export const Route = createFileRoute("/_authenticated/chats")({
 
 const chatOptions = [
   {
-    label: "AUDIO CALLS",
+    label: "CALLS",
     to: "/calls" as const,
     icon: Phone,
-    description: "Start or manage voice calls.",
+    description: "Start audio or video calls.",
   },
   {
     label: "MESSAGES",
@@ -50,12 +49,6 @@ const chatOptions = [
     icon: UsersRound,
     description: "Discover and join public communities.",
   },
-  {
-    label: "VIDEO CALLS",
-    to: "/calls" as const,
-    icon: Video,
-    description: "Video calling on ATFUN.",
-  },
 ];
 
 function ChatsHome() {
@@ -72,7 +65,7 @@ function ChatsHome() {
           >
             <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
           </button>
-          <h1 className="m-0 text-center text-lg font-black leading-none tracking-normal">CHATS</h1>
+          <h1 className="m-0 text-center text-lg font-black leading-none tracking-normal text-white">CHATS</h1>
         </div>
       </header>
       <nav
@@ -88,7 +81,7 @@ function ChatsHome() {
             <span className="grid size-16 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-slate-900 dark:text-blue-300">
               <Icon className="h-8 w-8" strokeWidth={2.5} />
             </span>
-            <span className="text-sm font-black leading-tight">{label}</span>
+            <span className="font-sans text-sm font-semibold leading-tight tracking-normal [font-stretch:normal]">{label}</span>
             <span className="text-xs leading-snug text-slate-600 dark:text-slate-400">
               {description}
             </span>
