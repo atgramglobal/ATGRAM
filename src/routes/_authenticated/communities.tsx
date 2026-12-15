@@ -160,7 +160,7 @@ function Communities() {
   );
   return (
     <div className="space-y-5 px-4 py-4 md:px-0">
-      <ChatsHubNav />
+      <ChatsHubNav title="PUBLIC GROUPS" icon={Globe2} />
       <header className="flex items-center gap-3">
         <Users className="h-8 w-8 text-primary" />
         <div>
