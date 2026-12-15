@@ -16,6 +16,7 @@ import {
   FileText,
   Mic,
   Square,
+  Vote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,6 +80,9 @@ function GroupChat() {
   const [showMembers, setShowMembers] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
+  const [showCreatePoll, setShowCreatePoll] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptions, setPollOptions] = useState(["", ""]);
   const [messageSearch, setMessageSearch] = useState("");
   const [typingUserIds, setTypingUserIds] = useState<string[]>([]);
   const typingChannel = useRef<any>(null);
@@ -133,6 +137,25 @@ function GroupChat() {
         signedUrl: signed?.[index]?.signedUrl ?? null,
       }));
     },
+  });
+  const polls = useQuery({
+    queryKey: ["group-polls", groupId],
+    queryFn: async () => {
+      const { data, error } = await db.from("group_polls").select("*")
+        .eq("conversation_id", groupId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const pollVotes = useQuery({
+    queryKey: ["group-poll-votes", groupId],
+    queryFn: async () => {
+      const { data, error } = await db.from("group_poll_votes")
+        .select("poll_id,user_id,option_index").in("poll_id", (polls.data ?? []).map((p: any) => p.id));
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: (polls.data ?? []).length > 0,
   });
   const reactions = useQuery({
     queryKey: ["group-message-reactions", groupId],
@@ -415,6 +438,39 @@ function GroupChat() {
     recordingTimer.current = null;
     setRecording(false);
     if (recorder.current?.state === "recording") recorder.current.stop();
+  }
+
+  async function createPoll(event: React.FormEvent) {
+    event.preventDefault();
+    const question = pollQuestion.trim();
+    const options = pollOptions.map((option) => option.trim()).filter(Boolean);
+    if (!question || options.length < 2 || options.length > 6) {
+      toast.error("A poll needs a question and 2–6 options.");
+      return;
+    }
+    const { error } = await db.from("group_polls").insert({
+      conversation_id: groupId, created_by: userId, question, options,
+    });
+    if (error) {
+      toast.error(error.message || "Poll could not be created.");
+      return;
+    }
+    setPollQuestion("");
+    setPollOptions(["", ""]);
+    setShowCreatePoll(false);
+    await qc.invalidateQueries({ queryKey: ["group-polls", groupId] });
+    toast.success("Poll shared with the group.");
+  }
+
+  async function voteInPoll(pollId: string, optionIndex: number) {
+    const { error } = await db.from("group_poll_votes").upsert({
+      poll_id: pollId, user_id: userId, option_index: optionIndex,
+    }, { onConflict: "poll_id,user_id" });
+    if (error) {
+      toast.error(error.message || "Your vote could not be saved.");
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["group-poll-votes", groupId] });
   }
 
   async function send(e: React.FormEvent) {
@@ -718,6 +774,14 @@ function GroupChat() {
         </div>
         <Button
           size="icon"
+          variant={showCreatePoll ? "secondary" : "ghost"}
+          aria-label="Create a group poll"
+          onClick={() => setShowCreatePoll((value) => !value)}
+        >
+          <Vote className="h-4 w-4" />
+        </Button>
+        <Button
+          size="icon"
           variant={showGallery ? "secondary" : "ghost"}
           aria-label={showGallery ? "Close shared media gallery" : "Open shared media gallery"}
           onClick={() => setShowGallery((value) => !value)}
@@ -757,6 +821,64 @@ function GroupChat() {
           <LogOut className="h-4 w-4" />
         </Button>
       </header>
+      {showCreatePoll && (
+        <form onSubmit={createPoll} className="space-y-2 border-b border-ink/20 py-3">
+          <h2 className="text-sm font-bold">Create a poll</h2>
+          <Input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)}
+            placeholder="Ask the group a question" maxLength={300} />
+          {pollOptions.map((option, index) => (
+            <div key={index} className="flex gap-2">
+              <Input value={option} onChange={(event) => setPollOptions((current) =>
+                current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))}
+                placeholder={`Option ${index + 1}`} maxLength={120} />
+              {pollOptions.length > 2 && (
+                <Button type="button" size="icon" variant="ghost" aria-label="Remove option"
+                  onClick={() => setPollOptions((current) => current.filter((_, itemIndex) => itemIndex !== index))}>
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+          <div className="flex flex-wrap gap-2">
+            {pollOptions.length < 6 && (
+              <Button type="button" size="sm" variant="outline"
+                onClick={() => setPollOptions((current) => [...current, ""])}>Add option</Button>
+            )}
+            <Button type="submit" size="sm" disabled={!pollQuestion.trim() || pollOptions.filter((item) => item.trim()).length < 2}>
+              Share poll
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setShowCreatePoll(false)}>Cancel</Button>
+          </div>
+        </form>
+      )}
+      {(polls.data ?? []).length > 0 && (
+        <section className="space-y-3 border-b border-ink/20 py-3">
+          <h2 className="text-sm font-bold">Group polls</h2>
+          {(polls.data ?? []).map((poll: any) => {
+            const votes = (pollVotes.data ?? []).filter((vote: any) => vote.poll_id === poll.id);
+            const myVote = votes.find((vote: any) => vote.user_id === userId)?.option_index;
+            return (
+              <div key={poll.id} className="space-y-2 rounded-xl border border-ink/20 bg-card p-3">
+                <p className="font-semibold">{poll.question}</p>
+                {poll.options.map((option: string, index: number) => {
+                  const count = votes.filter((vote: any) => vote.option_index === index).length;
+                  const percent = votes.length ? Math.round(count / votes.length * 100) : 0;
+                  return (
+                    <button key={index} type="button" onClick={() => void voteInPoll(poll.id, index)}
+                      className={cn("relative flex w-full items-center justify-between overflow-hidden rounded-lg border px-3 py-2 text-left text-sm",
+                        myVote === index ? "border-primary bg-primary/10" : "border-ink/20 hover:bg-muted")}>
+                      <span className="relative z-10">{option}{myVote === index ? " · Your vote" : ""}</span>
+                      <span className="relative z-10 tabular-nums">{count} · {percent}%</span>
+                      <span className="absolute inset-y-0 left-0 bg-primary/10" style={{ width: `${percent}%` }} />
+                    </button>
+                  );
+                })}
+                <p className="text-xs text-muted-foreground">{votes.length} {votes.length === 1 ? "vote" : "votes"} · Tap an option to vote or change your vote</p>
+              </div>
+            );
+          })}
+        </section>
+      )}
       {showGallery && (
         <section className="max-h-64 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
           <div className="flex items-center justify-between">
