@@ -492,7 +492,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span>Create</span>
               </Link>
             )}
-            <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Chats">
+            <Link to="/chats" className={bottomCls} activeProps={bottomActive} aria-label="Chats">
               <MessageCircle className="h-[27px] w-[27px]" />
               <span>CHATS</span>
             </Link>
