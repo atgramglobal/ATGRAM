@@ -17,6 +17,9 @@ import {
   Mic,
   Square,
   Vote,
+  ArrowLeft,
+  Smile,
+  Camera,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -748,15 +751,14 @@ function GroupChat() {
       </div>
     );
   return (
-    <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
-      <ChatsHubNav title="PRIVATE GROUPS" icon={Users} />
+    <div className="flex h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[100dvh]">
       <ScheduledMessagesPanel senderId={userId} conversationId={groupId} />
-      <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
-        <Link to="/groups" className="font-bold text-primary">
-          ←
+      <header className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-b border-slate-300 bg-[#f3f3f3] px-3 py-3 text-slate-950 shadow-sm">
+        <Link to="/groups" aria-label="Back to private groups" className="grid h-10 w-10 shrink-0 place-items-center">
+          <ArrowLeft className="h-7 w-7" strokeWidth={2.5} />
         </Link>
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Users />
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-emerald-800 bg-pink-100 text-pink-600">
+          <Users className="h-7 w-7" />
         </span>
         <div className="min-w-0 flex-1">
           {editingTitle ? (
@@ -781,7 +783,7 @@ function GroupChat() {
               </Button>
             </div>
           ) : (
-            <h1 className="truncate font-bold">{group.data?.title ?? "Group chat"}</h1>
+            <h1 className="truncate text-lg font-extrabold">{group.data?.title ?? "Group chat"}</h1>
           )}
           <button
             className="text-xs text-muted-foreground underline"
@@ -1118,8 +1120,10 @@ function GroupChat() {
               <div className="max-w-[86%]">
                 <div
                   className={cn(
-                    "rounded-2xl border-2 border-ink px-4 py-2",
-                    m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
+                    "rounded-[24px] border-0 px-4 py-3 shadow-sm",
+                    m.sender_id === userId
+                      ? "rounded-br-md bg-[#075EFF] text-white"
+                      : "rounded-bl-md bg-white text-slate-950",
                   )}
                 >
                   {m.reply_to_message_id && (
@@ -1166,7 +1170,7 @@ function GroupChat() {
                         </a>
                       </div>
                     ))}
-                  <p className="mt-1 text-right text-[10px] opacity-70">
+                  <p className={cn("mt-1 text-right text-[10px]", m.sender_id === userId ? "text-white/80" : "text-slate-500")}>
                     {new Date(m.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -1286,6 +1290,7 @@ function GroupChat() {
           </Button>
         </div>
       )}
+      <footer className="sticky bottom-0 z-40 shrink-0 border-t border-slate-200 bg-[#eeeeee] px-3 py-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
       <form onSubmit={send} className="flex items-center gap-2">
         <input
           ref={attachmentInput}
@@ -1299,34 +1304,43 @@ function GroupChat() {
           aria-label="Attach a file"
           disabled={recording || sending}
           onClick={() => attachmentInput.current?.click()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"
+          className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
         >
-          <Paperclip className="h-4 w-4" />
+          <Paperclip className="h-7 w-7" strokeWidth={2.4} />
         </button>
         <button
           type="button"
           aria-label="Record voice note"
           disabled={recording || sending || !!selectedFile}
           onClick={() => void startVoiceRecording()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-40"
+          className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
         >
-          <Mic className="h-4 w-4" />
+          <Mic className="h-7 w-7" strokeWidth={2.4} />
         </button>
-        <input
-          value={body}
-          onChange={(e) => handleBodyChange(e.target.value)}
-          maxLength={4000}
-          placeholder="Message the group…"
-          className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
-        />
+        <div className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 text-slate-950 shadow-sm">
+          <button type="button" aria-label="Insert emoji" onClick={() => handleBodyChange(body + "😊")} className="flex h-14 w-10 shrink-0 items-center justify-center">
+            <Smile className="h-7 w-7" strokeWidth={2.4} />
+          </button>
+          <input
+            value={body}
+            onChange={(e) => handleBodyChange(e.target.value)}
+            maxLength={4000}
+            placeholder="Message the group…"
+            className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
+          />
+          <button type="button" aria-label="Take a photo" disabled={recording || sending} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600">
+            <Camera className="h-7 w-7" strokeWidth={2.4} />
+          </button>
+        </div>
         <button
           disabled={(!body.trim() && !selectedFile) || sending || recording}
           aria-label="Send group message"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#075EFF] text-white disabled:opacity-50"
         >
           <Send className="h-5 w-5" />
         </button>
       </form>
+      </footer>
     </div>
   );
 }
