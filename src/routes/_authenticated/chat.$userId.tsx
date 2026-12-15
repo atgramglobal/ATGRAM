@@ -1,7 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle, CheckCheck, Reply, Pencil, Trash2 } from "lucide-react";
+import {
+  Send,
+  Paperclip,
+  FileText,
+  X,
+  Mic,
+  Square,
+  MessageCircle,
+  CheckCheck,
+  Reply,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,7 +142,12 @@ function Chat() {
   });
 
   const reactions = useQuery<MessageReaction[]>({
-    queryKey: ["message-reactions", userId, otherId, msgs.data?.map((message) => message.id).join(",")],
+    queryKey: [
+      "message-reactions",
+      userId,
+      otherId,
+      msgs.data?.map((message) => message.id).join(","),
+    ],
     enabled: Boolean(msgs.data?.length),
     queryFn: async () => {
       const ids = (msgs.data ?? []).map((message) => message.id);
@@ -376,7 +393,9 @@ function Chat() {
 
   async function deleteMessage(messageId: string) {
     const messageFiles = (attachments.data ?? [])
-      .filter((attachment) => attachment.message_id === messageId && attachment.sender_id === userId)
+      .filter(
+        (attachment) => attachment.message_id === messageId && attachment.sender_id === userId,
+      )
       .map((attachment) => attachment.storage_path);
     if (messageFiles.length) {
       const { error: storageError } = await supabase.storage.from("media").remove(messageFiles);
@@ -538,96 +557,128 @@ function Chat() {
           <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
         )}
         {msgs.data?.map((m) => {
-          const reply = m.reply_to_id ? msgs.data?.find((message) => message.id === m.reply_to_id) : null;
-          const messageReactions = (reactions.data ?? []).filter((reaction) => reaction.message_id === m.id);
+          const reply = m.reply_to_id
+            ? msgs.data?.find((message) => message.id === m.reply_to_id)
+            : null;
+          const messageReactions = (reactions.data ?? []).filter(
+            (reaction) => reaction.message_id === m.id,
+          );
           const myReaction = messageReactions.find((reaction) => reaction.user_id === userId);
           return (
-          <div
-            key={m.id}
-            className={cn("flex flex-col", m.sender_id === userId ? "items-end" : "items-start")}
-          >
-            <div className="max-w-[88%]">
-            <p
-              className={cn(
-                "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
-                m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
-              )}
+            <div
+              key={m.id}
+              className={cn("flex flex-col", m.sender_id === userId ? "items-end" : "items-start")}
             >
-              {reply && (
-                <span className="mb-2 block rounded-lg border-l-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-80">
-                  Replying to {reply.sender_id === userId ? "yourself" : "their message"}: {reply.body.slice(0, 100)}
-                </span>
-              )}
-              {m.body}
-              {(attachments.data ?? [])
-                .filter((item) => item.message_id === m.id)
-                .map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.signedUrl ?? undefined}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline"
-                  >
-                    {item.mime_type.startsWith("image/") && item.signedUrl ? (
-                      <img
-                        src={item.signedUrl}
-                        alt={item.file_name}
-                        className="h-20 max-w-28 rounded object-cover"
-                      />
-                    ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
-                      <video src={item.signedUrl} controls className="max-h-32 max-w-40 rounded" />
-                    ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
-                      <audio src={item.signedUrl} controls className="max-w-48" />
-                    ) : (
-                      <FileText className="h-5 w-5 shrink-0" />
-                    )}
-                    <span className="min-w-0 break-all">
-                      {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
+              <div className="max-w-[88%]">
+                <p
+                  className={cn(
+                    "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
+                    m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
+                  )}
+                >
+                  {reply && (
+                    <span className="mb-2 block rounded-lg border-l-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-80">
+                      Replying to {reply.sender_id === userId ? "yourself" : "their message"}:{" "}
+                      {reply.body.slice(0, 100)}
                     </span>
-                  </a>
-                ))}
-              {m.sender_id === userId && (
-                <span
-                  className="mt-1 flex items-center justify-end gap-1 text-[10px] font-semibold opacity-80"
-                  aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
-                >
-                  {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
-                  <CheckCheck className="h-3 w-3" />
-                </span>
-              )}
-            </p>
-            <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-              <button type="button" onClick={() => beginReply(m)} className="rounded-full border px-2 py-1">
-                <Reply className="mr-1 inline h-3 w-3" />Reply
-              </button>
-              {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => void toggleReaction(m.id, emoji)}
-                  aria-label={`React with ${emoji}`}
-                  className={cn("rounded-full border px-2 py-1", myReaction?.emoji === emoji && "border-primary bg-primary/10")}
-                >
-                  {emoji}
-                  {messageReactions.filter((reaction) => reaction.emoji === emoji).length > 0 &&
-                    <span className="ml-1">{messageReactions.filter((reaction) => reaction.emoji === emoji).length}</span>}
-                </button>
-              ))}
-              {m.sender_id === userId && (
-                <>
-                  <button type="button" onClick={() => beginEdit(m)} className="rounded-full border px-2 py-1" aria-label="Edit message">
-                    <Pencil className="h-3 w-3" />
+                  )}
+                  {m.body}
+                  {(attachments.data ?? [])
+                    .filter((item) => item.message_id === m.id)
+                    .map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.signedUrl ?? undefined}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline"
+                      >
+                        {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                          <img
+                            src={item.signedUrl}
+                            alt={item.file_name}
+                            className="h-20 max-w-28 rounded object-cover"
+                          />
+                        ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                          <video
+                            src={item.signedUrl}
+                            controls
+                            className="max-h-32 max-w-40 rounded"
+                          />
+                        ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
+                          <audio src={item.signedUrl} controls className="max-w-48" />
+                        ) : (
+                          <FileText className="h-5 w-5 shrink-0" />
+                        )}
+                        <span className="min-w-0 break-all">
+                          {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
+                        </span>
+                      </a>
+                    ))}
+                  {m.sender_id === userId && (
+                    <span
+                      className="mt-1 flex items-center justify-end gap-1 text-[10px] font-semibold opacity-80"
+                      aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                    >
+                      {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                      <CheckCheck className="h-3 w-3" />
+                    </span>
+                  )}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => beginReply(m)}
+                    className="rounded-full border px-2 py-1"
+                  >
+                    <Reply className="mr-1 inline h-3 w-3" />
+                    Reply
                   </button>
-                  <button type="button" onClick={() => void deleteMessage(m.id)} className="rounded-full border px-2 py-1 text-red-600" aria-label="Delete message">
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </>
-              )}
+                  {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => void toggleReaction(m.id, emoji)}
+                      aria-label={`React with ${emoji}`}
+                      className={cn(
+                        "rounded-full border px-2 py-1",
+                        myReaction?.emoji === emoji && "border-primary bg-primary/10",
+                      )}
+                    >
+                      {emoji}
+                      {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
+                        0 && (
+                        <span className="ml-1">
+                          {messageReactions.filter((reaction) => reaction.emoji === emoji).length}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                  {m.sender_id === userId && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => beginEdit(m)}
+                        className="rounded-full border px-2 py-1"
+                        aria-label="Edit message"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteMessage(m.id)}
+                        className="rounded-full border px-2 py-1 text-red-600"
+                        aria-label="Delete message"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
-            </div>
-          </div>
-        );})}
+          );
+        })}
         {otherTyping && (
           <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
             Typing…
@@ -640,7 +691,15 @@ function Chat() {
           <span className="min-w-0 flex-1 truncate">
             {editingMessageId ? "Editing message" : `Replying to: ${replyTo?.body ?? ""}`}
           </span>
-          <button type="button" onClick={() => { setReplyTo(null); setEditingMessageId(null); setBody(""); }} aria-label="Cancel reply or edit">
+          <button
+            type="button"
+            onClick={() => {
+              setReplyTo(null);
+              setEditingMessageId(null);
+              setBody("");
+            }}
+            aria-label="Cancel reply or edit"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -701,7 +760,9 @@ function Chat() {
           value={body}
           onChange={(e) => handleBodyChange(e.target.value)}
           disabled={recording}
-          placeholder={editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"}
+          placeholder={
+            editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
+          }
           maxLength={2000}
           className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
         />
