@@ -142,12 +142,16 @@ function CommunityPage() {
     const draftKey = "atfun-community-draft:" + userId + ":" + communityId;
     const saved = window.localStorage.getItem(draftKey);
     if (saved) setBody((current) => current || saved);
-    return () => {
-      const current = body;
-      if (current.trim()) window.localStorage.setItem(draftKey, current);
-      else window.localStorage.removeItem(draftKey);
-    };
   }, [communityId, userId]);
+
+  useEffect(() => {
+    const draftKey = "atfun-community-draft:" + userId + ":" + communityId;
+    if (body.trim() && !editingPost && !replyToPost) {
+      window.localStorage.setItem(draftKey, body);
+    } else if (!body.trim()) {
+      window.localStorage.removeItem(draftKey);
+    }
+  }, [body, communityId, userId, editingPost, replyToPost]);
 
   useEffect(() => {
     const channel = supabase
