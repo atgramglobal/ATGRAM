@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Send,
   Users,
+  MessageCircle,
   UserPlus,
   Pencil,
   Trash2,
@@ -623,8 +624,8 @@ function GroupChat() {
       </div>
     );
   return (
-    <div className="flex h-[calc(100vh-11rem)] flex-col md:h-[calc(100vh-5rem)]">
-      <ChatsHubNav />
+    <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
+      <ChatsHubNav title="PRIVATE GROUPS" icon={Users} />
       <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
         <Link to="/groups" className="font-bold text-primary">
           ←
