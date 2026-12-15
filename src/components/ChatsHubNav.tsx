@@ -16,7 +16,7 @@ export function ChatsHubNav({ title, icon: Icon }: { title: string; icon: Lucide
           </Link>
           <div className="flex items-center justify-center gap-2 text-center">
             <Icon className="h-5 w-5 shrink-0" strokeWidth={2.8} />
-            <h1 className="m-0 text-center text-base font-black leading-none tracking-wide">
+            <h1 className="m-0 text-center text-base font-black leading-none tracking-wide text-white">
               {title}
             </h1>
           </div>
