@@ -420,7 +420,11 @@ function Chat() {
   async function togglePin(messageId: string) {
     const pinned = (pins.data ?? []).some((pin) => pin.message_id === messageId);
     const result = pinned
-      ? await supabase.from("message_pins").delete().eq("message_id", messageId).eq("user_id", userId)
+      ? await supabase
+          .from("message_pins")
+          .delete()
+          .eq("message_id", messageId)
+          .eq("user_id", userId)
       : await supabase.from("message_pins").insert({ message_id: messageId, user_id: userId });
     if (result.error) {
       toast.error(pinned ? "Message could not be unpinned." : "Message could not be pinned.");
@@ -657,7 +661,8 @@ function Chat() {
                   {m.body}
                   {m.expires_at && (
                     <span className="mt-1 flex items-center gap-1 text-[10px] opacity-75">
-                      <Timer className="h-3 w-3" /> Disappears {new Date(m.expires_at).toLocaleString()}
+                      <Timer className="h-3 w-3" /> Disappears{" "}
+                      {new Date(m.expires_at).toLocaleString()}
                     </span>
                   )}
                   {(attachments.data ?? [])
@@ -707,7 +712,11 @@ function Chat() {
                     type="button"
                     onClick={() => void togglePin(m.id)}
                     className="rounded-full border px-2 py-1"
-                    aria-label={(pins.data ?? []).some((pin) => pin.message_id === m.id) ? "Unpin message" : "Pin message"}
+                    aria-label={
+                      (pins.data ?? []).some((pin) => pin.message_id === m.id)
+                        ? "Unpin message"
+                        : "Pin message"
+                    }
                   >
                     {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? (
                       <PinOff className="h-3 w-3" />
