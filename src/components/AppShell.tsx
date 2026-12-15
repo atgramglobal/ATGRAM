@@ -30,7 +30,6 @@ import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
-import { NotificationBell } from "./NotificationBell";
 import { IncomingCallAlerts } from "./IncomingCallAlerts";
 
 const bottomCls =
@@ -324,24 +323,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 atfun
               </span>
             </Link>
-            <div className="ml-auto flex shrink-0 items-center gap-1">
-              <Link
-                to="/notifications"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-                aria-label="Notifications"
-              >
-                <NotificationBell userId={userId} />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((open) => !open)}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={mobileMenuOpen}
-              >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
-            </div>
           </div>
           {mobileMenuOpen && (
             <div
