@@ -76,7 +76,20 @@ function Chat() {
   const { userId: otherId } = Route.useParams();
   const { userId } = Route.useRouteContext();
   const qc = useQueryClient();
-  const [body, setBody] = useState("");
+  const draftStorageKey = `atfun-draft:dm:${userId}:${otherId}`;
+  const [body, setBody] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try { return window.localStorage.getItem(draftStorageKey) ?? ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    try {
+      if (body.trim()) window.localStorage.setItem(draftStorageKey, body);
+      else window.localStorage.removeItem(draftStorageKey);
+    } catch {
+      // Draft saving is best-effort when browser storage is unavailable.
+    }
+  }, [body, draftStorageKey]);
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
