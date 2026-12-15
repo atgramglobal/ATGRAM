@@ -324,6 +324,21 @@ const feeds = [
     category: "WORLD" as const,
   },
   {
+    url: "https://news.google.com/rss/search?q=site:cnn.com+when:1d&hl=en-US&gl=US&ceid=US:en",
+    source: "CNN",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://news.google.com/rss/search?q=site:phoenixtv.com+when:1d&hl=en-US&gl=US&ceid=US:en",
+    source: "Phoenix TV",
+    category: "WORLD" as const,
+  },
+  {
+    url: "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+    source: "Google News",
+    category: "WORLD" as const,
+  },
+  {
     url: "https://news.google.com/rss/search?q=site:apnews.com+when:1d&hl=en-US&gl=US&ceid=US:en",
     source: "Associated Press",
     category: "WORLD" as const,
@@ -377,6 +392,9 @@ const publisherDomains: Record<string, string[]> = {
   "BBC News Europe": ["bbc.co.uk", "bbc.com"],
   "BBC News US & Canada": ["bbc.co.uk", "bbc.com"],
   Reuters: ["reuters.com"],
+  CNN: ["cnn.com"],
+  "Phoenix TV": ["phoenixtv.com"],
+  "Google News": ["news.google.com"],
   "BBC Sport": ["bbc.co.uk", "bbc.com"],
   "Sky Sports": ["skysports.com"],
   TechCrunch: ["techcrunch.com"],
