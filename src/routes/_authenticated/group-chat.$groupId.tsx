@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
+import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 
 export const Route = createFileRoute("/_authenticated/group-chat/$groupId")({
   head: () => ({
@@ -160,6 +161,10 @@ function GroupChat() {
     },
   });
   const isOwner = group.data?.created_by === userId;
+  const isAdmin = (members.data ?? []).some(
+    (member: any) => member.user_id === userId && member.role === "admin",
+  );
+  const canManageMembers = isOwner || isAdmin;
   const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
   const filteredMessages = (messages.data ?? []).filter(
     (message: any) =>
@@ -172,6 +177,18 @@ function GroupChat() {
   useEffect(() => {
     const channel = supabase
       .channel("group-chat-" + groupId)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "group_members",
+          filter: "conversation_id=eq." + groupId,
+        },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["group-members", groupId] });
+        },
+      )
       .on(
         "postgres_changes",
         {
@@ -562,8 +579,23 @@ function GroupChat() {
     }
   }
 
-  async function removeMember(memberId: string) {
+  async function updateMemberRole(memberId: string, role: "admin" | "member") {
     if (!isOwner || memberId === userId) return;
+    const { error } = await db
+      .from("group_members")
+      .update({ role })
+      .eq("conversation_id", groupId)
+      .eq("user_id", memberId);
+    if (error) {
+      toast.error(error.message || "Could not update member role.");
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["group-members", groupId] });
+    toast.success(role === "admin" ? "Group admin appointed." : "Admin role removed.");
+  }
+
+  async function removeMember(memberId: string) {
+    if (!canManageMembers || memberId === userId) return;
     const { error } = await db
       .from("group_members")
       .delete()
@@ -724,7 +756,7 @@ function GroupChat() {
       )}
       {showMembers && (
         <section className="max-h-48 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
-          {isOwner && (
+          {canManageMembers && (
             <form onSubmit={addMember} className="flex gap-2">
               <Input
                 value={inviteUsername}
@@ -744,9 +776,18 @@ function GroupChat() {
                 @{member.profile?.username ?? "member"} {member.user_id === userId ? "(you)" : ""}
               </span>
               <span className="text-xs text-muted-foreground">
-                {member.role === "owner" ? "Owner" : "Member"}
+                {member.role === "owner" ? "Owner" : member.role === "admin" ? "Admin" : "Member"}
               </span>
-              {isOwner && member.user_id !== userId && (
+              {isOwner && member.user_id !== userId && member.role !== "owner" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void updateMemberRole(member.user_id, member.role === "admin" ? "member" : "admin")}
+                >
+                  {member.role === "admin" ? "Remove admin" : "Make admin"}
+                </Button>
+              )}
+              {canManageMembers && member.user_id !== userId && member.role !== "owner" && (
                 <Button
                   size="icon"
                   variant="ghost"
@@ -829,7 +870,7 @@ function GroupChat() {
                             className="max-h-32 max-w-40 rounded"
                           />
                         ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
-                          <audio src={item.signedUrl} controls className="max-w-48" />
+                          <VoiceNotePlayer src={item.signedUrl} />
                         ) : (
                           <FileText className="h-5 w-5 shrink-0" />
                         )}
