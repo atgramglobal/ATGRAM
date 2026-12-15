@@ -114,7 +114,7 @@ function PublicGroups() {
     await qc.invalidateQueries({ queryKey: ["public-groups", userId] });
   }
 
-  if (query.isLoading) return <LoadingFeedback retry={() => void query.refetch()} />;
+  if (query.isLoading) return <><ChatsHubNav title="PUBLIC GROUPS" icon={Globe2} /><div className="px-4 pt-4"><LoadingFeedback retry={() => void query.refetch()} /></div></>;
   if (query.isError || !query.data)
     return (
       <div role="alert" className="space-y-3 py-10 text-center">
