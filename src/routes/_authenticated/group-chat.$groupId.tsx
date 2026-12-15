@@ -1119,9 +1119,9 @@ function GroupChat() {
           return (
             <div
               key={m.id}
-              className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}
+              className={cn("flex w-full", m.sender_id === userId ? "justify-end" : "justify-start")}
             >
-              <div className="max-w-[86%]">
+              <div className="w-fit max-w-[86%]">
                 <div
                   className={cn(
                     "rounded-[24px] border-0 px-4 py-3 shadow-sm",
