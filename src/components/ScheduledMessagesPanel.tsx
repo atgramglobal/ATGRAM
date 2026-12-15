@@ -13,6 +13,7 @@ type Props = {
 };
 
 export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }: Props) {
+  const db = supabase as any;
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [scheduledFor, setScheduledFor] = useState(() => {
@@ -28,7 +29,7 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
     enabled: open,
     refetchInterval: 30000,
     queryFn: async () => {
-      let request = supabase.from("scheduled_messages")
+      let request = db.from("scheduled_messages")
         .select("id,body,scheduled_for,status")
         .eq("sender_id", senderId)
         .eq("status", "pending")
