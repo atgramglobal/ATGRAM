@@ -623,8 +623,8 @@ function PublicChannels() {
     ).length;
     const canComment = activeChannel.owner_id === userId || isFollowing;
     return (
-      <div className="space-y-4 px-3 py-4 md:px-0">
-        <ChatsHubNav />
+      <div className="space-y-4 px-3 py-4 md:px-0 pb-[calc(64px+env(safe-area-inset-bottom))]">
+        <ChatsHubNav title="PUBLIC CHANNELS" icon={Radio} />
         <Button variant="ghost" size="sm" onClick={() => setActiveChannelId(null)}>
           <ArrowLeft className="mr-2 h-4 w-4" /> All channels
         </Button>
