@@ -1,15 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  Bell,
-  CheckCheck,
-  RefreshCw,
-  Settings2,
-  Trash2,
-  Newspaper,
-} from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, RefreshCw, Settings2, Trash2, Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
 import { getPublicNews } from "@/lib/news.functions";
@@ -105,15 +97,27 @@ function groupLabel(value: string) {
   if (diff <= 0) return "Today";
   if (diff === 1) return "Yesterday";
   if (diff < 7) return "This week";
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "long", ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  });
 }
 
 function Notifications() {
   const { userId } = Route.useRouteContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: activity = [], isFetching: activityFetching, refetch: refetchActivity } = useQuery(notificationQuery(userId));
-  const { data: newsData, isFetching: newsFetching, refetch: refetchNews } = useQuery({
+  const {
+    data: activity = [],
+    isFetching: activityFetching,
+    refetch: refetchActivity,
+  } = useQuery(notificationQuery(userId));
+  const {
+    data: newsData,
+    isFetching: newsFetching,
+    refetch: refetchNews,
+  } = useQuery({
     queryKey: ["public-news", "notifications", userId],
     queryFn: getPublicNews,
     staleTime: 60_000,
@@ -166,14 +170,23 @@ function Notifications() {
   });
 
   const filteredActivity = useMemo(
-    () => activity.filter((event) => preferences[preferenceForKind(event.kind)] !== false && !dismissedIds.includes(event.event_id)),
+    () =>
+      activity.filter(
+        (event) =>
+          preferences[preferenceForKind(event.kind)] !== false &&
+          !dismissedIds.includes(event.event_id),
+      ),
     [activity, preferences, dismissedIds],
   );
   const newsItems = useMemo(
-    () => (newsData?.items ?? []).filter((item) => !dismissedIds.includes("news:" + item.id)).slice(0, 30),
+    () =>
+      (newsData?.items ?? [])
+        .filter((item) => !dismissedIds.includes("news:" + item.id))
+        .slice(0, 30),
     [newsData, dismissedIds],
   );
-  const visibleActivity = filter === "unread" ? filteredActivity.filter((event) => !event.is_read) : filteredActivity;
+  const visibleActivity =
+    filter === "unread" ? filteredActivity.filter((event) => !event.is_read) : filteredActivity;
   const visibleNews = preferences.news && filter === "all" ? newsItems : [];
   const unread = filteredActivity.filter((event) => !event.is_read);
   const grouped = useMemo(() => {
@@ -186,7 +199,10 @@ function Notifications() {
   }, [visibleActivity]);
 
   const clearAll = () => {
-    const ids = [...filteredActivity.map((event) => event.event_id), ...newsItems.map((item) => "news:" + item.id)];
+    const ids = [
+      ...filteredActivity.map((event) => event.event_id),
+      ...newsItems.map((item) => "news:" + item.id),
+    ];
     const next = [...new Set([...dismissedIds, ...ids])].slice(-5000);
     setDismissedIds(next);
     try {
@@ -212,34 +228,77 @@ function Notifications() {
     <section className="relative min-h-[100dvh] w-full bg-white pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(58px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
       <header className="fixed inset-x-0 top-0 z-[1300] flex h-[calc(58px+env(safe-area-inset-top))] items-end bg-blue-700 pb-2 text-white shadow-md">
         <div className="relative mx-auto flex h-12 w-full max-w-[720px] items-center justify-center px-3">
-          <button type="button" onClick={() => navigate({ to: "/feed" })} aria-label="Back" className="absolute left-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-600">
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/feed" })}
+            aria-label="Back"
+            className="absolute left-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-600"
+          >
             <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
           </button>
-          <h1 className="m-0 max-w-[70%] truncate text-center text-lg font-black leading-none tracking-normal text-white">NOTIFICATIONS</h1>
-          <span className="absolute right-3 text-xs font-bold text-blue-100">{unread.length} unread</span>
+          <h1 className="m-0 max-w-[70%] truncate text-center text-lg font-black leading-none tracking-normal text-white">
+            NOTIFICATIONS
+          </h1>
+          <span className="absolute right-3 text-xs font-bold text-blue-100">
+            {unread.length} unread
+          </span>
         </div>
       </header>
 
       <div className="mx-auto w-full max-w-[720px] space-y-3 px-3 py-3 sm:px-4">
         <FollowRequests meId={userId} />
         <div className="flex items-center gap-2">
-          <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "all" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}>ALL ({totalCount})</button>
-          <button type="button" aria-pressed={filter === "unread"} onClick={() => setFilter("unread")} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "unread" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}>UNREAD ({unread.length})</button>
-          <button type="button" onClick={() => setPreferencesOpen((open) => !open)} aria-expanded={preferencesOpen} className="ml-auto flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-400">
+          <button
+            type="button"
+            aria-pressed={filter === "all"}
+            onClick={() => setFilter("all")}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "all" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}
+          >
+            ALL ({totalCount})
+          </button>
+          <button
+            type="button"
+            aria-pressed={filter === "unread"}
+            onClick={() => setFilter("unread")}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "unread" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}
+          >
+            UNREAD ({unread.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreferencesOpen((open) => !open)}
+            aria-expanded={preferencesOpen}
+            className="ml-auto flex items-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-400"
+          >
             <Settings2 className="h-4 w-4" /> SETTINGS
           </button>
         </div>
 
         {preferencesOpen && (
-          <section aria-label="Notification settings" className="rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-800 dark:bg-slate-950">
+          <section
+            aria-label="Notification settings"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-800 dark:bg-slate-950"
+          >
             <h2 className="py-3 text-sm font-black">CHOOSE YOUR NOTIFICATIONS</h2>
-            <p className="pb-2 text-xs text-slate-600 dark:text-slate-300">Turn each type on or off. Your choices are saved for this account on this device.</p>
+            <p className="pb-2 text-xs text-slate-600 dark:text-slate-300">
+              Turn each type on or off. Your choices are saved for this account on this device.
+            </p>
             {preferenceRows.map(([key, label]) => {
               const enabled = preferences[key] !== false;
               return (
-                <div key={key} className="flex min-h-[50px] items-center justify-between gap-3 border-t border-slate-200 py-2 dark:border-slate-800">
+                <div
+                  key={key}
+                  className="flex min-h-[50px] items-center justify-between gap-3 border-t border-slate-200 py-2 dark:border-slate-800"
+                >
                   <span className="text-sm font-semibold">{label}</span>
-                  <button type="button" role="switch" aria-checked={enabled} aria-label={label} onClick={() => savePreferences({ ...preferences, [key]: !enabled })} className={`relative flex h-8 min-w-[66px] shrink-0 items-center justify-center rounded-full border text-xs font-black transition-colors ${enabled ? "border-blue-700 bg-blue-700 text-white" : "border-slate-400 bg-slate-200 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"}`}>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    aria-label={label}
+                    onClick={() => savePreferences({ ...preferences, [key]: !enabled })}
+                    className={`relative flex h-8 min-w-[66px] shrink-0 items-center justify-center rounded-full border text-xs font-black transition-colors ${enabled ? "border-blue-700 bg-blue-700 text-white" : "border-slate-400 bg-slate-200 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"}`}
+                  >
                     {enabled ? "ON" : "OFF"}
                   </button>
                 </div>
@@ -250,14 +309,52 @@ function Notifications() {
 
         {visibleNews.length > 0 && (
           <section className="space-y-2">
-            <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">NEWS ALERTS</h2>
+            <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">
+              NEWS ALERTS
+            </h2>
             {visibleNews.map((item) => (
-              <a key={item.id} href={item.url} target="_blank" rel="noreferrer" onClick={() => setDismissedIds((current) => current.includes("news:" + item.id) ? current : [...current, "news:" + item.id])} className="flex min-h-[78px] items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950">
-                {item.image ? <img src={item.image} alt="" loading="lazy" className="h-14 w-16 shrink-0 rounded object-cover" /> : <span className="grid h-14 w-16 shrink-0 place-items-center rounded bg-blue-700 text-white"><Newspaper className="h-6 w-6" /></span>}
+              <a
+                key={item.id}
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() =>
+                  setDismissedIds((current) =>
+                    current.includes("news:" + item.id) ? current : [...current, "news:" + item.id],
+                  )
+                }
+                className="flex min-h-[78px] items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
+              >
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-14 w-16 shrink-0 rounded object-cover"
+                  />
+                ) : (
+                  <span className="grid h-14 w-16 shrink-0 place-items-center rounded bg-blue-700 text-white">
+                    <Newspaper className="h-6 w-6" />
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-black uppercase text-red-600">NEWS ALERTS · {item.source}</span>
-                  <span className="mt-1 block line-clamp-2 text-sm font-bold text-slate-950 dark:text-white">{item.title}</span>
-                  <time className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400" dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</time>
+                  <span className="block text-[10px] font-black uppercase text-red-600">
+                    NEWS ALERTS · {item.source}
+                  </span>
+                  <span className="mt-1 block line-clamp-2 text-sm font-bold text-slate-950 dark:text-white">
+                    {item.title}
+                  </span>
+                  <time
+                    className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400"
+                    dateTime={item.publishedAt}
+                  >
+                    {new Date(item.publishedAt).toLocaleString(undefined, {
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </time>
                 </span>
               </a>
             ))}
@@ -266,19 +363,51 @@ function Notifications() {
 
         {grouped.map((group) => (
           <section key={group.label} className="space-y-2">
-            <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">{group.label}</h2>
+            <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">
+              {group.label}
+            </h2>
             {group.events.map((event) => (
-              <Link key={event.event_id} to="/u/$username" params={{ username: event.profile.username }} aria-label={`Open notification from @${event.profile.username}`} onClick={() => { if (!event.is_read) read.mutate([event]); }} className={`flex min-h-[76px] w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 ${event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}>
+              <Link
+                key={event.event_id}
+                to="/u/$username"
+                params={{ username: event.profile.username }}
+                aria-label={`Open notification from @${event.profile.username}`}
+                onClick={() => {
+                  if (!event.is_read) read.mutate([event]);
+                }}
+                className={`flex min-h-[76px] w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 ${event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}
+              >
                 <UserAvatar profile={event.profile} size={42} />
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white"><b>{event.profile.display_name || "@" + event.profile.username}</b>{" "}{descriptions[event.kind] ?? "interacted with you"}</span>
+                  <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
+                    <b>{event.profile.display_name || "@" + event.profile.username}</b>{" "}
+                    {descriptions[event.kind] ?? "interacted with you"}
+                  </span>
                   <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <span>@{event.profile.username}</span><span>•</span>
-                    <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</time>
-                    {event.post_id && <><span>•</span><span>Post activity</span></>}
+                    <span>@{event.profile.username}</span>
+                    <span>•</span>
+                    <time dateTime={event.created_at}>
+                      {new Date(event.created_at).toLocaleString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </time>
+                    {event.post_id && (
+                      <>
+                        <span>•</span>
+                        <span>Post activity</span>
+                      </>
+                    )}
                   </span>
                 </span>
-                {!event.is_read && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />}
+                {!event.is_read && (
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
+                    aria-label="Unread"
+                  />
+                )}
               </Link>
             ))}
           </section>
@@ -287,17 +416,47 @@ function Notifications() {
         {!visibleNews.length && !grouped.length && (
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-12 text-center dark:border-slate-800 dark:bg-slate-950">
             <Bell className="mx-auto mb-3 h-10 w-10 text-blue-600" />
-            <h2 className="font-bold">{filter === "unread" ? "You are all caught up" : "No notifications yet"}</h2>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Likes, comments, messages, followers, story activity and news alerts will appear here.</p>
+            <h2 className="font-bold">
+              {filter === "unread" ? "You are all caught up" : "No notifications yet"}
+            </h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Likes, comments, messages, followers, story activity and news alerts will appear here.
+            </p>
           </div>
         )}
       </div>
 
-      <nav aria-label="Notification actions" className="fixed inset-x-0 bottom-0 z-[1300] border-t-2 border-blue-900 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.18)]">
+      <nav
+        aria-label="Notification actions"
+        className="fixed inset-x-0 bottom-0 z-[1300] border-t-2 border-blue-900 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.18)]"
+      >
         <div className="mx-auto flex min-h-[64px] w-full max-w-[720px] items-center gap-2 overflow-x-auto px-3 py-2">
-          <button type="button" disabled={!unread.length || read.isPending} onClick={markAllRead} className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"><CheckCheck className="h-4 w-4" /> MARK ALL READ</button>
-          <button type="button" disabled={!totalCount} onClick={clearAll} className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"><Trash2 className="h-4 w-4" /> CLEAR ALL</button>
-          <button type="button" disabled={isFetching} onClick={() => void refreshAll().catch(() => toast.error("Could not refresh notifications."))} className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> REFRESH</button>
+          <button
+            type="button"
+            disabled={!unread.length || read.isPending}
+            onClick={markAllRead}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
+          >
+            <CheckCheck className="h-4 w-4" /> MARK ALL READ
+          </button>
+          <button
+            type="button"
+            disabled={!totalCount}
+            onClick={clearAll}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
+          >
+            <Trash2 className="h-4 w-4" /> CLEAR ALL
+          </button>
+          <button
+            type="button"
+            disabled={isFetching}
+            onClick={() =>
+              void refreshAll().catch(() => toast.error("Could not refresh notifications."))
+            }
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
+          >
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> REFRESH
+          </button>
         </div>
       </nav>
     </section>
