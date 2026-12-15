@@ -1327,7 +1327,7 @@ function GroupChat() {
             onClick={() => void startVoiceRecording()}
             className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
           >
-            <Mic className="h-7 w-7" strokeWidth={2.4} />
+            <Mic className="h-5 w-5" strokeWidth={2.4} />
           </button>
           <div className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 text-slate-950 shadow-sm">
             <button
