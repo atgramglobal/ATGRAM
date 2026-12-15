@@ -2,7 +2,7 @@ import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Users, Plus, MessageCircle } from "lucide-react";
+import { Users, Plus, MessageCircle, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -163,8 +163,8 @@ function Groups() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <ChatsHubNav />
+    <div className="mx-auto max-w-2xl space-y-5 pb-[calc(64px+env(safe-area-inset-bottom))]">
+      <ChatsHubNav title="PRIVATE GROUPS" icon={LockKeyhole} />
       <div className="flex items-center gap-3">
         <Users className="h-7 w-7 text-primary" />
         <h1 className="text-3xl font-extrabold">Groups</h1>
