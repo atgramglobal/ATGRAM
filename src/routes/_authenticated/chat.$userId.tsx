@@ -643,6 +643,9 @@ function Chat() {
               <span className="truncate text-lg font-extrabold">{other.data.display_name || other.data.username}</span>
             </Link>
           )}
+          <Button type="button" size="icon" variant="ghost" aria-label="Search messages" onClick={() => { setShowSearch((value) => !value); setMessageSearch(""); }}>
+            <Search className="h-5 w-5" />
+          </Button>
           <Link to="/calls" aria-label="Open calls" className="grid h-10 w-10 shrink-0 place-items-center text-2xl">☎</Link>
           <Button type="button" size="icon" variant="ghost" aria-label="Chat options" onClick={() => setShowGallery((value) => !value)}>
             <span className="text-2xl leading-none">⋮</span>
@@ -651,40 +654,6 @@ function Chat() {
       </header>
       <main className="absolute inset-x-0 top-[calc(68px+env(safe-area-inset-top))] bottom-[calc(104px+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-black px-3">
         <ScheduledMessagesPanel senderId={userId} recipientId={otherId} />
-      <div className="flex items-center gap-3 border-b border-white/10 pb-3">
-        <Link to="/inbox" className="font-bold text-primary">
-          ←
-        </Link>
-        {other.data && (
-          <Link
-            to="/u/$username"
-            params={{ username: other.data.username }}
-            className="flex items-center gap-3"
-          >
-            <UserAvatar profile={other.data} size={40} ring />
-            <span className="font-bold">{other.data.username}</span>
-          </Link>
-        )}
-        <Button
-          size="icon"
-          variant={showGallery ? "secondary" : "ghost"}
-          aria-label={showGallery ? "Close shared media gallery" : "Open shared media gallery"}
-          onClick={() => setShowGallery((value) => !value)}
-        >
-          <FileText className="h-4 w-4" />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label={showSearch ? "Close message search" : "Search messages"}
-          onClick={() => {
-            setShowSearch((value) => !value);
-            setMessageSearch("");
-          }}
-        >
-          <Search className="h-4 w-4" />
-        </Button>
-      </div>
       {showGallery && (
         <section className="max-h-64 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
           <div className="flex items-center justify-between">
