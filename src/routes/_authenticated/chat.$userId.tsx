@@ -22,6 +22,8 @@ import {
   ChevronDown,
   Camera,
   Smile,
+  MoreVertical,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,6 +102,7 @@ function Chat() {
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
+  const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [disappearingEnabled, setDisappearingEnabled] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -786,7 +789,7 @@ function Chat() {
                   m.sender_id === userId ? "items-end" : "items-start",
                 )}
               >
-                <div className="w-fit max-w-[88%]">
+                <div className="relative w-fit max-w-[88%]">
                   <div
                     className={cn(
                       "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
@@ -857,82 +860,52 @@ function Chat() {
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                  <div className="absolute -right-9 top-1 z-20">
                     <button
                       type="button"
-                      onClick={() => void togglePin(m.id)}
-                      className="rounded-full border px-2 py-1"
-                      aria-label={
-                        (pins.data ?? []).some((pin) => pin.message_id === m.id)
-                          ? "Unpin message"
-                          : "Pin message"
-                      }
+                      onClick={() => setOpenMessageMenuId(openMessageMenuId === m.id ? null : m.id)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      aria-label="Message actions"
+                      aria-expanded={openMessageMenuId === m.id}
                     >
-                      {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? (
-                        <PinOff className="h-3 w-3" />
-                      ) : (
-                        <Pin className="h-3 w-3" />
-                      )}
+                      <MoreVertical className="h-4 w-4" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void forwardMessage(m)}
-                      className="rounded-full border px-2 py-1"
-                      aria-label="Forward message"
-                    >
-                      <Forward className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => beginReply(m)}
-                      className="rounded-full border px-2 py-1"
-                    >
-                      <Reply className="mr-1 inline h-3 w-3" />
-                      Reply
-                    </button>
-                    {m.sender_id !== userId &&
-                      ["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => void toggleReaction(m.id, emoji)}
-                          aria-label={`React with ${emoji}`}
-                          className={cn(
-                            "rounded-full border px-2 py-1",
-                            myReaction?.emoji === emoji && "border-primary bg-primary/10",
-                          )}
-                        >
-                          {emoji}
-                          {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
-                            0 && (
-                            <span className="ml-1">
-                              {
-                                messageReactions.filter((reaction) => reaction.emoji === emoji)
-                                  .length
-                              }
-                            </span>
-                          )}
+                    {openMessageMenuId === m.id && (
+                      <div className="absolute right-0 top-9 min-w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 text-sm text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                        <button type="button" onClick={() => { void navigator.clipboard?.writeText(m.body); setOpenMessageMenuId(null); toast.success("Message copied."); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                          <Copy className="h-4 w-4" /> Copy
                         </button>
-                      ))}
-                    {m.sender_id === userId && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => beginEdit(m)}
-                          className="rounded-full border px-2 py-1"
-                          aria-label="Edit message"
-                        >
-                          <Pencil className="h-3 w-3" />
+                        {m.sender_id === userId && (
+                          <button type="button" onClick={() => { void deleteMessage(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                            <Trash2 className="h-4 w-4" /> Delete
+                          </button>
+                        )}
+                        {m.sender_id === userId && (
+                          <button type="button" onClick={() => { beginEdit(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <Pencil className="h-4 w-4" /> Edit
+                          </button>
+                        )}
+                        <button type="button" onClick={() => { void forwardMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                          <Forward className="h-4 w-4" /> Forward
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void deleteMessage(m.id)}
-                          className="rounded-full border px-2 py-1 text-red-600"
-                          aria-label="Delete message"
-                        >
-                          <Trash2 className="h-3 w-3" />
+                        <button type="button" onClick={() => { void togglePin(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                          {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                          {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? "Unpin" : "Pin"}
                         </button>
-                      </>
+                        {m.sender_id !== userId && (
+                          <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
+                            <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">React</div>
+                            <div className="flex items-center justify-between gap-1">
+                              {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                                <button key={emoji} type="button" onClick={() => { void toggleReaction(m.id, emoji); setOpenMessageMenuId(null); }} aria-label={`React with ${emoji}`} className={cn("rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800", myReaction?.emoji === emoji && "bg-primary/10")}>{emoji}</button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <button type="button" onClick={() => { beginReply(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                          <Reply className="h-4 w-4" /> Reply
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
