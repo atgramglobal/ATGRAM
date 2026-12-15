@@ -988,7 +988,8 @@ function Chat() {
         <Timer className="h-4 w-4" />
         Disappearing message (24 hours)
       </label>
-      <form onSubmit={send} className="flex gap-2">
+      <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
+      <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
         <input
           ref={attachmentInput}
           type="file"
@@ -998,12 +999,20 @@ function Chat() {
         />
         <button
           type="button"
+          aria-label="Insert emoji"
+          onClick={() => handleBodyChange(body + "😊")}
+          className="flex h-11 w-10 shrink-0 items-center justify-center text-2xl"
+        >
+          ☺
+        </button>
+        <button
+          type="button"
           aria-label="Attach a file"
           disabled={sending || recording || otherId === userId}
           onClick={() => attachmentInput.current?.click()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-card disabled:opacity-50"
+          className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50 dark:text-slate-200"
         >
-          <Paperclip className="h-4 w-4" />
+          <Paperclip className="h-6 w-6" />
         </button>
         <button
           type="button"
@@ -1011,8 +1020,8 @@ function Chat() {
           disabled={sending || otherId === userId || (!!selectedFile && !recording)}
           onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
           className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink disabled:opacity-50",
-            recording ? "bg-red-600 text-white" : "bg-card",
+            "flex h-11 w-10 shrink-0 items-center justify-center disabled:opacity-50",
+            recording ? "rounded-full bg-red-600 text-white" : "text-slate-600 dark:text-slate-200",
           )}
         >
           {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -1025,16 +1034,18 @@ function Chat() {
             editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
           }
           maxLength={2000}
-          className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
+          className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
         />
         <button
           disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-brand text-on-brand shadow-pop disabled:opacity-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-50"
           aria-label="Send"
         >
           <Send className="h-5 w-5" />
         </button>
       </form>
+      </footer>
+      </main>
     </div>
   );
 }
