@@ -70,7 +70,7 @@ function CommunityPage() {
           .from("community_posts")
           .select("*, profiles!community_posts_user_id_fkey(username)")
           .eq("community_id", communityId)
-          .order("created_at", { ascending: false })
+          .order("created_at", { ascending: true })
           .limit(100),
       ]);
       if (community.error) throw community.error;
@@ -141,78 +141,50 @@ function CommunityPage() {
     data.membership?.role === "admin" ||
     data.membership?.role === "moderator";
   return (
-    <div className="space-y-4 px-4 py-4 md:px-0">
-      <Link
-        to="/communities"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        All communities
-      </Link>
-      <header className="rounded-2xl border-2 border-ink bg-card p-4">
-        <div className="flex items-center gap-2">
-          <Users className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-extrabold">{data.community.name}</h1>
+    <div className="min-h-[100dvh] bg-background pb-[calc(88px+env(safe-area-inset-bottom))]">
+      <header className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-border bg-background px-4 py-3 shadow-sm">
+        <Link to="/public-groups" aria-label="Back to public groups" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground">
+          <ArrowLeft className="h-6 w-6" />
+        </Link>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Users className="h-5 w-5" />
         </div>
-        <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">
-          {data.community.description}
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">{data.community.visibility} community</p>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-lg font-extrabold">{data.community.name}</h1>
+          <p className="truncate text-xs text-muted-foreground">{data.community.visibility === "public" ? "Public group" : "Private community"}</p>
+        </div>
       </header>
+      <main className="space-y-3 px-4 py-4">
+        <p className="mb-4 text-center text-xs text-muted-foreground">{data.community.description}</p>
+        {data.posts.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No discussions yet. Start the conversation.</p>}
+        {data.posts.map((post) => {
+          const ownPost = post.user_id === userId;
+          return (
+            <article key={post.id} className={"max-w-[85%] space-y-1 rounded-2xl px-4 py-3 shadow-sm " + (ownPost ? "ml-auto rounded-br-md bg-[#075EFF] text-white" : "mr-auto rounded-bl-md border border-border bg-card text-foreground")}>
+              {!ownPost && <p className="text-xs font-bold text-primary">@{post.profiles?.username ?? "member"}</p>}
+              <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+              <div className={"flex items-center justify-end gap-2 text-[10px] " + (ownPost ? "text-white/75" : "text-muted-foreground")}>
+                <span>{timeAgo(post.created_at)}</span>
+                {(ownPost || canModerate) && <button onClick={() => void remove(post.id)} className={"font-semibold " + (ownPost ? "text-white" : "text-destructive")}>Delete</button>}
+              </div>
+            </article>
+          );
+        })}
+      </main>
       {canPost ? (
-        <form onSubmit={publish} className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
-          <textarea
-            value={body}
-            onChange={(event) => setBody(event.target.value.slice(0, 2000))}
-            maxLength={2000}
-            rows={3}
-            required
-            placeholder="Share something with the community…"
-            className="w-full rounded-xl border-2 border-ink bg-background p-3"
-          />
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!body.trim() || sending}>
-              <Send className="mr-2 h-4 w-4" />
-              {sending ? "Posting…" : "Post"}
+        <form onSubmit={publish} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+          <div className="mx-auto flex max-w-3xl items-end gap-2">
+            <textarea value={body} onChange={(event) => setBody(event.target.value.slice(0, 2000))} maxLength={2000} rows={1} required placeholder="Message the group…" className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            <Button type="submit" size="icon" className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]" disabled={!body.trim() || sending} aria-label="Send message">
+              <Send className="h-5 w-5" />
             </Button>
           </div>
         </form>
       ) : (
-        <p className="rounded-xl bg-accent p-3 text-sm text-muted-foreground">
-          {data.membership?.status === "pending"
-            ? "Your membership request is waiting for approval."
-            : "Join this community to take part in discussions."}
-        </p>
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground">
+          {data.membership?.status === "pending" ? "Your membership request is waiting for approval." : "Join this community to take part in discussions."}
+        </div>
       )}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Discussions ({data.posts.length})</h2>
-        {data.posts.length === 0 && (
-          <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">
-            No discussions yet. Start the conversation.
-          </p>
-        )}
-        {data.posts.map((post) => (
-          <article key={post.id} className="space-y-2 rounded-2xl border-2 border-ink bg-card p-4">
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="font-bold text-foreground">
-                @{post.profiles?.username ?? "member"}
-              </span>
-              <span>{timeAgo(post.created_at)}</span>
-            </div>
-            <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
-            {(post.user_id === userId || canModerate) && (
-              <div className="flex justify-end">
-                <button
-                  onClick={() => void remove(post.id)}
-                  className="text-xs font-semibold text-destructive"
-                >
-                  Delete
-                </button>
-              </div>
-            )}
-          </article>
-        ))}
-      </section>
     </div>
   );
 }
