@@ -67,6 +67,32 @@ function Calls() {
   }, [contacts]);
 
   useEffect(() => {
+    setAlertsEnabled(localStorage.getItem("atfun_call_alerts_" + userId) === "true");
+  }, [userId]);
+
+  async function toggleCallAlerts() {
+    if (alertsEnabled) {
+      localStorage.removeItem("atfun_call_alerts_" + userId);
+      setAlertsEnabled(false);
+      toast.success("Incoming call alerts turned off.");
+      return;
+    }
+    if (!("Notification" in window)) {
+      toast.error("This browser does not support notifications.");
+      return;
+    }
+    const permission =
+      Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (permission !== "granted") {
+      toast.error("Allow notifications in your browser settings to receive call alerts.");
+      return;
+    }
+    localStorage.setItem("atfun_call_alerts_" + userId, "true");
+    setAlertsEnabled(true);
+    toast.success("Incoming call alerts enabled while ATFUN is open.");
+  }
+
+  useEffect(() => {
     if (!contacts.length || currentCall.current) return;
     const key = "atfun_pending_call_" + userId;
     try {
@@ -420,6 +446,9 @@ function Calls() {
         <p className="text-sm text-muted-foreground">
           Choose a contact and start an audio or video call.
         </p>
+        <Button variant="outline" size="sm" onClick={() => void toggleCallAlerts()}>
+          {alertsEnabled ? "Turn off incoming call alerts" : "Enable incoming call alerts"}
+        </Button>
       </header>
 
       {(calling || activeContact) && (
