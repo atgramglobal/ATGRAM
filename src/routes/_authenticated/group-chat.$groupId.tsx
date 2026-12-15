@@ -1303,7 +1303,7 @@ function GroupChat() {
         </div>
       )}
       <footer className="sticky bottom-0 z-40 shrink-0 border-t border-slate-200 bg-[#eeeeee] px-3 py-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
-        <form onSubmit={send} className="flex items-center gap-2">
+        <form onSubmit={send} className="flex items-center gap-1.5">
           <input
             ref={attachmentInput}
             type="file"
@@ -1316,7 +1316,7 @@ function GroupChat() {
             aria-label="Attach a file"
             disabled={recording || sending}
             onClick={() => attachmentInput.current?.click()}
-            className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
+            className="flex h-12 w-8 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
           >
             <Paperclip className="h-7 w-7" strokeWidth={2.4} />
           </button>
@@ -1350,7 +1350,7 @@ function GroupChat() {
               aria-label="Take a photo"
               disabled={recording || sending}
               onClick={() => attachmentInput.current?.click()}
-              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
+              className="flex h-12 w-8 shrink-0 items-center justify-center text-slate-600"
             >
               <Camera className="h-7 w-7" strokeWidth={2.4} />
             </button>
