@@ -681,7 +681,7 @@ function Chat() {
               className={cn("flex flex-col", m.sender_id === userId ? "items-end" : "items-start")}
             >
               <div className="max-w-[88%]">
-                <p
+                <div
                   className={cn(
                     "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
                     m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
@@ -748,7 +748,7 @@ function Chat() {
                       <CheckCheck className="h-3 w-3" />
                     </span>
                   )}
-                </p>
+                </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                   <button
                     type="button"
