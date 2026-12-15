@@ -54,6 +54,7 @@ function CommunityPage() {
   const typingChannel = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingStopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draftLoaded = useRef(false);
   const latestPostRef = useRef<HTMLDivElement>(null);
   const { data, isLoading, isError, refetch } = useQuery<{
     community: Community | null;
@@ -140,11 +141,14 @@ function CommunityPage() {
 
   useEffect(() => {
     const draftKey = "atfun-community-draft:" + userId + ":" + communityId;
+    draftLoaded.current = false;
     const saved = window.localStorage.getItem(draftKey);
     if (saved) setBody((current) => current || saved);
+    draftLoaded.current = true;
   }, [communityId, userId]);
 
   useEffect(() => {
+    if (!draftLoaded.current) return;
     const draftKey = "atfun-community-draft:" + userId + ":" + communityId;
     if (body.trim() && !editingPost && !replyToPost) {
       window.localStorage.setItem(draftKey, body);
