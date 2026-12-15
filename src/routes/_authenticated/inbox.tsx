@@ -81,15 +81,21 @@ function Inbox() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Messages</h1>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon" aria-label="Refresh conversations" onClick={() => void refetch()}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Refresh conversations"
+            onClick={() => void refetch()}
+          >
             <RefreshCw className="h-4 w-4" />
           </Button>
-        <Link
-          to="/groups"
-          className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop"
-        >
-          Group chats
-        </Link>
+          <Link
+            to="/groups"
+            className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop"
+          >
+            Group chats
+          </Link>
         </div>
       </div>
       <div className="relative">
@@ -117,7 +123,9 @@ function Inbox() {
       {isError && (
         <div role="alert" className="rounded-2xl border-2 border-ink bg-card p-5 text-center">
           <p className="mb-3 text-sm">Your conversations could not be loaded.</p>
-          <Button type="button" variant="outline" onClick={() => void refetch()}>Try again</Button>
+          <Button type="button" variant="outline" onClick={() => void refetch()}>
+            Try again
+          </Button>
         </div>
       )}
       {!isLoading && data?.length === 0 && (
