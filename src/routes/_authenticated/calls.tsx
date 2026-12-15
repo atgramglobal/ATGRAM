@@ -71,7 +71,9 @@ function Calls() {
     async function loadHistory() {
       const { data, error: historyError } = await (supabase as any)
         .from("call_history")
-        .select("id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds")
+        .select(
+          "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
+        )
         .or("caller_id.eq." + userId + ",receiver_id.eq." + userId)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -82,7 +84,11 @@ function Calls() {
       }
       const rows = data ?? [];
       setCallHistory(rows);
-      const peerIds = [...new Set(rows.map((row: any) => row.caller_id === userId ? row.receiver_id : row.caller_id))];
+      const peerIds = [
+        ...new Set(
+          rows.map((row: any) => (row.caller_id === userId ? row.receiver_id : row.caller_id)),
+        ),
+      ];
       if (!peerIds.length) {
         setHistoryProfiles({});
         return;
@@ -92,7 +98,9 @@ function Calls() {
         .select("id,username,display_name,avatar_url")
         .in("id", peerIds);
       if (!active) return;
-      setHistoryProfiles(Object.fromEntries((profiles ?? []).map((profile: any) => [profile.id, profile])));
+      setHistoryProfiles(
+        Object.fromEntries((profiles ?? []).map((profile: any) => [profile.id, profile])),
+      );
     }
     void loadHistory();
     const channel = supabase
@@ -662,38 +670,94 @@ function Calls() {
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold">Recent calls</h3>
-              <Button type="button" size="sm" variant="outline" onClick={() => {
-                void (supabase as any).from("call_history")
-                  .select("id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds")
-                  .or("caller_id.eq." + userId + ",receiver_id.eq." + userId)
-                  .order("created_at", { ascending: false }).limit(20)
-                  .then(async ({ data }: { data: any[] | null }) => {
-                    const rows = data ?? [];
-                    setCallHistory(rows);
-                    const ids = [...new Set(rows.map((row) => row.caller_id === userId ? row.receiver_id : row.caller_id))];
-                    if (ids.length) {
-                      const { data: profiles } = await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id", ids);
-                      setHistoryProfiles(Object.fromEntries((profiles ?? []).map((profile: any) => [profile.id, profile])));
-                    }
-                  });
-              }}>Refresh</Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  void (supabase as any)
+                    .from("call_history")
+                    .select(
+                      "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
+                    )
+                    .or("caller_id.eq." + userId + ",receiver_id.eq." + userId)
+                    .order("created_at", { ascending: false })
+                    .limit(20)
+                    .then(async ({ data }: { data: any[] | null }) => {
+                      const rows = data ?? [];
+                      setCallHistory(rows);
+                      const ids = [
+                        ...new Set(
+                          rows.map((row) =>
+                            row.caller_id === userId ? row.receiver_id : row.caller_id,
+                          ),
+                        ),
+                      ];
+                      if (ids.length) {
+                        const { data: profiles } = await supabase
+                          .from("profiles")
+                          .select("id,username,display_name,avatar_url")
+                          .in("id", ids);
+                        setHistoryProfiles(
+                          Object.fromEntries(
+                            (profiles ?? []).map((profile: any) => [profile.id, profile]),
+                          ),
+                        );
+                      }
+                    });
+                }}
+              >
+                Refresh
+              </Button>
             </div>
             {callHistory.length === 0 ? (
-              <p className="rounded-xl border border-ink/30 p-4 text-center text-sm text-muted-foreground">Your recent calls will appear here.</p>
-            ) : callHistory.map((item: any) => {
-              const peerId = item.caller_id === userId ? item.receiver_id : item.caller_id;
-              const contact = historyProfiles[peerId];
-              return (
-                <article key={item.id} className="flex items-center gap-3 rounded-xl border border-ink/30 bg-card p-3">
-                  {contact ? <UserAvatar profile={contact as any} size={42} /> : <span className="grid size-10 place-items-center rounded-full bg-primary/10"><UserRound /></span>}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold">{contact?.display_name || contact?.username || "ATFUN user"}</p>
-                    <p className="text-xs text-muted-foreground">{item.call_type === "video" ? "Video" : "Audio"} · {String(item.status).replaceAll("_", " ")} · {new Date(item.created_at).toLocaleString()}</p>
-                  </div>
-                  {contact && <Button type="button" size="icon" variant="outline" aria-label={"Call " + contact.username} disabled={!signalReady || calling} onClick={() => void startCall(contact, item.call_type === "video" ? "video" : "audio")}><Phone className="h-4 w-4" /></Button>}
-                </article>
-              );
-            })}
+              <p className="rounded-xl border border-ink/30 p-4 text-center text-sm text-muted-foreground">
+                Your recent calls will appear here.
+              </p>
+            ) : (
+              callHistory.map((item: any) => {
+                const peerId = item.caller_id === userId ? item.receiver_id : item.caller_id;
+                const contact = historyProfiles[peerId];
+                return (
+                  <article
+                    key={item.id}
+                    className="flex items-center gap-3 rounded-xl border border-ink/30 bg-card p-3"
+                  >
+                    {contact ? (
+                      <UserAvatar profile={contact as any} size={42} />
+                    ) : (
+                      <span className="grid size-10 place-items-center rounded-full bg-primary/10">
+                        <UserRound />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold">
+                        {contact?.display_name || contact?.username || "ATFUN user"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {item.call_type === "video" ? "Video" : "Audio"} ·{" "}
+                        {String(item.status).replaceAll("_", " ")} ·{" "}
+                        {new Date(item.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                    {contact && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        aria-label={"Call " + contact.username}
+                        disabled={!signalReady || calling}
+                        onClick={() =>
+                          void startCall(contact, item.call_type === "video" ? "video" : "audio")
+                        }
+                      >
+                        <Phone className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </article>
+                );
+              })
+            )}
           </section>
         </>
       )}
