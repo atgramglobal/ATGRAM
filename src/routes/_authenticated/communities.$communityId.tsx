@@ -163,7 +163,8 @@ function CommunityPage() {
     const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
     if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
     if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:\\n" + post.body });
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:
+" + post.body });
     if (error) { toast.error("Discussion could not be forwarded."); return; }
     toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
@@ -293,11 +294,6 @@ function CommunityPage() {
                     >
                       <Copy className="h-4 w-4" /> Copy
                     </button>
-                    {ownPost && (
-                      <button type="button" onClick={() => { setEditingPost(post); setReplyToPost(null); setBody(post.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
-                    )}
-                    <button type="button" onClick={() => { void forwardPost(post); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
-                    {canPost && <button type="button" onClick={() => { setReplyToPost(post); setEditingPost(null); setBody(""); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Reply className="h-4 w-4" /> Reply</button>}
                     {(ownPost || canModerate) && (
                       <button
                         type="button"
@@ -310,6 +306,19 @@ function CommunityPage() {
                         <Trash2 className="h-4 w-4" /> Delete
                       </button>
                     )}
+                    {ownPost && (
+                      <button type="button" onClick={() => { setEditingPost(post); setReplyToPost(null); setBody(post.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                    )}
+                    <button type="button" onClick={() => { void forwardPost(post); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
+                    {canPost && (
+                      <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
+                        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">React</div>
+                        <div className="flex items-center justify-between gap-1">
+                          {["👍", "❤️", "😂", "😮"].map((emoji) => <button key={emoji} type="button" onClick={() => { void toggleReaction(post.id, emoji); setOpenMessageMenuId(null); }} aria-label={"React with " + emoji} className="rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800">{emoji}</button>)}
+                        </div>
+                      </div>
+                    )}
+                    {canPost && <button type="button" onClick={() => { setReplyToPost(post); setEditingPost(null); setBody(""); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Reply className="h-4 w-4" /> Reply</button>}
                   </div>
                 )}
               </div>
