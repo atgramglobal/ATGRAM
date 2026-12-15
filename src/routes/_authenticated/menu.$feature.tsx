@@ -3486,10 +3486,14 @@ function NewsUpdatesCenter() {
                     NEWS ALERTS
                   </span>
                   <h2 className="relative z-20 block w-full break-words font-sans text-base font-medium leading-snug tracking-normal text-white sm:text-lg">
-                    {expandedNewsIds.includes(item.id) ? item.title?.trim() || "HEADLINE UNAVAILABLE" : shortNewsHeadline(item.title?.trim() || "HEADLINE UNAVAILABLE")}
+                    {expandedNewsIds.includes(item.id)
+                      ? item.title?.trim() || "HEADLINE UNAVAILABLE"
+                      : shortNewsHeadline(item.title?.trim() || "HEADLINE UNAVAILABLE")}
                   </h2>
                   {item.summary && (
-                    <p className={`relative z-20 mt-2 block w-full whitespace-pre-line break-words font-sans text-sm font-normal leading-relaxed text-white sm:text-base ${expandedNewsIds.includes(item.id) ? "" : "line-clamp-3"}`}>
+                    <p
+                      className={`relative z-20 mt-2 block w-full whitespace-pre-line break-words font-sans text-sm font-normal leading-relaxed text-white sm:text-base ${expandedNewsIds.includes(item.id) ? "" : "line-clamp-3"}`}
+                    >
                       {item.summary}
                     </p>
                   )}
@@ -3658,10 +3662,14 @@ function NewsUpdatesCenter() {
                     </span>
                   </div>
                   <h2 className="font-sans text-base font-medium leading-snug">
-                    {expandedNewsIds.includes(story.id) ? story.title : shortNewsHeadline(story.title)}
+                    {expandedNewsIds.includes(story.id)
+                      ? story.title
+                      : shortNewsHeadline(story.title)}
                   </h2>
                   {story.summary && (
-                    <p className={`mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90 ${expandedNewsIds.includes(story.id) ? "" : "line-clamp-3"}`}>
+                    <p
+                      className={`mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90 ${expandedNewsIds.includes(story.id) ? "" : "line-clamp-3"}`}
+                    >
                       {story.summary}
                     </p>
                   )}
