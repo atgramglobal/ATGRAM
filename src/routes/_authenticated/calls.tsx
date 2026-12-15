@@ -469,7 +469,7 @@ function Calls() {
       void (supabase as any)
         .from("call_history")
         .update({
-          status: incoming ? "declined" : connected ? "completed" : "ended",
+          status: incoming ? "declined" : connected ? "completed" : "failed",
           ended_at: endedAt,
           duration_seconds: duration,
         })
