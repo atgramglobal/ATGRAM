@@ -220,8 +220,7 @@ function CommunityPage() {
     const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
     if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
     if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:
-" + post.body });
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion: " + post.body });
     if (error) { toast.error("Discussion could not be forwarded."); return; }
     toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
