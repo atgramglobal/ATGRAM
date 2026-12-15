@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
 
-export function ChatsHubNav({ title, icon: Icon }: { title: string; icon: LucideIcon }) {
+export function ChatsHubNav({ title, icon: Icon, bottomContent }: { title: string; icon: LucideIcon; bottomContent?: ReactNode }) {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[1300] flex h-[calc(58px+env(safe-area-inset-top))] items-end bg-blue-700 pb-2 text-white shadow-md">
@@ -23,10 +24,9 @@ export function ChatsHubNav({ title, icon: Icon }: { title: string; icon: Lucide
         </div>
       </header>
       <div aria-hidden="true" className="h-[calc(58px+env(safe-area-inset-top))]" />
-      <div
-        aria-hidden="true"
-        className="fixed inset-x-0 bottom-0 z-[1300] h-[calc(64px+env(safe-area-inset-bottom))] bg-blue-700 pb-[env(safe-area-inset-bottom)]"
-      />
+      <footer className="fixed inset-x-0 bottom-0 z-[1300] min-h-[calc(76px+env(safe-area-inset-bottom))] bg-blue-700 px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full max-w-[720px]">{bottomContent}</div>
+      </footer>
     </>
   );
 }
