@@ -984,7 +984,7 @@ function Chat() {
               </button>
             </div>
           )}
-          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-2">
+          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1.5">
             <input
               ref={cameraInput}
               type="file"
@@ -1025,7 +1025,7 @@ function Chat() {
                 aria-label="Attach a file"
                 disabled={sending || recording || otherId === userId}
                 onClick={() => attachmentInput.current?.click()}
-                className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50"
+                className="flex h-12 w-8 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50"
               >
                 <Paperclip className="h-7 w-7" strokeWidth={2.4} />
               </button>
@@ -1034,7 +1034,7 @@ function Chat() {
                 aria-label="Take a photo"
                 disabled={sending || recording || otherId === userId}
                 onClick={() => cameraInput.current?.click()}
-                className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
+                className="flex h-12 w-8 shrink-0 items-center justify-center text-slate-600"
               >
                 <Camera className="h-7 w-7" strokeWidth={2.4} />
               </button>
