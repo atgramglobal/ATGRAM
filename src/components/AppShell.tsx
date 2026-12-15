@@ -31,6 +31,7 @@ import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
+import { IncomingCallAlerts } from "./IncomingCallAlerts";
 
 const bottomCls =
   "flex min-w-0 min-h-[44px] flex-col items-center justify-center gap-px px-px py-0.5 text-center text-[9px] font-extrabold leading-none text-black transition-colors hover:text-black dark:text-white dark:hover:text-white";
@@ -280,7 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const matchingMenuCount = visibleMenuEntries.length;
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen md:flex">\n      <IncomingCallAlerts userId={userId} />
       {isHomePage && !storyOverlayOpen && (
         <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white">
           <div className="relative mx-auto flex h-10 w-full max-w-[480px] items-center justify-between px-2">
