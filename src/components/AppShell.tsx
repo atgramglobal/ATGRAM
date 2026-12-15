@@ -31,6 +31,7 @@ import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { IncomingCallAlerts } from "./IncomingCallAlerts";
+import { NotificationBell } from "./NotificationBell";
 
 const bottomCls =
   "flex min-w-0 min-h-[44px] flex-col items-center justify-center gap-px px-px py-0.5 text-center text-[9px] font-extrabold leading-none text-black transition-colors hover:text-black dark:text-white dark:hover:text-white";
@@ -307,6 +308,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span>DATA MODE</span>
                 </>
               )}
+              <Link
+                to="/notifications"
+                aria-label="Notifications"
+                title="Notifications"
+                className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-black/10 dark:hover:bg-white/15"
+              >
+                <NotificationBell userId={userId} />
+              </Link>
             </div>
             <Link
               to="/feed"
