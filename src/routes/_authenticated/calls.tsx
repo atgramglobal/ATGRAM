@@ -49,7 +49,7 @@ function Calls() {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [error, setError] = useState("");
-  const [callHistory, setCallHistory] = useState<any[]>([]);
+  const [callHistory, setCallHistory] = useState<any[]>([]);\n  const [alertsEnabled, setAlertsEnabled] = useState(false);
   const callStartedAt = useRef<number | null>(null);
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
