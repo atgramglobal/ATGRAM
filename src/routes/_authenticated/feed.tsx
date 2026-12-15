@@ -73,15 +73,15 @@ function HomeNewsPost({ item }: { item: PublicNewsItem }) {
             ATFUN NEWS
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent px-4 pb-4 pt-12 text-white">
+        <div className="relative z-10 w-full bg-black px-4 pb-4 pt-4 text-white">
           <h2
-            className={`break-words text-base font-bold leading-snug sm:text-lg ${expanded ? "" : "line-clamp-2"}`}
+            className={`!m-0 break-words text-base font-bold leading-snug !text-white sm:text-lg ${expanded ? "" : "line-clamp-2"}`}
           >
             {item.title}
           </h2>
           {item.summary && (
             <p
-              className={`mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-white/95 ${expanded ? "" : "line-clamp-2"}`}
+              className={`!mt-2 whitespace-pre-line break-words text-sm leading-relaxed !text-white/95 ${expanded ? "" : "line-clamp-2"}`}
             >
               {item.summary}
             </p>
@@ -90,7 +90,7 @@ function HomeNewsPost({ item }: { item: PublicNewsItem }) {
             <button
               type="button"
               onClick={() => setExpanded((value) => !value)}
-              className="mt-2 text-xs font-black underline underline-offset-2"
+              className="mt-3 text-sm font-black !text-blue-400 underline underline-offset-2 hover:!text-blue-300"
             >
               {expanded ? "SEE LESS" : "SEE MORE"}
             </button>
