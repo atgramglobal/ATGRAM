@@ -2981,32 +2981,17 @@ function NewsroomFallback() {
   return (
     <div
       role="img"
-      aria-label="Animated ATFUN newsroom illustration"
-      className="relative flex min-h-64 w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-black px-5 py-8 text-center text-white"
+      aria-label="Soft clouds drifting slowly across an open sky"
+      className="atfun-news-sky relative flex min-h-[220px] w-full items-center justify-center overflow-hidden"
     >
-      <div className="absolute inset-x-0 top-0 h-1 animate-pulse bg-red-600" />
-      <div className="relative mb-4 flex items-center gap-2">
-        <span className="size-3 animate-ping rounded-full bg-red-500" />
-        <span className="text-xs font-black tracking-[0.3em] text-red-300">LIVE NEWSROOM</span>
-      </div>
-      <div className="relative flex h-24 items-end justify-center gap-3">
-        <div className="h-12 w-14 animate-pulse rounded-t-lg border-2 border-sky-300 bg-blue-700 shadow-[0_0_24px_rgba(59,130,246,0.45)]" />
-        <div className="flex h-20 w-28 animate-[pulse_2s_ease-in-out_infinite] flex-col items-center justify-center rounded-t-xl border-2 border-white/70 bg-slate-800">
-          <div className="mb-2 h-1.5 w-16 animate-pulse rounded bg-red-500" />
-          <span className="text-2xl font-black tracking-widest">NEWS</span>
-          <div className="mt-2 h-1 w-20 rounded bg-sky-300" />
-        </div>
-        <div className="h-14 w-14 animate-pulse rounded-t-lg border-2 border-sky-300 bg-blue-700" />
-      </div>
-      <p className="relative mt-5 text-sm font-black tracking-widest">ATFUN NEWS DESK</p>
-      <p className="relative mt-1 text-[10px] font-bold text-slate-300">
-        STAY INFORMED · STAY CONNECTED
-      </p>
-      <div className="absolute inset-x-0 bottom-0 overflow-hidden border-t border-red-500/60 bg-red-700 py-1.5">
-        <div className="animate-[marquee_14s_linear_infinite] whitespace-nowrap text-[10px] font-black tracking-widest">
-          BREAKING NEWS • ATFUN NEWSROOM • LATEST UPDATES • BREAKING NEWS •
-        </div>
-      </div>
+      <div className="atfun-news-sky-cloud atfun-news-sky-cloud-one" />
+      <div className="atfun-news-sky-cloud atfun-news-sky-cloud-two" />
+      <div className="atfun-news-sky-cloud atfun-news-sky-cloud-three" />
+      <div className="atfun-news-sky-cloud atfun-news-sky-cloud-four" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-sky-300/20 to-transparent" />
+      <span className="relative z-10 rounded-full border border-white/40 bg-sky-900/15 px-3 py-1 text-[10px] font-semibold tracking-[0.22em] text-white/85 shadow-sm backdrop-blur-[2px]">
+        ATFUN NEWS
+      </span>
     </div>
   );
 }
