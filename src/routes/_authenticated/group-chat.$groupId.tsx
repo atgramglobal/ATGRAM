@@ -1230,7 +1230,7 @@ function GroupChat() {
                       </button>
                     </div>
                   )}
-                </div>>
+                </div>
               </div>
             </div>
           );
