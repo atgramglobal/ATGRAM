@@ -782,11 +782,11 @@ function Chat() {
               <div
                 key={m.id}
                 className={cn(
-                  "flex flex-col",
+                  "flex w-full flex-col",
                   m.sender_id === userId ? "items-end" : "items-start",
                 )}
               >
-                <div className="max-w-[88%]">
+                <div className="w-fit max-w-[88%]">
                   <div
                     className={cn(
                       "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
