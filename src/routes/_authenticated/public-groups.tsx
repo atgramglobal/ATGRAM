@@ -1,8 +1,8 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Globe2, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Globe2, Users, Search, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,8 @@ function PublicGroups() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState("");
+  const [groupFilter, setGroupFilter] = useState<"all" | "joined">("all");
   const query = useQuery<{ groups: PublicGroup[]; members: Member[] }>({
     queryKey: ["public-groups", userId],
     queryFn: async () => {
@@ -62,6 +64,37 @@ function PublicGroups() {
       };
     },
   });
+
+
+  const visibleGroups = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase();
+    return (query.data?.groups ?? []).filter((group) => {
+      const matchesSearch =
+        !term ||
+        group.name.toLocaleLowerCase().includes(term) ||
+        group.description.toLocaleLowerCase().includes(term);
+      const membership = query.data?.members.find(
+        (member) => member.community_id === group.id && member.user_id === userId,
+      );
+      const isJoined = group.owner_id === userId || membership?.status === "active";
+      return matchesSearch && (groupFilter === "all" || isJoined);
+    });
+  }, [query.data, search, groupFilter, userId]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("atfun-public-groups-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "communities" }, () => {
+        void qc.invalidateQueries({ queryKey: ["public-groups", userId] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "community_members" }, () => {
+        void qc.invalidateQueries({ queryKey: ["public-groups", userId] });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc, userId]);
 
   async function createPublicGroup(event: React.FormEvent) {
     event.preventDefault();
@@ -177,16 +210,40 @@ function PublicGroups() {
         </div>
       </form>
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Discover public groups</h2>
-          <span className="text-xs text-muted-foreground">{query.data.groups.length} groups</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">{visibleGroups.length} shown</span>
+            <Button type="button" size="icon" variant="outline" aria-label="Refresh public groups" onClick={() => void query.refetch()}>
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search groups by name or description"
+            aria-label="Search public groups"
+            className="h-11 w-full rounded-xl border-2 border-ink bg-background pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+        </div>
+        <div className="flex gap-2" role="group" aria-label="Filter public groups">
+          <Button type="button" size="sm" variant={groupFilter === "all" ? "default" : "outline"} onClick={() => setGroupFilter("all")}>All groups</Button>
+          <Button type="button" size="sm" variant={groupFilter === "joined" ? "default" : "outline"} onClick={() => setGroupFilter("joined")}>Joined groups</Button>
         </div>
         {query.data.groups.length === 0 && (
           <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">
             No public groups yet. Create the first one.
           </p>
         )}
-        {query.data.groups.map((group) => {
+        {query.data.groups.length > 0 && visibleGroups.length === 0 && (
+          <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground">
+            No groups match this search or filter.
+          </p>
+        )}
+        {visibleGroups.map((group) => {
           const membership = query.data.members.find(
             (member) => member.community_id === group.id && member.user_id === userId,
           );
