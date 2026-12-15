@@ -216,7 +216,8 @@ function CommunityPage() {
     const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
     if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
     if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:\n" + post.body });
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion:
+" + post.body });
     if (error) { toast.error("Discussion could not be forwarded."); return; }
     toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
@@ -288,7 +289,8 @@ function CommunityPage() {
             No discussions yet. Start the conversation.
           </p>
         )}
-        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">A member is typing…</p>}\n        {data.posts.map((post) => {
+        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">A member is typing…</p>}
+        {data.posts.map((post) => {
           const ownPost = post.user_id === userId;
           return (
             <article
@@ -384,7 +386,9 @@ function CommunityPage() {
           onSubmit={publish}
           className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
         >
-          <div className="mx-auto max-w-3xl space-y-2">\n            {(editingPost || replyToPost) && <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs"><span>{editingPost ? "Editing your discussion" : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}</span><button type="button" onClick={() => { setEditingPost(null); setReplyToPost(null); setBody(""); }} aria-label="Cancel edit or reply">✕</button></div>}\n            <div className="flex items-end gap-2">
+          <div className="mx-auto max-w-3xl space-y-2">
+            {(editingPost || replyToPost) && <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs"><span>{editingPost ? "Editing your discussion" : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}</span><button type="button" onClick={() => { setEditingPost(null); setReplyToPost(null); setBody(""); }} aria-label="Cancel edit or reply">✕</button></div>}
+            <div className="flex items-end gap-2">
             <textarea
               value={body}
               onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
@@ -403,7 +407,8 @@ function CommunityPage() {
             >
               <Send className="h-5 w-5" />
             </Button>
-            </div>\n          </div>
+            </div>
+          </div>
         </form>
       ) : (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground">
