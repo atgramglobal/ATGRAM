@@ -18,6 +18,10 @@ import {
   Timer,
   Search,
   PhoneCall,
+  ArrowLeft,
+  ChevronDown,
+  Camera,
+  Smile,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -640,9 +644,9 @@ function Chat() {
           <Link
             to="/inbox"
             aria-label="Back to messages"
-            className="grid h-10 w-10 shrink-0 place-items-center text-4xl font-light"
+            className="grid h-10 w-10 shrink-0 place-items-center"
           >
-            ‹
+            <ArrowLeft className="h-7 w-7" strokeWidth={2.5} />
           </Link>
           {other.data && (
             <Link
@@ -650,7 +654,7 @@ function Chat() {
               params={{ username: other.data.username }}
               className="flex min-w-0 flex-1 items-center gap-3"
             >
-              <UserAvatar profile={other.data} size={52} ring />
+              <UserAvatar profile={other.data} size={72} ring />
               <span className="truncate text-lg font-extrabold">
                 {other.data.display_name || other.data.username}
               </span>
@@ -661,8 +665,11 @@ function Chat() {
             aria-label="Open calls"
             className="grid h-10 w-10 shrink-0 place-items-center"
           >
-            <PhoneCall className="h-6 w-6" />
+            <PhoneCall className="h-6 w-6" strokeWidth={2.8} />
           </Link>
+          <button type="button" aria-label="Call options" className="grid h-8 w-6 shrink-0 place-items-center">
+            <ChevronDown className="h-5 w-5" fill="currentColor" />
+          </button>
           <Button
             type="button"
             size="icon"
@@ -780,7 +787,7 @@ function Chat() {
                     className={cn(
                       "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
                       m.sender_id === userId
-                        ? "border-blue-600 bg-blue-600 text-white"
+                        ? "border-[#075EFF] bg-[#075EFF] text-white"
                         : "border-white bg-white text-slate-950",
                     )}
                   >
@@ -838,7 +845,7 @@ function Chat() {
                       ))}
                     {m.sender_id === userId && (
                       <span
-                        className="mt-1 flex items-center justify-end gap-1 text-[10px] font-bold text-sky-300"
+                        className="mt-1 flex items-center justify-end gap-1 text-[10px] font-bold text-white"
                         aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
                       >
                         {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
@@ -984,7 +991,7 @@ function Chat() {
             <Timer className="h-4 w-4" />
             Disappearing message (24 hours)
           </label>
-          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
+          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-2">
             <input
               ref={cameraInput}
               type="file"
@@ -1000,15 +1007,16 @@ function Chat() {
               className="hidden"
               onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
             />
-            <button
-              type="button"
-              aria-label="Insert emoji"
-              onClick={() => handleBodyChange(body + "😊")}
-              className="flex h-11 w-10 shrink-0 items-center justify-center text-2xl"
-            >
-              ☺
-            </button>
-            <input
+            <div className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 text-slate-950 shadow-sm">
+              <button
+                type="button"
+                aria-label="Insert emoji"
+                onClick={() => handleBodyChange(body + "😊")}
+                className="flex h-14 w-10 shrink-0 items-center justify-center"
+              >
+                <Smile className="h-7 w-7" strokeWidth={2.4} />
+              </button>
+              <input
               value={body}
               onChange={(e) => handleBodyChange(e.target.value)}
               disabled={recording}
@@ -1016,7 +1024,7 @@ function Chat() {
                 editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
               }
               maxLength={2000}
-              className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
+              className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
             />
 
             <button
@@ -1024,19 +1032,20 @@ function Chat() {
               aria-label="Attach a file"
               disabled={sending || recording || otherId === userId}
               onClick={() => attachmentInput.current?.click()}
-              className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50 dark:text-slate-200"
+              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50"
             >
-              <Paperclip className="h-6 w-6" />
+              <Paperclip className="h-7 w-7" strokeWidth={2.4} />
             </button>
             <button
               type="button"
               aria-label="Take a photo"
               disabled={sending || recording || otherId === userId}
               onClick={() => cameraInput.current?.click()}
-              className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 dark:text-slate-200"
+              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
             >
-              <span className="text-2xl">▣</span>
+              <Camera className="h-7 w-7" strokeWidth={2.4} />
             </button>
+            </div>
             <button
               disabled={
                 (!body.trim() && !selectedFile) || sending || recording || otherId === userId
@@ -1053,13 +1062,11 @@ function Chat() {
               disabled={sending || otherId === userId || (!!selectedFile && !recording)}
               onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
               className={cn(
-                "flex h-11 w-10 shrink-0 items-center justify-center disabled:opacity-50",
-                recording
-                  ? "rounded-full bg-red-600 text-white"
-                  : "text-slate-600 dark:text-slate-200",
+                "flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full disabled:opacity-50",
+                recording ? "bg-red-600 text-white" : "bg-[#343638] text-white",
               )}
             >
-              {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              {recording ? <Square className="h-4 w-4" /> : <Mic className="h-7 w-7" strokeWidth={2.6} />}
             </button>
           </form>
         </footer>
