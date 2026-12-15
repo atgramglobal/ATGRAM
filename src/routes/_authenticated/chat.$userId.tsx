@@ -637,399 +637,432 @@ function Chat() {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
       <header className="fixed inset-x-0 top-0 z-[1400] flex h-[calc(68px+env(safe-area-inset-top))] items-end bg-[#f0f0f0] px-3 pb-2 pt-[env(safe-area-inset-top)] text-slate-950 shadow-sm dark:bg-[#171717] dark:text-white">
         <div className="mx-auto flex h-14 w-full max-w-[720px] items-center gap-3">
-          <Link to="/inbox" aria-label="Back to messages" className="grid h-10 w-10 shrink-0 place-items-center text-4xl font-light">‹</Link>
+          <Link
+            to="/inbox"
+            aria-label="Back to messages"
+            className="grid h-10 w-10 shrink-0 place-items-center text-4xl font-light"
+          >
+            ‹
+          </Link>
           {other.data && (
-            <Link to="/u/$username" params={{ username: other.data.username }} className="flex min-w-0 flex-1 items-center gap-3">
+            <Link
+              to="/u/$username"
+              params={{ username: other.data.username }}
+              className="flex min-w-0 flex-1 items-center gap-3"
+            >
               <UserAvatar profile={other.data} size={52} ring />
-              <span className="truncate text-lg font-extrabold">{other.data.display_name || other.data.username}</span>
+              <span className="truncate text-lg font-extrabold">
+                {other.data.display_name || other.data.username}
+              </span>
             </Link>
           )}
-          <Link to="/calls" aria-label="Open calls" className="grid h-10 w-10 shrink-0 place-items-center"><PhoneCall className="h-6 w-6" /></Link>
-          <Button type="button" size="icon" variant="ghost" aria-label="Chat options" onClick={() => setShowGallery((value) => !value)}>
+          <Link
+            to="/calls"
+            aria-label="Open calls"
+            className="grid h-10 w-10 shrink-0 place-items-center"
+          >
+            <PhoneCall className="h-6 w-6" />
+          </Link>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label="Chat options"
+            onClick={() => setShowGallery((value) => !value)}
+          >
             <span className="text-2xl leading-none">⋮</span>
           </Button>
         </div>
       </header>
       <main className="absolute inset-x-0 top-[calc(68px+env(safe-area-inset-top))] bottom-[calc(104px+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-black px-3">
         <ScheduledMessagesPanel senderId={userId} recipientId={otherId} />
-      {showGallery && (
-        <section className="max-h-64 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold">Shared media & files</h2>
-            <span className="text-xs text-muted-foreground">
-              {attachments.data?.length ?? 0} items
-            </span>
-          </div>
-          {(attachments.data ?? []).length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              No files have been shared in this conversation yet.
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(attachments.data ?? []).map((item) => (
-                <a
-                  key={item.id}
-                  href={item.signedUrl ?? undefined}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="min-w-0 overflow-hidden rounded-lg border border-ink/20 bg-card p-2 text-xs hover:bg-muted"
-                >
-                  {item.mime_type.startsWith("image/") && item.signedUrl ? (
-                    <img
-                      src={item.signedUrl}
-                      alt={item.file_name}
-                      className="mb-2 h-24 w-full rounded object-cover"
-                      loading="lazy"
-                    />
-                  ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
-                    <video
-                      src={item.signedUrl}
-                      className="mb-2 h-24 w-full rounded object-cover"
-                      preload="metadata"
-                    />
-                  ) : (
-                    <div className="mb-2 flex h-24 items-center justify-center rounded bg-muted">
-                      <FileText className="h-8 w-8 text-muted-foreground" />
-                    </div>
-                  )}
-                  <span className="block truncate font-semibold">{item.file_name}</span>
-                  <span className="text-muted-foreground">
-                    {(item.file_size / 1024 / 1024).toFixed(1)} MB
-                  </span>
-                </a>
-              ))}
+        {showGallery && (
+          <section className="max-h-64 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold">Shared media & files</h2>
+              <span className="text-xs text-muted-foreground">
+                {attachments.data?.length ?? 0} items
+              </span>
             </div>
-          )}
-        </section>
-      )}
-      {showSearch && (
-        <div className="flex items-center gap-2 border-b border-ink/20 py-2">
-          <Input
-            autoFocus
-            value={messageSearch}
-            onChange={(event) => setMessageSearch(event.target.value)}
-            placeholder="Search this conversation…"
-            aria-label="Search direct messages"
-          />
-          <span className="shrink-0 text-xs text-muted-foreground">
-            {normalizedSearch
-              ? filteredMessages.length + " found"
-              : (msgs.data?.length ?? 0) + " messages"}
-          </span>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Clear search"
-            onClick={() => setMessageSearch("")}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
-      <div className="flex-1 space-y-2 overflow-y-auto py-4">
-        {msgs.data?.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
-        )}
-        {normalizedSearch && filteredMessages.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">
-            No messages match “{messageSearch.trim()}”.
-          </p>
-        )}
-        {filteredMessages.map((m) => {
-          const reply = m.reply_to_id
-            ? msgs.data?.find((message) => message.id === m.reply_to_id)
-            : null;
-          const messageReactions = (reactions.data ?? []).filter(
-            (reaction) => reaction.message_id === m.id,
-          );
-          const myReaction = messageReactions.find((reaction) => reaction.user_id === userId);
-          return (
-            <div
-              key={m.id}
-              className={cn("flex flex-col", m.sender_id === userId ? "items-end" : "items-start")}
-            >
-              <div className="max-w-[88%]">
-                <div
-                  className={cn(
-                    "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
-                    m.sender_id === userId ? "border-blue-600 bg-blue-600 text-white" : "border-white bg-white text-slate-950",
-                  )}
-                >
-                  {reply && (
-                    <span className="mb-2 block rounded-lg border-l-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-80">
-                      Replying to {reply.sender_id === userId ? "yourself" : "their message"}:{" "}
-                      {reply.body.slice(0, 100)}
-                    </span>
-                  )}
-                  {(pins.data ?? []).some((pin) => pin.message_id === m.id) && (
-                    <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase opacity-80">
-                      <Pin className="h-3 w-3" /> Pinned for you
-                    </span>
-                  )}
-                  {m.body}
-                  {m.expires_at && (
-                    <span className="mt-1 flex items-center gap-1 text-[10px] opacity-75">
-                      <Timer className="h-3 w-3" /> Disappears{" "}
-                      {new Date(m.expires_at).toLocaleString()}
-                    </span>
-                  )}
-                  {(attachments.data ?? [])
-                    .filter((item) => item.message_id === m.id)
-                    .map((item) => (
-                      <div
-                        key={item.id}
-                        className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs"
-                      >
-                        {item.mime_type.startsWith("image/") && item.signedUrl ? (
-                          <img
-                            src={item.signedUrl}
-                            alt={item.file_name}
-                            className="h-20 max-w-28 rounded object-cover"
-                          />
-                        ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
-                          <video
-                            src={item.signedUrl}
-                            controls
-                            className="max-h-32 max-w-40 rounded"
-                          />
-                        ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
-                          <VoiceNotePlayer src={item.signedUrl} />
-                        ) : (
-                          <FileText className="h-5 w-5 shrink-0" />
-                        )}
-                        <a
-                          href={item.signedUrl ?? undefined}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="min-w-0 break-all underline"
-                        >
-                          {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
-                        </a>
-                      </div>
-                    ))}
-                  {m.sender_id === userId && (
-                    <span
-                      className="mt-1 flex items-center justify-end gap-1 text-[10px] font-bold text-sky-300"
-                      aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
-                    >
-                      {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
-                      <CheckCheck className="h-3 w-3" />
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => void togglePin(m.id)}
-                    className="rounded-full border px-2 py-1"
-                    aria-label={
-                      (pins.data ?? []).some((pin) => pin.message_id === m.id)
-                        ? "Unpin message"
-                        : "Pin message"
-                    }
+            {(attachments.data ?? []).length === 0 ? (
+              <p className="py-4 text-center text-sm text-muted-foreground">
+                No files have been shared in this conversation yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {(attachments.data ?? []).map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.signedUrl ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="min-w-0 overflow-hidden rounded-lg border border-ink/20 bg-card p-2 text-xs hover:bg-muted"
                   >
-                    {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? (
-                      <PinOff className="h-3 w-3" />
+                    {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                      <img
+                        src={item.signedUrl}
+                        alt={item.file_name}
+                        className="mb-2 h-24 w-full rounded object-cover"
+                        loading="lazy"
+                      />
+                    ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                      <video
+                        src={item.signedUrl}
+                        className="mb-2 h-24 w-full rounded object-cover"
+                        preload="metadata"
+                      />
                     ) : (
-                      <Pin className="h-3 w-3" />
+                      <div className="mb-2 flex h-24 items-center justify-center rounded bg-muted">
+                        <FileText className="h-8 w-8 text-muted-foreground" />
+                      </div>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void forwardMessage(m)}
-                    className="rounded-full border px-2 py-1"
-                    aria-label="Forward message"
+                    <span className="block truncate font-semibold">{item.file_name}</span>
+                    <span className="text-muted-foreground">
+                      {(item.file_size / 1024 / 1024).toFixed(1)} MB
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+        {showSearch && (
+          <div className="flex items-center gap-2 border-b border-ink/20 py-2">
+            <Input
+              autoFocus
+              value={messageSearch}
+              onChange={(event) => setMessageSearch(event.target.value)}
+              placeholder="Search this conversation…"
+              aria-label="Search direct messages"
+            />
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {normalizedSearch
+                ? filteredMessages.length + " found"
+                : (msgs.data?.length ?? 0) + " messages"}
+            </span>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Clear search"
+              onClick={() => setMessageSearch("")}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+        <div className="flex-1 space-y-2 overflow-y-auto py-4">
+          {msgs.data?.length === 0 && (
+            <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
+          )}
+          {normalizedSearch && filteredMessages.length === 0 && (
+            <p className="text-center text-sm text-muted-foreground">
+              No messages match “{messageSearch.trim()}”.
+            </p>
+          )}
+          {filteredMessages.map((m) => {
+            const reply = m.reply_to_id
+              ? msgs.data?.find((message) => message.id === m.reply_to_id)
+              : null;
+            const messageReactions = (reactions.data ?? []).filter(
+              (reaction) => reaction.message_id === m.id,
+            );
+            const myReaction = messageReactions.find((reaction) => reaction.user_id === userId);
+            return (
+              <div
+                key={m.id}
+                className={cn(
+                  "flex flex-col",
+                  m.sender_id === userId ? "items-end" : "items-start",
+                )}
+              >
+                <div className="max-w-[88%]">
+                  <div
+                    className={cn(
+                      "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
+                      m.sender_id === userId
+                        ? "border-blue-600 bg-blue-600 text-white"
+                        : "border-white bg-white text-slate-950",
+                    )}
                   >
-                    <Forward className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => beginReply(m)}
-                    className="rounded-full border px-2 py-1"
-                  >
-                    <Reply className="mr-1 inline h-3 w-3" />
-                    Reply
-                  </button>
-                  {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                    {reply && (
+                      <span className="mb-2 block rounded-lg border-l-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-80">
+                        Replying to {reply.sender_id === userId ? "yourself" : "their message"}:{" "}
+                        {reply.body.slice(0, 100)}
+                      </span>
+                    )}
+                    {(pins.data ?? []).some((pin) => pin.message_id === m.id) && (
+                      <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase opacity-80">
+                        <Pin className="h-3 w-3" /> Pinned for you
+                      </span>
+                    )}
+                    {m.body}
+                    {m.expires_at && (
+                      <span className="mt-1 flex items-center gap-1 text-[10px] opacity-75">
+                        <Timer className="h-3 w-3" /> Disappears{" "}
+                        {new Date(m.expires_at).toLocaleString()}
+                      </span>
+                    )}
+                    {(attachments.data ?? [])
+                      .filter((item) => item.message_id === m.id)
+                      .map((item) => (
+                        <div
+                          key={item.id}
+                          className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs"
+                        >
+                          {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                            <img
+                              src={item.signedUrl}
+                              alt={item.file_name}
+                              className="h-20 max-w-28 rounded object-cover"
+                            />
+                          ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                            <video
+                              src={item.signedUrl}
+                              controls
+                              className="max-h-32 max-w-40 rounded"
+                            />
+                          ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
+                            <VoiceNotePlayer src={item.signedUrl} />
+                          ) : (
+                            <FileText className="h-5 w-5 shrink-0" />
+                          )}
+                          <a
+                            href={item.signedUrl ?? undefined}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="min-w-0 break-all underline"
+                          >
+                            {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
+                          </a>
+                        </div>
+                      ))}
+                    {m.sender_id === userId && (
+                      <span
+                        className="mt-1 flex items-center justify-end gap-1 text-[10px] font-bold text-sky-300"
+                        aria-label={m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                      >
+                        {m.read_at ? "Read" : m.delivered_at ? "Delivered" : "Sent"}
+                        <CheckCheck className="h-3 w-3" />
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                     <button
-                      key={emoji}
                       type="button"
-                      onClick={() => void toggleReaction(m.id, emoji)}
-                      aria-label={`React with ${emoji}`}
-                      className={cn(
-                        "rounded-full border px-2 py-1",
-                        myReaction?.emoji === emoji && "border-primary bg-primary/10",
-                      )}
+                      onClick={() => void togglePin(m.id)}
+                      className="rounded-full border px-2 py-1"
+                      aria-label={
+                        (pins.data ?? []).some((pin) => pin.message_id === m.id)
+                          ? "Unpin message"
+                          : "Pin message"
+                      }
                     >
-                      {emoji}
-                      {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
-                        0 && (
-                        <span className="ml-1">
-                          {messageReactions.filter((reaction) => reaction.emoji === emoji).length}
-                        </span>
+                      {(pins.data ?? []).some((pin) => pin.message_id === m.id) ? (
+                        <PinOff className="h-3 w-3" />
+                      ) : (
+                        <Pin className="h-3 w-3" />
                       )}
                     </button>
-                  ))}
-                  {m.sender_id === userId && (
-                    <>
+                    <button
+                      type="button"
+                      onClick={() => void forwardMessage(m)}
+                      className="rounded-full border px-2 py-1"
+                      aria-label="Forward message"
+                    >
+                      <Forward className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => beginReply(m)}
+                      className="rounded-full border px-2 py-1"
+                    >
+                      <Reply className="mr-1 inline h-3 w-3" />
+                      Reply
+                    </button>
+                    {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
                       <button
+                        key={emoji}
                         type="button"
-                        onClick={() => beginEdit(m)}
-                        className="rounded-full border px-2 py-1"
-                        aria-label="Edit message"
+                        onClick={() => void toggleReaction(m.id, emoji)}
+                        aria-label={`React with ${emoji}`}
+                        className={cn(
+                          "rounded-full border px-2 py-1",
+                          myReaction?.emoji === emoji && "border-primary bg-primary/10",
+                        )}
                       >
-                        <Pencil className="h-3 w-3" />
+                        {emoji}
+                        {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
+                          0 && (
+                          <span className="ml-1">
+                            {messageReactions.filter((reaction) => reaction.emoji === emoji).length}
+                          </span>
+                        )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void deleteMessage(m.id)}
-                        className="rounded-full border px-2 py-1 text-red-600"
-                        aria-label="Delete message"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </>
-                  )}
+                    ))}
+                    {m.sender_id === userId && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => beginEdit(m)}
+                          className="rounded-full border px-2 py-1"
+                          aria-label="Edit message"
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void deleteMessage(m.id)}
+                          className="rounded-full border px-2 py-1 text-red-600"
+                          aria-label="Delete message"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-        {otherTyping && (
-          <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
-            Typing…
-          </p>
-        )}
-        <div ref={bottom} />
-      </div>
-      <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
-      {(replyTo || editingMessageId) && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
-          <span className="min-w-0 flex-1 truncate">
-            {editingMessageId ? "Editing message" : `Replying to: ${replyTo?.body ?? ""}`}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setReplyTo(null);
-              setEditingMessageId(null);
-              setBody("");
-            }}
-            aria-label="Cancel reply or edit"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-      {recording && (
-        <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">
-          Recording voice note · {Math.floor(recordingSeconds / 60)}:
-          {String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished
-        </p>
-      )}
-      {selectedFile && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
-          <span className="min-w-0 flex-1 truncate">
-            {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedFile(null);
-              if (attachmentInput.current) attachmentInput.current.value = "";
-            }}
-            aria-label="Remove attachment"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-      <label className="mb-2 flex items-center gap-2 text-xs font-semibold">
-        <input
-          type="checkbox"
-          checked={disappearingEnabled}
-          onChange={(event) => setDisappearingEnabled(event.target.checked)}
-          disabled={sending || recording || otherId === userId || Boolean(editingMessageId)}
-          className="h-4 w-4 accent-primary"
-        />
-        <Timer className="h-4 w-4" />
-        Disappearing message (24 hours)
-      </label>
-      <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
-        <input
-          ref={cameraInput}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
-        />
-        <input
-          ref={attachmentInput}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf"
-          className="hidden"
-          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
-        />
-        <button
-          type="button"
-          aria-label="Insert emoji"
-          onClick={() => handleBodyChange(body + "😊")}
-          className="flex h-11 w-10 shrink-0 items-center justify-center text-2xl"
-        >
-          ☺
-        </button>
-        <input
-          value={body}
-          onChange={(e) => handleBodyChange(e.target.value)}
-          disabled={recording}
-          placeholder={
-            editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
-          }
-          maxLength={2000}
-          className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
-        />
-
-        <button
-          type="button"
-          aria-label="Attach a file"
-          disabled={sending || recording || otherId === userId}
-          onClick={() => attachmentInput.current?.click()}
-          className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50 dark:text-slate-200"
-        >
-          <Paperclip className="h-6 w-6" />
-        </button>
-        <button
-          type="button"
-          aria-label="Take a photo"
-          disabled={sending || recording || otherId === userId}
-          onClick={() => cameraInput.current?.click()}
-          className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 dark:text-slate-200"
-        >
-          <span className="text-2xl">▣</span>
-        </button>
-        <button
-          disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId}
-          hidden={!body.trim() && !selectedFile}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-50"
-          aria-label="Send"
-        >
-          <Send className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          aria-label={recording ? "Stop voice recording" : "Record a voice note"}
-          disabled={sending || otherId === userId || (!!selectedFile && !recording)}
-          onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
-          className={cn(
-            "flex h-11 w-10 shrink-0 items-center justify-center disabled:opacity-50",
-            recording ? "rounded-full bg-red-600 text-white" : "text-slate-600 dark:text-slate-200",
+            );
+          })}
+          {otherTyping && (
+            <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
+              Typing…
+            </p>
           )}
-        >
-          {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-        </button>
-      </form>
-      </footer>
+          <div ref={bottom} />
+        </div>
+        <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
+          {(replyTo || editingMessageId) && (
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+              <span className="min-w-0 flex-1 truncate">
+                {editingMessageId ? "Editing message" : `Replying to: ${replyTo?.body ?? ""}`}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setReplyTo(null);
+                  setEditingMessageId(null);
+                  setBody("");
+                }}
+                aria-label="Cancel reply or edit"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {recording && (
+            <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">
+              Recording voice note · {Math.floor(recordingSeconds / 60)}:
+              {String(recordingSeconds % 60).padStart(2, "0")} · Tap stop when finished
+            </p>
+          )}
+          {selectedFile && (
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+              <span className="min-w-0 flex-1 truncate">
+                {selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedFile(null);
+                  if (attachmentInput.current) attachmentInput.current.value = "";
+                }}
+                aria-label="Remove attachment"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          <label className="mb-2 flex items-center gap-2 text-xs font-semibold">
+            <input
+              type="checkbox"
+              checked={disappearingEnabled}
+              onChange={(event) => setDisappearingEnabled(event.target.checked)}
+              disabled={sending || recording || otherId === userId || Boolean(editingMessageId)}
+              className="h-4 w-4 accent-primary"
+            />
+            <Timer className="h-4 w-4" />
+            Disappearing message (24 hours)
+          </label>
+          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+            />
+            <input
+              ref={attachmentInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf"
+              className="hidden"
+              onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+            />
+            <button
+              type="button"
+              aria-label="Insert emoji"
+              onClick={() => handleBodyChange(body + "😊")}
+              className="flex h-11 w-10 shrink-0 items-center justify-center text-2xl"
+            >
+              ☺
+            </button>
+            <input
+              value={body}
+              onChange={(e) => handleBodyChange(e.target.value)}
+              disabled={recording}
+              placeholder={
+                editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
+              }
+              maxLength={2000}
+              className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
+            />
+
+            <button
+              type="button"
+              aria-label="Attach a file"
+              disabled={sending || recording || otherId === userId}
+              onClick={() => attachmentInput.current?.click()}
+              className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50 dark:text-slate-200"
+            >
+              <Paperclip className="h-6 w-6" />
+            </button>
+            <button
+              type="button"
+              aria-label="Take a photo"
+              disabled={sending || recording || otherId === userId}
+              onClick={() => cameraInput.current?.click()}
+              className="flex h-11 w-9 shrink-0 items-center justify-center text-slate-600 dark:text-slate-200"
+            >
+              <span className="text-2xl">▣</span>
+            </button>
+            <button
+              disabled={
+                (!body.trim() && !selectedFile) || sending || recording || otherId === userId
+              }
+              hidden={!body.trim() && !selectedFile}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-50"
+              aria-label="Send"
+            >
+              <Send className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label={recording ? "Stop voice recording" : "Record a voice note"}
+              disabled={sending || otherId === userId || (!!selectedFile && !recording)}
+              onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
+              className={cn(
+                "flex h-11 w-10 shrink-0 items-center justify-center disabled:opacity-50",
+                recording
+                  ? "rounded-full bg-red-600 text-white"
+                  : "text-slate-600 dark:text-slate-200",
+              )}
+            >
+              {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
+          </form>
+        </footer>
       </main>
     </div>
   );
