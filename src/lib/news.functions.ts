@@ -330,7 +330,7 @@ const feeds = [
   },
   {
     url: "https://news.google.com/rss/search?q=site:phoenixtv.com+when:1d&hl=en-US&gl=US&ceid=US:en",
-    source: "Phoenix TV",
+    source: "Phoenix",
     category: "WORLD" as const,
   },
   {
@@ -393,7 +393,7 @@ const publisherDomains: Record<string, string[]> = {
   "BBC News US & Canada": ["bbc.co.uk", "bbc.com"],
   Reuters: ["reuters.com"],
   CNN: ["cnn.com"],
-  "Phoenix TV": ["phoenixtv.com"],
+  Phoenix: ["phoenixtv.com"],
   "Google News": ["news.google.com"],
   "BBC Sport": ["bbc.co.uk", "bbc.com"],
   "Sky Sports": ["skysports.com"],
