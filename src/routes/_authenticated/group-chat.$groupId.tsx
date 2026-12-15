@@ -80,6 +80,7 @@ function GroupChat() {
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [replyingTo, setReplyingTo] = useState<any>(null);
   const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(null);
+  const [editingMessage, setEditingMessage] = useState<any>(null);
   const [sending, setSending] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
@@ -180,6 +181,18 @@ function GroupChat() {
         .from("group_message_reactions")
         .select("id,message_id,user_id,emoji")
         .eq("conversation_id", groupId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const pins = useQuery({
+    queryKey: ["group-message-pins", groupId, userId],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("group_message_pins")
+        .select("message_id,user_id,created_at")
+        .eq("conversation_id", groupId)
+        .eq("user_id", userId);
       if (error) throw error;
       return data ?? [];
     },
@@ -499,6 +512,17 @@ function GroupChat() {
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
+    if (editingMessage) {
+      const updated = body.trim();
+      if (!updated) return;
+      const { error } = await db.from("group_messages").update({ body: updated }).eq("id", editingMessage.id).eq("sender_id", userId);
+      if (error) { toast.error("Message could not be edited."); return; }
+      setEditingMessage(null);
+      setBody("");
+      await qc.invalidateQueries({ queryKey: key });
+      toast.success("Message updated.");
+      return;
+    }
     const text = body.trim();
     const file = selectedFile;
     if ((!text && !file) || sending) return;
@@ -599,6 +623,28 @@ function GroupChat() {
       }
     }
     await qc.invalidateQueries({ queryKey: ["group-message-reactions", groupId] });
+  }
+
+  async function togglePin(messageId: string) {
+    const pinned = (pins.data ?? []).some((pin: any) => pin.message_id === messageId);
+    const result = pinned
+      ? await db.from("group_message_pins").delete().eq("message_id", messageId).eq("user_id", userId)
+      : await db.from("group_message_pins").insert({ message_id: messageId, conversation_id: groupId, user_id: userId });
+    if (result.error) { toast.error(pinned ? "Message could not be unpinned." : "Message could not be pinned."); return; }
+    await qc.invalidateQueries({ queryKey: ["group-message-pins", groupId, userId] });
+    toast.success(pinned ? "Message unpinned." : "Message pinned.");
+  }
+
+  async function forwardMessage(message: any) {
+    const raw = window.prompt("Enter the ATFUN username to forward this message to:");
+    if (!raw?.trim()) return;
+    const username = raw.trim().replace(/^@/, "");
+    const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
+    if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
+    if (recipient.id === userId) { toast.error("You cannot forward a message to yourself."); return; }
+    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded message:\\n" + message.body });
+    if (error) { toast.error("Message could not be forwarded."); return; }
+    toast.success("Message forwarded to @" + recipient.username + ".");
   }
 
   async function deleteMessage(message: any) {
@@ -1219,6 +1265,11 @@ function GroupChat() {
                       >
                         <Copy className="h-4 w-4" /> Copy
                       </button>
+                      {m.sender_id === userId && (
+                        <button type="button" onClick={() => { setEditingMessage(m); setReplyingTo(null); setBody(m.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                      )}
+                      <button type="button" onClick={() => { void forwardMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
+                      <button type="button" onClick={() => { void togglePin(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? "Unpin" : "Pin"}</button>
                       {(m.sender_id === userId || isOwner) && (
                         <button
                           type="button"
@@ -1289,10 +1340,10 @@ function GroupChat() {
       {replyingTo && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs">
           <div className="min-w-0 flex-1">
-            <span className="font-semibold">Replying to message</span>
+            <span className="font-semibold">{editingMessage ? "Editing message" : "Replying to message"}</span>
             <p className="truncate text-muted-foreground">{replyingTo.body}</p>
           </div>
-          <button type="button" onClick={() => setReplyingTo(null)} aria-label="Cancel reply">
+          <button type="button" onClick={() => { setReplyingTo(null); setEditingMessage(null); setBody(""); }} aria-label="Cancel reply or edit">
             <X className="h-4 w-4" />
           </button>
         </div>
