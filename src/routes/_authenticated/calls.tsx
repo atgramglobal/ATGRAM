@@ -67,6 +67,41 @@ function Calls() {
   }, [contacts]);
 
   useEffect(() => {
+    if (!contacts.length || currentCall.current) return;
+    const key = "atfun_pending_call_" + userId;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const invitation = JSON.parse(raw) as Signal;
+      if (
+        invitation.type !== "invite" ||
+        invitation.to !== userId ||
+        !invitation.callId ||
+        !invitation.from ||
+        !invitation.sdp
+      ) {
+        localStorage.removeItem(key);
+        return;
+      }
+      const caller = contacts.find((contact) => contact.id === invitation.from);
+      if (!caller) return;
+      currentCall.current = {
+        id: invitation.callId,
+        peerId: invitation.from,
+        mode: invitation.mode ?? "audio",
+      };
+      callStartedAt.current = Date.now();
+      setActiveContact(caller);
+      setMode(invitation.mode ?? "audio");
+      setIncoming(invitation);
+      setCalling(true);
+      localStorage.removeItem(key);
+    } catch {
+      localStorage.removeItem(key);
+    }
+  }, [contacts, userId]);
+
+  useEffect(() => {
     let mounted = true;
     void (async () => {
       const { data, error: loadError } = await supabase
