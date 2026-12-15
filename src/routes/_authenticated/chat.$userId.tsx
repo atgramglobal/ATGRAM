@@ -1055,14 +1055,14 @@ function Chat() {
               disabled={sending || otherId === userId || (!!selectedFile && !recording)}
               onClick={() => (recording ? stopVoiceRecording() : void startVoiceRecording())}
               className={cn(
-                "flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full disabled:opacity-50",
+                "flex h-12 w-12 shrink-0 items-center justify-center rounded-full disabled:opacity-50",
                 recording ? "bg-red-600 text-white" : "bg-[#343638] text-white",
               )}
             >
               {recording ? (
                 <Square className="h-4 w-4" />
               ) : (
-                <Mic className="h-7 w-7" strokeWidth={2.6} />
+                <Mic className="h-5 w-5" strokeWidth={2.4} />
               )}
             </button>
           </form>
