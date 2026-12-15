@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
+import { timeAgo } from "@/lib/atfun";
 
 type PublicGroup = {
   id: string;
@@ -15,6 +16,7 @@ type PublicGroup = {
   description: string;
   visibility: "public";
   created_at: string;
+  latestPost?: { body: string; created_at: string; profiles?: { username: string } | null } | null;
 };
 type Member = { community_id: string; user_id: string; role: string; status: "active" | "pending" };
 const pendingCommunitySchemaClient = supabase as any;
@@ -58,8 +60,25 @@ function PublicGroups() {
       ]);
       if (groups.error) throw groups.error;
       if (members.error) throw members.error;
+      const groupIds = (groups.data ?? []).map((group: PublicGroup) => group.id);
+      const { data: posts, error: postsError } = groupIds.length
+        ? await pendingCommunitySchemaClient
+            .from("community_posts")
+            .select("id,community_id,user_id,body,created_at,profiles!community_posts_user_id_fkey(username)")
+            .in("community_id", groupIds)
+            .order("created_at", { ascending: false })
+            .limit(300)
+        : { data: [], error: null };
+      if (postsError) throw postsError;
+      const latestByGroup = new Map<string, PublicGroup["latestPost"]>();
+      for (const post of posts ?? []) {
+        if (!latestByGroup.has(post.community_id)) latestByGroup.set(post.community_id, post);
+      }
       return {
-        groups: (groups.data ?? []) as PublicGroup[],
+        groups: ((groups.data ?? []) as PublicGroup[]).map((group) => ({
+          ...group,
+          latestPost: latestByGroup.get(group.id) ?? null,
+        })),
         members: (members.data ?? []) as Member[],
       };
     },
@@ -270,37 +289,43 @@ function PublicGroups() {
             (member) => member.community_id === group.id && member.status === "active",
           ).length;
           return (
-            <article key={group.id} className="rounded-2xl border-2 border-ink bg-card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="break-words font-bold">
-                    <Link
-                      to="/communities/$communityId"
-                      params={{ communityId: group.id }}
-                      className="hover:text-primary"
-                    >
+            <article key={group.id} className="flex items-center gap-3 border-b border-border/70 px-1 py-4 last:border-b-0">
+              <Link
+                to="/communities/$communityId"
+                params={{ communityId: group.id }}
+                aria-label={"Open " + group.name}
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+              >
+                <Users className="h-7 w-7" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="truncate font-bold">
+                    <Link to="/communities/$communityId" params={{ communityId: group.id }} className="hover:text-primary">
                       {group.name}
                     </Link>
                   </h3>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                    {group.description || "A public group on ATFUN."}
-                  </p>
-                  <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="h-3.5 w-3.5" />
-                    {count} members · Public
-                  </p>
+                  <time className="shrink-0 text-xs text-muted-foreground" dateTime={group.latestPost?.created_at ?? group.created_at}>
+                    {timeAgo(group.latestPost?.created_at ?? group.created_at)}
+                  </time>
                 </div>
-                {group.owner_id === userId ? (
-                  <span className="text-xs font-bold text-primary">Owner</span>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant={membership?.status === "active" ? "outline" : "default"}
-                    onClick={() => void toggleMembership(group, membership)}
-                  >
-                    {membership?.status === "active" ? "Leave" : "Join"}
-                  </Button>
-                )}
+                <p className="truncate text-sm text-muted-foreground">
+                  {group.latestPost
+                    ? "@" + (group.latestPost.profiles?.username ?? "member") + ": " + group.latestPost.body
+                    : group.description || "A public group on ATFUN."}
+                </p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Users className="h-3 w-3" /> {count} members · Public
+                    {group.owner_id === userId ? " · Owner" : ""}
+                  </span>
+                  {group.owner_id !== userId && (
+                    <Button size="sm" className="h-7 px-3 text-xs" variant={membership?.status === "active" ? "outline" : "default"}
+                      onClick={() => void toggleMembership(group, membership)}>
+                      {membership?.status === "active" ? "Leave" : "Join"}
+                    </Button>
+                  )}
+                </div>
               </div>
             </article>
           );
