@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 function formatTime(seconds: number) {
@@ -14,6 +14,19 @@ export function VoiceNotePlayer({ src }: { src: string }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [speed, setSpeed] = useState(1);
+
+  useEffect(() => {
+    const element = audio.current;
+    if (element) {
+      element.pause();
+      element.currentTime = 0;
+      element.playbackRate = 1;
+    }
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setSpeed(1);
+  }, [src]);
 
   function togglePlayback() {
     const element = audio.current;
