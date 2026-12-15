@@ -45,7 +45,20 @@ function GroupChat() {
   const db = supabase as any;
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [body, setBody] = useState("");
+  const draftStorageKey = `atfun-draft:group:${userId}:${groupId}`;
+  const [body, setBody] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try { return window.localStorage.getItem(draftStorageKey) ?? ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    try {
+      if (body.trim()) window.localStorage.setItem(draftStorageKey, body);
+      else window.localStorage.removeItem(draftStorageKey);
+    } catch {
+      // Draft saving is best-effort when browser storage is unavailable.
+    }
+  }, [body, draftStorageKey]);
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
