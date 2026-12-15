@@ -1,40 +1,23 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { MessageCircle, Lock, Users, Radio, Phone } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import type { LucideIcon } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
-const tabs = [
-  { to: "/inbox", label: "Messages", icon: MessageCircle },
-  { to: "/groups", label: "Private Groups", icon: Lock },
-  { to: "/public-groups", label: "Public Groups", icon: Users },
-  { to: "/channels", label: "Public Channels", icon: Radio },
-  { to: "/calls", label: "Call", icon: Phone },
-] as const;
-
-export function ChatsHubNav() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+export function ChatsHubNav({ title, icon: Icon }: { title: string; icon: LucideIcon }) {
   return (
-    <nav
-      aria-label="Chats sections"
-      className="grid grid-cols-5 gap-1 overflow-x-auto rounded-2xl border-2 border-ink bg-card p-1"
-    >
-      {tabs.map(({ to, label, icon: Icon }) => {
-        const active =
-          pathname === to ||
-          (to === "/inbox" && pathname.startsWith("/chat/")) ||
-          (to === "/groups" && pathname.startsWith("/group-chat/")) ||
-          (to === "/public-groups" && pathname.startsWith("/communities/")) ||
-          (to === "/public-groups" && pathname === "/public-groups");
-        return (
-          <Link
-            key={to}
-            to={to}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-[10px] font-bold leading-tight transition-colors sm:flex-row sm:text-xs ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-          >
-            <Icon className="h-4 w-4 shrink-0 sm:h-4 sm:w-4" />
-            <span>{label}</span>
+    <>
+      <header className="fixed inset-x-0 top-0 z-[1300] flex h-[calc(58px+env(safe-area-inset-top))] items-end bg-blue-700 pb-2 text-white shadow-md">
+        <div className="relative mx-auto flex h-12 w-full max-w-[720px] items-center justify-center px-3">
+          <Link to="/chats" aria-label="Back to Chats" className="absolute left-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-600">
+            <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
           </Link>
-        );
-      })}
-    </nav>
+          <div className="flex items-center justify-center gap-2 text-center">
+            <Icon className="h-5 w-5 shrink-0" strokeWidth={2.8} />
+            <h1 className="m-0 text-center text-base font-black leading-none tracking-wide">{title}</h1>
+          </div>
+        </div>
+      </header>
+      <div aria-hidden="true" className="h-[calc(58px+env(safe-area-inset-top))]" />
+      <div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-[1300] h-[calc(64px+env(safe-area-inset-bottom))] bg-blue-700 pb-[env(safe-area-inset-bottom)]" />
+    </>
   );
 }
