@@ -708,12 +708,9 @@ function Chat() {
                   {(attachments.data ?? [])
                     .filter((item) => item.message_id === m.id)
                     .map((item) => (
-                      <a
+                      <div
                         key={item.id}
-                        href={item.signedUrl ?? undefined}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs underline"
+                        className="mt-2 flex max-w-full items-center gap-2 rounded-lg border border-current/20 p-2 text-xs"
                       >
                         {item.mime_type.startsWith("image/") && item.signedUrl ? (
                           <img
@@ -732,10 +729,15 @@ function Chat() {
                         ) : (
                           <FileText className="h-5 w-5 shrink-0" />
                         )}
-                        <span className="min-w-0 break-all">
+                        <a
+                          href={item.signedUrl ?? undefined}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="min-w-0 break-all underline"
+                        >
                           {item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB
-                        </span>
-                      </a>
+                        </a>
+                      </div>
                     ))}
                   {m.sender_id === userId && (
                     <span
