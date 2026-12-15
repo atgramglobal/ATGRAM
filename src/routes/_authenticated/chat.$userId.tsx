@@ -890,7 +890,7 @@ function Chat() {
                       <Reply className="mr-1 inline h-3 w-3" />
                       Reply
                     </button>
-                    {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                    {m.sender_id !== userId && ["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
                       <button
                         key={emoji}
                         type="button"
