@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Bell, Check, RefreshCw } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, RefreshCw, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
 import { timeAgo } from "@/lib/atfun";
@@ -72,6 +72,7 @@ function groupLabel(value: string) {
 
 function Notifications() {
   const { userId } = Route.useRouteContext();
+  const navigate = useNavigate();
   const [filter, setFilter] = useState<NotificationFilter>("all");
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [preferences, setPreferences] = useState<Record<string, boolean>>({
@@ -105,225 +106,163 @@ function Notifications() {
     };
     window.addEventListener("atfun-settings-update", syncPreferences);
     window.addEventListener("storage", syncPreferences);
-    return () => {
-      window.removeEventListener("atfun-settings-update", syncPreferences);
-      window.removeEventListener("storage", syncPreferences);
-    };
-  }, [userId]);
-  const qc = useQueryClient();
-  const { data, refetch, isFetching } = useSuspenseQuery(notificationQuery(userId));
-  const visibleData = useMemo(
-    () =>
-      data.filter((event) => {
-        if (dismissedIds.includes(event.event_id)) return false;
-        if (event.kind === "like") return preferences["likes"] !== false;
-        if (event.kind === "comment") return preferences["comments"] !== false;
-        if (event.kind === "reply" || event.kind === "comment_reply")
-          return preferences["replies"] !== false;
-        if (event.kind === "follow" || event.kind === "request")
-          return preferences["followers"] !== false;
-        if (event.kind === "story_reaction") return preferences["stories"] !== false;
-        return true;
-      }),
-    [data, preferences, dismissedIds],
-  );
-  const unread = visibleData.filter((event) => !event.is_read);
-  const filtered = filter === "unread" ? unread : visibleData;
-  const groups = useMemo(() => {
-    const result: { label: string; events: Activity[] }[] = [];
-    filtered.forEach((event) => {
-      const label = groupLabel(event.created_at);
-      let group = result.find((item) => item.label === label);
-      if (!group) {
-        group = { label, events: [] };
-        result.push(group);
-      }
-      group.events.push(event);
-    });
-    return result;
-  }, [filtered]);
-  const read = useMutation({
-    mutationFn: (events: Activity[]) => markActivityRead(userId, events),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", userId] }),
-    onError: (e: Error) => toast.error(e.message),
-  });
+    return (
+    <section className="relative min-h-[100dvh] w-full bg-white pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(58px+env(safe-area-inset-top))] text-black dark:bg-black dark:text-white">
+      <header className="fixed inset-x-0 top-0 z-[1300] flex h-[calc(58px+env(safe-area-inset-top))] items-end bg-blue-700 pb-2 text-white shadow-md">
+        <div className="relative mx-auto flex h-12 w-full max-w-[720px] items-center justify-center px-3">
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/feed" })}
+            aria-label="Back"
+            className="absolute left-3 grid size-10 place-items-center rounded-full text-white hover:bg-blue-600"
+          >
+            <ArrowLeft className="h-7 w-7" strokeWidth={3.2} />
+          </button>
+          <h1 className="m-0 max-w-[70%] truncate text-center text-lg font-black leading-none tracking-normal text-white">
+            NOTIFICATIONS
+          </h1>
+          <span className="absolute right-3 text-xs font-bold text-blue-100">{unread.length} unread</span>
+        </div>
+      </header>
 
-  function savePreferences(next: Record<string, boolean>) {
-    setPreferences(next);
-    try {
-      const key = "atfun_settings_v1_" + userId;
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      localStorage.setItem(key, JSON.stringify({ ...saved, notifications: next }));
-      window.dispatchEvent(new Event("atfun-settings-update"));
-      toast.success("Notification preferences saved");
-    } catch {
-      toast.error("Could not save notification preferences");
-    }
-  }
+      <div className="mx-auto w-full max-w-[720px] space-y-3 px-3 py-3 sm:px-4">
+        <FollowRequests meId={userId} />
 
-  function clearRead() {
-    const readIds = visibleData.filter((event) => event.is_read).map((event) => event.event_id);
-    if (!readIds.length) return;
-    const next = [...new Set([...dismissedIds, ...readIds])].slice(-5000);
-    setDismissedIds(next);
-    try {
-      localStorage.setItem("atfun_alert_dismissed_" + userId, JSON.stringify(next));
-      toast.success(readIds.length + " read notification(s) cleared from this view");
-    } catch {
-      toast.error("Could not clear read notifications");
-    }
-  }
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={filter === "all"}
+            onClick={() => setFilter("all")}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "all" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}
+          >
+            ALL ({visibleData.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={filter === "unread"}
+            onClick={() => setFilter("unread")}
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold ${filter === "unread" ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 bg-transparent text-current dark:border-slate-700"}`}
+          >
+            UNREAD ({unread.length})
+          </button>
+          <span className="ml-auto text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {visibleData.length} total
+          </span>
+        </div>
 
-  return (
-    <section className="min-h-[calc(100dvh-120px)] w-full rounded-none bg-[linear-gradient(155deg,#24103f_0%,#321653_55%,#251044_100%)] p-3 text-white sm:p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="m-0 text-xl font-extrabold sm:text-2xl">Notifications &amp; Activity</h1>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="text-xs text-purple-100">{unread.length} unread</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Refresh notifications"
-            title="Refresh notifications"
+        <details
+          open={preferencesOpen}
+          onToggle={(event) => setPreferencesOpen(event.currentTarget.open)}
+          className="block rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950"
+        >
+          <summary className="cursor-pointer font-bold">Notification preferences</summary>
+          <p className="my-2 text-xs text-slate-600 dark:text-slate-300">
+            Choose which activity appears in this account’s notification centre. These preferences are saved on this device.
+          </p>
+          {preferenceRows.map(([key, label]) => (
+            <div key={key} className="flex items-center justify-between gap-3 border-t border-slate-200 py-2 dark:border-slate-800">
+              <span className="text-sm">{label}</span>
+              <button
+                type="button"
+                aria-pressed={preferences[key] !== false}
+                onClick={() => savePreferences({ ...preferences, [key]: preferences[key] === false })}
+                className={`rounded-full border px-3 py-1 text-xs font-bold ${preferences[key] !== false ? "border-blue-700 bg-blue-700 text-white" : "border-slate-400"}`}
+              >
+                {preferences[key] !== false ? "On" : "Off"}
+              </button>
+            </div>
+          ))}
+        </details>
+
+        {groups.length ? (
+          groups.map((group) => (
+            <section key={group.label} className="space-y-2">
+              <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">{group.label}</h2>
+              {group.events.map((event) => (
+                <Link
+                  key={event.event_id}
+                  to="/u/$username"
+                  params={{ username: event.profile.username }}
+                  aria-label={`Open notification from @${event.profile.username}`}
+                  onClick={() => {
+                    if (!event.is_read) read.mutate([event]);
+                  }}
+                  className={`flex min-h-[76px] w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 ${event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}
+                >
+                  <UserAvatar profile={event.profile} size={42} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
+                      <b>{event.profile.display_name || "@" + event.profile.username}</b>{" "}
+                      {descriptions[event.kind] ?? "interacted with you"}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span>@{event.profile.username}</span>
+                      <span>•</span>
+                      <time dateTime={event.created_at}>
+                        {new Date(event.created_at).toLocaleString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                      {event.post_id && <><span>•</span><span>Post activity</span></>}
+                    </span>
+                  </span>
+                  {!event.is_read && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />}
+                </Link>
+              ))}
+            </section>
+          ))
+        ) : (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-12 text-center dark:border-slate-800 dark:bg-slate-950">
+            <Bell className="mx-auto mb-3 h-10 w-10 text-blue-600" />
+            <h2 className="font-bold">{filter === "unread" ? "You are all caught up" : "No notifications yet"}</h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              {filter === "unread" ? "There are no unread notifications." : "Likes, comments, replies, new followers and story reactions will appear here."}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <nav aria-label="Notification actions" className="fixed inset-x-0 bottom-0 z-[1300] border-t-2 border-blue-900 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_14px_rgba(0,0,0,0.18)]">
+        <div className="mx-auto flex min-h-[64px] w-full max-w-[720px] items-center gap-2 overflow-x-auto px-3 py-2">
+          <button
+            type="button"
+            disabled={!unread.length || read.isPending}
+            onClick={() => read.mutate(unread)}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
+          >
+            <CheckCheck className="h-4 w-4" /> MARK ALL READ
+          </button>
+          <button
+            type="button"
+            disabled={!visibleData.length}
+            onClick={clearAll}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
+          >
+            <Trash2 className="h-4 w-4" /> CLEAR ALL
+          </button>
+          <button
+            type="button"
             disabled={isFetching}
             onClick={() => refetch().catch(() => toast.error("Couldn’t refresh notifications"))}
-            className="text-white hover:bg-purple-800"
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold disabled:opacity-40"
           >
-            <RefreshCw className={isFetching ? "animate-spin" : ""} />
-          </Button>
-        </div>
-      </div>
-
-      <details
-        open={preferencesOpen}
-        onToggle={(event) => setPreferencesOpen(event.currentTarget.open)}
-        className="my-3 block rounded-[15px] border border-[#8055a8] bg-[#402064] p-3"
-      >
-        <summary className="cursor-pointer font-bold text-white">Notification preferences</summary>
-        <p className="my-2 text-sm text-purple-100">
-          Choose which activity appears in this account’s notification centre. These preferences are
-          saved on this device.
-        </p>
-        {preferenceRows.map(([key, label]) => (
-          <div
-            key={key}
-            className="flex items-center justify-between gap-3 border-t border-purple-300/20 py-2"
+            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> REFRESH
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPreferencesOpen((open) => !open);
+              document.querySelector("details")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }}
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-white/50 bg-blue-800 px-3 text-xs font-extrabold"
           >
-            <span className="text-sm">{label}</span>
-            <button
-              type="button"
-              aria-pressed={preferences[key] !== false}
-              onClick={() => savePreferences({ ...preferences, [key]: preferences[key] === false })}
-              className={`rounded-full border border-[#c4a2e8] px-3 py-1 text-xs font-bold text-white ${preferences[key] !== false ? "bg-[#7c3aed]" : "bg-[#402064]"}`}
-            >
-              {preferences[key] !== false ? "On" : "Off"}
-            </button>
-          </div>
-        ))}
-      </details>
-
-      <FollowRequests meId={userId} />
-
-      <div className="my-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          aria-pressed={filter === "all"}
-          onClick={() => setFilter("all")}
-          className={`rounded-full border border-[#c4a2e8] px-3 py-2 text-xs font-semibold text-white ${filter === "all" ? "border-[#c4b5fd] bg-[#7c3aed]" : "bg-[#402064]"}`}
-        >
-          All ({visibleData.length})
-        </button>
-        <button
-          type="button"
-          aria-pressed={filter === "unread"}
-          onClick={() => setFilter("unread")}
-          className={`rounded-full border border-[#c4a2e8] px-3 py-2 text-xs font-semibold text-white ${filter === "unread" ? "border-[#c4b5fd] bg-[#7c3aed]" : "bg-[#402064]"}`}
-        >
-          Unread ({unread.length})
-        </button>
-        <span className="flex-1" />
-        <button
-          type="button"
-          disabled={!unread.length || read.isPending}
-          onClick={() => read.mutate(unread)}
-          className="rounded-full border border-[#c4a2e8] bg-[#402064] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
-        >
-          Mark all as read
-        </button>
-        <button
-          type="button"
-          disabled={!visibleData.some((event) => event.is_read)}
-          onClick={clearRead}
-          className="rounded-full border border-[#c4a2e8] bg-[#402064] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
-        >
-          Clear read
-        </button>
-      </div>
-
-      {groups.length ? (
-        groups.map((group) => (
-          <section key={group.label} className="mb-4">
-            <h2 className="mb-2 mt-4 text-sm font-bold text-purple-200">{group.label}</h2>
-            <div className="grid gap-2">
-              {group.events.map((event) => (
-                <div
-                  key={event.event_id}
-                  className={`flex w-full items-center justify-between gap-3 rounded-[15px] border px-3 py-3 text-left leading-relaxed ${event.is_read ? "border-[#8055a8] bg-[#402064]" : "border-[#c4a2e8] bg-[#512879]"}`}
-                >
-                  <Link
-                    to="/u/$username"
-                    params={{ username: event.profile.username }}
-                    aria-label={`View @${event.profile.username}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-white"
-                    onClick={() => {
-                      if (!event.is_read) read.mutate([event]);
-                    }}
-                  >
-                    <UserAvatar profile={event.profile} size={42} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block break-words text-sm">
-                        <b>{event.profile.display_name || "@" + event.profile.username}</b>{" "}
-                        {descriptions[event.kind] ?? "interacted with you"}
-                      </span>
-                      <span className="mt-1 block text-xs text-purple-200">
-                        {timeAgo(event.created_at)}
-                      </span>
-                    </span>
-                  </Link>
-                  {!event.is_read ? (
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-fuchsia-300"
-                      aria-label="Unread"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      title="Mark as unread"
-                      aria-label={`Mark activity from @${event.profile.username} as unread is not available`}
-                      disabled
-                      className="hidden"
-                    >
-                      <Check />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        ))
-      ) : (
-        <div className="py-12 text-center text-purple-100">
-          <Bell className="mx-auto mb-3 h-10 w-10 text-fuchsia-300" />
-          <h2 className="font-bold">
-            {filter === "unread" ? "You are all caught up" : "No notifications yet"}
-          </h2>
-          <p className="mt-2 text-sm">
-            {filter === "unread"
-              ? "There are no unread notifications."
-              : "Likes, comments, replies, new followers and story reactions will appear here."}
-          </p>
+            <Settings2 className="h-4 w-4" /> SETTINGS
+          </button>
         </div>
-      )}
+      </nav>
     </section>
   );
 }
