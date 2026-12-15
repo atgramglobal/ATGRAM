@@ -201,7 +201,7 @@ function CommunityPage() {
             <article
               key={post.id}
               className={
-                "max-w-[85%] space-y-1 rounded-2xl px-4 py-3 shadow-sm " +
+                "w-fit max-w-[85%] space-y-1 rounded-2xl px-4 py-3 shadow-sm " +
                 (ownPost
                   ? "ml-auto rounded-br-md bg-[#075EFF] text-white"
                   : "mr-auto rounded-bl-md border border-border bg-card text-foreground")
