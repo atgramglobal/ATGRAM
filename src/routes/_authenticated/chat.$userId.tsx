@@ -667,7 +667,11 @@ function Chat() {
           >
             <PhoneCall className="h-6 w-6" strokeWidth={2.8} />
           </Link>
-          <button type="button" aria-label="Call options" className="grid h-8 w-6 shrink-0 place-items-center">
+          <button
+            type="button"
+            aria-label="Call options"
+            className="grid h-8 w-6 shrink-0 place-items-center"
+          >
             <ChevronDown className="h-5 w-5" fill="currentColor" />
           </button>
           <Button
@@ -1006,34 +1010,34 @@ function Chat() {
                 <Smile className="h-7 w-7" strokeWidth={2.4} />
               </button>
               <input
-              value={body}
-              onChange={(e) => handleBodyChange(e.target.value)}
-              disabled={recording}
-              placeholder={
-                editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
-              }
-              maxLength={2000}
-              className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
-            />
+                value={body}
+                onChange={(e) => handleBodyChange(e.target.value)}
+                disabled={recording}
+                placeholder={
+                  editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
+                }
+                maxLength={2000}
+                className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
+              />
 
-            <button
-              type="button"
-              aria-label="Attach a file"
-              disabled={sending || recording || otherId === userId}
-              onClick={() => attachmentInput.current?.click()}
-              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50"
-            >
-              <Paperclip className="h-7 w-7" strokeWidth={2.4} />
-            </button>
-            <button
-              type="button"
-              aria-label="Take a photo"
-              disabled={sending || recording || otherId === userId}
-              onClick={() => cameraInput.current?.click()}
-              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
-            >
-              <Camera className="h-7 w-7" strokeWidth={2.4} />
-            </button>
+              <button
+                type="button"
+                aria-label="Attach a file"
+                disabled={sending || recording || otherId === userId}
+                onClick={() => attachmentInput.current?.click()}
+                className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-50"
+              >
+                <Paperclip className="h-7 w-7" strokeWidth={2.4} />
+              </button>
+              <button
+                type="button"
+                aria-label="Take a photo"
+                disabled={sending || recording || otherId === userId}
+                onClick={() => cameraInput.current?.click()}
+                className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
+              >
+                <Camera className="h-7 w-7" strokeWidth={2.4} />
+              </button>
             </div>
             <button
               disabled={
@@ -1055,7 +1059,11 @@ function Chat() {
                 recording ? "bg-red-600 text-white" : "bg-[#343638] text-white",
               )}
             >
-              {recording ? <Square className="h-4 w-4" /> : <Mic className="h-7 w-7" strokeWidth={2.6} />}
+              {recording ? (
+                <Square className="h-4 w-4" />
+              ) : (
+                <Mic className="h-7 w-7" strokeWidth={2.6} />
+              )}
             </button>
           </form>
         </footer>
