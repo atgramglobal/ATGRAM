@@ -341,17 +341,50 @@ function Chat() {
     const existing = (reactions.data ?? []).find(
       (reaction) => reaction.message_id === messageId && reaction.user_id === userId,
     );
-    const result = existing
-      ? await supabase.from("message_reactions").delete().eq("message_id", messageId).eq("user_id", userId)
-      : await supabase.from("message_reactions").insert({ message_id: messageId, user_id: userId, emoji });
-    if (result.error) {
-      toast.error("Reaction could not be saved.");
-      return;
+    if (existing?.emoji === emoji) {
+      const { error } = await supabase
+        .from("message_reactions")
+        .delete()
+        .eq("message_id", messageId)
+        .eq("user_id", userId);
+      if (error) {
+        toast.error("Reaction could not be removed.");
+        return;
+      }
+    } else {
+      if (existing) {
+        const { error: removeError } = await supabase
+          .from("message_reactions")
+          .delete()
+          .eq("message_id", messageId)
+          .eq("user_id", userId);
+        if (removeError) {
+          toast.error("Reaction could not be changed.");
+          return;
+        }
+      }
+      const { error } = await supabase
+        .from("message_reactions")
+        .insert({ message_id: messageId, user_id: userId, emoji });
+      if (error) {
+        toast.error("Reaction could not be saved.");
+        return;
+      }
     }
     void qc.invalidateQueries({ queryKey: ["message-reactions", userId, otherId] });
   }
 
   async function deleteMessage(messageId: string) {
+    const messageFiles = (attachments.data ?? [])
+      .filter((attachment) => attachment.message_id === messageId && attachment.sender_id === userId)
+      .map((attachment) => attachment.storage_path);
+    if (messageFiles.length) {
+      const { error: storageError } = await supabase.storage.from("media").remove(messageFiles);
+      if (storageError) {
+        toast.error("Message attachments could not be removed.");
+        return;
+      }
+    }
     const { error } = await supabase
       .from("messages")
       .delete()
