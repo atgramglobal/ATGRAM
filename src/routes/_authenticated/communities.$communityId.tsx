@@ -225,7 +225,9 @@ function CommunityPage() {
               <div className="absolute -right-9 top-1 z-20">
                 <button
                   type="button"
-                  onClick={() => setOpenMessageMenuId(openMessageMenuId === post.id ? null : post.id)}
+                  onClick={() =>
+                    setOpenMessageMenuId(openMessageMenuId === post.id ? null : post.id)
+                  }
                   className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   aria-label="Message actions"
                   aria-expanded={openMessageMenuId === post.id}
@@ -234,11 +236,26 @@ function CommunityPage() {
                 </button>
                 {openMessageMenuId === post.id && (
                   <div className="absolute right-0 top-9 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 text-sm text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-                    <button type="button" onClick={() => { void navigator.clipboard?.writeText(post.body); setOpenMessageMenuId(null); toast.success("Message copied."); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(post.body);
+                        setOpenMessageMenuId(null);
+                        toast.success("Message copied.");
+                      }}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
                       <Copy className="h-4 w-4" /> Copy
                     </button>
                     {(ownPost || canModerate) && (
-                      <button type="button" onClick={() => { void remove(post.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void remove(post.id);
+                          setOpenMessageMenuId(null);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                      >
                         <Trash2 className="h-4 w-4" /> Delete
                       </button>
                     )}
