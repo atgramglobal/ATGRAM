@@ -77,20 +77,23 @@ $$;
 REVOKE ALL ON FUNCTION public.purge_expired_direct_messages() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.purge_expired_direct_messages() TO service_role;
 
-DO $$
+DO $
+DECLARE
+  job_exists boolean;
 BEGIN
-  IF to_regclass('cron.job') IS NOT NULL
-     AND NOT EXISTS (
-       SELECT 1 FROM cron.job
-       WHERE jobname = 'atfun-purge-expired-direct-messages'
-     ) THEN
-    PERFORM cron.schedule(
-      'atfun-purge-expired-direct-messages',
-      '*/10 * * * *',
-      'SELECT public.purge_expired_direct_messages();'
-    );
+  IF to_regclass('cron.job') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = $1)'
+      INTO job_exists
+      USING 'atfun-purge-expired-direct-messages';
+    IF NOT job_exists THEN
+      EXECUTE 'SELECT cron.schedule($1, $2, $3)'
+        USING
+          'atfun-purge-expired-direct-messages',
+          '*/10 * * * *',
+          'SELECT public.purge_expired_direct_messages();';
+    END IF;
   END IF;
-END $$;
+END $;
 
 DO $$
 BEGIN
