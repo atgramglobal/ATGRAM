@@ -754,7 +754,11 @@ function GroupChat() {
     <div className="flex h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[100dvh]">
       <ScheduledMessagesPanel senderId={userId} conversationId={groupId} />
       <header className="sticky top-0 z-40 flex shrink-0 items-center gap-3 border-b border-slate-300 bg-[#f3f3f3] px-3 py-3 text-slate-950 shadow-sm">
-        <Link to="/groups" aria-label="Back to private groups" className="grid h-10 w-10 shrink-0 place-items-center">
+        <Link
+          to="/groups"
+          aria-label="Back to private groups"
+          className="grid h-10 w-10 shrink-0 place-items-center"
+        >
           <ArrowLeft className="h-7 w-7" strokeWidth={2.5} />
         </Link>
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-emerald-800 bg-pink-100 text-pink-600">
@@ -1170,7 +1174,12 @@ function GroupChat() {
                         </a>
                       </div>
                     ))}
-                  <p className={cn("mt-1 text-right text-[10px]", m.sender_id === userId ? "text-white/80" : "text-slate-500")}>
+                  <p
+                    className={cn(
+                      "mt-1 text-right text-[10px]",
+                      m.sender_id === userId ? "text-white/80" : "text-slate-500",
+                    )}
+                  >
                     {new Date(m.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -1291,55 +1300,66 @@ function GroupChat() {
         </div>
       )}
       <footer className="sticky bottom-0 z-40 shrink-0 border-t border-slate-200 bg-[#eeeeee] px-3 py-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
-      <form onSubmit={send} className="flex items-center gap-2">
-        <input
-          ref={attachmentInput}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf"
-          className="hidden"
-          onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
-        />
-        <button
-          type="button"
-          aria-label="Attach a file"
-          disabled={recording || sending}
-          onClick={() => attachmentInput.current?.click()}
-          className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
-        >
-          <Paperclip className="h-7 w-7" strokeWidth={2.4} />
-        </button>
-        <button
-          type="button"
-          aria-label="Record voice note"
-          disabled={recording || sending || !!selectedFile}
-          onClick={() => void startVoiceRecording()}
-          className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
-        >
-          <Mic className="h-7 w-7" strokeWidth={2.4} />
-        </button>
-        <div className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 text-slate-950 shadow-sm">
-          <button type="button" aria-label="Insert emoji" onClick={() => handleBodyChange(body + "😊")} className="flex h-14 w-10 shrink-0 items-center justify-center">
-            <Smile className="h-7 w-7" strokeWidth={2.4} />
-          </button>
+        <form onSubmit={send} className="flex items-center gap-2">
           <input
-            value={body}
-            onChange={(e) => handleBodyChange(e.target.value)}
-            maxLength={4000}
-            placeholder="Message the group…"
-            className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
+            ref={attachmentInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,application/pdf"
+            className="hidden"
+            onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
           />
-          <button type="button" aria-label="Take a photo" disabled={recording || sending} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600">
-            <Camera className="h-7 w-7" strokeWidth={2.4} />
+          <button
+            type="button"
+            aria-label="Attach a file"
+            disabled={recording || sending}
+            onClick={() => attachmentInput.current?.click()}
+            className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
+          >
+            <Paperclip className="h-7 w-7" strokeWidth={2.4} />
           </button>
-        </div>
-        <button
-          disabled={(!body.trim() && !selectedFile) || sending || recording}
-          aria-label="Send group message"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#075EFF] text-white disabled:opacity-50"
-        >
-          <Send className="h-5 w-5" />
-        </button>
-      </form>
+          <button
+            type="button"
+            aria-label="Record voice note"
+            disabled={recording || sending || !!selectedFile}
+            onClick={() => void startVoiceRecording()}
+            className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600 disabled:opacity-40"
+          >
+            <Mic className="h-7 w-7" strokeWidth={2.4} />
+          </button>
+          <div className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 text-slate-950 shadow-sm">
+            <button
+              type="button"
+              aria-label="Insert emoji"
+              onClick={() => handleBodyChange(body + "😊")}
+              className="flex h-14 w-10 shrink-0 items-center justify-center"
+            >
+              <Smile className="h-7 w-7" strokeWidth={2.4} />
+            </button>
+            <input
+              value={body}
+              onChange={(e) => handleBodyChange(e.target.value)}
+              maxLength={4000}
+              placeholder="Message the group…"
+              className="min-w-0 h-14 flex-1 border-0 bg-transparent px-2 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-0"
+            />
+            <button
+              type="button"
+              aria-label="Take a photo"
+              disabled={recording || sending}
+              onClick={() => attachmentInput.current?.click()}
+              className="flex h-12 w-9 shrink-0 items-center justify-center text-slate-600"
+            >
+              <Camera className="h-7 w-7" strokeWidth={2.4} />
+            </button>
+          </div>
+          <button
+            disabled={(!body.trim() && !selectedFile) || sending || recording}
+            aria-label="Send group message"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#075EFF] text-white disabled:opacity-50"
+          >
+            <Send className="h-5 w-5" />
+          </button>
+        </form>
       </footer>
     </div>
   );
