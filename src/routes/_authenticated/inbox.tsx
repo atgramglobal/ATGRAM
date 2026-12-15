@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/inbox")({
   head: () => ({
