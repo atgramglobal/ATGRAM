@@ -219,6 +219,18 @@ function CommunityPage() {
           void qc.invalidateQueries({ queryKey: ["community-detail", communityId, userId] });
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "community_post_attachments",
+          filter: "community_id=eq." + communityId,
+        },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["community-post-attachments", communityId] });
+        },
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
@@ -648,7 +660,6 @@ function CommunityPage() {
                 onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
                 maxLength={2000}
                 rows={1}
-                required
                 placeholder={
                   editingPost
                     ? "Edit your discussion…"
