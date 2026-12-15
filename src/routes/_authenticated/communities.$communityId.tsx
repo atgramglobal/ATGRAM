@@ -85,18 +85,21 @@ function CommunityPage() {
     },
   });
 
-
   useEffect(() => {
     const channel = supabase
       .channel("community-live-posts-" + communityId)
-      .on("postgres_changes", {
-        event: "*",
-        schema: "public",
-        table: "community_posts",
-        filter: "community_id=eq." + communityId,
-      }, () => {
-        void qc.invalidateQueries({ queryKey: ["community-detail", communityId, userId] });
-      })
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "community_posts",
+          filter: "community_id=eq." + communityId,
+        },
+        () => {
+          void qc.invalidateQueries({ queryKey: ["community-detail", communityId, userId] });
+        },
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
@@ -166,7 +169,11 @@ function CommunityPage() {
   return (
     <div className="min-h-[100dvh] bg-background pb-[calc(88px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-border bg-background px-4 py-3 shadow-sm">
-        <Link to="/public-groups" aria-label="Back to public groups" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground">
+        <Link
+          to="/public-groups"
+          aria-label="Back to public groups"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground"
+        >
           <ArrowLeft className="h-6 w-6" />
         </Link>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -174,21 +181,53 @@ function CommunityPage() {
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-extrabold">{data.community.name}</h1>
-          <p className="truncate text-xs text-muted-foreground">{data.community.visibility === "public" ? "Public group" : "Private community"}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {data.community.visibility === "public" ? "Public group" : "Private community"}
+          </p>
         </div>
       </header>
       <main className="space-y-3 px-4 py-4">
-        <p className="mb-4 text-center text-xs text-muted-foreground">{data.community.description}</p>
-        {data.posts.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No discussions yet. Start the conversation.</p>}
+        <p className="mb-4 text-center text-xs text-muted-foreground">
+          {data.community.description}
+        </p>
+        {data.posts.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            No discussions yet. Start the conversation.
+          </p>
+        )}
         {data.posts.map((post) => {
           const ownPost = post.user_id === userId;
           return (
-            <article key={post.id} className={"max-w-[85%] space-y-1 rounded-2xl px-4 py-3 shadow-sm " + (ownPost ? "ml-auto rounded-br-md bg-[#075EFF] text-white" : "mr-auto rounded-bl-md border border-border bg-card text-foreground")}>
-              {!ownPost && <p className="text-xs font-bold text-primary">@{post.profiles?.username ?? "member"}</p>}
+            <article
+              key={post.id}
+              className={
+                "max-w-[85%] space-y-1 rounded-2xl px-4 py-3 shadow-sm " +
+                (ownPost
+                  ? "ml-auto rounded-br-md bg-[#075EFF] text-white"
+                  : "mr-auto rounded-bl-md border border-border bg-card text-foreground")
+              }
+            >
+              {!ownPost && (
+                <p className="text-xs font-bold text-primary">
+                  @{post.profiles?.username ?? "member"}
+                </p>
+              )}
               <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
-              <div className={"flex items-center justify-end gap-2 text-[10px] " + (ownPost ? "text-white/75" : "text-muted-foreground")}>
+              <div
+                className={
+                  "flex items-center justify-end gap-2 text-[10px] " +
+                  (ownPost ? "text-white/75" : "text-muted-foreground")
+                }
+              >
                 <span>{timeAgo(post.created_at)}</span>
-                {(ownPost || canModerate) && <button onClick={() => void remove(post.id)} className={"font-semibold " + (ownPost ? "text-white" : "text-destructive")}>Delete</button>}
+                {(ownPost || canModerate) && (
+                  <button
+                    onClick={() => void remove(post.id)}
+                    className={"font-semibold " + (ownPost ? "text-white" : "text-destructive")}
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             </article>
           );
@@ -196,17 +235,36 @@ function CommunityPage() {
         <div ref={latestPostRef} />
       </main>
       {canPost ? (
-        <form onSubmit={publish} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+        <form
+          onSubmit={publish}
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+        >
           <div className="mx-auto flex max-w-3xl items-end gap-2">
-            <textarea value={body} onChange={(event) => setBody(event.target.value.slice(0, 2000))} maxLength={2000} rows={1} required placeholder="Message the group…" className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            <Button type="submit" size="icon" className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]" disabled={!body.trim() || sending} aria-label="Send message">
+            <textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value.slice(0, 2000))}
+              maxLength={2000}
+              rows={1}
+              required
+              placeholder="Message the group…"
+              className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            <Button
+              type="submit"
+              size="icon"
+              className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]"
+              disabled={!body.trim() || sending}
+              aria-label="Send message"
+            >
               <Send className="h-5 w-5" />
             </Button>
           </div>
         </form>
       ) : (
         <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground">
-          {data.membership?.status === "pending" ? "Your membership request is waiting for approval." : "Join this community to take part in discussions."}
+          {data.membership?.status === "pending"
+            ? "Your membership request is waiting for approval."
+            : "Join this community to take part in discussions."}
         </div>
       )}
     </div>
