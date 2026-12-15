@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Send, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +47,7 @@ function CommunityPage() {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const latestPostRef = useRef<HTMLDivElement>(null);
   const { data, isLoading, isError, refetch } = useQuery<{
     community: Community | null;
     membership: CommunityMembership | null;
@@ -83,6 +84,28 @@ function CommunityPage() {
       };
     },
   });
+
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("community-live-posts-" + communityId)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "community_posts",
+        filter: "community_id=eq." + communityId,
+      }, () => {
+        void qc.invalidateQueries({ queryKey: ["community-detail", communityId, userId] });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [communityId, qc, userId]);
+
+  useEffect(() => {
+    latestPostRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [data?.posts.length]);
 
   async function publish(event: React.FormEvent) {
     event.preventDefault();
@@ -170,6 +193,7 @@ function CommunityPage() {
             </article>
           );
         })}
+        <div ref={latestPostRef} />
       </main>
       {canPost ? (
         <form onSubmit={publish} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
