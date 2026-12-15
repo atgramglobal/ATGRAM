@@ -152,8 +152,8 @@ function Chat() {
   });
 
   const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
-  const filteredMessages = (msgs.data ?? []).filter((message) =>
-    !normalizedSearch || message.body.toLocaleLowerCase().includes(normalizedSearch),
+  const filteredMessages = (msgs.data ?? []).filter(
+    (message) => !normalizedSearch || message.body.toLocaleLowerCase().includes(normalizedSearch),
   );
 
   const pins = useQuery<{ message_id: string; user_id: string }[]>({
@@ -653,9 +653,16 @@ function Chat() {
             aria-label="Search direct messages"
           />
           <span className="shrink-0 text-xs text-muted-foreground">
-            {normalizedSearch ? filteredMessages.length + " found" : (msgs.data?.length ?? 0) + " messages"}
+            {normalizedSearch
+              ? filteredMessages.length + " found"
+              : (msgs.data?.length ?? 0) + " messages"}
           </span>
-          <Button size="icon" variant="ghost" aria-label="Clear search" onClick={() => setMessageSearch("")}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Clear search"
+            onClick={() => setMessageSearch("")}
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -665,7 +672,9 @@ function Chat() {
           <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
         )}
         {normalizedSearch && filteredMessages.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">No messages match “{messageSearch.trim()}”.</p>
+          <p className="text-center text-sm text-muted-foreground">
+            No messages match “{messageSearch.trim()}”.
+          </p>
         )}
         {filteredMessages.map((m) => {
           const reply = m.reply_to_id

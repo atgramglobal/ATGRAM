@@ -507,7 +507,8 @@ function GroupChat() {
     if (message.sender_id !== userId && !isOwner) return;
     if (!window.confirm("Delete this group message for everyone?")) return;
     const ownAttachments = (attachments.data ?? []).filter(
-      (item: any) => item.message_id === message.id && (item.sender_id === userId || canManageMembers),
+      (item: any) =>
+        item.message_id === message.id && (item.sender_id === userId || canManageMembers),
     );
     const { error } = await db
       .from("group_messages")
@@ -782,7 +783,12 @@ function GroupChat() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => void updateMemberRole(member.user_id, member.role === "admin" ? "member" : "admin")}
+                  onClick={() =>
+                    void updateMemberRole(
+                      member.user_id,
+                      member.role === "admin" ? "member" : "admin",
+                    )
+                  }
                 >
                   {member.role === "admin" ? "Remove admin" : "Make admin"}
                 </Button>
@@ -791,15 +797,15 @@ function GroupChat() {
                 member.user_id !== userId &&
                 member.role !== "owner" &&
                 (isOwner || member.role === "member") && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={"Remove @" + (member.profile?.username ?? "member")}
-                  onClick={() => void removeMember(member.user_id)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={"Remove @" + (member.profile?.username ?? "member")}
+                    onClick={() => void removeMember(member.user_id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
             </div>
           ))}
         </section>
