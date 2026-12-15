@@ -402,7 +402,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-black transition-transform active:scale-[0.96] dark:text-white"
                     >
                       <span className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-blue-700 shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-sky-300 dark:bg-slate-900 dark:text-sky-300">
-                        <Bot className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]" strokeWidth={2.8} />
+                        <Bot
+                          className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]"
+                          strokeWidth={2.8}
+                        />
                       </span>
                       <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-black uppercase leading-[1.18] tracking-[0.1px] text-slate-950 dark:text-white">
                         ATFUN AI
@@ -489,12 +492,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span>Create</span>
               </Link>
             )}
-            <Link
-              to="/inbox"
-              className={bottomCls}
-              activeProps={bottomActive}
-              aria-label="Chats"
-            >
+            <Link to="/inbox" className={bottomCls} activeProps={bottomActive} aria-label="Chats">
               <MessageCircle className="h-[27px] w-[27px]" />
               <span>CHATS</span>
             </Link>
