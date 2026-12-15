@@ -890,26 +890,30 @@ function Chat() {
                       <Reply className="mr-1 inline h-3 w-3" />
                       Reply
                     </button>
-                    {m.sender_id !== userId && ["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onClick={() => void toggleReaction(m.id, emoji)}
-                        aria-label={`React with ${emoji}`}
-                        className={cn(
-                          "rounded-full border px-2 py-1",
-                          myReaction?.emoji === emoji && "border-primary bg-primary/10",
-                        )}
-                      >
-                        {emoji}
-                        {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
-                          0 && (
-                          <span className="ml-1">
-                            {messageReactions.filter((reaction) => reaction.emoji === emoji).length}
-                          </span>
-                        )}
-                      </button>
-                    ))}
+                    {m.sender_id !== userId &&
+                      ["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => void toggleReaction(m.id, emoji)}
+                          aria-label={`React with ${emoji}`}
+                          className={cn(
+                            "rounded-full border px-2 py-1",
+                            myReaction?.emoji === emoji && "border-primary bg-primary/10",
+                          )}
+                        >
+                          {emoji}
+                          {messageReactions.filter((reaction) => reaction.emoji === emoji).length >
+                            0 && (
+                            <span className="ml-1">
+                              {
+                                messageReactions.filter((reaction) => reaction.emoji === emoji)
+                                  .length
+                              }
+                            </span>
+                          )}
+                        </button>
+                      ))}
                     {m.sender_id === userId && (
                       <>
                         <button

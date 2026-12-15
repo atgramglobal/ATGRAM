@@ -1212,34 +1212,35 @@ function GroupChat() {
                       Delete
                     </button>
                   )}
-                  {m.sender_id !== userId && Object.entries(grouped).map(([emoji, list]) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      onClick={() => void toggleReaction(m.id, emoji)}
-                      aria-label={emoji + " reaction, " + (list as any[]).length + " people"}
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-xs",
-                        (list as any[]).some((r) => r.user_id === userId)
-                          ? "border-primary bg-primary/15"
-                          : "border-ink/30 bg-card",
-                      )}
-                    >
-                      {emoji} {(list as any[]).length}
-                    </button>
-                  ))}
-                  {m.sender_id !== userId && (
-                    <div className="flex gap-0.5">
-                      {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
+                  {m.sender_id !== userId &&
+                    Object.entries(grouped).map(([emoji, list]) => (
                       <button
                         key={emoji}
                         type="button"
                         onClick={() => void toggleReaction(m.id, emoji)}
-                        aria-label={"React with " + emoji}
-                        className="rounded p-1 text-sm opacity-80 hover:bg-muted"
+                        aria-label={emoji + " reaction, " + (list as any[]).length + " people"}
+                        className={cn(
+                          "rounded-full border px-2 py-0.5 text-xs",
+                          (list as any[]).some((r) => r.user_id === userId)
+                            ? "border-primary bg-primary/15"
+                            : "border-ink/30 bg-card",
+                        )}
                       >
-                        <span>{emoji}</span>
+                        {emoji} {(list as any[]).length}
                       </button>
+                    ))}
+                  {m.sender_id !== userId && (
+                    <div className="flex gap-0.5">
+                      {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => void toggleReaction(m.id, emoji)}
+                          aria-label={"React with " + emoji}
+                          className="rounded p-1 text-sm opacity-80 hover:bg-muted"
+                        >
+                          <span>{emoji}</span>
+                        </button>
                       ))}
                     </div>
                   )}
