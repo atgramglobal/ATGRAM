@@ -3605,7 +3605,7 @@ function NewsUpdatesCenter() {
                             : [...current, story.id],
                         )
                       }
-                      className="mt-2 text-xs font-black text-white underline underline-offset-2"
+                      className="mt-2 text-xs font-black text-blue-400 underline underline-offset-2 hover:text-blue-300"
                     >
                       {expandedNewsIds.includes(story.id) ? "SEE LESS" : "SEE MORE"}
                     </button>
