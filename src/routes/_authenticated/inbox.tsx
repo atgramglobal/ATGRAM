@@ -48,7 +48,7 @@ function Inbox() {
           .is("delivered_at", null);
         if (deliveryError) throw deliveryError;
       }
-      const latest = new Map<string, (typeof msgs)[number]>();
+      const latest = new Map<string, NonNullable<typeof msgs>[number]>();
       const unreadCounts = new Map<string, number>();
       for (const m of msgs ?? []) {
         const other = m.sender_id === userId ? m.recipient_id : m.sender_id;
