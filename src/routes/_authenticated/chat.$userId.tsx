@@ -17,14 +17,17 @@ import {
   PinOff,
   Forward,
   Timer,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
+import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
 
 export const Route = createFileRoute("/_authenticated/chat/$userId")({
   head: () => ({
@@ -78,6 +81,8 @@ function Chat() {
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [disappearingEnabled, setDisappearingEnabled] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [messageSearch, setMessageSearch] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -92,6 +97,10 @@ function Chat() {
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["chat", userId, otherId];
+  const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
+  const filteredMessages = (msgs.data ?? []).filter((message) =>
+    !normalizedSearch || message.body.toLocaleLowerCase().includes(normalizedSearch),
+  );
 
   const other = useQuery({
     queryKey: ["profile-id", otherId],
@@ -622,12 +631,43 @@ function Chat() {
             <span className="font-bold">{other.data.username}</span>
           </Link>
         )}
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={showSearch ? "Close message search" : "Search messages"}
+          onClick={() => {
+            setShowSearch((value) => !value);
+            setMessageSearch("");
+          }}
+        >
+          <Search className="h-4 w-4" />
+        </Button>
       </div>
+      {showSearch && (
+        <div className="flex items-center gap-2 border-b border-ink/20 py-2">
+          <Input
+            autoFocus
+            value={messageSearch}
+            onChange={(event) => setMessageSearch(event.target.value)}
+            placeholder="Search this conversation…"
+            aria-label="Search direct messages"
+          />
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {normalizedSearch ? filteredMessages.length + " found" : (msgs.data?.length ?? 0) + " messages"}
+          </span>
+          <Button size="icon" variant="ghost" aria-label="Clear search" onClick={() => setMessageSearch("")}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
       <div className="flex-1 space-y-2 overflow-y-auto py-4">
         {msgs.data?.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
         )}
-        {msgs.data?.map((m) => {
+        {normalizedSearch && filteredMessages.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">No messages match “{messageSearch.trim()}”.</p>
+        )}
+        {filteredMessages.map((m) => {
           const reply = m.reply_to_id
             ? msgs.data?.find((message) => message.id === m.reply_to_id)
             : null;
@@ -688,7 +728,7 @@ function Chat() {
                             className="max-h-32 max-w-40 rounded"
                           />
                         ) : item.mime_type.startsWith("audio/") && item.signedUrl ? (
-                          <audio src={item.signedUrl} controls className="max-w-48" />
+                          <VoiceNotePlayer src={item.signedUrl} />
                         ) : (
                           <FileText className="h-5 w-5 shrink-0" />
                         )}
