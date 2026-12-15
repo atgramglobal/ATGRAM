@@ -1,7 +1,7 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, X, MessageCircle, RefreshCw, Bell, BellRing } from "lucide-react";
+import { Search, X, MessageCircle, RefreshCw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, type Profile } from "@/lib/atfun";
@@ -26,13 +26,6 @@ export const Route = createFileRoute("/_authenticated/inbox")({
 function Inbox() {
   const { userId } = Route.useRouteContext();
   const [search, setSearch] = useState("");
-  const [notificationPermission, setNotificationPermission] = useState<
-    NotificationPermission | "unsupported"
-  >(() =>
-    typeof window !== "undefined" && "Notification" in window
-      ? Notification.permission
-      : "unsupported",
-  );
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["inbox", userId],
@@ -122,18 +115,6 @@ function Inbox() {
     };
   }, [qc, userId]);
 
-  async function enableBrowserNotifications() {
-    if (!(typeof window !== "undefined" && "Notification" in window)) {
-      setNotificationPermission("unsupported");
-      toast.error("Browser notifications are not supported on this device.");
-      return;
-    }
-    const permission = await Notification.requestPermission();
-    setNotificationPermission(permission);
-    if (permission === "granted") toast.success("Browser message alerts enabled.");
-    else toast("Browser alerts were not enabled.");
-  }
-
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return data ?? [];
@@ -145,68 +126,38 @@ function Inbox() {
   }, [data, search]);
 
   return (
-    <div className="space-y-4 pb-[calc(64px+env(safe-area-inset-bottom))]">
-      <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold">Messages</h1>
-        <div className="flex items-center gap-2">
-          {notificationPermission === "default" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Enable browser message alerts"
-              onClick={() => void enableBrowserNotifications()}
-            >
-              <Bell className="h-4 w-4" />
-            </Button>
-          )}
-          {notificationPermission === "granted" && (
-            <span
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary"
-              aria-label="Browser message alerts enabled"
-            >
-              <BellRing className="h-4 w-4" /> Alerts on
-            </span>
-          )}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label="Refresh conversations"
-            onClick={() => void refetch()}
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-          <Link
-            to="/groups"
-            className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop"
-          >
-            Group chats
-          </Link>
-        </div>
-      </div>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search conversations"
-          aria-label="Search conversations"
-          className="h-11 w-full rounded-2xl border-2 border-ink bg-card py-2 pl-10 pr-10 text-sm shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        />
-        {search && (
-          <button
-            type="button"
-            aria-label="Clear conversation search"
-            onClick={() => setSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
+    <div className="space-y-0 pb-[calc(100px+env(safe-area-inset-bottom))]">
+      <ChatsHubNav
+        title="MESSAGES"
+        icon={MessageCircle}
+        bottomContent={
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-600" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search conversations"
+              aria-label="Search conversations"
+              className="h-12 w-full rounded-full border-0 bg-white py-2 pl-11 pr-11 text-base font-semibold text-slate-900 shadow-md outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-sky-300"
+            />
+            {search && (
+              <button
+                type="button"
+                aria-label="Clear conversation search"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+        }
+      />
+      <div className="flex justify-end px-3 py-2">
+        <Button type="button" variant="outline" size="icon" aria-label="Refresh conversations" onClick={() => void refetch()}>
+          <RefreshCw className="h-4 w-4" />
+        </Button>
       </div>
       {isLoading && <div className="h-20 animate-pulse rounded-2xl bg-muted" />}
       {isError && (
