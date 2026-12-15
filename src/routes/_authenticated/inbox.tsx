@@ -1,8 +1,8 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Search, X, MessageCircle } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { Search, X, MessageCircle, RefreshCw } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -24,7 +24,8 @@ export const Route = createFileRoute("/_authenticated/inbox")({
 function Inbox() {
   const { userId } = Route.useRouteContext();
   const [search, setSearch] = useState("");
-  const { data, isLoading } = useQuery({
+  const qc = useQueryClient();
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["inbox", userId],
     queryFn: async () => {
       const { data: msgs } = await supabase
@@ -33,6 +34,7 @@ function Inbox() {
         .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
         .order("created_at", { ascending: false })
         .limit(500);
+      if (error) throw error;
       const latest = new Map<string, { body: string; created_at: string }>();
       for (const m of msgs ?? []) {
         const other = m.sender_id === userId ? m.recipient_id : m.sender_id;
@@ -47,7 +49,20 @@ function Inbox() {
         return profile && last ? [{ profile, last }] : [];
       });
     },
+    refetchInterval: 30_000,
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("atfun-inbox-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        void qc.invalidateQueries({ queryKey: ["inbox", userId] });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc, userId]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -64,12 +79,17 @@ function Inbox() {
       <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Messages</h1>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="icon" aria-label="Refresh conversations" onClick={() => void refetch()}>
+            <RefreshCw className="h-4 w-4" />
+          </Button>
         <Link
           to="/groups"
           className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-bold shadow-pop"
         >
           Group chats
         </Link>
+        </div>
       </div>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -93,6 +113,12 @@ function Inbox() {
         )}
       </div>
       {isLoading && <div className="h-20 animate-pulse rounded-2xl bg-muted" />}
+      {isError && (
+        <div role="alert" className="rounded-2xl border-2 border-ink bg-card p-5 text-center">
+          <p className="mb-3 text-sm">Your conversations could not be loaded.</p>
+          <Button type="button" variant="outline" onClick={() => void refetch()}>Try again</Button>
+        </div>
+      )}
       {!isLoading && data?.length === 0 && (
         <p className="rounded-2xl border-2 border-ink bg-card p-6 text-center text-muted-foreground shadow-pop">
           No conversations yet. Visit someone's profile and tap Message.
