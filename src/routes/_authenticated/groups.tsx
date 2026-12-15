@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { timeAgo } from "@/lib/atfun";
 
 export const Route = createFileRoute("/_authenticated/groups")({
   head: () => ({
@@ -252,9 +253,9 @@ function Groups() {
                 key={group.id}
                 to="/group-chat/$groupId"
                 params={{ groupId: group.id }}
-                className="flex items-center gap-3 rounded-xl border-2 border-ink bg-card p-3 shadow-pop"
+                className="flex items-center gap-3 border-b border-border/70 px-1 py-4 last:border-b-0"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <MessageCircle />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -278,12 +279,10 @@ function Groups() {
                     </span>
                   )}
                   <time
-                    className="text-[10px] text-muted-foreground"
+                    className="text-xs text-muted-foreground"
                     dateTime={group.latestMessage?.created_at ?? group.created_at}
                   >
-                    {new Date(
-                      group.latestMessage?.created_at ?? group.created_at,
-                    ).toLocaleDateString([], { month: "short", day: "numeric" })}
+                    {timeAgo(group.latestMessage?.created_at ?? group.created_at)}
                   </time>
                 </span>
               </Link>
