@@ -1,7 +1,7 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, MessageCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { timeAgo, type Profile } from "@/lib/atfun";
@@ -60,8 +60,8 @@ function Inbox() {
   }, [data, search]);
 
   return (
-    <div className="space-y-4">
-      <ChatsHubNav />
+    <div className="space-y-4 pb-[calc(64px+env(safe-area-inset-bottom))]">
+      <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Messages</h1>
         <Link
