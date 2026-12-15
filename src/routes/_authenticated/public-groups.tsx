@@ -126,8 +126,8 @@ function PublicGroups() {
     );
 
   return (
-    <div className="space-y-5 px-4 py-4 md:px-0">
-      <ChatsHubNav />
+    <div className="space-y-5 px-4 pb-[calc(80px+env(safe-area-inset-bottom))] pt-4 md:px-0">
+      <ChatsHubNav title="PUBLIC GROUPS" icon={Globe2} />
       <header className="flex items-center gap-3">
         <Globe2 className="h-8 w-8 text-primary" />
         <div>
