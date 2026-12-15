@@ -45,5 +45,8 @@ jobs:
       - name: Run automated tests
         run: bun run test -- --passWithNoTests
 
+      - name: Check Prettier formatting
+        run: bunx prettier --check "**/*.{ts,tsx}"
+
       - name: Check formatting and lint
         run: bun run lint
