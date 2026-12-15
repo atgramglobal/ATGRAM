@@ -106,9 +106,23 @@ function Calls() {
   }
 
   function createPeer(peerId: string, callId: string, callMode: "audio" | "video") {
-    const connection = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-    });
+    // Keep public STUN as a baseline and add TURN when deployment secrets are configured.
+    // TURN is important for callers behind carrier-grade NATs and restrictive Wi-Fi.
+    const turnUrls = (import.meta.env.VITE_TURN_URLS ?? "")
+      .split(",")
+      .map((url: string) => url.trim())
+      .filter(Boolean);
+    const iceServers: RTCIceServer[] = [
+      { urls: "stun:stun.l.google.com:19302" },
+      ...(turnUrls.length
+        ? [{
+            urls: turnUrls,
+            username: import.meta.env.VITE_TURN_USERNAME,
+            credential: import.meta.env.VITE_TURN_CREDENTIAL,
+          }]
+        : []),
+    ];
+    const connection = new RTCPeerConnection({ iceServers });
     peer.current = connection;
     const stream = localStream.current;
     stream?.getTracks().forEach((track) => connection.addTrack(track, stream));
@@ -128,11 +142,24 @@ function Calls() {
         });
       }
     };
+    connection.oniceconnectionstatechange = () => {
+      if (connection.iceConnectionState === "failed") {
+        setConnected(false);
+        setError(
+          turnUrls.length
+            ? "The network could not establish a media path. Check the TURN server configuration."
+            : "The network blocked a direct connection. Configure TURN relay credentials to improve connectivity.",
+        );
+      }
+    };
     connection.onconnectionstatechange = () => {
-      if (connection.connectionState === "connected") setConnected(true);
+      if (connection.connectionState === "connected") {
+        setConnected(true);
+        setError("");
+      }
       if (["failed", "disconnected"].includes(connection.connectionState)) {
         setConnected(false);
-        setError("The call connection was interrupted.");
+        setError("The call connection was interrupted. Trying to recover…");
       }
       if (connection.connectionState === "closed") setConnected(false);
     };
@@ -500,7 +527,8 @@ function Calls() {
       )}
       <p className="text-xs text-muted-foreground">
         Calls require both people to be online with ATFUN open and microphone/camera permission
-        enabled. A TURN relay may be needed for reliable connections on some networks.
+        enabled. For better connectivity across mobile networks and restrictive Wi-Fi, configure
+        VITE_TURN_URLS, VITE_TURN_USERNAME and VITE_TURN_CREDENTIAL in the deployment environment.
       </p>
     </div>
   );
