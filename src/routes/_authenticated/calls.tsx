@@ -26,7 +26,7 @@ type Signal = {
 export const Route = createFileRoute("/_authenticated/calls")({
   head: () => ({
     meta: [
-      { title: "Audio & Video Calls — ATFUN" },
+      { title: "Calls — ATFUN" },
       { name: "description", content: "Make audio and video calls on ATFUN." },
       { property: "og:title", content: "Audio & Video Calls — ATFUN" },
       { property: "og:description", content: "Make audio and video calls on ATFUN." },
@@ -502,7 +502,7 @@ function Calls() {
 
   return (
     <div className="min-h-[calc(100dvh-58px)] space-y-4 px-3 pb-[calc(80px+env(safe-area-inset-bottom))] pt-4 md:px-0">
-      <ChatsHubNav title="AUDIO & VIDEO CALLS" icon={Phone} />
+      <ChatsHubNav title="CALLS" icon={Phone} />
       <header className="space-y-1">
         <h2 className="text-xl font-extrabold">Call someone</h2>
         <p className="text-sm text-muted-foreground">
