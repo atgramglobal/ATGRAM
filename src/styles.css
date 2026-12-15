@@ -677,3 +677,41 @@ html.atfun-reduce-motion *::after {
     animation: none !important;
   }
 }
+
+/* Calm animated sky used when a news story has no suitable photo or video. */
+.atfun-news-sky {
+  min-height: 260px;
+  background: linear-gradient(180deg, #56b8f2 0%, #a8ddfa 52%, #e5f6ff 100%);
+  isolation: isolate;
+}
+.atfun-news-sky-cloud {
+  position: absolute;
+  width: clamp(150px, 42vw, 330px);
+  height: clamp(54px, 15vw, 112px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  filter: blur(1.5px);
+  box-shadow: 34px 12px 32px rgba(255, 255, 255, 0.42), -30px 16px 30px rgba(255, 255, 255, 0.35);
+  animation: atfun-news-cloud-drift 48s linear infinite;
+}
+.atfun-news-sky-cloud::before,
+.atfun-news-sky-cloud::after {
+  content: "";
+  position: absolute;
+  bottom: 22%;
+  border-radius: 50%;
+  background: inherit;
+}
+.atfun-news-sky-cloud::before { left: 18%; width: 42%; height: 145%; }
+.atfun-news-sky-cloud::after { right: 17%; width: 34%; height: 112%; }
+.atfun-news-sky-cloud-one { top: 18%; left: -38%; opacity: .94; animation-duration: 54s; }
+.atfun-news-sky-cloud-two { top: 43%; left: -48%; transform: scale(.72); opacity: .72; animation-duration: 68s; animation-delay: -25s; }
+.atfun-news-sky-cloud-three { top: 8%; left: -52%; transform: scale(.55); opacity: .62; animation-duration: 78s; animation-delay: -44s; }
+.atfun-news-sky-cloud-four { top: 61%; left: -42%; transform: scale(.48); opacity: .55; animation-duration: 86s; animation-delay: -61s; }
+@keyframes atfun-news-cloud-drift {
+  from { margin-left: 0; }
+  to { margin-left: 165vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atfun-news-sky-cloud { animation: none; }
+}
