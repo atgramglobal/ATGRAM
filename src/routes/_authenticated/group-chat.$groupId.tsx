@@ -1212,7 +1212,7 @@ function GroupChat() {
                       Delete
                     </button>
                   )}
-                  {Object.entries(grouped).map(([emoji, list]) => (
+                  {m.sender_id !== userId && Object.entries(grouped).map(([emoji, list]) => (
                     <button
                       key={emoji}
                       type="button"
@@ -1228,8 +1228,9 @@ function GroupChat() {
                       {emoji} {(list as any[]).length}
                     </button>
                   ))}
-                  <div className="flex gap-0.5">
-                    {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
+                  {m.sender_id !== userId && (
+                    <div className="flex gap-0.5">
+                      {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
                       <button
                         key={emoji}
                         type="button"
@@ -1239,8 +1240,9 @@ function GroupChat() {
                       >
                         <span>{emoji}</span>
                       </button>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
