@@ -323,6 +323,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 atfun
               </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={mobileMenuOpen}
+              className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-black hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-white dark:hover:bg-white/15"
+            >
+              <Menu className="h-6 w-6" strokeWidth={3} />
+            </button>
           </div>
           {mobileMenuOpen && (
             <div
