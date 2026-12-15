@@ -515,8 +515,15 @@ function GroupChat() {
     if (editingMessage) {
       const updated = body.trim();
       if (!updated) return;
-      const { error } = await db.from("group_messages").update({ body: updated }).eq("id", editingMessage.id).eq("sender_id", userId);
-      if (error) { toast.error("Message could not be edited."); return; }
+      const { error } = await db
+        .from("group_messages")
+        .update({ body: updated })
+        .eq("id", editingMessage.id)
+        .eq("sender_id", userId);
+      if (error) {
+        toast.error("Message could not be edited.");
+        return;
+      }
       setEditingMessage(null);
       setBody("");
       await qc.invalidateQueries({ queryKey: key });
@@ -628,9 +635,18 @@ function GroupChat() {
   async function togglePin(messageId: string) {
     const pinned = (pins.data ?? []).some((pin: any) => pin.message_id === messageId);
     const result = pinned
-      ? await db.from("group_message_pins").delete().eq("message_id", messageId).eq("user_id", userId)
-      : await db.from("group_message_pins").insert({ message_id: messageId, conversation_id: groupId, user_id: userId });
-    if (result.error) { toast.error(pinned ? "Message could not be unpinned." : "Message could not be pinned."); return; }
+      ? await db
+          .from("group_message_pins")
+          .delete()
+          .eq("message_id", messageId)
+          .eq("user_id", userId)
+      : await db
+          .from("group_message_pins")
+          .insert({ message_id: messageId, conversation_id: groupId, user_id: userId });
+    if (result.error) {
+      toast.error(pinned ? "Message could not be unpinned." : "Message could not be pinned.");
+      return;
+    }
     await qc.invalidateQueries({ queryKey: ["group-message-pins", groupId, userId] });
     toast.success(pinned ? "Message unpinned." : "Message pinned.");
   }
@@ -639,11 +655,28 @@ function GroupChat() {
     const raw = window.prompt("Enter the ATFUN username to forward this message to:");
     if (!raw?.trim()) return;
     const username = raw.trim().replace(/^@/, "");
-    const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
-    if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
-    if (recipient.id === userId) { toast.error("You cannot forward a message to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded message:\\n" + message.body });
-    if (error) { toast.error("Message could not be forwarded."); return; }
+    const { data: recipient, error: lookupError } = await supabase
+      .from("profiles")
+      .select("id,username")
+      .ilike("username", username)
+      .maybeSingle();
+    if (lookupError || !recipient) {
+      toast.error("That ATFUN username could not be found.");
+      return;
+    }
+    if (recipient.id === userId) {
+      toast.error("You cannot forward a message to yourself.");
+      return;
+    }
+    const { error } = await supabase.from("messages").insert({
+      sender_id: userId,
+      recipient_id: recipient.id,
+      body: "Forwarded message:\\n" + message.body,
+    });
+    if (error) {
+      toast.error("Message could not be forwarded.");
+      return;
+    }
     toast.success("Message forwarded to @" + recipient.username + ".");
   }
 
@@ -1278,10 +1311,46 @@ function GroupChat() {
                         </button>
                       )}
                       {m.sender_id === userId && (
-                        <button type="button" onClick={() => { setEditingMessage(m); setReplyingTo(null); setBody(m.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMessage(m);
+                            setReplyingTo(null);
+                            setBody(m.body);
+                            setOpenMessageMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                        >
+                          <Pencil className="h-4 w-4" /> Edit
+                        </button>
                       )}
-                      <button type="button" onClick={() => { void forwardMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
-                      <button type="button" onClick={() => { void togglePin(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? "Unpin" : "Pin"}</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void forwardMessage(m);
+                          setOpenMessageMenuId(null);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <Forward className="h-4 w-4" /> Forward
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void togglePin(m.id);
+                          setOpenMessageMenuId(null);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        {(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? (
+                          <PinOff className="h-4 w-4" />
+                        ) : (
+                          <Pin className="h-4 w-4" />
+                        )}
+                        {(pins.data ?? []).some((pin: any) => pin.message_id === m.id)
+                          ? "Unpin"
+                          : "Pin"}
+                      </button>
                       {m.sender_id !== userId && (
                         <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
                           <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
@@ -1340,10 +1409,20 @@ function GroupChat() {
       {replyingTo && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-xs">
           <div className="min-w-0 flex-1">
-            <span className="font-semibold">{editingMessage ? "Editing message" : "Replying to message"}</span>
+            <span className="font-semibold">
+              {editingMessage ? "Editing message" : "Replying to message"}
+            </span>
             <p className="truncate text-muted-foreground">{replyingTo.body}</p>
           </div>
-          <button type="button" onClick={() => { setReplyingTo(null); setEditingMessage(null); setBody(""); }} aria-label="Cancel reply or edit">
+          <button
+            type="button"
+            onClick={() => {
+              setReplyingTo(null);
+              setEditingMessage(null);
+              setBody("");
+            }}
+            aria-label="Cancel reply or edit"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>

@@ -1,7 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send, Users, MoreVertical, Copy, Trash2, Pencil, Forward, Reply, Heart } from "lucide-react";
+import {
+  ArrowLeft,
+  Send,
+  Users,
+  MoreVertical,
+  Copy,
+  Trash2,
+  Pencil,
+  Forward,
+  Reply,
+  Heart,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -132,11 +143,22 @@ function CommunityPage() {
   function updateBody(value: string) {
     setBody(value);
     const channel = typingChannel.current;
-    if (channel) void channel.send({ type: "broadcast", event: "typing", payload: { userId, isTyping: Boolean(value.trim()) } });
+    if (channel)
+      void channel.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { userId, isTyping: Boolean(value.trim()) },
+      });
     if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
-    if (value.trim()) typingStopTimer.current = setTimeout(() => {
-      if (typingChannel.current) void typingChannel.current.send({ type: "broadcast", event: "typing", payload: { userId, isTyping: false } });
-    }, 1800);
+    if (value.trim())
+      typingStopTimer.current = setTimeout(() => {
+        if (typingChannel.current)
+          void typingChannel.current.send({
+            type: "broadcast",
+            event: "typing",
+            payload: { userId, isTyping: false },
+          });
+      }, 1800);
   }
 
   useEffect(() => {
@@ -188,8 +210,17 @@ function CommunityPage() {
     if (!clean || sending) return;
     setSending(true);
     const result = editingPost
-      ? await pendingCommunitySchemaClient.from("community_posts").update({ body: clean, edited_at: new Date().toISOString() }).eq("id", editingPost.id).eq("user_id", userId)
-      : await pendingCommunitySchemaClient.from("community_posts").insert({ community_id: communityId, user_id: userId, body: clean, reply_to_post_id: replyToPost?.id ?? null });
+      ? await pendingCommunitySchemaClient
+          .from("community_posts")
+          .update({ body: clean, edited_at: new Date().toISOString() })
+          .eq("id", editingPost.id)
+          .eq("user_id", userId)
+      : await pendingCommunitySchemaClient.from("community_posts").insert({
+          community_id: communityId,
+          user_id: userId,
+          body: clean,
+          reply_to_post_id: replyToPost?.id ?? null,
+        });
     const { error } = result;
     setSending(false);
     if (error) {
@@ -201,15 +232,27 @@ function CommunityPage() {
     setEditingPost(null);
     setReplyToPost(null);
     await qc.invalidateQueries({ queryKey: ["community-detail", communityId] });
-    toast.success(editingPost ? "Discussion updated" : replyToPost ? "Reply posted" : "Discussion posted");
+    toast.success(
+      editingPost ? "Discussion updated" : replyToPost ? "Reply posted" : "Discussion posted",
+    );
   }
 
   async function toggleReaction(postId: string, emoji: string) {
-    const existing = (reactions.data ?? []).find((item) => item.post_id === postId && item.user_id === userId && item.emoji === emoji);
+    const existing = (reactions.data ?? []).find(
+      (item) => item.post_id === postId && item.user_id === userId && item.emoji === emoji,
+    );
     const result = existing
-      ? await pendingCommunitySchemaClient.from("community_post_reactions").delete().eq("id", existing.id)
-      : await pendingCommunitySchemaClient.from("community_post_reactions").insert({ post_id: postId, community_id: communityId, user_id: userId, emoji });
-    if (result.error) { toast.error("Reaction could not be saved."); return; }
+      ? await pendingCommunitySchemaClient
+          .from("community_post_reactions")
+          .delete()
+          .eq("id", existing.id)
+      : await pendingCommunitySchemaClient
+          .from("community_post_reactions")
+          .insert({ post_id: postId, community_id: communityId, user_id: userId, emoji });
+    if (result.error) {
+      toast.error("Reaction could not be saved.");
+      return;
+    }
     await qc.invalidateQueries({ queryKey: ["community-post-reactions", communityId] });
   }
 
@@ -217,11 +260,28 @@ function CommunityPage() {
     const raw = window.prompt("Enter the ATFUN username to forward this discussion to:");
     if (!raw?.trim()) return;
     const username = raw.trim().replace(/^@/, "");
-    const { data: recipient, error: lookupError } = await supabase.from("profiles").select("id,username").ilike("username", username).maybeSingle();
-    if (lookupError || !recipient) { toast.error("That ATFUN username could not be found."); return; }
-    if (recipient.id === userId) { toast.error("You cannot forward a discussion to yourself."); return; }
-    const { error } = await supabase.from("messages").insert({ sender_id: userId, recipient_id: recipient.id, body: "Forwarded community discussion: " + post.body });
-    if (error) { toast.error("Discussion could not be forwarded."); return; }
+    const { data: recipient, error: lookupError } = await supabase
+      .from("profiles")
+      .select("id,username")
+      .ilike("username", username)
+      .maybeSingle();
+    if (lookupError || !recipient) {
+      toast.error("That ATFUN username could not be found.");
+      return;
+    }
+    if (recipient.id === userId) {
+      toast.error("You cannot forward a discussion to yourself.");
+      return;
+    }
+    const { error } = await supabase.from("messages").insert({
+      sender_id: userId,
+      recipient_id: recipient.id,
+      body: "Forwarded community discussion: " + post.body,
+    });
+    if (error) {
+      toast.error("Discussion could not be forwarded.");
+      return;
+    }
     toast.success("Discussion forwarded to @" + recipient.username + ".");
   }
 
@@ -292,7 +352,11 @@ function CommunityPage() {
             No discussions yet. Start the conversation.
           </p>
         )}
-        {otherTyping && <p className="px-2 text-xs text-muted-foreground" aria-live="polite">A member is typing…</p>}
+        {otherTyping && (
+          <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
+            A member is typing…
+          </p>
+        )}
         {data.posts.map((post) => {
           const ownPost = post.user_id === userId;
           return (
@@ -313,9 +377,26 @@ function CommunityPage() {
               <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {["👍", "❤️", "😂"].map((emoji) => {
-                  const count = (reactions.data ?? []).filter((item) => item.post_id === post.id && item.emoji === emoji).length;
-                  const mine = (reactions.data ?? []).some((item) => item.post_id === post.id && item.user_id === userId && item.emoji === emoji);
-                  return <button key={emoji} type="button" onClick={() => void toggleReaction(post.id, emoji)} className={"rounded-full px-2 py-1 text-xs " + (mine ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground")}>{emoji} {count || ""}</button>;
+                  const count = (reactions.data ?? []).filter(
+                    (item) => item.post_id === post.id && item.emoji === emoji,
+                  ).length;
+                  const mine = (reactions.data ?? []).some(
+                    (item) =>
+                      item.post_id === post.id && item.user_id === userId && item.emoji === emoji,
+                  );
+                  return (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => void toggleReaction(post.id, emoji)}
+                      className={
+                        "rounded-full px-2 py-1 text-xs " +
+                        (mine ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground")
+                      }
+                    >
+                      {emoji} {count || ""}
+                    </button>
+                  );
                 })}
               </div>
               <div
@@ -324,7 +405,10 @@ function CommunityPage() {
                   (ownPost ? "text-white/75" : "text-muted-foreground")
                 }
               >
-                <span>{post.edited_at ? "Edited · " : ""}{timeAgo(post.created_at)}</span>
+                <span>
+                  {post.edited_at ? "Edited · " : ""}
+                  {timeAgo(post.created_at)}
+                </span>
               </div>
               <div className="absolute -right-9 top-1 z-20">
                 <button
@@ -364,18 +448,66 @@ function CommunityPage() {
                       </button>
                     )}
                     {ownPost && (
-                      <button type="button" onClick={() => { setEditingPost(post); setReplyToPost(null); setBody(post.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPost(post);
+                          setReplyToPost(null);
+                          setBody(post.body);
+                          setOpenMessageMenuId(null);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <Pencil className="h-4 w-4" /> Edit
+                      </button>
                     )}
-                    <button type="button" onClick={() => { void forwardPost(post); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void forwardPost(post);
+                        setOpenMessageMenuId(null);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      <Forward className="h-4 w-4" /> Forward
+                    </button>
                     {canPost && (
                       <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
-                        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">React</div>
+                        <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                          React
+                        </div>
                         <div className="flex items-center justify-between gap-1">
-                          {["👍", "❤️", "😂", "😮"].map((emoji) => <button key={emoji} type="button" onClick={() => { void toggleReaction(post.id, emoji); setOpenMessageMenuId(null); }} aria-label={"React with " + emoji} className="rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800">{emoji}</button>)}
+                          {["👍", "❤️", "😂", "😮"].map((emoji) => (
+                            <button
+                              key={emoji}
+                              type="button"
+                              onClick={() => {
+                                void toggleReaction(post.id, emoji);
+                                setOpenMessageMenuId(null);
+                              }}
+                              aria-label={"React with " + emoji}
+                              className="rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            >
+                              {emoji}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     )}
-                    {canPost && <button type="button" onClick={() => { setReplyToPost(post); setEditingPost(null); setBody(""); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Reply className="h-4 w-4" /> Reply</button>}
+                    {canPost && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReplyToPost(post);
+                          setEditingPost(null);
+                          setBody("");
+                          setOpenMessageMenuId(null);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <Reply className="h-4 w-4" /> Reply
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -390,26 +522,51 @@ function CommunityPage() {
           className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
         >
           <div className="mx-auto max-w-3xl space-y-2">
-            {(editingPost || replyToPost) && <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs"><span>{editingPost ? "Editing your discussion" : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}</span><button type="button" onClick={() => { setEditingPost(null); setReplyToPost(null); setBody(""); }} aria-label="Cancel edit or reply">✕</button></div>}
+            {(editingPost || replyToPost) && (
+              <div className="flex items-center justify-between rounded-lg bg-primary/10 px-3 py-2 text-xs">
+                <span>
+                  {editingPost
+                    ? "Editing your discussion"
+                    : "Replying to: " + (replyToPost?.body ?? "").slice(0, 90)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingPost(null);
+                    setReplyToPost(null);
+                    setBody("");
+                  }}
+                  aria-label="Cancel edit or reply"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
             <div className="flex items-end gap-2">
-            <textarea
-              value={body}
-              onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
-              maxLength={2000}
-              rows={1}
-              required
-              placeholder={editingPost ? "Edit your discussion…" : replyToPost ? "Write a reply…" : "Message the group…"}
-              className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]"
-              disabled={!body.trim() || sending}
-              aria-label="Send message"
-            >
-              <Send className="h-5 w-5" />
-            </Button>
+              <textarea
+                value={body}
+                onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
+                maxLength={2000}
+                rows={1}
+                required
+                placeholder={
+                  editingPost
+                    ? "Edit your discussion…"
+                    : replyToPost
+                      ? "Write a reply…"
+                      : "Message the group…"
+                }
+                className="max-h-28 min-h-12 flex-1 resize-y rounded-full border border-border bg-card px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+              <Button
+                type="submit"
+                size="icon"
+                className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]"
+                disabled={!body.trim() || sending}
+                aria-label="Send message"
+              >
+                <Send className="h-5 w-5" />
+              </Button>
             </div>
           </div>
         </form>
