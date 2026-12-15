@@ -104,3 +104,18 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.group_members;
   END IF;
 END $$;
+
+-- Admins can also remove stored media when moderating a message.
+DROP POLICY IF EXISTS "Group admins delete group attachment media" ON storage.objects;
+CREATE POLICY "Group admins delete group attachment media"
+ON storage.objects
+FOR DELETE TO authenticated
+USING (
+  bucket_id = 'media'
+  AND EXISTS (
+    SELECT 1
+    FROM public.group_conversations gc
+    WHERE gc.id::text = (storage.foldername(name))[2]
+      AND public.is_group_admin(gc.id, auth.uid())
+  )
+);
