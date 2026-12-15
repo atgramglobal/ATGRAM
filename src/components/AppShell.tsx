@@ -323,6 +323,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <div className="ml-auto flex shrink-0 items-center gap-1">
+              <Link
+                to="/notifications"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-black hover:bg-black/10 dark:text-white dark:hover:bg-white/10"
+                aria-label="Notifications"
+              >
+                <NotificationBell userId={userId} />
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((open) => !open)}
@@ -384,6 +391,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                     aria-label="Menu destinations"
                     className="grid grid-cols-4 items-start gap-x-2 gap-y-[18px] px-2.5 pb-5 pt-3.5"
                   >
+                    <Link
+                      to="/ai"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMenuSearch("");
+                      }}
+                      aria-label="ATFUN AI"
+                      title="ATFUN AI"
+                      className="flex min-h-[108px] min-w-0 flex-col items-center justify-start gap-2 px-0.5 py-0 text-center text-black transition-transform active:scale-[0.96] dark:text-white"
+                    >
+                      <span className="grid h-[clamp(62px,17vw,94px)] w-[clamp(62px,17vw,94px)] max-h-[94px] max-w-[94px] shrink-0 place-items-center rounded-full border-2 border-blue-700 bg-blue-50 text-blue-700 shadow-[0_5px_15px_rgba(0,0,0,0.28)] dark:border-sky-300 dark:bg-slate-900 dark:text-sky-300">
+                        <Bot className="h-[clamp(34px,8vw,48px)] w-[clamp(34px,8vw,48px)]" strokeWidth={2.8} />
+                      </span>
+                      <span className="flex min-h-[2.4em] w-full items-start justify-center break-words px-px text-center text-[clamp(9px,2.7vw,12px)] font-black uppercase leading-[1.18] tracking-[0.1px] text-slate-950 dark:text-white">
+                        ATFUN AI
+                      </span>
+                    </Link>
                     {visibleMenuEntries.map((item) => (
                       <Link
                         key={item.key}
@@ -450,7 +474,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Main navigation"
           className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
         >
-          <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-7 items-stretch">
+          <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-5 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
               <Home className="h-[22px] w-[22px]" />
               <span>Home</span>
@@ -469,26 +493,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               to="/inbox"
               className={bottomCls}
               activeProps={bottomActive}
-              aria-label="Messages"
+              aria-label="Chats"
             >
               <MessageCircle className="h-[27px] w-[27px]" />
-              <span>Messages</span>
+              <span>CHATS</span>
             </Link>
-            <Link to="/ai" className={bottomCls} activeProps={bottomActive} aria-label="ATFUN AI">
-              <Bot className="h-[27px] w-[27px]" />
-              <span>ATFUN AI</span>
-            </Link>
-            {!isProfilePage && (
-              <Link
-                to="/notifications"
-                className={bottomCls}
-                activeProps={bottomActive}
-                aria-label="Notifications"
-              >
-                <NotificationBell userId={userId} />
-                <span>Notifications</span>
-              </Link>
-            )}
             {me && (
               <Link
                 to="/u/$username"
