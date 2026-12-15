@@ -904,6 +904,7 @@ function Chat() {
         )}
         <div ref={bottom} />
       </div>
+      <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
       {(replyTo || editingMessageId) && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
           <span className="min-w-0 flex-1 truncate">
@@ -956,7 +957,6 @@ function Chat() {
         <Timer className="h-4 w-4" />
         Disappearing message (24 hours)
       </label>
-      <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
       <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1">
         <input
           ref={cameraInput}
