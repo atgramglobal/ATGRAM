@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
+import { ScheduledMessagesPanel } from "@/components/ScheduledMessagesPanel";
 
 export const Route = createFileRoute("/_authenticated/group-chat/$groupId")({
   head: () => ({
@@ -749,6 +750,7 @@ function GroupChat() {
   return (
     <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
       <ChatsHubNav title="PRIVATE GROUPS" icon={Users} />
+      <ScheduledMessagesPanel senderId={userId} conversationId={groupId} />
       <header className="flex items-center gap-3 border-b-2 border-ink pb-3">
         <Link to="/groups" className="font-bold text-primary">
           ←
