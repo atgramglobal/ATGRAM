@@ -12,6 +12,11 @@ import {
   Forward,
   Reply,
   Heart,
+  Paperclip,
+  Mic,
+  Square,
+  FileText,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,6 +66,13 @@ function CommunityPage() {
   const [editingPost, setEditingPost] = useState<GroupPost | null>(null);
   const [replyToPost, setReplyToPost] = useState<GroupPost | null>(null);
   const [sending, setSending] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const attachmentInput = useRef<HTMLInputElement>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordingStream = useRef<MediaStream | null>(null);
+  const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [otherTyping, setOtherTyping] = useState(false);
   const typingChannel = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,6 +114,19 @@ function CommunityPage() {
         posts: (posts.data ?? []) as GroupPost[],
       };
     },
+  });
+
+  const attachments = useQuery<any[]>({
+    queryKey: ["community-post-attachments", communityId],
+    queryFn: async () => {
+      const { data: rows, error } = await pendingCommunitySchemaClient.from("community_post_attachments").select("id,post_id,user_id,storage_path,file_name,mime_type,file_size").eq("community_id", communityId);
+      if (error) throw error;
+      if (!rows?.length) return [];
+      const { data: signed, error: signedError } = await supabase.storage.from("media").createSignedUrls(rows.map((row: any) => row.storage_path), 60 * 60);
+      if (signedError) throw signedError;
+      return rows.map((row: any, index: number) => ({ ...row, signedUrl: signed?.[index]?.signedUrl ?? null }));
+    },
+    enabled: Boolean(data?.community),
   });
 
   const reactions = useQuery<any[]>({
@@ -207,35 +232,96 @@ function CommunityPage() {
   async function publish(event: React.FormEvent) {
     event.preventDefault();
     const clean = body.trim();
-    if (!clean || sending) return;
+    const file = selectedFile;
+    if ((!clean && !file) || sending) return;
+    if (editingPost && file) { toast.error("Remove the attachment before editing an existing discussion."); return; }
     setSending(true);
-    const result = editingPost
-      ? await pendingCommunitySchemaClient
-          .from("community_posts")
-          .update({ body: clean, edited_at: new Date().toISOString() })
-          .eq("id", editingPost.id)
-          .eq("user_id", userId)
-      : await pendingCommunitySchemaClient.from("community_posts").insert({
-          community_id: communityId,
-          user_id: userId,
-          body: clean,
-          reply_to_post_id: replyToPost?.id ?? null,
-        });
-    const { error } = result;
-    setSending(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    let uploadedPath: string | null = null;
+    let createdPostId: string | null = null;
+    try {
+      if (file) {
+        const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime", "audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4", "application/pdf"]);
+        const mime = file.type.split(";")[0] ?? file.type;
+        if (!allowed.has(mime)) throw new Error("Choose an image, video, audio file or PDF.");
+        if (file.size > 20 * 1024 * 1024) throw new Error("Community attachments must be 20 MB or smaller.");
+      }
+      let post: any = null;
+      if (editingPost) {
+        const result = await pendingCommunitySchemaClient.from("community_posts").update({ body: clean, edited_at: new Date().toISOString() }).eq("id", editingPost.id).eq("user_id", userId);
+        if (result.error) throw result.error;
+      } else {
+        const result = await pendingCommunitySchemaClient.from("community_posts").insert({ community_id: communityId, user_id: userId, body: clean || (file ? "Shared an attachment" : ""), reply_to_post_id: replyToPost?.id ?? null }).select("id").single();
+        if (result.error) throw result.error;
+        post = result.data;
+        createdPostId = post.id;
+      }
+      if (file && post) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
+        uploadedPath = userId + "/" + communityId + "/" + crypto.randomUUID() + "-" + safeName;
+        const { error: uploadError } = await supabase.storage.from("media").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        const { error: attachmentError } = await pendingCommunitySchemaClient.from("community_post_attachments").insert({ community_id: communityId, post_id: post.id, user_id: userId, storage_path: uploadedPath, file_name: file.name.slice(0, 180), mime_type: file.type.split(";")[0], file_size: file.size });
+        if (attachmentError) throw attachmentError;
+      }
+      setBody("");
+      setSelectedFile(null);
+      if (attachmentInput.current) attachmentInput.current.value = "";
+      window.localStorage.removeItem("atfun-community-draft:" + userId + ":" + communityId);
+      setEditingPost(null);
+      setReplyToPost(null);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["community-detail", communityId] }),
+        qc.invalidateQueries({ queryKey: ["community-post-attachments", communityId] }),
+      ]);
+      toast.success(editingPost ? "Discussion updated" : replyToPost ? "Reply posted" : "Discussion posted");
+    } catch (error) {
+      if (uploadedPath) await supabase.storage.from("media").remove([uploadedPath]);
+      if (createdPostId) await pendingCommunitySchemaClient.from("community_posts").delete().eq("id", createdPostId).eq("user_id", userId);
+      toast.error(error instanceof Error ? error.message : "Discussion could not be posted.");
+    } finally {
+      setSending(false);
     }
-    setBody("");
-    window.localStorage.removeItem("atfun-community-draft:" + userId + ":" + communityId);
-    setEditingPost(null);
-    setReplyToPost(null);
-    await qc.invalidateQueries({ queryKey: ["community-detail", communityId] });
-    toast.success(
-      editingPost ? "Discussion updated" : replyToPost ? "Reply posted" : "Discussion posted",
-    );
   }
+
+  async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { toast.error("Voice recording is not supported by this browser."); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStream.current = stream;
+      const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+      const activeRecorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
+      const chunks: BlobPart[] = [];
+      activeRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      activeRecorder.onerror = () => {
+        if (recordingTimer.current) clearInterval(recordingTimer.current);
+        recordingTimer.current = null; toast.error("Voice recording failed.");
+        stream.getTracks().forEach((track) => track.stop()); recordingStream.current = null; recorder.current = null; setRecording(false);
+      };
+      activeRecorder.onstop = () => {
+        const mime = (activeRecorder.mimeType || "audio/webm").split(";")[0] ?? "audio/webm";
+        const blob = new Blob(chunks, { type: mime });
+        if (blob.size > 20 * 1024 * 1024) toast.error("Voice notes must be 20 MB or smaller.");
+        else if (blob.size) setSelectedFile(new File([blob], "voice-note-" + Date.now() + (mime === "audio/mp4" ? ".m4a" : ".webm"), { type: mime }));
+        stream.getTracks().forEach((track) => track.stop()); recordingStream.current = null; recorder.current = null;
+      };
+      recorder.current = activeRecorder; activeRecorder.start(250); setRecordingSeconds(0); setRecording(true);
+      recordingTimer.current = setInterval(() => setRecordingSeconds((value) => value + 1), 1000);
+    } catch (error) {
+      toast.error(error instanceof Error && error.name === "NotAllowedError" ? "Allow microphone access to record a voice note." : "Could not start voice recording.");
+    }
+  }
+
+  function stopVoiceRecording() {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    recordingTimer.current = null; setRecording(false);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+  }
+
+  useEffect(() => () => {
+    if (recordingTimer.current) clearInterval(recordingTimer.current);
+    if (recorder.current?.state === "recording") recorder.current.stop();
+    recordingStream.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   async function toggleReaction(postId: string, emoji: string) {
     const existing = (reactions.data ?? []).find(
@@ -375,6 +461,15 @@ function CommunityPage() {
                 </p>
               )}
               <p className="whitespace-pre-wrap break-words text-sm">{post.body}</p>
+              {(attachments.data ?? []).filter((item) => item.post_id === post.id).map((item) => (
+                <div key={item.id} className="mt-2 flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-current/20 p-2 text-xs">
+                  {item.mime_type.startsWith("image/") && item.signedUrl ? <img src={item.signedUrl} alt={item.file_name} className="max-h-48 max-w-full rounded object-contain" />
+                    : item.mime_type.startsWith("video/") && item.signedUrl ? <video src={item.signedUrl} controls className="max-h-48 max-w-full rounded" />
+                    : item.mime_type.startsWith("audio/") && item.signedUrl ? <audio src={item.signedUrl} controls className="max-w-full" />
+                    : <FileText className="h-5 w-5 shrink-0" />}
+                  <a href={item.signedUrl ?? undefined} target="_blank" rel="noreferrer" className="min-w-0 break-all underline">{item.file_name} · {(item.file_size / 1024 / 1024).toFixed(1)} MB</a>
+                </div>
+              ))}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {["👍", "❤️", "😂"].map((emoji) => {
                   const count = (reactions.data ?? []).filter(
@@ -542,7 +637,12 @@ function CommunityPage() {
                 </button>
               </div>
             )}
+            {selectedFile && <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs"><span className="min-w-0 flex-1 truncate">{selectedFile.name} · {(selectedFile.size / 1024 / 1024).toFixed(1)} MB</span><button type="button" onClick={() => { setSelectedFile(null); if (attachmentInput.current) attachmentInput.current.value = ""; }} aria-label="Remove attachment"><X className="h-4 w-4" /></button></div>}
+            {recording && <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs"><span className="h-2 w-2 animate-pulse rounded-full bg-destructive" /><span className="flex-1 font-medium">Recording voice note · {Math.floor(recordingSeconds / 60)}:{String(recordingSeconds % 60).padStart(2, "0")}</span><Button type="button" size="sm" variant="destructive" onClick={stopVoiceRecording}><Square className="mr-1 h-3 w-3" />Stop</Button></div>}
             <div className="flex items-end gap-2">
+            <input ref={attachmentInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4,application/pdf" className="hidden" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+            <button type="button" aria-label="Attach a file" disabled={recording || sending} onClick={() => attachmentInput.current?.click()} className="flex h-12 w-9 shrink-0 items-center justify-center text-muted-foreground"><Paperclip className="h-6 w-6" /></button>
+            <button type="button" aria-label="Record voice note" disabled={recording || sending || !!selectedFile} onClick={() => void startVoiceRecording()} className="flex h-12 w-9 shrink-0 items-center justify-center text-muted-foreground"><Mic className="h-5 w-5" /></button>
               <textarea
                 value={body}
                 onChange={(event) => updateBody(event.target.value.slice(0, 2000))}
@@ -562,7 +662,7 @@ function CommunityPage() {
                 type="submit"
                 size="icon"
                 className="h-12 w-12 shrink-0 rounded-full bg-[#075EFF] text-white hover:bg-[#064ed1]"
-                disabled={!body.trim() || sending}
+                disabled={(!body.trim() && !selectedFile) || sending || recording}
                 aria-label="Send message"
               >
                 <Send className="h-5 w-5" />
