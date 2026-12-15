@@ -498,11 +498,45 @@ export type Database = {
           },
         ];
       };
+      message_pins: {
+        Row: {
+          created_at: string;
+          message_id: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          message_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          message_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_pins_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "messages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "message_pins_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string;
           created_at: string;
           delivered_at: string | null;
+          expires_at: string | null;
           id: string;
           read_at: string | null;
           recipient_id: string;
@@ -514,6 +548,7 @@ export type Database = {
           body: string;
           created_at?: string;
           delivered_at?: string | null;
+          expires_at?: string | null;
           id?: string;
           read_at?: string | null;
           recipient_id: string;
@@ -524,6 +559,7 @@ export type Database = {
           body?: string;
           created_at?: string;
           delivered_at?: string | null;
+          expires_at?: string | null;
           id?: string;
           read_at?: string | null;
           recipient_id?: string;
