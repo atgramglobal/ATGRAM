@@ -980,17 +980,6 @@ function Chat() {
               </button>
             </div>
           )}
-          <label className="mb-2 flex items-center gap-2 text-xs font-semibold">
-            <input
-              type="checkbox"
-              checked={disappearingEnabled}
-              onChange={(event) => setDisappearingEnabled(event.target.checked)}
-              disabled={sending || recording || otherId === userId || Boolean(editingMessageId)}
-              className="h-4 w-4 accent-primary"
-            />
-            <Timer className="h-4 w-4" />
-            Disappearing message (24 hours)
-          </label>
           <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-2">
             <input
               ref={cameraInput}
