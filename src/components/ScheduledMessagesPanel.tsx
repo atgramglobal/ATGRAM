@@ -29,7 +29,8 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
     enabled: open,
     refetchInterval: 30000,
     queryFn: async () => {
-      let request = db.from("scheduled_messages")
+      let request = db
+        .from("scheduled_messages")
         .select("id,body,scheduled_for,status")
         .eq("sender_id", senderId)
         .eq("status", "pending")
@@ -71,8 +72,11 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
   }
 
   async function cancel(id: string) {
-    const { error } = await supabase.from("scheduled_messages").delete()
-      .eq("id", id).eq("sender_id", senderId);
+    const { error } = await supabase
+      .from("scheduled_messages")
+      .delete()
+      .eq("id", id)
+      .eq("sender_id", senderId);
     if (error) {
       toast.error("Scheduled message could not be cancelled.");
       return;
@@ -90,15 +94,27 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
       {open && (
         <div className="space-y-3 px-1 pb-2">
           <form onSubmit={schedule} className="space-y-2">
-            <Input value={body} onChange={(event) => setBody(event.target.value)}
-              placeholder="Write a text message to send later" maxLength={2000} />
+            <Input
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="Write a text message to send later"
+              maxLength={2000}
+            />
             <div className="flex flex-wrap items-center gap-2">
-              <Input type="datetime-local" value={scheduledFor}
+              <Input
+                type="datetime-local"
+                value={scheduledFor}
                 onChange={(event) => setScheduledFor(event.target.value)}
-                className="min-w-0 flex-1" />
-              <Button type="submit" size="sm" disabled={!body.trim()}>Schedule</Button>
+                className="min-w-0 flex-1"
+              />
+              <Button type="submit" size="sm" disabled={!body.trim()}>
+                Schedule
+              </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Text only · Up to 30 days ahead. Delivery runs automatically when the database scheduler is enabled.</p>
+            <p className="text-xs text-muted-foreground">
+              Text only · Up to 30 days ahead. Delivery runs automatically when the database
+              scheduler is enabled.
+            </p>
           </form>
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase">Pending messages</h3>
@@ -106,18 +122,30 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
               <p className="text-xs text-muted-foreground">Loading…</p>
             ) : (scheduled.data ?? []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No pending scheduled messages.</p>
-            ) : (scheduled.data ?? []).map((item) => (
-              <div key={item.id} className="flex items-center gap-2 rounded-lg border border-ink/20 p-2">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{item.body}</p>
-                  <p className="text-xs text-muted-foreground">{new Date(item.scheduled_for).toLocaleString()}</p>
+            ) : (
+              (scheduled.data ?? []).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-2 rounded-lg border border-ink/20 p-2"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm">{item.body}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(item.scheduled_for).toLocaleString()}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Cancel scheduled message"
+                    onClick={() => void cancel(item.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-                <Button type="button" size="icon" variant="ghost" aria-label="Cancel scheduled message"
-                  onClick={() => void cancel(item.id)}>
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}
