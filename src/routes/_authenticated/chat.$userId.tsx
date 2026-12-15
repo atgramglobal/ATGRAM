@@ -97,11 +97,6 @@ function Chat() {
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const key = ["chat", userId, otherId];
-  const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
-  const filteredMessages = (msgs.data ?? []).filter((message) =>
-    !normalizedSearch || message.body.toLocaleLowerCase().includes(normalizedSearch),
-  );
-
   const other = useQuery({
     queryKey: ["profile-id", otherId],
     queryFn: async () => {
@@ -155,6 +150,11 @@ function Chat() {
       return (data ?? []) as Msg[];
     },
   });
+
+  const normalizedSearch = messageSearch.trim().toLocaleLowerCase();
+  const filteredMessages = (msgs.data ?? []).filter((message) =>
+    !normalizedSearch || message.body.toLocaleLowerCase().includes(normalizedSearch),
+  );
 
   const pins = useQuery<{ message_id: string; user_id: string }[]>({
     queryKey: ["message-pins", userId, otherId],
