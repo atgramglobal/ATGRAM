@@ -29,17 +29,33 @@ function Inbox() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["inbox", userId],
     queryFn: async () => {
-      const { data: msgs } = await supabase
+      const { data: msgs, error } = await supabase
         .from("messages")
         .select("*")
         .or(`sender_id.eq.${userId},recipient_id.eq.${userId}`)
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
-      const latest = new Map<string, { body: string; created_at: string }>();
+      const undeliveredIds = (msgs ?? [])
+        .filter((message) => message.recipient_id === userId && !message.delivered_at)
+        .map((message) => message.id);
+      if (undeliveredIds.length) {
+        const { error: deliveryError } = await supabase
+          .from("messages")
+          .update({ delivered_at: new Date().toISOString() })
+          .in("id", undeliveredIds)
+          .eq("recipient_id", userId)
+          .is("delivered_at", null);
+        if (deliveryError) throw deliveryError;
+      }
+      const latest = new Map<string, (typeof msgs)[number]>();
+      const unreadCounts = new Map<string, number>();
       for (const m of msgs ?? []) {
         const other = m.sender_id === userId ? m.recipient_id : m.sender_id;
         if (!latest.has(other)) latest.set(other, m);
+        if (m.recipient_id === userId && !m.read_at) {
+          unreadCounts.set(other, (unreadCounts.get(other) ?? 0) + 1);
+        }
       }
       const ids = [...latest.keys()];
       if (!ids.length) return [];
@@ -47,7 +63,9 @@ function Inbox() {
       return ids.flatMap((id) => {
         const profile = profiles?.find((p) => p.id === id) as Profile | undefined;
         const last = latest.get(id);
-        return profile && last ? [{ profile, last }] : [];
+        return profile && last
+          ? [{ profile, last, unreadCount: unreadCounts.get(id) ?? 0 }]
+          : [];
       });
     },
     refetchInterval: 30_000,
@@ -138,7 +156,7 @@ function Inbox() {
           No conversations match “{search.trim()}”.
         </p>
       )}
-      {filtered.map(({ profile, last }) =>
+      {filtered.map(({ profile, last, unreadCount }) =>
         profile ? (
           <Link
             key={profile.id}
@@ -149,9 +167,18 @@ function Inbox() {
             <UserAvatar profile={profile} size={52} ring />
             <div className="min-w-0 flex-1">
               <p className="font-bold">{profile.username}</p>
-              <p className="truncate text-sm text-muted-foreground">{last.body}</p>
+              <p className="truncate text-sm text-muted-foreground">
+                {last.sender_id === userId ? "You: " : ""}{last.body}
+              </p>
             </div>
-            <span className="text-xs text-muted-foreground">{timeAgo(last.created_at)}</span>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span className="text-xs text-muted-foreground">{timeAgo(last.created_at)}</span>
+              {unreadCount > 0 && (
+                <span className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-bold text-primary-foreground">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </div>
           </Link>
         ) : null,
       )}
