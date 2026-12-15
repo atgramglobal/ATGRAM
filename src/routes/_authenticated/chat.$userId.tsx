@@ -17,6 +17,7 @@ import {
   Forward,
   Timer,
   Search,
+  PhoneCall,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -643,10 +644,7 @@ function Chat() {
               <span className="truncate text-lg font-extrabold">{other.data.display_name || other.data.username}</span>
             </Link>
           )}
-          <Button type="button" size="icon" variant="ghost" aria-label="Search messages" onClick={() => { setShowSearch((value) => !value); setMessageSearch(""); }}>
-            <Search className="h-5 w-5" />
-          </Button>
-          <Link to="/calls" aria-label="Open calls" className="grid h-10 w-10 shrink-0 place-items-center text-2xl">☎</Link>
+          <Link to="/calls" aria-label="Open calls" className="grid h-10 w-10 shrink-0 place-items-center"><PhoneCall className="h-6 w-6" /></Link>
           <Button type="button" size="icon" variant="ghost" aria-label="Chat options" onClick={() => setShowGallery((value) => !value)}>
             <span className="text-2xl leading-none">⋮</span>
           </Button>
@@ -981,6 +979,17 @@ function Chat() {
         >
           ☺
         </button>
+        <input
+          value={body}
+          onChange={(e) => handleBodyChange(e.target.value)}
+          disabled={recording}
+          placeholder={
+            editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
+          }
+          maxLength={2000}
+          className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
+        />
+
         <button
           type="button"
           aria-label="Attach a file"
@@ -1000,6 +1009,14 @@ function Chat() {
           <span className="text-2xl">▣</span>
         </button>
         <button
+          disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId}
+          hidden={!body.trim() && !selectedFile}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-50"
+          aria-label="Send"
+        >
+          <Send className="h-5 w-5" />
+        </button>
+        <button
           type="button"
           aria-label={recording ? "Stop voice recording" : "Record a voice note"}
           disabled={sending || otherId === userId || (!!selectedFile && !recording)}
@@ -1010,23 +1027,6 @@ function Chat() {
           )}
         >
           {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-        </button>
-        <input
-          value={body}
-          onChange={(e) => handleBodyChange(e.target.value)}
-          disabled={recording}
-          placeholder={
-            editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"
-          }
-          maxLength={2000}
-          className="min-w-0 h-12 flex-1 rounded-full border-0 bg-white px-5 py-3 text-base text-slate-950 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
-        />
-        <button
-          disabled={(!body.trim() && !selectedFile) || sending || recording || otherId === userId}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-50"
-          aria-label="Send"
-        >
-          <Send className="h-5 w-5" />
         </button>
       </form>
       </footer>
