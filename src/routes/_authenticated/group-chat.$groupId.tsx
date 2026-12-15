@@ -20,6 +20,8 @@ import {
   ArrowLeft,
   Smile,
   Camera,
+  MoreVertical,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,6 +78,7 @@ function GroupChat() {
   const recordingTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [replyingTo, setReplyingTo] = useState<any>(null);
+  const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
@@ -1124,7 +1127,7 @@ function GroupChat() {
                 m.sender_id === userId ? "justify-end" : "justify-start",
               )}
             >
-              <div className="w-fit max-w-[86%]">
+              <div className="relative w-fit max-w-[86%]">
                 <div
                   className={cn(
                     "rounded-[24px] border-0 px-4 py-3 shadow-sm",
@@ -1192,59 +1195,42 @@ function GroupChat() {
                       : ""}
                   </p>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1">
+                <div className="absolute -right-9 top-1 z-20">
                   <button
                     type="button"
-                    onClick={() => setReplyingTo(m)}
-                    className="rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
-                    aria-label="Reply to message"
+                    onClick={() => setOpenMessageMenuId(openMessageMenuId === m.id ? null : m.id)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    aria-label="Message actions"
+                    aria-expanded={openMessageMenuId === m.id}
                   >
-                    Reply
+                    <MoreVertical className="h-4 w-4" />
                   </button>
-                  {(m.sender_id === userId || isOwner) && (
-                    <button
-                      type="button"
-                      onClick={() => void deleteMessage(m)}
-                      className="rounded px-2 py-1 text-[11px] text-destructive hover:bg-destructive/10"
-                      aria-label="Delete message"
-                    >
-                      <Trash2 className="mr-1 inline h-3 w-3" />
-                      Delete
-                    </button>
-                  )}
-                  {m.sender_id !== userId &&
-                    Object.entries(grouped).map(([emoji, list]) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onClick={() => void toggleReaction(m.id, emoji)}
-                        aria-label={emoji + " reaction, " + (list as any[]).length + " people"}
-                        className={cn(
-                          "rounded-full border px-2 py-0.5 text-xs",
-                          (list as any[]).some((r) => r.user_id === userId)
-                            ? "border-primary bg-primary/15"
-                            : "border-ink/30 bg-card",
-                        )}
-                      >
-                        {emoji} {(list as any[]).length}
+                  {openMessageMenuId === m.id && (
+                    <div className="absolute right-0 top-9 min-w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 text-sm text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                      <button type="button" onClick={() => { void navigator.clipboard?.writeText(m.body); setOpenMessageMenuId(null); toast.success("Message copied."); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <Copy className="h-4 w-4" /> Copy
                       </button>
-                    ))}
-                  {m.sender_id !== userId && (
-                    <div className="flex gap-0.5">
-                      {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => void toggleReaction(m.id, emoji)}
-                          aria-label={"React with " + emoji}
-                          className="rounded p-1 text-sm opacity-80 hover:bg-muted"
-                        >
-                          <span>{emoji}</span>
+                      {(m.sender_id === userId || isOwner) && (
+                        <button type="button" onClick={() => { void deleteMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
+                          <Trash2 className="h-4 w-4" /> Delete
                         </button>
-                      ))}
+                      )}
+                      {m.sender_id !== userId && (
+                        <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
+                          <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">React</div>
+                          <div className="flex items-center justify-between gap-1">
+                            {["👍", "❤️", "😂", "😮", "😢", "🎉"].map((emoji) => (
+                              <button key={emoji} type="button" onClick={() => { void toggleReaction(m.id, emoji); setOpenMessageMenuId(null); }} aria-label={"React with " + emoji} className="rounded-md p-1 hover:bg-slate-100 dark:hover:bg-slate-800">{emoji}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      <button type="button" onClick={() => { setReplyingTo(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <Reply className="h-4 w-4" /> Reply
+                      </button>
                     </div>
                   )}
-                </div>
+                </div>>
               </div>
             </div>
           );
