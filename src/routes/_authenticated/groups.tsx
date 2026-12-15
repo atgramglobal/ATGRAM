@@ -1,8 +1,8 @@
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Users, Plus, MessageCircle, LockKeyhole } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Users, Plus, MessageCircle, LockKeyhole, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,7 @@ function Groups() {
   const [title, setTitle] = useState("");
   const [usernames, setUsernames] = useState("");
   const [creating, setCreating] = useState(false);
+  const [groupSearch, setGroupSearch] = useState("");
   const groupsQuery = useQuery({
     queryKey: ["group-conversations", userId],
     queryFn: async () => {
@@ -102,6 +103,21 @@ function Groups() {
     },
     refetchInterval: 30_000,
   });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("atfun-private-groups-" + userId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_members" }, () => {
+        void qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "group_messages" }, () => {
+        void qc.invalidateQueries({ queryKey: ["group-conversations", userId] });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [qc, userId]);
 
   async function createGroup(e: React.FormEvent) {
     e.preventDefault();
@@ -193,7 +209,14 @@ function Groups() {
         </Button>
       </form>
       <section className="space-y-3">
-        <h2 className="text-lg font-bold">Your group chats</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">Your group chats</h2>
+          <span className="text-xs text-muted-foreground">{groupsQuery.data?.length ?? 0} groups</span>
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={groupSearch} onChange={(event) => setGroupSearch(event.target.value)} placeholder="Search your groups" aria-label="Search private group chats" className="pl-10" />
+        </div>
         {groupsQuery.isLoading && <p className="text-sm text-muted-foreground">Loading groups…</p>}
         {groupsQuery.isError && (
           <Button variant="outline" onClick={() => void groupsQuery.refetch()}>
@@ -205,7 +228,11 @@ function Groups() {
             You haven't joined a group chat yet.
           </p>
         )}
-        {groupsQuery.data?.map(
+        {groupsQuery.data
+          ?.filter((group: { title: string }) =>
+            group.title.toLocaleLowerCase().includes(groupSearch.trim().toLocaleLowerCase()),
+          )
+          .map(
           (group: {
             id: string;
             title: string;
