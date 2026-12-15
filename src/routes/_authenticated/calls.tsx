@@ -115,11 +115,13 @@ function Calls() {
     const iceServers: RTCIceServer[] = [
       { urls: "stun:stun.l.google.com:19302" },
       ...(turnUrls.length
-        ? [{
-            urls: turnUrls,
-            username: import.meta.env.VITE_TURN_USERNAME,
-            credential: import.meta.env.VITE_TURN_CREDENTIAL,
-          }]
+        ? [
+            {
+              urls: turnUrls,
+              username: import.meta.env.VITE_TURN_USERNAME,
+              credential: import.meta.env.VITE_TURN_CREDENTIAL,
+            },
+          ]
         : []),
     ];
     const connection = new RTCPeerConnection({ iceServers });
