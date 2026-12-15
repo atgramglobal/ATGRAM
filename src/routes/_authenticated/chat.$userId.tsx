@@ -28,6 +28,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { cn } from "@/lib/utils";
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { VoiceNotePlayer } from "@/components/VoiceNotePlayer";
+import { ScheduledMessagesPanel } from "@/components/ScheduledMessagesPanel";
 
 export const Route = createFileRoute("/_authenticated/chat/$userId")({
   head: () => ({
@@ -635,6 +636,7 @@ function Chat() {
   return (
     <div className="flex h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col md:h-[calc(100dvh-9rem)]">
       <ChatsHubNav title="MESSAGES" icon={MessageCircle} />
+      <ScheduledMessagesPanel senderId={userId} recipientId={otherId} />
       <div className="flex items-center gap-3 border-b-2 border-ink pb-3">
         <Link to="/inbox" className="font-bold text-primary">
           ←
