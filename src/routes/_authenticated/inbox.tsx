@@ -233,9 +233,9 @@ function Inbox() {
             key={profile.id}
             to="/chat/$userId"
             params={{ userId: profile.id }}
-            className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-card p-3 shadow-pop"
+            className="flex items-center gap-3 border-b border-border/70 px-1 py-4 last:border-b-0"
           >
-            <UserAvatar profile={profile} size={52} ring />
+            <UserAvatar profile={profile} size={56} />
             <div className="min-w-0 flex-1">
               <p className="font-bold">{profile.username}</p>
               <p className="truncate text-sm text-muted-foreground">
