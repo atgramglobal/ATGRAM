@@ -353,9 +353,14 @@ function Calls() {
       await prepareMedia(callMode);
       const connection = createPeer(contact.id, callId, callMode);
       const { error: historyInsertError } = await (supabase as any).from("call_history").insert({
-        id: callId, caller_id: userId, receiver_id: contact.id, call_type: callMode, status: "ringing",
+        id: callId,
+        caller_id: userId,
+        receiver_id: contact.id,
+        call_type: callMode,
+        status: "ringing",
       });
-      if (historyInsertError) toast.error("Call history could not be saved. Apply the latest database migration.");
+      if (historyInsertError)
+        toast.error("Call history could not be saved. Apply the latest database migration.");
       const offer = await connection.createOffer();
       await connection.setLocalDescription(offer);
       await sendSignal({

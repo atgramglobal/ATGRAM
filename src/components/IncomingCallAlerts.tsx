@@ -21,12 +21,8 @@ export function IncomingCallAlerts({ userId }: { userId: string }) {
     channel
       .on("broadcast", { event: "call-signal" }, ({ payload }) => {
         const signal = payload as IncomingCallSignal;
-        if (
-          signal?.type !== "invite" ||
-          signal.to !== userId ||
-          !signal.callId ||
-          !signal.from
-        ) return;
+        if (signal?.type !== "invite" || signal.to !== userId || !signal.callId || !signal.from)
+          return;
 
         const enabled = localStorage.getItem("atfun_call_alerts_" + userId) === "true";
         if (!enabled) return;
