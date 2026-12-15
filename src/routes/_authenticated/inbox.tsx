@@ -26,8 +26,12 @@ export const Route = createFileRoute("/_authenticated/inbox")({
 function Inbox() {
   const { userId } = Route.useRouteContext();
   const [search, setSearch] = useState("");
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | "unsupported">(() =>
-    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported",
+  const [notificationPermission, setNotificationPermission] = useState<
+    NotificationPermission | "unsupported"
+  >(() =>
+    typeof window !== "undefined" && "Notification" in window
+      ? Notification.permission
+      : "unsupported",
   );
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useQuery({
@@ -76,26 +80,39 @@ function Inbox() {
   useEffect(() => {
     const channel = supabase
       .channel("atfun-inbox-" + userId)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
-        void qc.invalidateQueries({ queryKey: ["inbox", userId] });
-        const message = payload.new as { sender_id?: string; recipient_id?: string; body?: string };
-        if (message.recipient_id !== userId || !message.sender_id || message.sender_id === userId) return;
-        const preview = (message.body || "Sent you a message").slice(0, 120);
-        if (typeof document !== "undefined" && document.visibilityState === "hidden" &&
-            "Notification" in window && Notification.permission === "granted") {
-          const notice = new Notification("New ATFUN message", {
-            body: preview,
-            tag: "atfun-message-" + message.sender_id,
-          });
-          notice.onclick = () => {
-            window.focus();
-            window.location.href = "/chat/" + message.sender_id;
-            notice.close();
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          void qc.invalidateQueries({ queryKey: ["inbox", userId] });
+          const message = payload.new as {
+            sender_id?: string;
+            recipient_id?: string;
+            body?: string;
           };
-        } else {
-          toast("New message", { description: preview });
-        }
-      })
+          if (message.recipient_id !== userId || !message.sender_id || message.sender_id === userId)
+            return;
+          const preview = (message.body || "Sent you a message").slice(0, 120);
+          if (
+            typeof document !== "undefined" &&
+            document.visibilityState === "hidden" &&
+            "Notification" in window &&
+            Notification.permission === "granted"
+          ) {
+            const notice = new Notification("New ATFUN message", {
+              body: preview,
+              tag: "atfun-message-" + message.sender_id,
+            });
+            notice.onclick = () => {
+              window.focus();
+              window.location.href = "/chat/" + message.sender_id;
+              notice.close();
+            };
+          } else {
+            toast("New message", { description: preview });
+          }
+        },
+      )
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, () => {
         void qc.invalidateQueries({ queryKey: ["inbox", userId] });
       })
@@ -134,13 +151,21 @@ function Inbox() {
         <h1 className="text-3xl font-extrabold">Messages</h1>
         <div className="flex items-center gap-2">
           {notificationPermission === "default" && (
-            <Button type="button" variant="outline" size="icon" aria-label="Enable browser message alerts"
-              onClick={() => void enableBrowserNotifications()}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Enable browser message alerts"
+              onClick={() => void enableBrowserNotifications()}
+            >
               <Bell className="h-4 w-4" />
             </Button>
           )}
           {notificationPermission === "granted" && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary" aria-label="Browser message alerts enabled">
+            <span
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary"
+              aria-label="Browser message alerts enabled"
+            >
               <BellRing className="h-4 w-4" /> Alerts on
             </span>
           )}
