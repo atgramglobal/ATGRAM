@@ -155,7 +155,13 @@ function Inbox() {
         }
       />
       <div className="flex justify-end px-3 py-2">
-        <Button type="button" variant="outline" size="icon" aria-label="Refresh conversations" onClick={() => void refetch()}>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Refresh conversations"
+          onClick={() => void refetch()}
+        >
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>

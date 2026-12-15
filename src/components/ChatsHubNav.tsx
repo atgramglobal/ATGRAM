@@ -3,7 +3,15 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function ChatsHubNav({ title, icon: Icon, bottomContent }: { title: string; icon: LucideIcon; bottomContent?: ReactNode }) {
+export function ChatsHubNav({
+  title,
+  icon: Icon,
+  bottomContent,
+}: {
+  title: string;
+  icon: LucideIcon;
+  bottomContent?: ReactNode;
+}) {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[1300] flex h-[calc(58px+env(safe-area-inset-top))] items-end bg-blue-700 pb-2 text-white shadow-md">
