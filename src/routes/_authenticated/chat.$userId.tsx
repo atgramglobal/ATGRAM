@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle, CheckCheck } from "lucide-react";
+import { Send, Paperclip, FileText, X, Mic, Square, MessageCircle, CheckCheck, Reply, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,12 @@ type Msg = {
   created_at: string;
   delivered_at: string | null;
   read_at: string | null;
+  reply_to_id: string | null;
+};
+type MessageReaction = {
+  message_id: string;
+  user_id: string;
+  emoji: string;
 };
 type DirectMessageAttachment = {
   id: string;
@@ -52,6 +58,8 @@ function Chat() {
   const qc = useQueryClient();
   const [body, setBody] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [replyTo, setReplyTo] = useState<Msg | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -121,6 +129,21 @@ function Chat() {
     },
   });
 
+  const reactions = useQuery<MessageReaction[]>({
+    queryKey: ["message-reactions", userId, otherId, msgs.data?.map((message) => message.id).join(",")],
+    enabled: Boolean(msgs.data?.length),
+    queryFn: async () => {
+      const ids = (msgs.data ?? []).map((message) => message.id);
+      if (!ids.length) return [];
+      const { data, error } = await supabase
+        .from("message_reactions")
+        .select("message_id,user_id,emoji")
+        .in("message_id", ids);
+      if (error) throw error;
+      return (data ?? []) as MessageReaction[];
+    },
+  });
+
   useEffect(
     () => () => {
       if (recordingTimer.current) clearInterval(recordingTimer.current);
@@ -140,6 +163,9 @@ function Chat() {
           void qc.invalidateQueries({ queryKey: ["direct-message-attachments", userId, otherId] });
         },
       )
+      .on("postgres_changes", { event: "*", schema: "public", table: "message_reactions" }, () => {
+        void qc.invalidateQueries({ queryKey: ["message-reactions", userId, otherId] });
+      })
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (!payload?.userId || payload.userId === userId || payload.userId !== otherId) return;
         if (typingExpiryTimer.current) clearTimeout(typingExpiryTimer.current);
@@ -210,6 +236,26 @@ function Chat() {
     const file = selectedFile;
     if ((!text && !file) || sending || otherId === userId) return;
     setSending(true);
+    if (editingMessageId) {
+      try {
+        const { error } = await supabase
+          .from("messages")
+          .update({ body: text })
+          .eq("id", editingMessageId)
+          .eq("sender_id", userId);
+        if (error) throw error;
+        setEditingMessageId(null);
+        setBody("");
+        void qc.invalidateQueries({ queryKey: key });
+        void qc.invalidateQueries({ queryKey: ["inbox"] });
+        toast.success("Message updated.");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Message could not be updated.");
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
     let uploadedPath: string | null = null;
     let createdMessageId: string | null = null;
     try {
@@ -239,6 +285,7 @@ function Chat() {
           sender_id: userId,
           recipient_id: otherId,
           body: text || (file ? "Shared an attachment" : ""),
+          reply_to_id: replyTo?.id ?? null,
         })
         .select()
         .single();
@@ -265,6 +312,7 @@ function Chat() {
         if (attachmentError) throw attachmentError;
       }
       setBody("");
+      setReplyTo(null);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       publishTyping(false);
       setSelectedFile(null);
@@ -287,6 +335,48 @@ function Chat() {
     } finally {
       setSending(false);
     }
+  }
+
+  async function toggleReaction(messageId: string, emoji: string) {
+    const existing = (reactions.data ?? []).find(
+      (reaction) => reaction.message_id === messageId && reaction.user_id === userId,
+    );
+    const result = existing
+      ? await supabase.from("message_reactions").delete().eq("message_id", messageId).eq("user_id", userId)
+      : await supabase.from("message_reactions").insert({ message_id: messageId, user_id: userId, emoji });
+    if (result.error) {
+      toast.error("Reaction could not be saved.");
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: ["message-reactions", userId, otherId] });
+  }
+
+  async function deleteMessage(messageId: string) {
+    const { error } = await supabase
+      .from("messages")
+      .delete()
+      .eq("id", messageId)
+      .eq("sender_id", userId);
+    if (error) {
+      toast.error("Message could not be deleted.");
+      return;
+    }
+    qc.setQueryData<Msg[]>(key, (old = []) => old.filter((message) => message.id !== messageId));
+    void qc.invalidateQueries({ queryKey: ["inbox"] });
+    toast.success("Message deleted.");
+  }
+
+  function beginEdit(message: Msg) {
+    setReplyTo(null);
+    setEditingMessageId(message.id);
+    setBody(message.body);
+    setSelectedFile(null);
+  }
+
+  function beginReply(message: Msg) {
+    setEditingMessageId(null);
+    setBody("");
+    setReplyTo(message);
   }
 
   function publishTyping(isTyping: boolean) {
@@ -414,17 +504,27 @@ function Chat() {
         {msgs.data?.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">Say hi 👋</p>
         )}
-        {msgs.data?.map((m) => (
+        {msgs.data?.map((m) => {
+          const reply = m.reply_to_id ? msgs.data?.find((message) => message.id === m.reply_to_id) : null;
+          const messageReactions = (reactions.data ?? []).filter((reaction) => reaction.message_id === m.id);
+          const myReaction = messageReactions.find((reaction) => reaction.user_id === userId);
+          return (
           <div
             key={m.id}
-            className={cn("flex", m.sender_id === userId ? "justify-end" : "justify-start")}
+            className={cn("flex flex-col", m.sender_id === userId ? "items-end" : "items-start")}
           >
+            <div className="max-w-[88%]">
             <p
               className={cn(
                 "max-w-[75%] whitespace-pre-wrap break-words rounded-3xl border-2 border-ink px-4 py-2 text-sm",
                 m.sender_id === userId ? "bg-brand text-on-brand" : "bg-card",
               )}
             >
+              {reply && (
+                <span className="mb-2 block rounded-lg border-l-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-80">
+                  Replying to {reply.sender_id === userId ? "yourself" : "their message"}: {reply.body.slice(0, 100)}
+                </span>
+              )}
               {m.body}
               {(attachments.data ?? [])
                 .filter((item) => item.message_id === m.id)
@@ -464,8 +564,37 @@ function Chat() {
                 </span>
               )}
             </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+              <button type="button" onClick={() => beginReply(m)} className="rounded-full border px-2 py-1">
+                <Reply className="mr-1 inline h-3 w-3" />Reply
+              </button>
+              {["❤️", "😂", "😮", "😢", "👍", "🙏"].map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => void toggleReaction(m.id, emoji)}
+                  aria-label={`React with ${emoji}`}
+                  className={cn("rounded-full border px-2 py-1", myReaction?.emoji === emoji && "border-primary bg-primary/10")}
+                >
+                  {emoji}
+                  {messageReactions.filter((reaction) => reaction.emoji === emoji).length > 0 &&
+                    <span className="ml-1">{messageReactions.filter((reaction) => reaction.emoji === emoji).length}</span>}
+                </button>
+              ))}
+              {m.sender_id === userId && (
+                <>
+                  <button type="button" onClick={() => beginEdit(m)} className="rounded-full border px-2 py-1" aria-label="Edit message">
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button type="button" onClick={() => void deleteMessage(m.id)} className="rounded-full border px-2 py-1 text-red-600" aria-label="Delete message">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </>
+              )}
+            </div>
+            </div>
           </div>
-        ))}
+        );})}
         {otherTyping && (
           <p className="px-2 text-xs text-muted-foreground" aria-live="polite">
             Typing…
@@ -473,6 +602,16 @@ function Chat() {
         )}
         <div ref={bottom} />
       </div>
+      {(replyTo || editingMessageId) && (
+        <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+          <span className="min-w-0 flex-1 truncate">
+            {editingMessageId ? "Editing message" : `Replying to: ${replyTo?.body ?? ""}`}
+          </span>
+          <button type="button" onClick={() => { setReplyTo(null); setEditingMessageId(null); setBody(""); }} aria-label="Cancel reply or edit">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {recording && (
         <p className="mb-2 text-center text-xs font-semibold text-red-600" aria-live="polite">
           Recording voice note · {Math.floor(recordingSeconds / 60)}:
@@ -529,7 +668,7 @@ function Chat() {
           value={body}
           onChange={(e) => handleBodyChange(e.target.value)}
           disabled={recording}
-          placeholder="Message…"
+          placeholder={editingMessageId ? "Edit your message…" : replyTo ? "Write a reply…" : "Message…"}
           maxLength={2000}
           className="min-w-0 flex-1 rounded-full border-2 border-ink bg-card px-5 py-3 outline-none focus:border-primary"
         />
