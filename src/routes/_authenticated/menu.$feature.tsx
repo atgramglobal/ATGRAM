@@ -3033,6 +3033,7 @@ function NewsUpdatesCenter() {
   const [error, setError] = useState("");
   const [newsIsStale, setNewsIsStale] = useState(false);
   const [likedNews, setLikedNews] = useState<string[]>([]);
+  const [expandedNewsIds, setExpandedNewsIds] = useState<string[]>([]);
   const [fullScreenNews, setFullScreenNews] = useState<LiveNewsItem | null>(null);
   const fullScreenNewsScrollRef = useRef<HTMLDivElement | null>(null);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
@@ -3488,9 +3489,25 @@ function NewsUpdatesCenter() {
                     {shortNewsHeadline(item.title?.trim() || "HEADLINE UNAVAILABLE")}
                   </h2>
                   {item.summary && (
-                    <p className="relative z-20 mt-2 block w-full whitespace-pre-line break-words font-sans text-sm font-normal leading-relaxed text-white sm:text-base">
+                    <p className={`relative z-20 mt-2 block w-full whitespace-pre-line break-words font-sans text-sm font-normal leading-relaxed text-white sm:text-base ${expandedNewsIds.includes(item.id) ? "" : "line-clamp-3"}`}>
                       {item.summary}
                     </p>
+                  )}
+                  {item.summary && item.summary.length > 140 && (
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setExpandedNewsIds((current) =>
+                          current.includes(item.id)
+                            ? current.filter((id) => id !== item.id)
+                            : [...current, item.id],
+                        );
+                      }}
+                      className="relative z-30 mt-2 text-xs font-black text-white underline underline-offset-2"
+                    >
+                      {expandedNewsIds.includes(item.id) ? "SEE LESS" : "SEE MORE"}
+                    </button>
                   )}
                 </div>
               </div>
@@ -3644,9 +3661,24 @@ function NewsUpdatesCenter() {
                     {shortNewsHeadline(story.title)}
                   </h2>
                   {story.summary && (
-                    <p className="mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90">
+                    <p className={`mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90 ${expandedNewsIds.includes(story.id) ? "" : "line-clamp-3"}`}>
                       {story.summary}
                     </p>
+                  )}
+                  {story.summary && story.summary.length > 140 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedNewsIds((current) =>
+                          current.includes(story.id)
+                            ? current.filter((id) => id !== story.id)
+                            : [...current, story.id],
+                        )
+                      }
+                      className="mt-2 text-xs font-black text-white underline underline-offset-2"
+                    >
+                      {expandedNewsIds.includes(story.id) ? "SEE LESS" : "SEE MORE"}
+                    </button>
                   )}
                   <p className="mt-2 text-[10px] font-semibold text-white/55">
                     {new Date(story.publishedAt).toLocaleDateString()}
