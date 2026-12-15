@@ -1265,11 +1265,6 @@ function GroupChat() {
                       >
                         <Copy className="h-4 w-4" /> Copy
                       </button>
-                      {m.sender_id === userId && (
-                        <button type="button" onClick={() => { setEditingMessage(m); setReplyingTo(null); setBody(m.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
-                      )}
-                      <button type="button" onClick={() => { void forwardMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
-                      <button type="button" onClick={() => { void togglePin(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? "Unpin" : "Pin"}</button>
                       {(m.sender_id === userId || isOwner) && (
                         <button
                           type="button"
@@ -1282,6 +1277,11 @@ function GroupChat() {
                           <Trash2 className="h-4 w-4" /> Delete
                         </button>
                       )}
+                      {m.sender_id === userId && (
+                        <button type="button" onClick={() => { setEditingMessage(m); setReplyingTo(null); setBody(m.body); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /> Edit</button>
+                      )}
+                      <button type="button" onClick={() => { void forwardMessage(m); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800"><Forward className="h-4 w-4" /> Forward</button>
+                      <button type="button" onClick={() => { void togglePin(m.id); setOpenMessageMenuId(null); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-800">{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}{(pins.data ?? []).some((pin: any) => pin.message_id === m.id) ? "Unpin" : "Pin"}</button>
                       {m.sender_id !== userId && (
                         <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-700">
                           <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
