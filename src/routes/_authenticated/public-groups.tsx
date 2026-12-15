@@ -125,11 +125,14 @@ function PublicGroups() {
     );
   if (query.isError || !query.data)
     return (
-      <div role="alert" className="space-y-3 py-10 text-center">
-        <p>Public groups couldn’t load.</p>
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          Try again
-        </Button>
+      <div className="min-h-[100dvh] space-y-3 px-4 pb-24 pt-4">
+        <ChatsHubNav title="PUBLIC GROUPS" icon={Globe2} />
+        <div role="alert" className="space-y-3 py-10 text-center">
+          <p>Public groups couldn’t load. Check your connection and try again.</p>
+          <Button variant="outline" onClick={() => void query.refetch()}>
+            Try again
+          </Button>
+        </div>
       </div>
     );
 
