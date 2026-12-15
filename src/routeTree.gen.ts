@@ -235,6 +235,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/calls': typeof AuthenticatedCallsRoute
+  '/chats': typeof AuthenticatedChatsRoute
   '/channels': typeof AuthenticatedChannelsRoute
   '/communities': typeof AuthenticatedCommunitiesRouteWithChildren
   '/explore': typeof AuthenticatedExploreRoute
@@ -330,6 +331,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/calls'
+    | '/chats'
     | '/channels'
     | '/communities'
     | '/explore'
