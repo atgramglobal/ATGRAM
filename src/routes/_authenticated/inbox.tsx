@@ -63,9 +63,7 @@ function Inbox() {
       return ids.flatMap((id) => {
         const profile = profiles?.find((p) => p.id === id) as Profile | undefined;
         const last = latest.get(id);
-        return profile && last
-          ? [{ profile, last, unreadCount: unreadCounts.get(id) ?? 0 }]
-          : [];
+        return profile && last ? [{ profile, last, unreadCount: unreadCounts.get(id) ?? 0 }] : [];
       });
     },
     refetchInterval: 30_000,
@@ -168,7 +166,8 @@ function Inbox() {
             <div className="min-w-0 flex-1">
               <p className="font-bold">{profile.username}</p>
               <p className="truncate text-sm text-muted-foreground">
-                {last.sender_id === userId ? "You: " : ""}{last.body}
+                {last.sender_id === userId ? "You: " : ""}
+                {last.body}
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">

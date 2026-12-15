@@ -189,7 +189,10 @@ function Chat() {
     void supabase
       .from("messages")
       .update({ delivered_at: now, read_at: now })
-      .in("id", incomingUnread.map((message) => message.id))
+      .in(
+        "id",
+        incomingUnread.map((message) => message.id),
+      )
       .eq("recipient_id", userId)
       .is("read_at", null)
       .then(({ error }) => {
