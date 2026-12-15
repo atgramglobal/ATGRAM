@@ -2888,7 +2888,7 @@ async function downloadNewsVideo(videoUrl: string, title: string) {
 
 function NewsPhotoMotion({ src, title }: { src: string; title: string }) {
   return (
-    <div className="relative flex h-[min(75vh,680px)] w-full items-center justify-center overflow-hidden bg-black">
+    <div className="relative flex min-h-[220px] max-h-[70svh] w-full items-center justify-center overflow-hidden bg-black">
       <img
         src={src}
         alt={title}
@@ -2901,14 +2901,11 @@ function NewsPhotoMotion({ src, title }: { src: string; title: string }) {
           );
           if (fallback instanceof HTMLElement) fallback.style.display = "flex";
         }}
-        className="atfun-news-photo-video absolute inset-0 h-full w-full object-cover"
+        className="relative block h-auto max-h-[70svh] w-full object-contain"
       />
-      <div data-newsroom-fallback style={{ display: "none" }} className="h-full w-full">
+      <div data-newsroom-fallback style={{ display: "none" }} className="min-h-[220px] w-full">
         <NewsroomFallback />
       </div>
-      <span className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-black tracking-wider text-white">
-        10-SECOND VIDEO
-      </span>
     </div>
   );
 }
@@ -3466,7 +3463,7 @@ function NewsUpdatesCenter() {
                           event.currentTarget.parentElement?.querySelector("[data-video-fallback]");
                         if (fallback instanceof HTMLElement) fallback.style.display = "block";
                       }}
-                      className="mx-auto block aspect-[9/16] max-h-[80svh] w-full max-w-[min(100%,480px)] bg-black object-contain"
+                      className="mx-auto block h-auto max-h-[70svh] w-full bg-black object-contain"
                     />
                     <div data-video-fallback style={{ display: "none" }}>
                       {item.image ? (
