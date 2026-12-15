@@ -82,6 +82,7 @@ function Chat() {
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [disappearingEnabled, setDisappearingEnabled] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
   const [messageSearch, setMessageSearch] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -633,6 +634,14 @@ function Chat() {
         )}
         <Button
           size="icon"
+          variant={showGallery ? "secondary" : "ghost"}
+          aria-label={showGallery ? "Close shared media gallery" : "Open shared media gallery"}
+          onClick={() => setShowGallery((value) => !value)}
+        >
+          <FileText className="h-4 w-4" />
+        </Button>
+        <Button
+          size="icon"
           variant="ghost"
           aria-label={showSearch ? "Close message search" : "Search messages"}
           onClick={() => {
@@ -643,6 +652,41 @@ function Chat() {
           <Search className="h-4 w-4" />
         </Button>
       </div>
+      {showGallery && (
+        <section className="max-h-64 space-y-2 overflow-y-auto border-b border-ink/20 py-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold">Shared media & files</h2>
+            <span className="text-xs text-muted-foreground">{attachments.data?.length ?? 0} items</span>
+          </div>
+          {(attachments.data ?? []).length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">No files have been shared in this conversation yet.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {(attachments.data ?? []).map((item) => (
+                <a
+                  key={item.id}
+                  href={item.signedUrl ?? undefined}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="min-w-0 overflow-hidden rounded-lg border border-ink/20 bg-card p-2 text-xs hover:bg-muted"
+                >
+                  {item.mime_type.startsWith("image/") && item.signedUrl ? (
+                    <img src={item.signedUrl} alt={item.file_name} className="mb-2 h-24 w-full rounded object-cover" loading="lazy" />
+                  ) : item.mime_type.startsWith("video/") && item.signedUrl ? (
+                    <video src={item.signedUrl} className="mb-2 h-24 w-full rounded object-cover" preload="metadata" />
+                  ) : (
+                    <div className="mb-2 flex h-24 items-center justify-center rounded bg-muted">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                  )}
+                  <span className="block truncate font-semibold">{item.file_name}</span>
+                  <span className="text-muted-foreground">{(item.file_size / 1024 / 1024).toFixed(1)} MB</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       {showSearch && (
         <div className="flex items-center gap-2 border-b border-ink/20 py-2">
           <Input
