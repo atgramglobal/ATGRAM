@@ -21,7 +21,6 @@ function Calls() {
     <div className="space-y-5 px-3 pb-[calc(80px+env(safe-area-inset-bottom))] pt-4 md:px-0">
       <ChatsHubNav title="AUDIO & VIDEO CALLS" icon={Phone} />
       <header className="flex items-center gap-3">
-        
         <div>
           <h1 className="text-2xl font-extrabold">Calls</h1>
           <p className="text-sm text-muted-foreground">Voice and video calls on ATFUN.</p>
