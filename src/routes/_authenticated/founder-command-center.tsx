@@ -58,6 +58,47 @@ function FounderCommandCenter() {
   const [backgroundEnd, setBackgroundEnd] = useState("");
   const [backgroundScheduled, setBackgroundScheduled] = useState(false);
   const [copiedProfileId, setCopiedProfileId] = useState(false);
+  const [toolNotice, setToolNotice] = useState("");
+  const [savedBackgroundPreview, setSavedBackgroundPreview] = useState("");
+  const [savedOccasionSettings, setSavedOccasionSettings] = useState(false);
+  const founderStorageKey = me?.id ? `atfun_founder_workspace_v1_${me.id}` : "";
+
+  useEffect(() => {
+    if (!founderStorageKey) return;
+    try {
+      const raw = window.localStorage.getItem(founderStorageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Record<string, unknown>;
+      if (typeof saved.command === "string") setCommand(saved.command);
+      if (typeof saved.occasionCountry === "string") setOccasionCountry(saved.occasionCountry);
+      if (typeof saved.occasionType === "string") setOccasionType(saved.occasionType);
+      if (typeof saved.occasionEnabled === "boolean") setOccasionEnabled(saved.occasionEnabled);
+      if (typeof saved.backgroundPrompt === "string") setBackgroundPrompt(saved.backgroundPrompt);
+      if (typeof saved.backgroundStart === "string") setBackgroundStart(saved.backgroundStart);
+      if (typeof saved.backgroundEnd === "string") setBackgroundEnd(saved.backgroundEnd);
+      if (typeof saved.backgroundDataUrl === "string") setSavedBackgroundPreview(saved.backgroundDataUrl);
+      if (saved.backgroundScheduled === true) setBackgroundScheduled(true);
+      setSavedOccasionSettings(true);
+    } catch {
+      setToolNotice("Saved workspace settings could not be read. You can still save new settings.");
+    }
+  }, [founderStorageKey]);
+
+  const saveWorkspaceData = (patch: Record<string, unknown>) => {
+    if (!founderStorageKey) {
+      setToolNotice("Your account profile ID is unavailable, so settings cannot be saved.");
+      return false;
+    }
+    try {
+      const current = JSON.parse(window.localStorage.getItem(founderStorageKey) || "{}") as Record<string, unknown>;
+      window.localStorage.setItem(founderStorageKey, JSON.stringify({ ...current, ...patch, updatedAt: new Date().toISOString() }));
+      setToolNotice("Saved on this device for this founder account.");
+      return true;
+    } catch {
+      setToolNotice("Could not save on this device. Browser storage may be full.");
+      return false;
+    }
+  };
 
   useEffect(() => {
     if (!backgroundFile) {
@@ -290,10 +331,10 @@ function FounderCommandCenter() {
             <button
               type="button"
               disabled={!command.trim()}
-              onClick={() => setCommandPrepared(true)}
+              onClick={() => setCommandPrepared(saveWorkspaceData({ command: command.trim() }))}
               className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-black text-white disabled:opacity-40"
             >
-              <Sparkles className="h-4 w-4" /> PREPARE COMMAND
+              <Sparkles className="h-4 w-4" /> SAVE COMMAND DRAFT
             </button>
           </div>
           {commandPrepared && (
@@ -363,6 +404,7 @@ function FounderCommandCenter() {
             />
             Enable automatic occasion themes
           </label>
+          <button type="button" onClick={() => setSavedOccasionSettings(saveWorkspaceData({ occasionCountry, occasionType, occasionEnabled }))} className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white">SAVE OCCASION SETTINGS ON THIS DEVICE</button>
           <button
             type="button"
             onClick={() => setOccasionPreview((value) => !value)}
@@ -503,10 +545,21 @@ function FounderCommandCenter() {
               !backgroundEnd ||
               new Date(backgroundEnd) <= new Date(backgroundStart)
             }
-            onClick={() => setBackgroundScheduled(true)}
+            onClick={() => {
+              if (!backgroundFile || !backgroundStart || !backgroundEnd || new Date(backgroundEnd) <= new Date(backgroundStart)) return;
+              if (backgroundFile.size > 2 * 1024 * 1024) { setToolNotice("Choose an image no larger than 2 MB for local saving."); return; }
+              const reader = new FileReader();
+              reader.onload = () => {
+                const dataUrl = typeof reader.result === "string" ? reader.result : "";
+                const saved = saveWorkspaceData({ backgroundPrompt, backgroundStart, backgroundEnd, backgroundDataUrl: dataUrl, backgroundFileName: backgroundFile.name, backgroundScheduled: true });
+                if (saved) { setSavedBackgroundPreview(dataUrl); setBackgroundScheduled(true); }
+              };
+              reader.onerror = () => setToolNotice("The selected image could not be read.");
+              reader.readAsDataURL(backgroundFile);
+            }
             className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white disabled:opacity-40"
           >
-            SCHEDULE BACKGROUND PREVIEW
+            SAVE BACKGROUND SCHEDULE ON THIS DEVICE
           </button>
           {backgroundScheduled && (
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs font-bold leading-5">
@@ -554,6 +607,7 @@ function FounderCommandCenter() {
         </article>
       </section>
 
+      {toolNotice && <div role="status" aria-live="polite" className="shrink-0 border-t border-border bg-card px-4 py-2 text-xs font-bold">{toolNotice}</div>}
       <footer
         aria-label="Blank bottom navigation bar"
         className="h-[calc(56px+env(safe-area-inset-bottom))] shrink-0 bg-blue-700 pb-[env(safe-area-inset-bottom)]"
