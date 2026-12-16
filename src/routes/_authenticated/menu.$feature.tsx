@@ -3488,6 +3488,24 @@ function NewsUpdatesCenter() {
   }, [news, searchQuery, activeNewsTab, savedNewsIds, selectedNewsCountry]);
 
   useEffect(() => {
+    let pendingId: string | null = null;
+    try {
+      pendingId = window.sessionStorage.getItem("atfun_open_news_alert_id");
+    } catch {
+      return;
+    }
+    if (!pendingId) return;
+    const matchingItem = news.find((item) => item.id === pendingId);
+    if (!matchingItem) return;
+    window.sessionStorage.removeItem("atfun_open_news_alert_id");
+    setActiveNewsTab("ALL");
+    setSearchQuery("");
+    setSelectedNewsCountry("");
+    setFullScreenStartId(matchingItem.id);
+    setFullScreenNews(matchingItem);
+  }, [news]);
+
+  useEffect(() => {
     if (!fullScreenStartId || !fullScreenNews) return;
     const container = fullScreenNewsScrollRef.current;
     const index = filteredNews.findIndex((story) => story.id === fullScreenStartId);
