@@ -131,7 +131,34 @@ function FounderCommandCenter() {
         aria-label="Founder Command Center workspace"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-background p-4"
       >
-        <article className="space-y-3 rounded-2xl border-2 border-emerald-600 bg-card p-4">
+
+        <nav aria-label="Founder tools" className="grid grid-cols-2 items-stretch gap-3">
+          <a href="#founder-access-setup" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-emerald-600 bg-card p-3 text-left shadow-sm transition-colors hover:bg-emerald-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+            <ShieldCheck className="h-6 w-6 text-emerald-600" />
+            <span className="text-xs font-black leading-4">FOUNDER ACCESS SETUP</span>
+          </a>
+          <a href="#app-command" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-blue-600 bg-card p-3 text-left shadow-sm transition-colors hover:bg-blue-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <Bot className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">APP COMMAND</span>
+          </a>
+          <a href="#occasion-themes" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <CalendarDays className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">OCCASION THEMES</span>
+          </a>
+          <a href="#opening-screen-background" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <ImagePlus className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">CUSTOM OPENING SCREEN BACKGROUND</span>
+          </a>
+          <a href="#app-wide-releases" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <Rocket className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">APP-WIDE RELEASES &amp; APPROVALS</span>
+          </a>
+          <a href="#founder-access-setup" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <ShieldCheck className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">ACCOUNT SECURITY</span>
+          </a>
+        </nav>
+        <article id="founder-access-setup" className="scroll-mt-4 space-y-3 rounded-2xl border-2 border-emerald-600 bg-card p-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-emerald-600" />
             <h2 className="font-black">PERMANENT FOUNDER ACCESS SETUP</h2>
@@ -198,7 +225,7 @@ function FounderCommandCenter() {
           </div>
         </div>
 
-        <article className="space-y-3 rounded-2xl border-2 border-blue-600 bg-card p-4">
+        <article id="app-command" className="scroll-mt-4 space-y-3 rounded-2xl border-2 border-blue-600 bg-card p-4">
           <div className="flex items-center gap-2">
             <Bot className="h-6 w-6 text-blue-600" />
             <h2 className="font-black">APP COMMAND</h2>
@@ -255,7 +282,7 @@ function FounderCommandCenter() {
           </p>
         </article>
 
-        <article className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <article id="occasion-themes" className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-6 w-6 text-blue-600" />
             <h2 className="font-black">AUTOMATIC OCCASION THEMES</h2>
@@ -331,7 +358,7 @@ function FounderCommandCenter() {
           </p>
         </article>
 
-        <article className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <article id="opening-screen-background" className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <ImagePlus className="h-6 w-6 text-blue-600" />
             <h2 className="font-black">CUSTOM OPENING-SCREEN BACKGROUND</h2>
@@ -457,7 +484,7 @@ function FounderCommandCenter() {
           )}
         </article>
 
-        <article className="space-y-3 rounded-2xl border border-border bg-card p-4">
+        <article id="app-wide-releases" className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <Globe2 className="h-6 w-6 text-blue-600" />
             <h2 className="font-black">APP-WIDE RELEASES</h2>
