@@ -22,7 +22,13 @@ export type PublicNewsItem = {
   source: string;
   publishedAt: string;
   summary: string;
-  category: "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TECHNOLOGY & BUSINESS" | "CELEBRITY GOSSIP";
+  category:
+    | "KENYA & EAST AFRICA"
+    | "AFRICA"
+    | "WORLD"
+    | "SPORTS"
+    | "TECHNOLOGY & BUSINESS"
+    | "CELEBRITY GOSSIP";
   verifiedSource: boolean;
 };
 

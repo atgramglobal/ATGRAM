@@ -3894,20 +3894,27 @@ function NewsUpdatesCenter() {
           className="fixed inset-x-0 bottom-0 z-[1200] w-full border-t-2 border-blue-800 bg-blue-700 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]"
         >
           <div className="flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS", "CELEBRITY GOSSIP"] as const).map(
-              (tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveNewsTab(tab)}
-                  aria-pressed={activeNewsTab === tab}
-                  className={`min-h-11 shrink-0 rounded-lg px-2 text-[9px] font-black tracking-wide ${activeNewsTab === tab ? "bg-white text-blue-800" : "text-white hover:bg-blue-800"}`}
-                >
-                  {tab}
-                  {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
-                </button>
-              ),
-            )}
+            {(
+              [
+                "ALL",
+                "SAVED",
+                "SPORTS",
+                "TRENDING",
+                "TECHNOLOGY & BUSINESS",
+                "CELEBRITY GOSSIP",
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveNewsTab(tab)}
+                aria-pressed={activeNewsTab === tab}
+                className={`min-h-11 shrink-0 rounded-lg px-2 text-[9px] font-black tracking-wide ${activeNewsTab === tab ? "bg-white text-blue-800" : "text-white hover:bg-blue-800"}`}
+              >
+                {tab}
+                {tab === "SAVED" && savedNewsIds.length ? ` (${savedNewsIds.length})` : ""}
+              </button>
+            ))}
             <button
               type="button"
               onClick={() => {
