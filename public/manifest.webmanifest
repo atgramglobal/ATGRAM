@@ -11,13 +11,13 @@
   "theme_color": "#073bff",
   "icons": [
     {
-      "src": "/atfun-logo.svg",
+      "src": "/atfun-favicon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/atfun-emblem.svg",
+      "src": "/atfun-favicon.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
