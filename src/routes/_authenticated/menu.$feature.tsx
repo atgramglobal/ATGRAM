@@ -3281,6 +3281,7 @@ function NewsUpdatesCenter() {
   const [likedNews, setLikedNews] = useState<string[]>([]);
   const [expandedNewsIds, setExpandedNewsIds] = useState<string[]>([]);
   const [fullScreenNews, setFullScreenNews] = useState<LiveNewsItem | null>(null);
+  const [expandedNewsExplanation, setExpandedNewsExplanation] = useState<LiveNewsItem | null>(null);
   const fullScreenNewsScrollRef = useRef<HTMLDivElement | null>(null);
   const [commentingNews, setCommentingNews] = useState<LiveNewsItem | null>(null);
   const [newsComments, setNewsComments] = useState<
@@ -3702,6 +3703,7 @@ function NewsUpdatesCenter() {
               );
               const nextStory = filteredNews[index];
               if (nextStory && nextStory.id !== fullScreenNews.id) {
+                setExpandedNewsExplanation(null);
                 setFullScreenNews(nextStory);
               }
             }}
@@ -3756,6 +3758,14 @@ function NewsUpdatesCenter() {
                   <h2 className="font-sans text-base font-black leading-snug text-white">
                     {story.title?.trim() || "HEADLINE UNAVAILABLE"}
                   </h2>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedNewsExplanation(story)}
+                    className="mt-2 inline-flex min-h-9 items-center self-start rounded-md border border-white/70 bg-white/10 px-3 text-xs font-black uppercase tracking-wide text-white"
+                    aria-label={`See more about: ${story.title}`}
+                  >
+                    SEE MORE
+                  </button>
                   <p className="mt-2 text-[10px] font-bold text-blue-100">
                     {new Date(story.publishedAt).toLocaleDateString()}
                   </p>
@@ -3817,6 +3827,38 @@ function NewsUpdatesCenter() {
               </section>
             ))}
           </div>
+          {expandedNewsExplanation && (
+            <div className="fixed inset-0 z-[180] flex items-end bg-black/65" role="presentation">
+              <section
+                className="flex max-h-[75dvh] min-h-[35dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t-2 border-blue-300 bg-blue-700 text-white shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-label="News explanation"
+              >
+                <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-white/20 px-4">
+                  <h2 className="text-sm font-black uppercase tracking-wide">NEWS EXPLANATION</h2>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedNewsExplanation(null)}
+                    aria-label="Close news explanation"
+                    className="grid size-10 shrink-0 place-items-center rounded-full text-white hover:bg-blue-800"
+                  >
+                    <X className="h-7 w-7" strokeWidth={3} />
+                  </button>
+                </header>
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+                  <h3 className="text-base font-black leading-snug">{expandedNewsExplanation.title}</h3>
+                  <p className="mt-3 whitespace-pre-wrap break-words text-sm font-medium leading-relaxed text-blue-50">
+                    {expandedNewsExplanation.summary?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
+                      "A detailed explanation is not available for this news item yet."}
+                  </p>
+                  <p className="mt-4 text-[11px] font-bold uppercase text-blue-200">
+                    Source: {expandedNewsExplanation.source}
+                  </p>
+                </div>
+              </section>
+            </div>
+          )}
         </div>
       )}
       {commentingNews && (
