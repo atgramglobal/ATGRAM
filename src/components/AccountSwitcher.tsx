@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { forgetAccount, readVault, saveCurrentAccount, switchToAccount, type SavedAccount } from "@/lib/account-vault";
@@ -106,7 +106,8 @@ export function AccountSwitcher({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className} aria-label="Switch account">
-        {withLabel && "Switch account"}
+        <Users className="h-6 w-6 stroke-[2.8]" />
+        {withLabel && " Switch account"}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="!fixed !inset-0 !left-0 !top-0 !z-[200] !flex !h-[100dvh] !w-full !max-w-none !translate-x-0 !translate-y-0 !flex-col !gap-0 !overflow-hidden !rounded-none !border-0 !bg-background !p-0">
