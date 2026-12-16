@@ -345,7 +345,9 @@ function Notifications() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                      <b>NEWS ALERT · {entry.item.source}</b>{" — "}{entry.item.title}
+                      <b>NEWS ALERT · {entry.item.source}</b>
+                      {" — "}
+                      {entry.item.title}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       <span>News alert</span>
@@ -375,7 +377,9 @@ function Notifications() {
                   <UserAvatar profile={entry.event.profile} size={42} />
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                      <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
+                      <b>
+                        {entry.event.profile.display_name || "@" + entry.event.profile.username}
+                      </b>{" "}
                       {descriptions[entry.event.kind] ?? "interacted with you"}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -398,7 +402,10 @@ function Notifications() {
                     </span>
                   </span>
                   {!entry.event.is_read && (
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
+                      aria-label="Unread"
+                    />
                   )}
                 </Link>
               ),
