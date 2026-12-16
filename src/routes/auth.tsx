@@ -71,6 +71,29 @@ function AuthPage() {
     }
   }
 
+  async function sendEmailSignInLink() {
+    if (!email.trim()) {
+      toast.error("Enter the email address you used to create your ATFUN account.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: window.location.origin + "/feed",
+        },
+      });
+      if (error) throw error;
+      toast.success("If an account exists for that email, a secure sign-in link has been sent. Check your inbox.");
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function oauth(provider: "google" | "lovable") {
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin + "/auth",
@@ -129,6 +152,17 @@ function AuthPage() {
             {mode === "signup" ? "Sign up" : mode === "login" ? "Log in" : "Send reset link"}
           </Button>
         </form>
+        {mode === "login" && (
+          <Button
+            type="button"
+            variant="popOutline"
+            className="mt-3 h-11 w-full"
+            onClick={sendEmailSignInLink}
+            disabled={busy}
+          >
+            Email me a sign-in link
+          </Button>
+        )}
         {mode !== "forgot" && (
           <>
             <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
