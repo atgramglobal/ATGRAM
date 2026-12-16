@@ -124,7 +124,8 @@ function FounderCommandCenter() {
     }
     const recognition = new Recognition();
     recognition.lang = navigator.language || "en-US";
-    recognition.interimResults = false;\n    recognitionRef.current = recognition;
+    recognition.interimResults = false;
+    recognitionRef.current = recognition;
     recognition.onresult = (event) => {
       let transcript = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
