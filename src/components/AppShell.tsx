@@ -257,10 +257,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
-  const founderUsernames = ["ezrashamwama", "atgram"];
+  const founderProfileIds = new Set([
+    "b0240f57-ed4c-461b-87aa-2f13304d9b01", // @ezrashamwama
+    "616d6da3-b8d5-4a92-9ad9-766d9ed3999b", // @atgram
+  ]);
   const visibleMenuItems = menuItems.filter(
-    (item) =>
-      item.key !== "founder" || founderUsernames.includes(me?.username?.toLowerCase() ?? ""),
+    (item) => item.key !== "founder" || founderProfileIds.has(me?.id ?? ""),
   );
   const normalizedMenuQuery = menuSearch
     .normalize("NFD")
