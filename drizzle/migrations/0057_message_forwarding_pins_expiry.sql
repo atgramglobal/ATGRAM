@@ -77,7 +77,7 @@ $$;
 REVOKE ALL ON FUNCTION public.purge_expired_direct_messages() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.purge_expired_direct_messages() TO service_role;
 
-DO $
+DO $$
 DECLARE
   job_exists boolean;
 BEGIN
@@ -93,7 +93,7 @@ BEGIN
           'SELECT public.purge_expired_direct_messages();';
     END IF;
   END IF;
-END $;
+END $$;
 
 DO $$
 BEGIN
