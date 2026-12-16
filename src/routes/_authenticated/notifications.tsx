@@ -328,17 +328,23 @@ function Notifications() {
             </h2>
             {group.items.map((entry) =>
               entry.type === "news" ? (
-                <a
+                <button
                   key={entry.id}
-                  href={entry.item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() =>
+                  type="button"
+                  onClick={() => {
+                    try {
+                      window.sessionStorage.setItem("atfun_open_news_alert_id", entry.item.id);
+                    } catch {
+                      toast.error("Could not open this news alert.");
+                      return;
+                    }
                     setDismissedIds((current) =>
                       current.includes(entry.id) ? current : [...current, entry.id],
-                    )
-                  }
-                  className="flex min-h-[76px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
+                    );
+                    void navigate({ to: "/menu/$feature", params: { feature: "news" } });
+                  }}
+                  aria-label={`Open news alert: ${entry.item.title}`}
+                  className="flex min-h-[76px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
                 >
                   {entry.item.image ? (
                     <img
@@ -369,7 +375,7 @@ function Notifications() {
                       </time>
                     </span>
                   </span>
-                </a>
+                </button>
               ) : (
                 <Link
                   key={entry.id}
