@@ -57,6 +57,7 @@ function FounderCommandCenter() {
   const [backgroundStart, setBackgroundStart] = useState("");
   const [backgroundEnd, setBackgroundEnd] = useState("");
   const [backgroundScheduled, setBackgroundScheduled] = useState(false);
+  const [copiedProfileId, setCopiedProfileId] = useState(false);
 
   useEffect(() => {
     if (!backgroundFile) {
@@ -130,6 +131,46 @@ function FounderCommandCenter() {
         aria-label="Founder Command Center workspace"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-background p-4"
       >
+        <article className="space-y-3 rounded-2xl border-2 border-emerald-600 bg-card p-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+            <h2 className="font-black">PERMANENT FOUNDER ACCESS SETUP</h2>
+          </div>
+          <p className="text-sm leading-6">
+            This is the permanent profile ID for the account you are signed into now. Copy it,
+            then repeat these steps while signed into the other founder account. The ID stays the
+            same when you change your display name or username.
+          </p>
+          <div className="rounded-xl border border-border bg-background p-3">
+            <p className="text-[11px] font-black uppercase text-muted-foreground">CURRENT ACCOUNT</p>
+            <p className="mt-1 text-sm font-black">@{me?.username ?? "unknown"}</p>
+            <p className="mt-3 break-all font-mono text-sm font-bold" aria-label="Current account profile ID">
+              {me?.id ?? "Profile ID unavailable"}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!me?.id}
+            onClick={async () => {
+              if (!me?.id) return;
+              try {
+                await navigator.clipboard.writeText(me.id);
+                setCopiedProfileId(true);
+                window.setTimeout(() => setCopiedProfileId(false), 2500);
+              } catch {
+                setCopiedProfileId(false);
+              }
+            }}
+            className="min-h-11 w-full rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-40"
+          >
+            {copiedProfileId ? "PROFILE ID COPIED" : "COPY CURRENT PROFILE ID"}
+          </button>
+          <p className="text-xs font-semibold leading-5 text-muted-foreground">
+            Step 1: copy this ID while signed into @ezrashamwama. Step 2: switch to @atgram and
+            copy that account's ID too. Send both IDs here so founder access can be tied to these
+            permanent IDs instead of usernames.
+          </p>
+        </article>
         <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-6 w-6 text-blue-600" />
