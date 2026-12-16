@@ -1,16 +1,7 @@
 -- ATFUN now uses Sawyer as its sole AI news presenter.
--- Remove legacy Cora bulletin rows and their private video objects.
-DELETE FROM storage.objects
-WHERE bucket_id = 'atfun-news-videos'
-  AND name IN (
-    SELECT storage_path
-    FROM public.news_presenter_videos
-    WHERE presenter = 'cora'
-  );
-
-DELETE FROM public.news_presenter_videos
-WHERE presenter = 'cora';
-
+-- Legacy Cora rows/media must be removed through the Storage API before this
+-- constraint is applied; SQL deletion from storage.objects is intentionally
+-- avoided because Supabase protects Storage-managed rows.
 ALTER TABLE public.news_presenter_videos
   DROP CONSTRAINT IF EXISTS news_presenter_videos_presenter_check;
 
