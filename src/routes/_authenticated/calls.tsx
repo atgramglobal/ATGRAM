@@ -4,6 +4,7 @@ import { Phone, Video, Mic, MicOff, VideoOff, PhoneOff, Search, UserRound } from
 import { ChatsHubNav } from "@/components/ChatsHubNav";
 import { UserAvatar } from "@/components/UserAvatar";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -49,7 +50,7 @@ function Calls() {
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const [error, setError] = useState("");
-  const [callHistory, setCallHistory] = useState<any[]>([]);
+  const [callHistory, setCallHistory] = useState<Tables<"call_history">[]>([]);
   const [historyProfiles, setHistoryProfiles] = useState<Record<string, Contact>>({});
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const callStartedAt = useRef<number | null>(null);
@@ -69,8 +70,7 @@ function Calls() {
   useEffect(() => {
     let active = true;
     async function loadHistory() {
-      const { data, error: historyError } = await (supabase as any)
-        .from("call_history")
+      const { data, error: historyError } = await .from("call_history")
         .select(
           "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
         )
@@ -401,7 +401,7 @@ function Calls() {
     try {
       await prepareMedia(callMode);
       const connection = createPeer(contact.id, callId, callMode);
-      const { error: historyInsertError } = await (supabase as any).from("call_history").insert({
+      const { error: historyInsertError } = await .from("call_history").insert({
         id: callId,
         caller_id: userId,
         receiver_id: contact.id,
@@ -449,8 +449,7 @@ function Calls() {
         to: invitation.from,
         sdp: connection.localDescription?.toJSON(),
       });
-      void (supabase as any)
-        .from("call_history")
+      void .from("call_history")
         .update({ status: "answered", answered_at: new Date().toISOString() })
         .eq("id", invitation.callId);
       setIncoming(null);
@@ -474,8 +473,7 @@ function Calls() {
       const duration = callStartedAt.current
         ? Math.max(0, Math.floor((Date.now() - callStartedAt.current) / 1000))
         : 0;
-      void (supabase as any)
-        .from("call_history")
+      void .from("call_history")
         .update({
           status: incoming ? "declined" : connected ? "completed" : "failed",
           ended_at: endedAt,
@@ -674,37 +672,29 @@ function Calls() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  void (supabase as any)
+                onClick={async () => {
+                  const { data, error: refreshError } = await supabase
                     .from("call_history")
-                    .select(
-                      "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
-                    )
+                    .select("id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds")
                     .or("caller_id.eq." + userId + ",receiver_id.eq." + userId)
                     .order("created_at", { ascending: false })
-                    .limit(20)
-                    .then(async ({ data }: { data: any[] | null }) => {
-                      const rows = data ?? [];
-                      setCallHistory(rows);
-                      const ids = [
-                        ...new Set(
-                          rows.map((row) =>
-                            row.caller_id === userId ? row.receiver_id : row.caller_id,
-                          ),
-                        ),
-                      ];
-                      if (ids.length) {
-                        const { data: profiles } = await supabase
-                          .from("profiles")
-                          .select("id,username,display_name,avatar_url")
-                          .in("id", ids);
-                        setHistoryProfiles(
-                          Object.fromEntries(
-                            (profiles ?? []).map((profile: any) => [profile.id, profile]),
-                          ),
-                        );
-                      }
-                    });
+                    .limit(20);
+                  if (refreshError) {
+                    toast.error("Call history could not be refreshed.");
+                    return;
+                  }
+                  const rows = data ?? [];
+                  setCallHistory(rows);
+                  const ids = [...new Set(rows.map((row) =>
+                    row.caller_id === userId ? row.receiver_id : row.caller_id,
+                  ))];
+                  if (ids.length) {
+                    const { data: profiles } = await supabase
+                      .from("profiles")
+                      .select("id,username,display_name,avatar_url")
+                      .in("id", ids);
+                    setHistoryProfiles(Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile])));
+                  }
                 }}
               >
                 Refresh
@@ -715,7 +705,7 @@ function Calls() {
                 Your recent calls will appear here.
               </p>
             ) : (
-              callHistory.map((item: any) => {
+              callHistory.map((item) => {
                 const peerId = item.caller_id === userId ? item.receiver_id : item.caller_id;
                 const contact = historyProfiles[peerId];
                 return (
