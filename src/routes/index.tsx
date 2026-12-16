@@ -61,16 +61,22 @@ function Index() {
         aria-label="Opening ATFUN"
         role="status"
       >
-        <img
-          src={logo}
-          alt="ATFUN"
-          className="h-36 w-36 object-contain"
-          width={144}
-          height={144}
-          fetchPriority="high"
-        />
-        <p className="text-3xl font-black lowercase tracking-tight">atfun</p>
-        <p className="text-sm font-bold tracking-[0.18em]">OPENING ATFUN…</p>
+        <div className="flex flex-col items-center">
+          <img
+            src={logo}
+            alt="ATFUN logo"
+            className="h-36 w-36 object-contain"
+            width={144}
+            height={144}
+            fetchPriority="high"
+          />
+          <p className="mt-2 text-3xl font-black lowercase tracking-tight">atfun</p>
+          <div className="mt-5 flex items-center justify-center gap-2" aria-label="Loading">
+            <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-white [animation-delay:0ms]" />
+            <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-white [animation-delay:160ms]" />
+            <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-white [animation-delay:320ms]" />
+          </div>
+        </div>
       </main>
     );
   }
