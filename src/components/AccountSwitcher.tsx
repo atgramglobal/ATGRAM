@@ -56,8 +56,13 @@ export function AccountSwitcher({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-        // Defer storage work outside the auth callback to avoid blocking auth state changes.
-        window.setTimeout(saveLatestSession, 0);
+        // Only save this component's account. A target account emits TOKEN_REFRESHED
+        // during switching, before this component has been unmounted.
+        window.setTimeout(() => {
+          void supabase.auth.getSession().then(({ data }) => {
+            if (data.session?.user.id === meId) saveLatestSession();
+          });
+        }, 0);
       }
     });
 
