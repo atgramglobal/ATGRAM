@@ -28,6 +28,7 @@ import {
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useIsStaff, useMe, useMyRestriction } from "@/lib/atfun";
+import { isFounderProfile } from "@/lib/founder-access";
 import { UserAvatar } from "./UserAvatar";
 import { useSyncedTheme } from "./ThemeToggle";
 import { IncomingCallAlerts } from "./IncomingCallAlerts";
@@ -257,12 +258,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
-  const founderProfileIds = new Set([
-    "b0240f57-ed4c-461b-87aa-2f13304d9b01", // @ezrashamwama
-    "616d6da3-b8d5-4a92-9ad9-766d9ed3999b", // @atgram
-  ]);
   const visibleMenuItems = menuItems.filter(
-    (item) => item.key !== "founder" || founderProfileIds.has(me?.id ?? ""),
+    (item) => item.key !== "founder" || isFounderProfile(me?.id),
   );
   const normalizedMenuQuery = menuSearch
     .normalize("NFD")
