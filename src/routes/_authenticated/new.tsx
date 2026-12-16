@@ -199,10 +199,6 @@ function NewPost() {
         toast.error("Choose an MP4, WebM or MOV video.");
         return;
       }
-      if (chosen.size > 50 * 1024 * 1024) {
-        toast.error("Videos must be 50 MB or smaller.");
-        return;
-      }
       const url = URL.createObjectURL(chosen);
       setFile(chosen);
       setFiles([chosen]);
