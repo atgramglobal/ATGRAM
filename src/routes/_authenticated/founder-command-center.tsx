@@ -153,9 +153,9 @@ function FounderCommandCenter() {
             <Rocket className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">APP-WIDE RELEASES &amp; APPROVALS</span>
           </a>
-          <a href="#founder-access-setup" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
-            <ShieldCheck className="h-6 w-6 text-blue-600" />
-            <span className="text-xs font-black leading-4">ACCOUNT SECURITY</span>
+          <a href="#founder-overview" className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <Globe2 className="h-6 w-6 text-blue-600" />
+            <span className="text-xs font-black leading-4">WORKSPACE OVERVIEW</span>
           </a>
         </nav>
         <article id="founder-access-setup" className="scroll-mt-4 space-y-3 rounded-2xl border-2 border-emerald-600 bg-card p-4">
@@ -203,7 +203,7 @@ function FounderCommandCenter() {
             permanent IDs instead of usernames.
           </p>
         </article>
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <div id="founder-overview" className="scroll-mt-4 rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-6 w-6 text-blue-600" />
             <h2 className="text-lg font-black">FOUNDER WORKSPACE</h2>
