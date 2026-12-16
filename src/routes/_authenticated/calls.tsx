@@ -70,7 +70,7 @@ function Calls() {
   useEffect(() => {
     let active = true;
     async function loadHistory() {
-      const { data, error: historyError } = await .from("call_history")
+      const { data, error: historyError } = await supabase.from("call_history")
         .select(
           "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
         )
@@ -401,7 +401,7 @@ function Calls() {
     try {
       await prepareMedia(callMode);
       const connection = createPeer(contact.id, callId, callMode);
-      const { error: historyInsertError } = await .from("call_history").insert({
+      const { error: historyInsertError } = await supabase.from("call_history").insert({
         id: callId,
         caller_id: userId,
         receiver_id: contact.id,
@@ -449,7 +449,7 @@ function Calls() {
         to: invitation.from,
         sdp: connection.localDescription?.toJSON(),
       });
-      void .from("call_history")
+      void supabase.from("call_history")
         .update({ status: "answered", answered_at: new Date().toISOString() })
         .eq("id", invitation.callId);
       setIncoming(null);
@@ -473,7 +473,7 @@ function Calls() {
       const duration = callStartedAt.current
         ? Math.max(0, Math.floor((Date.now() - callStartedAt.current) / 1000))
         : 0;
-      void .from("call_history")
+      void supabase.from("call_history")
         .update({
           status: incoming ? "declined" : connected ? "completed" : "failed",
           ended_at: endedAt,
