@@ -257,8 +257,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
+  const founderUsernames = ["ezrashamwama", "atgram"];
   const visibleMenuItems = menuItems.filter(
-    (item) => item.key !== "founder" || me?.username?.toLowerCase() === "atgram",
+    (item) => item.key !== "founder" || founderUsernames.includes(me?.username?.toLowerCase() ?? ""),
   );
   const normalizedMenuQuery = menuSearch
     .normalize("NFD")
