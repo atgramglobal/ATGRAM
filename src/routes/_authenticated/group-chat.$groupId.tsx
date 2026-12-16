@@ -1210,7 +1210,7 @@ function GroupChat() {
               <div className="relative w-fit max-w-[86%]">
                 <div
                   className={cn(
-                    "rounded-[24px] border-0 px-4 py-3 shadow-sm",
+                    "rounded-[24px] border-0 px-4 py-3 pr-10 shadow-sm",
                     m.sender_id === userId
                       ? "rounded-br-md bg-[#075EFF] text-white"
                       : "rounded-bl-md bg-white text-slate-950",
@@ -1275,7 +1275,7 @@ function GroupChat() {
                       : ""}
                   </p>
                 </div>
-                <div className="absolute -right-9 top-1 z-20">
+                <div className="absolute right-2 top-2 z-20">
                   <button
                     type="button"
                     onClick={() => setOpenMessageMenuId(openMessageMenuId === m.id ? null : m.id)}
@@ -1457,8 +1457,8 @@ function GroupChat() {
           </Button>
         </div>
       )}
-      <footer className="sticky bottom-0 z-40 shrink-0 border-t border-slate-200 bg-[#eeeeee] px-3 py-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
-        <form onSubmit={send} className="flex items-center gap-1.5">
+      <footer className="sticky bottom-0 z-40 w-full shrink-0 border-t border-slate-200 bg-[#eeeeee] px-2 py-2 pb-[calc(8px+env(safe-area-inset-bottom))]">
+        <form onSubmit={send} className="flex w-full min-w-0 items-center gap-1">
           <input
             ref={attachmentInput}
             type="file"
