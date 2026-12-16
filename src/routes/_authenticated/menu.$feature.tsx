@@ -675,32 +675,30 @@ function ShoppingCenter() {
       toast.success("Your order was saved. Refresh the orders page to see the latest status.");
     }
   }
-  const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
+  const field = "w-full rounded-none border border-border bg-background px-3 py-3 text-sm";
   if (!loaded) return <section className="p-4">Loading ATFUN Shopping…</section>;
   return (
-    <section className="mx-auto w-full max-w-5xl space-y-4 p-4">
-      <div className="rounded-2xl bg-gradient-to-br from-amber-900 via-amber-700 to-yellow-500 p-4 text-white shadow-lg">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/feed"
-            aria-label="Back to ATFUN"
-            className="rounded-full border border-white/40 px-3 py-2"
-          >
-            ←
-          </Link>
-          <h1 className="text-xl font-black">ATFUN SHOPPING</h1>
-        </div>
-        <p className="mt-2 text-sm font-semibold">
-          A marketplace for buyers and sellers around the world.
-        </p>
-        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
-          <b>ATFUN marketplace database is connected.</b> Product listings, seller profiles and
-          orders are saved to your account and can be accessed across devices. Your basket is kept
-          on this device. Online payments, seller verification and delivery integrations are not
-          connected yet.
+    <section className="min-h-[100dvh] w-full bg-background pb-[calc(64px+env(safe-area-inset-bottom))]">
+      <header className="fixed inset-x-0 top-0 z-[100] flex h-12 items-center gap-3 bg-blue-700 px-3 pt-[env(safe-area-inset-top)] text-white shadow-sm">
+        <Link to="/feed" aria-label="Back" className="flex size-9 shrink-0 items-center justify-center">
+          <ArrowLeft className="size-6" strokeWidth={3} />
+        </Link>
+        <h1 className="text-lg font-black tracking-wide">SHOPPING</h1>
+      </header>
+      <div className="fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] z-[90] border-b border-blue-100 bg-background px-3 py-2">
+        <div className="relative mx-auto max-w-5xl">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+          <input className="h-11 w-full border border-border bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600" aria-label="Search products" placeholder="Search products, shops or categories" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       </div>
-      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Shopping sections">
+      <div className="h-[calc(7rem+env(safe-area-inset-top))]" />
+      <div className="mx-auto flex max-w-5xl items-center gap-2 border-b border-border px-2 py-2">
+        <p className="min-w-0 flex-1 text-xs font-bold text-muted-foreground">Shop products</p>
+        <button type="button" onClick={() => setTab("sell")} className="px-2 py-2 text-xs font-extrabold text-blue-700">SELL</button>
+        <button type="button" onClick={() => setTab("cart")} className="px-2 py-2 text-xs font-extrabold text-blue-700">BASKET ({Object.values(state.cart).reduce((a,b)=>a+Number(b),0)})</button>
+        <button type="button" onClick={() => setTab("orders")} className="px-2 py-2 text-xs font-extrabold text-blue-700">ORDERS</button>
+      </div>
+      <nav className="hidden" aria-label="Shopping sections">
         {(
           [
             ["browse", "🛍️ Browse products"],
@@ -725,43 +723,15 @@ function ShoppingCenter() {
       </nav>
       {tab === "browse" && (
         <div className="space-y-4">
-          <div className="flex gap-2">
-            <input
-              className={field}
-              aria-label="Search products"
-              placeholder="Search products, shops or categories"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <button
-              type="button"
-              onClick={() => setQuery(query.trim())}
-              className="rounded-xl bg-blue-700 px-4 font-bold text-white"
-            >
-              Search
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {shopCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                aria-pressed={category === cat}
-                className={`rounded-full border px-3 py-2 text-xs font-bold ${category === cat ? "border-green-700 bg-green-700 text-white" : "border-border bg-card"}`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          
           <h2 className="text-lg font-extrabold">Discover products ({filtered.length})</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-0">
             {filtered.map((p) => (
               <article
                 key={p.id}
-                className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card"
+                className="flex min-w-0 flex-col overflow-hidden border border-border bg-card"
               >
-                <div className="flex h-28 items-center justify-center overflow-hidden bg-sky-50 text-4xl">
+                <div className="flex aspect-square w-full items-center justify-center overflow-hidden bg-sky-50 text-4xl">
                   {p.image ? (
                     <img
                       src={p.image}
@@ -773,7 +743,7 @@ function ShoppingCenter() {
                     p.emoji
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-3">
+                <div className="flex flex-1 flex-col gap-1.5 p-2">
                   <b className="line-clamp-2 text-sm">{p.name}</b>
                   <span className="font-black text-green-700">
                     {p.currency} {p.priceValue.toLocaleString()}
@@ -791,7 +761,7 @@ function ShoppingCenter() {
                       type="button"
                       onClick={() => addToCart(p.id)}
                       disabled={!!p.demo}
-                      className="min-h-10 rounded-lg bg-blue-700 px-2 text-xs font-bold text-white disabled:opacity-50"
+                      className="min-h-9 border border-blue-700 bg-blue-700 px-1 text-[11px] font-bold text-white disabled:opacity-50"
                     >
                       {p.demo ? "Sample only" : "Add to basket"}
                     </button>
@@ -799,7 +769,7 @@ function ShoppingCenter() {
                       type="button"
                       onClick={() => void saveProduct(p.id)}
                       disabled={!!p.demo}
-                      className="min-h-10 rounded-lg border border-border px-2 text-xs font-bold disabled:opacity-50"
+                      className="min-h-9 border border-border px-1 text-[11px] font-bold disabled:opacity-50"
                     >
                       {state.saved.includes(p.id) ? "♥ Saved" : "♡ Save"}
                     </button>
@@ -1201,7 +1171,7 @@ function ShoppingCenter() {
           )}
         </div>
       )}
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="mx-2 mt-4 border border-border bg-card p-4">
         <h3 className="font-extrabold">Buyer and seller safety</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Check product details and seller identity before buying.</li>
@@ -1210,6 +1180,13 @@ function ShoppingCenter() {
           <li>Keep order records and report suspicious listings.</li>
         </ul>
       </div>
+      <nav aria-label="Shopping categories" className="fixed inset-x-0 bottom-0 z-[100] flex min-h-[calc(56px+env(safe-area-inset-bottom))] items-stretch overflow-x-auto border-t-2 border-blue-800 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white">
+        {shopCategories.map((cat) => (
+          <button key={cat} type="button" onClick={() => { setCategory(cat); setTab("browse"); }} aria-pressed={category === cat} className={`min-w-max shrink-0 px-4 text-xs font-extrabold ${category === cat ? "bg-white text-blue-800 underline underline-offset-4" : "text-white"}`}>
+            {cat.toUpperCase()}
+          </button>
+        ))}
+      </nav>
     </section>
   );
 }
