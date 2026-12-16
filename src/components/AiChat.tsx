@@ -788,7 +788,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-blue-800 bg-blue-700 px-2 text-white">
+      <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[80] flex h-10 shrink-0 items-center gap-2 border-b border-blue-800 bg-blue-700 px-2 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
@@ -851,7 +851,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           </Link>
         </Button>
       </header>
-      <div className="relative z-50 flex h-9 shrink-0 items-center border-b border-blue-800 bg-blue-700 px-2 text-white md:hidden">
+      <div className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+2.5rem)] z-[80] flex h-9 shrink-0 items-center border-b border-blue-800 bg-blue-700 px-2 text-white md:hidden">
         <button
           type="button"
           onClick={() => setAiMenuOpen((open) => !open)}
@@ -862,6 +862,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
           <Menu className="h-6 w-6 stroke-[2.8]" />
         </button>
       </div>
+      <div className="h-[76px] shrink-0 md:h-10" aria-hidden="true" />
       {aiMenuOpen && (
         <div className="fixed inset-0 z-[100] md:hidden">
           <button
