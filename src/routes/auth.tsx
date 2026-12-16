@@ -86,7 +86,9 @@ function AuthPage() {
         },
       });
       if (error) throw error;
-      toast.success("If an account exists for that email, a secure sign-in link has been sent. Check your inbox.");
+      toast.success(
+        "If an account exists for that email, a secure sign-in link has been sent. Check your inbox.",
+      );
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
