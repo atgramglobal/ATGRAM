@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,108 +9,9 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
-import { getPublicNews, type PublicNewsItem } from "@/lib/news.functions";
 import { Search, SlidersHorizontal } from "lucide-react";
 
 const pendingHiddenPostsClient = supabase as any;
-
-function HomeNewsPost({ item }: { item: PublicNewsItem }) {
-  const [expanded, setExpanded] = useState(false);
-  let publisherDomain = "";
-  try {
-    publisherDomain = new URL(item.url).hostname.replace(/^www\./, "");
-  } catch {
-    publisherDomain = "";
-  }
-  const publisherLogo = publisherDomain
-    ? `https://www.google.com/s2/favicons?domain=${publisherDomain}&sz=96`
-    : "";
-  const canExpand = item.title.length > 100 || (item.summary?.length ?? 0) > 140;
-  return (
-    <article className="w-full overflow-hidden border-y border-border bg-card">
-      <div className="flex items-center gap-3 px-3 py-3">
-        <span className="inline-flex shrink-0 items-center rounded-md bg-red-600 px-3 py-2 text-[11px] font-black tracking-wide text-white">
-          NEWS ALERTS
-        </span>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {publisherLogo && (
-            <img
-              src={publisherLogo}
-              alt=""
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="h-7 w-7 shrink-0 rounded-sm bg-white object-contain p-0.5"
-            />
-          )}
-          <span className="truncate text-xs font-bold text-foreground">{item.source}</span>
-        </div>
-        <span className="shrink-0 text-[10px] text-muted-foreground">
-          {Number.isNaN(Date.parse(item.publishedAt))
-            ? ""
-            : new Date(item.publishedAt).toLocaleDateString()}
-        </span>
-      </div>
-      <div className="relative w-full overflow-hidden bg-black">
-        {item.videoUrl ? (
-          <video
-            src={item.videoUrl}
-            controls
-            playsInline
-            preload="metadata"
-            poster={item.image || undefined}
-            className="block h-auto max-h-[70svh] w-full object-contain"
-          />
-        ) : item.image ? (
-          <img
-            src={item.image}
-            alt={item.title}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="block h-auto max-h-[70svh] min-h-[200px] w-full object-contain"
-          />
-        ) : (
-          <div className="flex min-h-[230px] items-center justify-center bg-gradient-to-b from-sky-500 to-sky-900 text-lg font-black tracking-[0.2em] text-white">
-            ATFUN NEWS
-          </div>
-        )}
-        <div className="relative z-10 w-full bg-black px-4 pb-4 pt-4 text-white">
-          <h2
-            className={`!m-0 break-words text-base font-bold leading-snug !text-white sm:text-lg ${expanded ? "" : "line-clamp-2"}`}
-          >
-            {item.title}
-          </h2>
-          {item.summary && (
-            <p
-              className={`!mt-2 whitespace-pre-line break-words text-sm leading-relaxed !text-white/95 ${expanded ? "" : "line-clamp-2"}`}
-            >
-              {item.summary}
-            </p>
-          )}
-          {canExpand && (
-            <button
-              type="button"
-              onClick={() => setExpanded((value) => !value)}
-              className="mt-3 text-sm font-black !text-blue-400 underline underline-offset-2 hover:!text-blue-300"
-            >
-              {expanded ? "SEE LESS" : "SEE MORE"}
-            </button>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center justify-between px-3 py-2 text-xs text-muted-foreground">
-        <span className="font-semibold">ATFUN NEWS</span>
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-bold text-primary underline"
-        >
-          Read source
-        </a>
-      </div>
-    </article>
-  );
-}
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({
@@ -185,13 +86,6 @@ function Feed() {
       },
       getNextPageParam: (lastPage) => lastPage.nextPage,
     });
-  const { data: homeNewsData } = useQuery({
-    queryKey: ["public-news", "home-feed"],
-    queryFn: getPublicNews,
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
-  });
   const {
     data: blocked,
     isLoading: blocksLoading,
@@ -343,13 +237,6 @@ function Feed() {
           ))}
         </div>
       </section>
-      {(homeNewsData?.items?.length ?? 0) > 0 && (
-        <section aria-label="Latest news alerts" className="space-y-3 py-3">
-          {homeNewsData!.items.slice(0, 8).map((item) => (
-            <HomeNewsPost key={item.id} item={item} />
-          ))}
-        </section>
-      )}
       {discover && visiblePosts.length > 0 && (
         <p className="mx-3 mt-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm font-medium">
           Follow people to fill your feed — here's what's new on ATFUN.
