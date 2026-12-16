@@ -3368,7 +3368,7 @@ function NewsUpdatesCenter() {
                 setFullScreenNews(item);
               }}
               aria-label={`Open news headline: ${item.title}`}
-              className="flex min-h-[112px] min-w-0 items-center border-b border-r border-border bg-card px-3 py-4 text-left text-sm font-extrabold leading-snug text-foreground hover:bg-muted/60"
+              className="flex min-h-[180px] min-w-0 items-center border-b border-r border-border bg-card px-3 py-4 text-left text-sm font-extrabold leading-snug text-foreground hover:bg-muted/60"
             >
               <span className="line-clamp-5 break-words">
                 {item.title?.trim() || "HEADLINE UNAVAILABLE"}
