@@ -14,7 +14,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMe } from "@/lib/atfun";
 
 export const Route = createFileRoute("/_authenticated/founder-command-center")({
@@ -47,6 +47,7 @@ function FounderCommandCenter() {
   const [command, setCommand] = useState("");
   const [commandPrepared, setCommandPrepared] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const [occasionCountry, setOccasionCountry] = useState("Kenya");
   const [occasionType, setOccasionType] = useState("National and international occasions");
   const [occasionEnabled, setOccasionEnabled] = useState(true);
@@ -123,7 +124,7 @@ function FounderCommandCenter() {
     }
     const recognition = new Recognition();
     recognition.lang = navigator.language || "en-US";
-    recognition.interimResults = true;
+    recognition.interimResults = false;\n    recognitionRef.current = recognition;
     recognition.onresult = (event) => {
       let transcript = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
@@ -337,6 +338,7 @@ function FounderCommandCenter() {
               <Sparkles className="h-4 w-4" /> SAVE COMMAND DRAFT
             </button>
           </div>
+          <div className="flex flex-wrap gap-2"><button type="button" disabled={!command.trim()} onClick={() => void navigator.clipboard.writeText(command).then(() => setToolNotice("Command copied to clipboard.")).catch(() => setToolNotice("Clipboard access was blocked by this browser."))} className="min-h-10 rounded-xl border border-border px-3 text-xs font-black disabled:opacity-40">COPY COMMAND</button><button type="button" onClick={() => { setCommand(""); setCommandPrepared(false); saveWorkspaceData({ command: "" }); }} className="min-h-10 rounded-xl border border-border px-3 text-xs font-black">CLEAR DRAFT</button></div>
           {commandPrepared && (
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs font-bold leading-5">
               Your instruction is prepared in this screen only. Source-code analysis, edits, test
@@ -546,7 +548,7 @@ function FounderCommandCenter() {
               new Date(backgroundEnd) <= new Date(backgroundStart)
             }
             onClick={() => {
-              if (!backgroundFile || !backgroundStart || !backgroundEnd || new Date(backgroundEnd) <= new Date(backgroundStart)) return;
+              if (!backgroundFile || !backgroundStart || !backgroundEnd || new Date(backgroundStart) <= new Date() || new Date(backgroundEnd) <= new Date(backgroundStart)) { setToolNotice("Choose a future start date and an end date after the start."); return; }
               if (backgroundFile.size > 2 * 1024 * 1024) { setToolNotice("Choose an image no larger than 2 MB for local saving."); return; }
               const reader = new FileReader();
               reader.onload = () => {
