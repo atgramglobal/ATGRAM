@@ -312,7 +312,21 @@ function HighlightThumb({ item, onOpen }: { item: HighlightRow; onOpen: () => vo
     >
       <span className="flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1687f8] bg-white/10 shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
         {url ? (
-          <img src={url} alt="" className="h-full w-full object-cover" />
+          item.media_type === "video" ? (
+            <span className="relative block h-full w-full bg-black">
+              <video
+                src={url}
+                muted
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover"
+                aria-hidden="true"
+              />
+              <Play className="absolute inset-0 m-auto h-5 w-5 fill-white text-white drop-shadow" />
+            </span>
+          ) : (
+            <img src={url} alt="" className="h-full w-full object-cover" />
+          )
         ) : (
           <BookmarkPlus className="h-6 w-6" />
         )}
@@ -338,7 +352,12 @@ function StoryHighlights({
   const [newFile, setNewFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { data: highlights = [] } = useQuery<HighlightRow[]>({
+  const {
+    data: highlights = [],
+    isLoading: highlightsLoading,
+    isError: highlightsError,
+    error: highlightsLoadError,
+  } = useQuery<HighlightRow[]>({
     queryKey: ["story-highlights", profileId],
     queryFn: async () => {
       const { data, error } = await pendingProfileFeatureClient
@@ -382,7 +401,21 @@ function StoryHighlights({
     setSaving(true);
     let mediaPath: string | null = null;
     try {
-      mediaPath = await uploadMedia(viewerId, newFile);
+      const extensions: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "video/mp4": "mp4",
+        "video/webm": "webm",
+        "video/quicktime": "mov",
+      };
+      const extension = extensions[newFile.type];
+      if (!extension) throw new Error("Choose a JPG, PNG, WebP photo or MP4, WebM, MOV video.");
+      mediaPath = `${viewerId}/highlights/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("media")
+        .upload(mediaPath, newFile, { contentType: newFile.type });
+      if (uploadError) throw uploadError;
       const { error } = await pendingProfileFeatureClient.from("story_highlights").insert({
         user_id: viewerId,
         title,
@@ -394,6 +427,7 @@ function StoryHighlights({
       setAdding(false);
       setNewTitle("");
       setNewFile(null);
+      if (fileRef.current) fileRef.current.value = "";
       toast.success("Story highlight added to your profile.");
     } catch (error) {
       if (mediaPath) await supabase.storage.from("media").remove([mediaPath]);
@@ -421,6 +455,14 @@ function StoryHighlights({
             </span>
             <span className="w-full truncate text-center text-[10px] font-semibold">New</span>
           </button>
+        )}
+        {highlightsLoading && (
+          <p role="status" className="self-center text-xs text-muted-foreground">Loading highlights…</p>
+        )}
+        {highlightsError && (
+          <p role="alert" className="self-center text-xs text-destructive">
+            Highlights couldn’t load: {(highlightsLoadError as Error).message}
+          </p>
         )}
         {highlights.map((item) => (
           <div key={item.id} className="relative">
