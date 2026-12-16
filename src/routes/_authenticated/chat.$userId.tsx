@@ -17,9 +17,7 @@ import {
   Forward,
   Timer,
   Search,
-  PhoneCall,
   ArrowLeft,
-  ChevronDown,
   Camera,
   Smile,
   MoreVertical,
@@ -648,7 +646,7 @@ function Chat() {
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
       <header className="fixed inset-x-0 top-0 z-[1400] flex h-[calc(68px+env(safe-area-inset-top))] items-end bg-[#f0f0f0] px-3 pb-2 pt-[env(safe-area-inset-top)] text-slate-950 shadow-sm dark:bg-[#171717] dark:text-white">
-        <div className="mx-auto flex h-14 w-full max-w-[720px] items-center gap-3">
+        <div className="mx-auto flex h-14 w-full max-w-[720px] items-center gap-2">
           <Link
             to="/inbox"
             aria-label="Back to messages"
@@ -660,37 +658,14 @@ function Chat() {
             <Link
               to="/u/$username"
               params={{ username: other.data.username }}
-              className="flex min-w-0 flex-1 items-center gap-3"
+              className="flex min-w-0 items-center gap-2"
             >
-              <UserAvatar profile={other.data} size={72} ring />
-              <span className="truncate text-lg font-extrabold">
+              <UserAvatar profile={other.data} size={40} />
+              <span className="truncate text-base font-bold">
                 {other.data.display_name || other.data.username}
               </span>
             </Link>
           )}
-          <Link
-            to="/calls"
-            aria-label="Open calls"
-            className="grid h-10 w-10 shrink-0 place-items-center"
-          >
-            <PhoneCall className="h-6 w-6" strokeWidth={2.8} />
-          </Link>
-          <button
-            type="button"
-            aria-label="Call options"
-            className="grid h-8 w-6 shrink-0 place-items-center"
-          >
-            <ChevronDown className="h-5 w-5" fill="currentColor" />
-          </button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label="Chat options"
-            onClick={() => setShowGallery((value) => !value)}
-          >
-            <span className="text-2xl leading-none">⋮</span>
-          </Button>
         </div>
       </header>
       <main className="absolute inset-x-0 top-[calc(68px+env(safe-area-inset-top))] bottom-[calc(104px+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-black px-3">
