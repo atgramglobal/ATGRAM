@@ -340,18 +340,25 @@ function Notifications() {
                   }
                   className="flex min-h-[76px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
                 >
-                  <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-blue-700 text-white">
-                    <Newspaper className="h-5 w-5" />
-                  </span>
+                  {entry.item.image ? (
+                    <img
+                      src={entry.item.image}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-14 w-20 shrink-0 rounded object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-14 w-20 shrink-0 place-items-center rounded bg-blue-700 text-white">
+                      <Newspaper className="h-6 w-6" />
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                      <b>NEWS ALERT · {entry.item.source}</b>
-                      {" — "}
-                      {entry.item.title}
+                      <b>{entry.item.title}</b>
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      <span>News alert</span>
-                      <span>•</span>
+                    <span className="mt-1 block truncate text-[11px] font-bold text-blue-700 dark:text-blue-400">
+                      {entry.item.source} ·{" "}
                       <time dateTime={entry.item.publishedAt}>
                         {new Date(entry.item.publishedAt).toLocaleString(undefined, {
                           day: "numeric",
