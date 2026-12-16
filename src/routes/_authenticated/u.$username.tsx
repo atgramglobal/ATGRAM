@@ -458,7 +458,9 @@ function StoryHighlights({
           </button>
         )}
         {highlightsLoading && (
-          <p role="status" className="self-center text-xs text-muted-foreground">Loading highlights…</p>
+          <p role="status" className="self-center text-xs text-muted-foreground">
+            Loading highlights…
+          </p>
         )}
         {highlightsError && (
           <p role="alert" className="self-center text-xs text-destructive">
