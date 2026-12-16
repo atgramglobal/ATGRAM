@@ -11,7 +11,7 @@ CREATE TABLE public.group_message_pins (
   conversation_id uuid NOT NULL REFERENCES public.group_conversations(id) ON DELETE CASCADE,
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (message_id, user_id),
+  PRIMARY KEY (message_id, user_id)
 );
 
 CREATE INDEX group_message_pins_conversation_user_idx
