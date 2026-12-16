@@ -1,5 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 
+export const NEWS_RETENTION_MS = 50 * 60 * 60 * 1000;
+
+export function filterRecentNewsItems<T extends { publishedAt: string }>(
+  items: T[],
+  now = Date.now(),
+): T[] {
+  const cutoff = now - NEWS_RETENTION_MS;
+  return items.filter((item) => {
+    const publishedAt = Date.parse(item.publishedAt);
+    return Number.isFinite(publishedAt) && publishedAt >= cutoff && publishedAt <= now + 5 * 60_000;
+  });
+}
+
 export type PublicNewsItem = {
   id: string;
   title: string;
@@ -732,7 +745,7 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
       .toLowerCase();
     if (!unique.has(key)) unique.set(key, item);
   }
-  const latest = [...unique.values()]
+  const latest = filterRecentNewsItems([...unique.values()])
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, 100);
   return Promise.all(
@@ -746,6 +759,7 @@ async function aggregateNews(): Promise<PublicNewsItem[]> {
 
 export const getPublicNews = createServerFn({ method: "GET" }).handler(async () => {
   const now = Date.now();
+  cachedItems = filterRecentNewsItems(cachedItems, now);
   const sourcesAvailable = (items: PublicNewsItem[]) => [
     ...new Set(items.map((item) => item.source)),
   ];
