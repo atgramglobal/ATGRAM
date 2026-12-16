@@ -1693,10 +1693,6 @@ function Comments({
       toast.error("Choose an image sticker saved or exported from WhatsApp, TikTok, or Instagram.");
       return;
     }
-    if (file.size > 12 * 1024 * 1024) {
-      toast.error("Stickers and images must be 12 MB or smaller.");
-      return;
-    }
     setAttachmentBusy(true);
     try {
       const safeExtension = extension || (file.type === "image/webp" ? "webp" : "png");
