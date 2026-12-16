@@ -88,7 +88,9 @@ function FounderCommandCenter() {
         transcript += event.results[i]?.[0]?.transcript ?? "";
       }
       if (transcript) {
-        setCommand((current) => current.trim() ? `${current.trim()} ${transcript.trim()}` : transcript.trim());
+        setCommand((current) =>
+          current.trim() ? `${current.trim()} ${transcript.trim()}` : transcript.trim(),
+        );
         setCommandPrepared(false);
       }
     };
@@ -134,12 +136,19 @@ function FounderCommandCenter() {
             <h2 className="text-lg font-black">FOUNDER WORKSPACE</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Manage ATFUN app changes, opening-screen themes, custom backgrounds and releases from one workspace.
+            Manage ATFUN app changes, opening-screen themes, custom backgrounds and releases from
+            one workspace.
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-black">
-            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">APP COMMAND</span>
-            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">OCCASION THEMES</span>
-            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">GLOBAL RELEASES</span>
+            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">
+              APP COMMAND
+            </span>
+            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">
+              OCCASION THEMES
+            </span>
+            <span className="rounded-full bg-blue-600/10 px-3 py-1.5 text-blue-700 dark:text-blue-300">
+              GLOBAL RELEASES
+            </span>
           </div>
         </div>
 
@@ -147,16 +156,25 @@ function FounderCommandCenter() {
           <div className="flex items-center gap-2">
             <Bot className="h-6 w-6 text-blue-600" />
             <h2 className="font-black">APP COMMAND</h2>
-            <span className="ml-auto rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-black text-amber-700 dark:text-amber-300">PREPARATION MODE</span>
+            <span className="ml-auto rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-black text-amber-700 dark:text-amber-300">
+              PREPARATION MODE
+            </span>
           </div>
           <p className="text-sm leading-6">
-            Tell ATFUN what you want changed in ordinary language, or dictate your instruction. The intended workflow analyses the app, edits the source, runs checks and prepares a preview for your approval.
+            Tell ATFUN what you want changed in ordinary language, or dictate your instruction. The
+            intended workflow analyses the app, edits the source, runs checks and prepares a preview
+            for your approval.
           </p>
-          <label htmlFor="founder-command" className="block text-xs font-black">YOUR APP INSTRUCTION</label>
+          <label htmlFor="founder-command" className="block text-xs font-black">
+            YOUR APP INSTRUCTION
+          </label>
           <textarea
             id="founder-command"
             value={command}
-            onChange={(event) => { setCommand(event.target.value); setCommandPrepared(false); }}
+            onChange={(event) => {
+              setCommand(event.target.value);
+              setCommandPrepared(false);
+            }}
             rows={5}
             placeholder="Example: Make the profile page background white in light mode and black in dark mode..."
             className="w-full resize-y rounded-xl border-2 border-border bg-background p-3 text-sm font-semibold outline-none focus:border-blue-600"
@@ -181,11 +199,13 @@ function FounderCommandCenter() {
           </div>
           {commandPrepared && (
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs font-bold leading-5">
-              Your instruction is prepared in this screen only. Source-code analysis, edits, test runs, preview approval and publishing are not connected yet.
+              Your instruction is prepared in this screen only. Source-code analysis, edits, test
+              runs, preview approval and publishing are not connected yet.
             </div>
           )}
           <p className="text-xs font-semibold leading-5 text-muted-foreground">
-            Secure code automation and deployment must be connected before commands can modify or publish the live app.
+            Secure code automation and deployment must be connected before commands can modify or
+            publish the live app.
           </p>
         </article>
 
@@ -195,10 +215,19 @@ function FounderCommandCenter() {
             <h2 className="font-black">AUTOMATIC OCCASION THEMES</h2>
           </div>
           <p className="text-sm leading-6">
-            Set opening-screen themes for national and international occasions. National occasions should follow each user's selected country; the theme should activate and end automatically, then restore the normal background.
+            Set opening-screen themes for national and international occasions. National occasions
+            should follow each user's selected country; the theme should activate and end
+            automatically, then restore the normal background.
           </p>
-          <label className="block text-xs font-black" htmlFor="occasion-country">COUNTRY FOR NATIONAL OCCASIONS</label>
-          <select id="occasion-country" value={occasionCountry} onChange={(event) => setOccasionCountry(event.target.value)} className="h-11 w-full rounded-xl border-2 border-border bg-background px-3 text-sm font-bold">
+          <label className="block text-xs font-black" htmlFor="occasion-country">
+            COUNTRY FOR NATIONAL OCCASIONS
+          </label>
+          <select
+            id="occasion-country"
+            value={occasionCountry}
+            onChange={(event) => setOccasionCountry(event.target.value)}
+            className="h-11 w-full rounded-xl border-2 border-border bg-background px-3 text-sm font-bold"
+          >
             <option>Kenya</option>
             <option>Uganda</option>
             <option>Tanzania</option>
@@ -210,28 +239,49 @@ function FounderCommandCenter() {
             <option>United Kingdom</option>
             <option>All countries</option>
           </select>
-          <label className="block text-xs font-black" htmlFor="occasion-type">OCCASION COVERAGE</label>
-          <select id="occasion-type" value={occasionType} onChange={(event) => setOccasionType(event.target.value)} className="h-11 w-full rounded-xl border-2 border-border bg-background px-3 text-sm font-bold">
+          <label className="block text-xs font-black" htmlFor="occasion-type">
+            OCCASION COVERAGE
+          </label>
+          <select
+            id="occasion-type"
+            value={occasionType}
+            onChange={(event) => setOccasionType(event.target.value)}
+            className="h-11 w-full rounded-xl border-2 border-border bg-background px-3 text-sm font-bold"
+          >
             <option>National and international occasions</option>
             <option>National occasions only</option>
             <option>International occasions only</option>
           </select>
           <label className="flex items-center gap-3 rounded-xl border border-border p-3 text-sm font-bold">
-            <input type="checkbox" checked={occasionEnabled} onChange={(event) => setOccasionEnabled(event.target.checked)} className="h-5 w-5 accent-blue-700" />
+            <input
+              type="checkbox"
+              checked={occasionEnabled}
+              onChange={(event) => setOccasionEnabled(event.target.checked)}
+              className="h-5 w-5 accent-blue-700"
+            />
             Enable automatic occasion themes
           </label>
-          <button type="button" onClick={() => setOccasionPreview((value) => !value)} className="min-h-11 w-full rounded-xl border-2 border-blue-600 px-4 text-sm font-black text-blue-700 dark:text-blue-300">
+          <button
+            type="button"
+            onClick={() => setOccasionPreview((value) => !value)}
+            className="min-h-11 w-full rounded-xl border-2 border-blue-600 px-4 text-sm font-black text-blue-700 dark:text-blue-300"
+          >
             {occasionPreview ? "HIDE SETTINGS PREVIEW" : "PREVIEW THEME SETTINGS"}
           </button>
           {occasionPreview && (
             <div className="rounded-xl bg-blue-700 p-3 text-white">
               <p className="text-xs font-black">THEME SETTINGS PREVIEW</p>
-              <p className="mt-1 text-sm font-bold">{occasionEnabled ? "Automatic themes enabled" : "Automatic themes paused"}</p>
-              <p className="text-xs opacity-90">{occasionType} · {occasionCountry}</p>
+              <p className="mt-1 text-sm font-bold">
+                {occasionEnabled ? "Automatic themes enabled" : "Automatic themes paused"}
+              </p>
+              <p className="text-xs opacity-90">
+                {occasionType} · {occasionCountry}
+              </p>
             </div>
           )}
           <p className="text-xs font-semibold leading-5 text-amber-700 dark:text-amber-300">
-            These are editable preview settings on this device. The shared occasion calendar and automatic scheduler are not connected yet.
+            These are editable preview settings on this device. The shared occasion calendar and
+            automatic scheduler are not connected yet.
           </p>
         </article>
 
@@ -241,29 +291,57 @@ function FounderCommandCenter() {
             <h2 className="font-black">CUSTOM OPENING-SCREEN BACKGROUND</h2>
           </div>
           <p className="text-sm leading-6">
-            Upload a background image or prepare a description for an AI-created image. Preview the image, then set its display period. A manual background takes priority over an occasion theme; when it expires, the automatic theme or normal background returns.
+            Upload a background image or prepare a description for an AI-created image. Preview the
+            image, then set its display period. A manual background takes priority over an occasion
+            theme; when it expires, the automatic theme or normal background returns.
           </p>
-          <label htmlFor="founder-background-file" className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-600 px-3 text-sm font-black text-blue-700 dark:text-blue-300">
+          <label
+            htmlFor="founder-background-file"
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-600 px-3 text-sm font-black text-blue-700 dark:text-blue-300"
+          >
             <Upload className="h-5 w-5" /> CHOOSE BACKGROUND IMAGE
           </label>
           <input
             id="founder-background-file"
             type="file"
             accept="image/*"
-            onChange={(event) => { setBackgroundFile(event.target.files?.[0] ?? null); setBackgroundScheduled(false); }}
+            onChange={(event) => {
+              setBackgroundFile(event.target.files?.[0] ?? null);
+              setBackgroundScheduled(false);
+            }}
             className="sr-only"
           />
           {backgroundFile && (
             <div className="space-y-2 rounded-xl border border-border p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="min-w-0 truncate text-xs font-bold">{backgroundFile.name}</p>
-                <button type="button" onClick={() => { setBackgroundFile(null); setBackgroundScheduled(false); }} aria-label="Remove selected image" className="rounded-lg p-1 text-muted-foreground"><X className="h-4 w-4" /></button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBackgroundFile(null);
+                    setBackgroundScheduled(false);
+                  }}
+                  aria-label="Remove selected image"
+                  className="rounded-lg p-1 text-muted-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              {backgroundUrl && <img src={backgroundUrl} alt="Selected opening-screen background preview" className="max-h-56 w-full rounded-lg object-cover" />}
-              <p className="text-[11px] font-semibold text-muted-foreground">Local preview only. Image has not been uploaded or published.</p>
+              {backgroundUrl && (
+                <img
+                  src={backgroundUrl}
+                  alt="Selected opening-screen background preview"
+                  className="max-h-56 w-full rounded-lg object-cover"
+                />
+              )}
+              <p className="text-[11px] font-semibold text-muted-foreground">
+                Local preview only. Image has not been uploaded or published.
+              </p>
             </div>
           )}
-          <label htmlFor="founder-ai-background" className="block text-xs font-black">AI BACKGROUND DESCRIPTION</label>
+          <label htmlFor="founder-ai-background" className="block text-xs font-black">
+            AI BACKGROUND DESCRIPTION
+          </label>
           <textarea
             id="founder-ai-background"
             value={backgroundPrompt}
@@ -272,22 +350,54 @@ function FounderCommandCenter() {
             placeholder="Describe the opening-screen image you want AI to create..."
             className="w-full resize-y rounded-xl border-2 border-border bg-background p-3 text-sm font-semibold outline-none focus:border-blue-600"
           />
-          <button type="button" disabled={!backgroundPrompt.trim()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-border px-4 text-sm font-black opacity-60" title="AI image generation service is not connected">
+          <button
+            type="button"
+            disabled={!backgroundPrompt.trim()}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-border px-4 text-sm font-black opacity-60"
+            title="AI image generation service is not connected"
+          >
             <Sparkles className="h-4 w-4" /> AI GENERATION NOT CONNECTED
           </button>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="founder-background-start" className="mb-1 block text-xs font-black">START DATE</label>
-              <input id="founder-background-start" type="datetime-local" value={backgroundStart} onChange={(event) => { setBackgroundStart(event.target.value); setBackgroundScheduled(false); }} className="h-11 w-full min-w-0 rounded-xl border-2 border-border bg-background px-2 text-xs font-bold" />
+              <label htmlFor="founder-background-start" className="mb-1 block text-xs font-black">
+                START DATE
+              </label>
+              <input
+                id="founder-background-start"
+                type="datetime-local"
+                value={backgroundStart}
+                onChange={(event) => {
+                  setBackgroundStart(event.target.value);
+                  setBackgroundScheduled(false);
+                }}
+                className="h-11 w-full min-w-0 rounded-xl border-2 border-border bg-background px-2 text-xs font-bold"
+              />
             </div>
             <div>
-              <label htmlFor="founder-background-end" className="mb-1 block text-xs font-black">END DATE</label>
-              <input id="founder-background-end" type="datetime-local" value={backgroundEnd} onChange={(event) => { setBackgroundEnd(event.target.value); setBackgroundScheduled(false); }} className="h-11 w-full min-w-0 rounded-xl border-2 border-border bg-background px-2 text-xs font-bold" />
+              <label htmlFor="founder-background-end" className="mb-1 block text-xs font-black">
+                END DATE
+              </label>
+              <input
+                id="founder-background-end"
+                type="datetime-local"
+                value={backgroundEnd}
+                onChange={(event) => {
+                  setBackgroundEnd(event.target.value);
+                  setBackgroundScheduled(false);
+                }}
+                className="h-11 w-full min-w-0 rounded-xl border-2 border-border bg-background px-2 text-xs font-bold"
+              />
             </div>
           </div>
           <button
             type="button"
-            disabled={!backgroundFile || !backgroundStart || !backgroundEnd || new Date(backgroundEnd) <= new Date(backgroundStart)}
+            disabled={
+              !backgroundFile ||
+              !backgroundStart ||
+              !backgroundEnd ||
+              new Date(backgroundEnd) <= new Date(backgroundStart)
+            }
             onClick={() => setBackgroundScheduled(true)}
             className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white disabled:opacity-40"
           >
@@ -295,7 +405,8 @@ function FounderCommandCenter() {
           </button>
           {backgroundScheduled && (
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs font-bold leading-5">
-              Schedule prepared locally for {backgroundFile?.name}. It has not been saved to a shared service or made visible to other ATFUN users.
+              Schedule prepared locally for {backgroundFile?.name}. It has not been saved to a
+              shared service or made visible to other ATFUN users.
             </div>
           )}
         </article>
@@ -306,7 +417,9 @@ function FounderCommandCenter() {
             <h2 className="font-black">APP-WIDE RELEASES</h2>
           </div>
           <p className="text-sm leading-6">
-            Approved changes should be released to everyone using ATFUN. Web app releases can roll out automatically when the app's deployment and caching strategy supports it; native store releases follow their own review and update process.
+            Approved changes should be released to everyone using ATFUN. Web app releases can roll
+            out automatically when the app's deployment and caching strategy supports it; native
+            store releases follow their own review and update process.
           </p>
           <div className="rounded-xl border border-border p-3">
             <div className="flex items-center gap-2">
@@ -314,14 +427,21 @@ function FounderCommandCenter() {
               <p className="text-sm font-black">APPROVAL BEFORE PUBLISHING</p>
             </div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Planned flow: review source changes → run checks → inspect preview → approve → publish to all users.
+              Planned flow: review source changes → run checks → inspect preview → approve → publish
+              to all users.
             </p>
           </div>
-          <button type="button" disabled className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-black text-white opacity-50" title="Release pipeline is not connected">
+          <button
+            type="button"
+            disabled
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-black text-white opacity-50"
+            title="Release pipeline is not connected"
+          >
             <Rocket className="h-4 w-4" /> RELEASE PIPELINE NOT CONNECTED
           </button>
           <p className="text-xs font-semibold leading-5 text-amber-700 dark:text-amber-300">
-            No live app changes are published from this screen yet. A secure release service and approval pipeline still need to be connected.
+            No live app changes are published from this screen yet. A secure release service and
+            approval pipeline still need to be connected.
           </p>
         </article>
       </section>
