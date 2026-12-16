@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { MusicUploadStudio } from "@/components/MusicUploadStudio";
 import atfunLogo from "@/assets/atfun-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
-import { getPublicNews } from "@/lib/news.functions";
+import { filterRecentNewsItems, getPublicNews } from "@/lib/news.functions";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
   head: ({ params }) => {
@@ -3016,7 +3016,7 @@ function NewsUpdatesCenter() {
     try {
       const cached = window.localStorage.getItem("atfun_news_headlines_cache_v1");
       const parsed = cached ? JSON.parse(cached) : [];
-      return Array.isArray(parsed) ? (parsed as LiveNewsItem[]) : [];
+      return Array.isArray(parsed) ? filterRecentNewsItems(parsed as LiveNewsItem[]) : [];
     } catch {
       return [];
     }
@@ -3166,7 +3166,7 @@ function NewsUpdatesCenter() {
       try {
         const result = await getPublicNews();
         if (!active) return;
-        const nextItems = Array.isArray(result.items) ? (result.items as LiveNewsItem[]) : [];
+        const nextItems = Array.isArray(result.items) ? filterRecentNewsItems(result.items as LiveNewsItem[]) : [];
         setNews(nextItems);
         if (nextItems.length) {
           try {
@@ -3355,146 +3355,23 @@ function NewsUpdatesCenter() {
                   : "No news matches your search."}
           </p>
         )}
-        <div className="grid grid-cols-3 items-start gap-2 px-2 pb-3 sm:gap-3 sm:px-3">
-          {filteredNews.map((item) => {
-            const expanded = expandedNewsIds.includes(item.id);
-            return (
-              <article
-                key={item.id}
-                data-news-id={item.id}
-                className="flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm"
-              >
-                <div className="flex min-h-8 items-center gap-1.5 border-b border-border px-1.5 py-1">
-                  <img
-                    src={newsPublisherLogo(item.source, item.url)}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="h-5 w-5 shrink-0 rounded-sm bg-white object-contain p-0.5"
-                  />
-                  <span className="min-w-0 flex-1 truncate text-[9px] font-bold leading-tight">
-                    {item.source}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleSavedNews(item.id)}
-                    aria-label={savedNewsIds.includes(item.id) ? "Remove saved news" : "Save news"}
-                    aria-pressed={savedNewsIds.includes(item.id)}
-                    className="grid size-6 shrink-0 place-items-center rounded hover:bg-muted"
-                  >
-                    <Bookmark
-                      className={`h-4 w-4 ${savedNewsIds.includes(item.id) ? "fill-current text-yellow-500" : ""}`}
-                      strokeWidth={2.5}
-                    />
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFullScreenStartId(item.id);
-                    setFullScreenNews(item);
-                  }}
-                  className="block w-full min-w-0 text-left"
-                  aria-label={`Open ${item.title} in full-screen news viewer`}
-                >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-600 to-slate-950 px-1 text-center text-[9px] font-black text-white">
-                        ATFUN NEWS
-                      </div>
-                    )}
-                    {item.videoUrl && (
-                      <span className="absolute inset-0 grid place-items-center bg-black/15">
-                        <span className="grid size-8 place-items-center rounded-full bg-black/65 text-sm text-white">
-                          ▶
-                        </span>
-                      </span>
-                    )}
-                    <span className="absolute bottom-1 left-1 rounded bg-black/75 px-1 py-0.5 text-[8px] font-bold text-white">
-                      {Number.isNaN(Date.parse(item.publishedAt))
-                        ? ""
-                        : new Date(item.publishedAt).toLocaleDateString(undefined, {
-                            day: "numeric",
-                            month: "short",
-                          })}
-                    </span>
-                  </div>
-                  <div className="min-h-[112px] flex-1 space-y-1 px-1.5 py-2">
-                    <h2 className="break-words text-[11px] font-extrabold leading-snug line-clamp-3 sm:text-xs">
-                      {item.title?.trim() || "HEADLINE UNAVAILABLE"}
-                    </h2>
-                    {item.summary && (
-                      <p
-                        className={`break-words text-[10px] leading-snug text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}
-                      >
-                        {item.summary}
-                      </p>
-                    )}
-                  </div>
-                </button>
-                {(item.title.length > 88 || (item.summary?.length ?? 0) > 100) && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedNewsIds((current) =>
-                        current.includes(item.id)
-                          ? current.filter((id) => id !== item.id)
-                          : [...current, item.id],
-                      )
-                    }
-                    className="px-1.5 pb-2 text-[10px] font-black text-blue-600 underline underline-offset-2 dark:text-blue-400"
-                  >
-                    {expanded ? "SEE LESS" : "SEE MORE"}
-                  </button>
-                )}
-                <div className="grid grid-cols-3 border-t border-border bg-blue-700 text-white">
-                  <button
-                    type="button"
-                    aria-label={likedNews.includes(item.id) ? "Unlike news" : "Like news"}
-                    aria-pressed={likedNews.includes(item.id)}
-                    onClick={() =>
-                      setLikedNews((current) =>
-                        current.includes(item.id)
-                          ? current.filter((id) => id !== item.id)
-                          : [...current, item.id],
-                      )
-                    }
-                    className="flex min-h-9 items-center justify-center hover:bg-blue-800"
-                  >
-                    <Heart
-                      className={`h-4 w-4 ${likedNews.includes(item.id) ? "fill-current text-red-400" : ""}`}
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Comment on news"
-                    onClick={() => setCommentingNews(item)}
-                    className="flex min-h-9 items-center justify-center hover:bg-blue-800"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Share news"
-                    onClick={() => void shareNews(item)}
-                    className="flex min-h-9 items-center justify-center hover:bg-blue-800"
-                  >
-                    <Share2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>{" "}
-      </div>
+        <div className="grid grid-cols-2 items-stretch gap-0 px-0 pb-3">
+          {filteredNews.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              data-news-id={item.id}
+              onClick={() => {
+                setFullScreenStartId(item.id);
+                setFullScreenNews(item);
+              }}
+              aria-label={`Open news headline: ${item.title}`}
+              className="flex min-h-[112px] min-w-0 items-center border-b border-r border-border bg-card px-3 py-4 text-left text-sm font-extrabold leading-snug text-foreground hover:bg-muted/60"
+            >
+              <span className="line-clamp-5 break-words">{item.title?.trim() || "HEADLINE UNAVAILABLE"}</span>
+            </button>
+          ))}
+        </div>
       {fullScreenNews && (
         <div
           className="fixed inset-0 z-[140] flex flex-col bg-black text-white"
