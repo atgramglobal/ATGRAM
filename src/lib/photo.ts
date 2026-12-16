@@ -1,10 +1,8 @@
-export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export function validatePhoto(file: Pick<File, "size" | "type">) {
   if (!PHOTO_TYPES.has(file.type)) throw new Error("Choose a JPEG, PNG or WebP photo.");
   if (!file.size) throw new Error("This photo is empty.");
-  if (file.size > PHOTO_MAX_BYTES) throw new Error("Choose a photo smaller than 10MB.");
 }
 
 /** Resize before upload and AI analysis to avoid sending full camera originals. */
