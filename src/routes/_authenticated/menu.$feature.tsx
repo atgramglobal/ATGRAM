@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Search,
@@ -24,6 +24,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { filterRecentNewsItems, getPublicNews } from "@/lib/news.functions";
 
 export const Route = createFileRoute("/_authenticated/menu/$feature")({
+  beforeLoad: ({ params }) => {
+    if (params.feature === "founder") {
+      throw redirect({ to: "/founder-command-center" });
+    }
+  },
   head: ({ params }) => {
     const feature = features[params.feature];
     const title = feature ? `${feature.title} — ATFUN` : "ATFUN Menu — ATFUN";
