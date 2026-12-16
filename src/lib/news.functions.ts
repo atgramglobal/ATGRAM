@@ -22,7 +22,7 @@ export type PublicNewsItem = {
   source: string;
   publishedAt: string;
   summary: string;
-  category: "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TECHNOLOGY & BUSINESS";
+  category: "KENYA & EAST AFRICA" | "AFRICA" | "WORLD" | "SPORTS" | "TECHNOLOGY & BUSINESS" | "CELEBRITY GOSSIP";
   verifiedSource: boolean;
 };
 
@@ -366,6 +366,16 @@ const feeds = [
     url: "https://techcrunch.com/feed/",
     source: "TechCrunch",
     category: "TECHNOLOGY & BUSINESS" as const,
+  },
+  {
+    url: "https://news.google.com/rss/search?q=celebrity+gossip+OR+celebrity+news&hl=en&gl=US&ceid=US:en",
+    source: "Google News — Celebrity Gossip",
+    category: "CELEBRITY GOSSIP" as const,
+  },
+  {
+    url: "https://news.google.com/rss/search?q=Kenya+celebrity+gossip+OR+Africa+celebrity+news&hl=en&gl=KE&ceid=KE:en",
+    source: "Google News — Africa Celebrity Gossip",
+    category: "CELEBRITY GOSSIP" as const,
   },
   {
     url: "https://feeds.bbci.co.uk/news/business/rss.xml",
