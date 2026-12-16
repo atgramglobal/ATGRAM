@@ -725,7 +725,4 @@ body *::before,
 body *::after {
   font-family: Arial, Helvetica, sans-serif !important;
 }
-body,
-body * {
-  color: var(--foreground) !important;
-}
+/* Let component-level text colors win so branded surfaces (including ATFUN AI's blue navigation) retain readable white text in light mode. */
