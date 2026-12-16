@@ -163,6 +163,7 @@ type ShopOrder = {
   createdAt: number;
   total: number;
   currency: string;
+  status: string;
   items: { name: string; quantity: number; priceValue: number; currency: string }[];
   note: string;
 };
@@ -276,6 +277,7 @@ function ShoppingCenter() {
   const { userId } = Route.useRouteContext();
   const storageKey = `atfun_market_${userId}`;
   const [state, setState] = useState<ShopState>(emptyShopState);
+  const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState("browse");
   const [query, setQuery] = useState("");
@@ -293,38 +295,128 @@ function ShoppingCenter() {
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryPhone, setDeliveryPhone] = useState("");
   useEffect(() => {
-    try {
-      const parsed = JSON.parse(
-        window.localStorage.getItem(storageKey) || "{}",
-      ) as Partial<ShopState>;
+    let active = true;
+    async function loadMarketplace() {
+      let localCart: Record<string, number> = {};
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<ShopState>;
+        localCart = parsed.cart && typeof parsed.cart === "object" ? parsed.cart : {};
+      } catch {
+        toast.error("Your saved basket could not be read.");
+      }
+
+      const [sellerResult, productResult, savedResult, orderResult] = await Promise.all([
+        supabase.from("marketplace_sellers").select("shop_name,contact,country").eq("user_id", userId).maybeSingle(),
+        supabase.from("marketplace_products").select("id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status").order("created_at", { ascending: false }),
+        supabase.from("marketplace_saved_products").select("product_id").eq("user_id", userId),
+        supabase.from("marketplace_orders").select("id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)").or("buyer_id.eq." + userId + ",seller_id.eq." + userId).order("created_at", { ascending: false }).limit(50),
+      ]);
+      if (!active) return;
+      if (sellerResult.error) toast.error("Your seller profile could not be loaded.");
+      if (productResult.error) toast.error("Marketplace listings could not be loaded.");
+      if (savedResult.error) toast.error("Saved products could not be loaded.");
+      if (orderResult.error) toast.error("Your orders could not be loaded.");
+
+      const seller = sellerResult.data
+        ? { name: sellerResult.data.shop_name, contact: sellerResult.data.contact, country: sellerResult.data.country }
+        : emptyShopState.seller;
+      const products: ShopProduct[] = (productResult.data ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        category: row.category,
+        desc: row.description,
+        priceValue: Number(row.price_value),
+        currency: row.currency,
+        emoji: "📦",
+        ...(row.image_url ? { image: row.image_url } : {}),
+        sellerId: row.seller_id,
+        sellerName: row.seller_name,
+        status: row.status as "active" | "deleted",
+      }));
+      const orders: ShopOrder[] = (orderResult.data ?? []).map((row) => ({
+        id: row.id,
+        createdAt: Date.parse(row.created_at),
+        total: Number(row.subtotal),
+        currency: row.currency,
+        status: row.status,
+        items: (row.marketplace_order_items ?? []).map((item) => ({
+          name: item.product_name,
+          quantity: item.quantity,
+          priceValue: Number(item.unit_price),
+          currency: item.currency,
+        })),
+        note: row.buyer_id === userId
+          ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
+          : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
+      }));
       const next: ShopState = {
-        ...emptyShopState,
-        ...parsed,
-        saved: Array.isArray(parsed.saved) ? parsed.saved : [],
-        cart: parsed.cart && typeof parsed.cart === "object" ? parsed.cart : {},
-        products: Array.isArray(parsed.products) ? parsed.products : [],
-        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-        seller: { ...emptyShopState.seller, ...parsed.seller },
+        saved: (savedResult.data ?? []).map((row) => row.product_id),
+        cart: localCart,
+        products,
+        orders,
+        seller,
       };
       setState(next);
-      setSellerName(next.seller.name);
-      setSellerContact(next.seller.contact);
-      setSellerCountry(next.seller.country);
-    } catch {
-      toast.error("Saved shopping data could not be read.");
-    } finally {
+      setSellerName(seller.name);
+      setSellerContact(seller.contact);
+      setSellerCountry(seller.country);
       setLoaded(true);
     }
-  }, [storageKey]);
+    void loadMarketplace().catch((error) => {
+      if (active) {
+        setLoaded(true);
+        toast.error(error instanceof Error ? error.message : "Marketplace could not be loaded.");
+      }
+    });
+    return () => { active = false; };
+  }, [storageKey, userId]);
+
   function persist(next: ShopState) {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      window.localStorage.setItem(storageKey, JSON.stringify({ cart: next.cart }));
       setState(next);
       return true;
     } catch {
-      toast.error("Could not save shopping data. Export or remove old data before continuing.");
+      toast.error("Could not save your basket on this device.");
       return false;
     }
+  }
+
+  async function refreshProducts() {
+    const { data, error } = await supabase
+      .from("marketplace_products")
+      .select("id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const products: ShopProduct[] = (data ?? []).map((row) => ({
+      id: row.id, name: row.name, category: row.category, desc: row.description,
+      priceValue: Number(row.price_value), currency: row.currency, emoji: "📦",
+      ...(row.image_url ? { image: row.image_url } : {}), sellerId: row.seller_id,
+      sellerName: row.seller_name, status: row.status as "active" | "deleted",
+    }));
+    setState((current) => ({ ...current, products }));
+  }
+
+  async function refreshOrders() {
+    const { data, error } = await supabase
+      .from("marketplace_orders")
+      .select("id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)")
+      .or("buyer_id.eq." + userId + ",seller_id.eq." + userId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    const orders: ShopOrder[] = (data ?? []).map((row) => ({
+      id: row.id, createdAt: Date.parse(row.created_at), total: Number(row.subtotal),
+      currency: row.currency, status: row.status,
+      items: (row.marketplace_order_items ?? []).map((item) => ({
+        name: item.product_name, quantity: item.quantity,
+        priceValue: Number(item.unit_price), currency: item.currency,
+      })),
+      note: row.buyer_id === userId
+        ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
+        : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
+    }));
+    setState((current) => ({ ...current, orders }));
   }
   const catalog = [...shopSamples, ...state.products.filter((p) => p.status !== "deleted")];
   const filtered = catalog.filter(
@@ -352,73 +444,90 @@ function ShoppingCenter() {
     else cart[id] = nextQty;
     persist({ ...state, cart });
   }
-  function saveProduct(id: string) {
-    const saved = state.saved.includes(id)
-      ? state.saved.filter((x) => x !== id)
-      : [...state.saved, id];
-    persist({ ...state, saved });
+  async function saveProduct(id: string) {
+    if (id.length < 30) return;
+    const alreadySaved = state.saved.includes(id);
+    const result = alreadySaved
+      ? await supabase.from("marketplace_saved_products").delete().eq("user_id", userId).eq("product_id", id)
+      : await supabase.from("marketplace_saved_products").insert({ user_id: userId, product_id: id });
+    if (result.error) {
+      toast.error(result.error.message || "Could not update saved products.");
+      return;
+    }
+    setState((current) => ({
+      ...current,
+      saved: alreadySaved ? current.saved.filter((item) => item !== id) : [...current.saved, id],
+    }));
   }
-  function saveSeller() {
+  async function saveSeller() {
     const seller = {
       name: sellerName.trim().slice(0, 70),
       contact: sellerContact.trim().slice(0, 100),
       country: sellerCountry.trim().slice(0, 60),
     };
-    if (!seller.name) {
-      toast.error("Enter your shop or business name.");
+    if (!seller.name || !seller.contact || !seller.country) {
+      toast.error("Enter your shop name, seller contact and country.");
       return;
     }
-    if (persist({ ...state, seller })) toast.success("Seller profile saved on this device.");
+    setSaving(true);
+    const { error } = await supabase.from("marketplace_sellers").upsert({
+      user_id: userId, shop_name: seller.name, contact: seller.contact,
+      country: seller.country, updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Seller profile could not be saved.");
+      return;
+    }
+    setState((current) => ({ ...current, seller }));
+    toast.success("Seller profile saved to ATFUN.");
   }
-  function saveProductListing() {
+  async function saveProductListing() {
     const amount = Number(price);
-    if (!name.trim()) {
-      toast.error("Enter a product name.");
-      return;
-    }
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
-      toast.error("Enter a valid product price.");
-      return;
-    }
+    if (!name.trim()) return toast.error("Enter a product name.");
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999)
+      return toast.error("Enter a valid product price.");
     const image = imageUrl.trim();
     if (image) {
       try {
-        const u = new URL(image);
-        if (u.protocol !== "https:") {
-          toast.error("Product image links must use HTTPS.");
-          return;
-        }
+        if (new URL(image).protocol !== "https:") return toast.error("Product image links must use HTTPS.");
       } catch {
-        toast.error("Enter a valid HTTPS image URL.");
-        return;
+        return toast.error("Enter a valid HTTPS image URL.");
       }
     }
+    if (!state.seller.name) return toast.error("Save your seller profile before publishing products.");
     const existing = editingId ? state.products.find((p) => p.id === editingId) : undefined;
-    const product: ShopProduct = {
-      id: existing?.id || crypto.randomUUID(),
+    const payload = {
+      seller_id: userId,
+      seller_name: state.seller.name,
       name: name.trim().slice(0, 90),
       category: productCategory,
-      desc: desc.trim().slice(0, 1200),
-      priceValue: amount,
+      description: desc.trim().slice(0, 1200),
+      price_value: amount,
       currency,
-      emoji: "📦",
-      ...(image ? { image } : {}),
-      sellerId: String(userId),
-      sellerName: state.seller.name || "My shop",
-      status: "active",
+      image_url: image || null,
+      status: "active" as const,
+      updated_at: new Date().toISOString(),
     };
-    const products = existing
-      ? state.products.map((p) => (p.id === existing.id ? product : p))
-      : [product, ...state.products];
-    if (persist({ ...state, products })) {
+    setSaving(true);
+    const result = existing
+      ? await supabase.from("marketplace_products").update(payload).eq("id", existing.id).eq("seller_id", userId).select("id").single()
+      : await supabase.from("marketplace_products").insert(payload).select("id").single();
+    setSaving(false);
+    if (result.error) {
+      toast.error(result.error.message || "Product could not be published.");
+      return;
+    }
+    try {
+      await refreshProducts();
       setName("");
       setDesc("");
       setPrice("");
       setImageUrl("");
       setEditingId(null);
-      toast.success(
-        existing ? "Product updated locally." : "Product added to your local catalogue.",
-      );
+      toast.success(existing ? "Product updated on ATFUN." : "Product published to the ATFUN marketplace.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Product saved but the catalogue could not refresh.");
     }
   }
   function editProduct(p: ShopProduct) {
@@ -431,43 +540,42 @@ function ShoppingCenter() {
     setImageUrl(p.image || "");
     setTab("sell");
   }
-  function checkout() {
-    if (!cartRows.length) {
-      toast.error("Your basket is empty.");
-      return;
-    }
-    if (!deliveryAddress.trim() || !deliveryPhone.trim()) {
-      toast.error("Enter a delivery address and contact phone for this local test order.");
-      return;
-    }
-    const currencies = [...new Set(cartRows.map((x) => x.product.currency))];
-    if (currencies.length !== 1) {
-      toast.error("Your basket has multiple currencies. Place separate orders for each currency.");
-      return;
-    }
+  async function checkout() {
+    if (!cartRows.length) return toast.error("Your basket is empty.");
+    if (!deliveryAddress.trim() || !deliveryPhone.trim())
+      return toast.error("Enter a delivery address and contact phone.");
+    const currencies = [...new Set(cartRows.map((item) => item.product.currency))];
+    if (currencies.length !== 1) return toast.error("Place separate orders for each currency.");
+    const sellers = [...new Set(cartRows.map((item) => item.product.sellerId))];
+    if (sellers.length !== 1 || sellers[0] === String(userId))
+      return toast.error("Place one order at a time, and do not order from your own shop.");
+    if (cartRows.some((item) => item.product.demo))
+      return toast.error("Remove sample items before placing your order.");
     const orderCurrency = currencies[0];
-    if (!orderCurrency) {
-      toast.error("Choose a currency before placing this order.");
+    if (!orderCurrency) return toast.error("Choose a currency before placing this order.");
+    setSaving(true);
+    const { error } = await supabase.rpc("place_marketplace_order", {
+      p_seller_id: sellers[0],
+      p_currency: orderCurrency,
+      p_delivery_address: deliveryAddress.trim(),
+      p_delivery_phone: deliveryPhone.trim(),
+      p_items: cartRows.map((item) => ({ product_id: item.product.id, quantity: item.quantity })),
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Your order could not be placed.");
       return;
     }
-    const order: ShopOrder = {
-      id: crypto.randomUUID().slice(0, 8).toUpperCase(),
-      createdAt: Date.now(),
-      total: cartTotal,
-      currency: orderCurrency,
-      items: cartRows.map((x) => ({
-        name: x.product.name,
-        quantity: x.quantity,
-        priceValue: x.product.priceValue,
-        currency: x.product.currency,
-      })),
-      note: "Saved locally only. No payment was taken, no seller was notified and no delivery was arranged.",
-    };
-    if (persist({ ...state, orders: [order, ...state.orders], cart: {} })) {
-      setDeliveryAddress("");
-      setDeliveryPhone("");
-      setTab("orders");
-      toast.success("Demo order saved on this device.");
+    const next = { ...state, cart: {} };
+    persist(next);
+    setDeliveryAddress("");
+    setDeliveryPhone("");
+    setTab("orders");
+    try {
+      await refreshOrders();
+      toast.success("Your order has been saved to ATFUN. Payment and delivery are not yet connected.");
+    } catch {
+      toast.success("Your order was saved. Refresh the orders page to see the latest status.");
     }
   }
   const field = "w-full rounded-xl border border-border bg-background px-3 py-3 text-sm";
@@ -489,9 +597,10 @@ function ShoppingCenter() {
           A marketplace for buyers and sellers around the world.
         </p>
         <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
-          <b>Local development mode.</b> Listings, baskets and test orders are stored on this
-          device. Public listings, payments, seller verification, shipping and cross-device orders
-          are not connected.
+          <b>ATFUN marketplace database is connected.</b> Product listings, seller profiles and
+          orders are saved to your account and can be accessed across devices. Your basket is kept
+          on this device. Online payments, seller verification and delivery integrations are not
+          connected yet.
         </div>
       </div>
       <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Shopping sections">
@@ -584,14 +693,16 @@ function ShoppingCenter() {
                     <button
                       type="button"
                       onClick={() => addToCart(p.id)}
-                      className="min-h-10 rounded-lg bg-blue-700 px-2 text-xs font-bold text-white"
+                      disabled={!!p.demo}
+                      className="min-h-10 rounded-lg bg-blue-700 px-2 text-xs font-bold text-white disabled:opacity-50"
                     >
-                      Add to basket
+                      {p.demo ? "Sample only" : "Add to basket"}
                     </button>
                     <button
                       type="button"
-                      onClick={() => saveProduct(p.id)}
-                      className="min-h-10 rounded-lg border border-border px-2 text-xs font-bold"
+                      onClick={() => void saveProduct(p.id)}
+                      disabled={!!p.demo}
+                      className="min-h-10 rounded-lg border border-border px-2 text-xs font-bold disabled:opacity-50"
                     >
                       {state.saved.includes(p.id) ? "♥ Saved" : "♡ Save"}
                     </button>
@@ -664,8 +775,9 @@ function ShoppingCenter() {
             </label>
             <button
               type="button"
-              onClick={saveSeller}
-              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+              onClick={() => void saveSeller()}
+              disabled={saving}
+              className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50"
             >
               Save seller profile
             </button>
@@ -746,10 +858,11 @@ function ShoppingCenter() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={saveProductListing}
-                className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground"
+                onClick={() => void saveProductListing()}
+                disabled={saving}
+                className="min-h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50"
               >
-                {editingId ? "Save changes" : "Publish product locally"}
+                {saving ? "Saving…" : editingId ? "Save changes" : "Publish product"}
               </button>
               {editingId && (
                 <button
@@ -799,13 +912,19 @@ function ShoppingCenter() {
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      persist({
-                        ...state,
-                        products: state.products.map((x) =>
-                          x.id === p.id ? { ...x, status: "deleted" } : x,
-                        ),
-                      })
+                    onClick={async () => {
+                      const { error } = await supabase.from("marketplace_products")
+                        .update({ status: "deleted" }).eq("id", p.id).eq("seller_id", userId);
+                      if (error) toast.error(error.message || "Product could not be removed.");
+                      else {
+                        setState((current) => ({
+                          ...current,
+                          products: current.products.map((item) =>
+                            item.id === p.id ? { ...item, status: "deleted" } : item,
+                          ),
+                        }));
+                        toast.success("Product removed from the marketplace.");
+                      }
                     }
                     className="rounded-full border border-border px-3 py-2 text-xs font-bold"
                   >
@@ -901,10 +1020,11 @@ function ShoppingCenter() {
               </label>
               <button
                 type="button"
-                onClick={checkout}
-                className="min-h-12 w-full rounded-xl bg-primary px-4 font-extrabold text-primary-foreground"
+                onClick={() => void checkout()}
+                disabled={saving}
+                className="min-h-12 w-full rounded-xl bg-primary px-4 font-extrabold text-primary-foreground disabled:opacity-50"
               >
-                Place demo order
+                {saving ? "Placing order…" : "Place order"}
               </button>
               <button
                 type="button"
@@ -914,8 +1034,8 @@ function ShoppingCenter() {
                 Clear basket
               </button>
               <p className="text-xs text-muted-foreground">
-                Demo order only. No payment is taken, no seller is notified and no delivery is
-                arranged.
+                Orders are stored in ATFUN and visible to the buyer and seller. No payment is
+                collected and no delivery is arranged by ATFUN yet.
               </p>
             </div>
           )}
@@ -923,13 +1043,13 @@ function ShoppingCenter() {
       )}
       {tab === "orders" && (
         <div className="space-y-3">
-          <h2 className="text-lg font-extrabold">My order history</h2>
+          <h2 className="text-lg font-extrabold">My orders & sales</h2>
           {state.orders.length ? (
             state.orders.map((o) => (
               <article key={o.id} className="space-y-2 rounded-xl border border-border bg-card p-4">
                 <div className="flex justify-between gap-2">
                   <b>Order {o.id}</b>
-                  <span className="text-xs text-muted-foreground">Local test order</span>
+                  <span className="text-xs font-bold text-muted-foreground">{o.status.toUpperCase()}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {new Date(o.createdAt).toLocaleString()}
@@ -951,7 +1071,7 @@ function ShoppingCenter() {
               </article>
             ))
           ) : (
-            <p className="text-sm text-muted-foreground">No orders yet. Demo orders appear here.</p>
+            <p className="text-sm text-muted-foreground">No orders or sales yet. Orders placed with your shop will appear here.</p>
           )}
         </div>
       )}
