@@ -1111,10 +1111,6 @@ export function StoryRail({ userId }: { userId: string }) {
       toast.error("Choose an image or video.");
       return;
     }
-    if (file.size > 50 * 1024 * 1024) {
-      toast.error("Stories must be 50 MB or smaller.");
-      return;
-    }
     setUploading(true);
     let path: string | null = null;
     try {
