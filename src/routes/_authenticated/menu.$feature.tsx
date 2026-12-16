@@ -7732,16 +7732,11 @@ function ArticlesCenter() {
                           className="fixed inset-0 z-[2000] cursor-default bg-transparent"
                         />
                         <div
-                          className="fixed z-[2001] w-[min(13rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border border-slate-300 bg-white text-left text-black shadow-2xl dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-                          style={{
-                            top: articleMenuPosition.top,
-                            left: articleMenuPosition.left,
-                            maxHeight: "min(60vh, 20rem)",
-                          }}
+                          className="fixed inset-0 z-[2001] flex h-[100dvh] w-full flex-col overflow-y-auto bg-white text-left text-black dark:bg-slate-950 dark:text-white"
                           role="menu"
                           aria-label={`Options for ${article.title}`}
                         >
-                          <div className="flex min-h-11 items-center justify-between border-b border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800">
+                          <div className="flex min-h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-4 pt-[env(safe-area-inset-top)] dark:border-slate-700 dark:bg-slate-900">
                             <span className="text-xs font-black tracking-wide">
                               ARTICLE OPTIONS
                             </span>
@@ -7761,7 +7756,7 @@ function ArticlesCenter() {
                               toggleSavedArticle(article.id);
                               setOpenArticleMenuId(null);
                             }}
-                            className="block min-h-12 w-full px-3 text-left text-sm font-black hover:bg-blue-50 dark:hover:bg-slate-800"
+                            className="block min-h-16 w-full shrink-0 border-b border-slate-200 px-5 text-left text-base font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
                           >
                             {savedArticleIds.includes(article.id)
                               ? "REMOVE FROM SAVED"
@@ -7774,7 +7769,7 @@ function ArticlesCenter() {
                               setSummaryArticle(article);
                               setOpenArticleMenuId(null);
                             }}
-                            className="block min-h-12 w-full border-t border-slate-200 px-3 text-left text-sm font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                            className="block min-h-16 w-full shrink-0 border-b border-slate-200 px-5 text-left text-base font-black hover:bg-blue-50 dark:border-slate-700 dark:hover:bg-slate-800"
                           >
                             ARTICLE SUMMARY
                           </button>
@@ -7824,7 +7819,7 @@ function ArticlesCenter() {
                                 void deleteArticle(article);
                               }
                             }}
-                            className="block min-h-12 w-full border-t border-slate-200 px-3 text-left text-sm font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                            className="block min-h-16 w-full shrink-0 border-b border-slate-200 px-5 text-left text-base font-black text-red-600 hover:bg-red-50 dark:border-slate-700 dark:hover:bg-slate-800"
                           >
                             DELETE ARTICLE
                           </button>
