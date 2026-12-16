@@ -379,10 +379,6 @@ function StoryHighlights({
       toast.error("Choose a photo or video.");
       return;
     }
-    if (newFile.size > 50 * 1024 * 1024) {
-      toast.error("Highlight media must be 50 MB or smaller.");
-      return;
-    }
     setSaving(true);
     let mediaPath: string | null = null;
     try {
@@ -977,7 +973,6 @@ function ProfilePage() {
   const coverUpload = useMutation({
     mutationFn: async (file: File) => {
       if (!file.type.startsWith("image/")) throw new Error("Choose an image for your cover photo.");
-      if (file.size > 10 * 1024 * 1024) throw new Error("Cover photos must be 10 MB or smaller.");
       const path = await uploadMedia(userId, file);
       const { error } = await supabase
         .from("profiles")
@@ -1001,7 +996,6 @@ function ProfilePage() {
     mutationFn: async (file: File) => {
       if (!file.type.startsWith("image/"))
         throw new Error("Choose an image for your profile photo.");
-      if (file.size > 10 * 1024 * 1024) throw new Error("Profile photos must be 10 MB or smaller.");
       const path = await uploadMedia(userId, file);
       const { error } = await supabase
         .from("profiles")
@@ -1598,10 +1592,6 @@ function ProfilePage() {
                     const file = event.target.files?.[0];
                     event.currentTarget.value = "";
                     if (!file) return;
-                    if (file.size > 10 * 1024 * 1024) {
-                      toast.error("Choose an image up to 10 MB.");
-                      return;
-                    }
                     setPhotoEditor({ kind: "header", file });
                   }}
                 />
@@ -1689,9 +1679,7 @@ function ProfilePage() {
                       onChange={(event) => {
                         const file = event.target.files?.[0];
                         if (file) {
-                          if (file.size > 10 * 1024 * 1024)
-                            toast.error("Profile photos must be 10 MB or smaller.");
-                          else setPhotoEditor({ kind: "avatar", file });
+                          setPhotoEditor({ kind: "avatar", file });
                         }
                         event.currentTarget.value = "";
                       }}
