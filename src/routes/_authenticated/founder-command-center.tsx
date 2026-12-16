@@ -41,8 +41,11 @@ type SpeechRecognitionLike = {
 
 function FounderCommandCenter() {
   const { data: me, isLoading } = useMe();
-  const founderUsernames = ["ezrashamwama", "atgram"];
-  const isFounderAccount = founderUsernames.includes(me?.username?.toLowerCase() ?? "");
+  const founderProfileIds = new Set([
+    "b0240f57-ed4c-461b-87aa-2f13304d9b01", // @ezrashamwama
+    "616d6da3-b8d5-4a92-9ad9-766d9ed3999b", // @atgram
+  ]);
+  const isFounderAccount = founderProfileIds.has(me?.id ?? "");
 
   const [command, setCommand] = useState("");
   const [commandPrepared, setCommandPrepared] = useState(false);
