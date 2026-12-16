@@ -559,7 +559,7 @@ function FounderCommandCenter() {
               };
               reader.onerror = () => setToolNotice("The selected image could not be read.");
               reader.readAsDataURL(backgroundFile);
-            }
+            }}
             className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white disabled:opacity-40"
           >
             SAVE BACKGROUND SCHEDULE ON THIS DEVICE
