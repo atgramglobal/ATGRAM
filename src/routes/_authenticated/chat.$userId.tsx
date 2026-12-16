@@ -351,8 +351,8 @@ function Chat() {
       const normalizedFileType = file?.type.split(";")[0] ?? file?.type ?? "";
       if (file && !allowed.has(normalizedFileType))
         throw new Error("Choose an image, video, audio file or PDF.");
-      if (file && file.size > 20 * 1024 * 1024)
-        throw new Error("Attachments must be 20 MB or smaller.");
+      if (file && !file.type.startsWith("image/") && !file.type.startsWith("video/") && file.size > 20 * 1024 * 1024)
+        throw new Error("Audio and document attachments must be 20 MB or smaller.");
       const { data, error } = await supabase
         .from("messages")
         .insert({
