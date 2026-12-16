@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Bell, CheckCheck, RefreshCw, Settings2, Trash2, Newspaper } from "lucide-react";
 import { toast } from "sonner";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
-import { getPublicNews } from "@/lib/news.functions";
+import { filterRecentNewsItems, getPublicNews } from "@/lib/news.functions";
 import { UserAvatar } from "@/components/UserAvatar";
 import { FollowRequests } from "@/components/FollowRequests";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
@@ -180,7 +180,7 @@ function Notifications() {
   );
   const newsItems = useMemo(
     () =>
-      (newsData?.items ?? [])
+      filterRecentNewsItems(newsData?.items ?? [])
         .filter((item) => !dismissedIds.includes("news:" + item.id))
         .slice(0, 30),
     [newsData, dismissedIds],
