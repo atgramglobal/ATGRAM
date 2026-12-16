@@ -7156,8 +7156,8 @@ function ArticlesCenter() {
       toast.error("Enter a valid article price, or leave it blank to make the article free.");
       return;
     }
-    if (coverFile && (!coverFile.type.startsWith("image/") || coverFile.size > 8 * 1024 * 1024)) {
-      toast.error("Choose an image no larger than 8 MB for the cover.");
+    if (coverFile && !coverFile.type.startsWith("image/")) {
+      toast.error("Choose an image for the cover.");
       return;
     }
     if (articleFile && articleFile.size > 50 * 1024 * 1024) {
