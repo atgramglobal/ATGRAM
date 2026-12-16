@@ -97,7 +97,7 @@ const features: Record<
   founder: {
     title: "FOUNDER COMMAND CENTER",
     description: "Restricted founder administration and platform operations.",
-    destination: "/admin",
+    destination: "/founder-command-center",
     action: "Open Founder Command Center",
   },
   language: {
