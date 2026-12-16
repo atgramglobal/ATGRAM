@@ -99,8 +99,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/atfun-favicon.svg", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/atfun-emblem.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/atfun-favicon.svg?v=2", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/atfun-favicon.svg?v=2", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
