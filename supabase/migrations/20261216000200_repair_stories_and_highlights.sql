@@ -1,4 +1,37 @@
 -- Complete the server-side Stories and Highlights schema used by the app.
+-- Ensure story/highlight objects use the same private, owner-folder media bucket.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'media', 'media', false, NULL,
+  ARRAY['image/jpeg','image/png','image/webp','image/gif','image/avif',
+        'video/mp4','video/webm','video/quicktime']::text[]
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = false,
+  file_size_limit = NULL,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "media signed-in read" ON storage.objects;
+CREATE POLICY "media signed-in read" ON storage.objects
+  FOR SELECT TO authenticated USING (bucket_id = 'media');
+DROP POLICY IF EXISTS "media own upload" ON storage.objects;
+CREATE POLICY "media own upload" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (
+    bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+DROP POLICY IF EXISTS "media own update" ON storage.objects;
+CREATE POLICY "media own update" ON storage.objects
+  FOR UPDATE TO authenticated USING (
+    bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text
+  ) WITH CHECK (
+    bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+DROP POLICY IF EXISTS "media own delete" ON storage.objects;
+CREATE POLICY "media own delete" ON storage.objects
+  FOR DELETE TO authenticated USING (
+    bucket_id = 'media' AND (storage.foldername(name))[1] = auth.uid()::text
+  );
+
 -- Idempotent: safe when some or all of the older Drizzle migrations were already applied.
 
 CREATE TABLE IF NOT EXISTS public.stories (
