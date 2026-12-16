@@ -160,6 +160,8 @@ type ShopProduct = {
 };
 type ShopOrder = {
   id: string;
+  buyerId: string;
+  sellerId: string;
   createdAt: number;
   total: number;
   currency: string;
@@ -357,6 +359,8 @@ function ShoppingCenter() {
       }));
       const orders: ShopOrder[] = (orderResult.data ?? []).map((row) => ({
         id: row.id,
+        buyerId: row.buyer_id,
+        sellerId: row.seller_id,
         createdAt: Date.parse(row.created_at),
         total: Number(row.subtotal),
         currency: row.currency,
@@ -443,6 +447,8 @@ function ShoppingCenter() {
     if (error) throw error;
     const orders: ShopOrder[] = (data ?? []).map((row) => ({
       id: row.id,
+      buyerId: row.buyer_id,
+      sellerId: row.seller_id,
       createdAt: Date.parse(row.created_at),
       total: Number(row.subtotal),
       currency: row.currency,
@@ -460,6 +466,27 @@ function ShoppingCenter() {
     }));
     setState((current) => ({ ...current, orders }));
   }
+
+  async function updateOrderStatus(orderId: string, status: "accepted" | "fulfilled") {
+    setSaving(true);
+    const { error } = await supabase
+      .from("marketplace_orders")
+      .update({ status })
+      .eq("id", orderId)
+      .eq("seller_id", userId);
+    setSaving(false);
+    if (error) {
+      toast.error(error.message || "Order status could not be updated.");
+      return;
+    }
+    try {
+      await refreshOrders();
+      toast.success(status === "accepted" ? "Order accepted." : "Order marked as fulfilled.");
+    } catch {
+      toast.success("Order status saved.");
+    }
+  }
+
   const catalog = [...shopSamples, ...state.products.filter((p) => p.status !== "deleted")];
   const filtered = catalog.filter(
     (p) =>
@@ -1142,7 +1169,29 @@ function ShoppingCenter() {
                 <b>
                   Total: {o.currency} {o.total.toLocaleString()}
                 </b>
-                <p className="text-xs text-muted-foreground">{o.note}</p>
+                <p className="text-xs text-muted-foreground">
+                  {o.buyerId === String(userId) ? "Purchase" : "Sale"} · {o.note}
+                </p>
+                {o.sellerId === String(userId) && o.status === "placed" && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void updateOrderStatus(o.id, "accepted")}
+                    className="min-h-10 rounded-lg bg-blue-700 px-3 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    Accept order
+                  </button>
+                )}
+                {o.sellerId === String(userId) && o.status === "accepted" && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void updateOrderStatus(o.id, "fulfilled")}
+                    className="min-h-10 rounded-lg bg-green-700 px-3 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    Mark fulfilled
+                  </button>
+                )}
               </article>
             ))
           ) : (
