@@ -15,7 +15,9 @@ function FounderCommandCenter() {
   if (!isFounderAccount) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-6 text-center">
-        <p className="text-base font-bold">Switch to either the @ezrashamwama or @atgram account to open this workspace.</p>
+        <p className="text-base font-bold">
+          Switch to either the @ezrashamwama or @atgram account to open this workspace.
+        </p>
       </div>
     );
   }
