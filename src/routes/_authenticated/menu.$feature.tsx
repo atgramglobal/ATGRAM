@@ -3255,7 +3255,7 @@ function NewsUpdatesCenter() {
   const [selectedNewsCountry, setSelectedNewsCountry] = useState("");
   const [countryPickerOpen, setCountryPickerOpen] = useState(false);
   const [activeNewsTab, setActiveNewsTab] = useState<
-    "ALL" | "SAVED" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS"
+    "ALL" | "SAVED" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS" | "CELEBRITY GOSSIP"
   >("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
   const [news, setNews] = useState<LiveNewsItem[]>(() => {
@@ -3458,7 +3458,7 @@ function NewsUpdatesCenter() {
     );
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
-    } else if (["SPORTS", "TECHNOLOGY & BUSINESS"].includes(activeNewsTab)) {
+    } else if (["SPORTS", "TECHNOLOGY & BUSINESS", "CELEBRITY GOSSIP"].includes(activeNewsTab)) {
       items = items.filter((item) => item.category === activeNewsTab);
     } else if (activeNewsTab === "TRENDING") {
       items = [...items].sort((a, b) => {
@@ -3596,7 +3596,9 @@ function NewsUpdatesCenter() {
                 ? "No sports news is available right now."
                 : activeNewsTab === "TRENDING"
                   ? "No trending news is available right now."
-                  : "No news matches your search."}
+                  : activeNewsTab === "CELEBRITY GOSSIP"
+                    ? "No celebrity gossip headlines are available right now."
+                    : "No news matches your search."}
           </p>
         )}
         <div className="grid grid-cols-2 items-stretch gap-0 px-0 pb-3">
@@ -3892,7 +3894,7 @@ function NewsUpdatesCenter() {
           className="fixed inset-x-0 bottom-0 z-[1200] w-full border-t-2 border-blue-800 bg-blue-700 px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2 text-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)]"
         >
           <div className="flex items-center justify-between gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS"] as const).map(
+            {(["ALL", "SAVED", "SPORTS", "TRENDING", "TECHNOLOGY & BUSINESS", "CELEBRITY GOSSIP"] as const).map(
               (tab) => (
                 <button
                   key={tab}
