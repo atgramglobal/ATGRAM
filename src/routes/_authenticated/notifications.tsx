@@ -190,13 +190,27 @@ function Notifications() {
   const visibleNews = preferences.news && filter === "all" ? newsItems : [];
   const unread = filteredActivity.filter((event) => !event.is_read);
   const grouped = useMemo(() => {
-    const map = new Map<string, Activity[]>();
-    for (const event of visibleActivity) {
-      const label = groupLabel(event.created_at);
-      map.set(label, [...(map.get(label) ?? []), event]);
+    const entries = [
+      ...visibleActivity.map((event) => ({
+        type: "activity" as const,
+        id: event.event_id,
+        timestamp: event.created_at,
+        event,
+      })),
+      ...visibleNews.map((item) => ({
+        type: "news" as const,
+        id: "news:" + item.id,
+        timestamp: item.publishedAt,
+        item,
+      })),
+    ].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const map = new Map<string, typeof entries>();
+    for (const entry of entries) {
+      const label = groupLabel(entry.timestamp);
+      map.set(label, [...(map.get(label) ?? []), entry]);
     }
-    return [...map.entries()].map(([label, events]) => ({ label, events }));
-  }, [visibleActivity]);
+    return [...map.entries()].map(([label, items]) => ({ label, items }));
+  }, [visibleActivity, visibleNews]);
 
   const clearAll = () => {
     const ids = [
@@ -307,113 +321,92 @@ function Notifications() {
           </section>
         )}
 
-        {visibleNews.length > 0 && (
-          <section className="space-y-2">
-            <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">
-              NEWS ALERTS
-            </h2>
-            {visibleNews.map((item) => (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() =>
-                  setDismissedIds((current) =>
-                    current.includes("news:" + item.id) ? current : [...current, "news:" + item.id],
-                  )
-                }
-                className="flex min-h-[78px] items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
-              >
-                {item.image ? (
-                  <img
-                    src={item.image}
-                    alt=""
-                    loading="lazy"
-                    className="h-14 w-16 shrink-0 rounded object-cover"
-                  />
-                ) : (
-                  <span className="grid h-14 w-16 shrink-0 place-items-center rounded bg-blue-700 text-white">
-                    <Newspaper className="h-6 w-6" />
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-black uppercase text-red-600">
-                    NEWS ALERTS · {item.source}
-                  </span>
-                  <span className="mt-1 block line-clamp-2 text-sm font-bold text-slate-950 dark:text-white">
-                    {item.title}
-                  </span>
-                  <time
-                    className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400"
-                    dateTime={item.publishedAt}
-                  >
-                    {new Date(item.publishedAt).toLocaleString(undefined, {
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </time>
-                </span>
-              </a>
-            ))}
-          </section>
-        )}
-
         {grouped.map((group) => (
           <section key={group.label} className="space-y-2">
             <h2 className="px-1 pt-2 text-sm font-extrabold text-blue-700 dark:text-blue-400">
               {group.label}
             </h2>
-            {group.events.map((event) => (
-              <Link
-                key={event.event_id}
-                to="/u/$username"
-                params={{ username: event.profile.username }}
-                aria-label={`Open notification from @${event.profile.username}`}
-                onClick={() => {
-                  if (!event.is_read) read.mutate([event]);
-                }}
-                className={`flex min-h-[76px] w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 ${event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}
-              >
-                <UserAvatar profile={event.profile} size={42} />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                    <b>{event.profile.display_name || "@" + event.profile.username}</b>{" "}
-                    {descriptions[event.kind] ?? "interacted with you"}
+            {group.items.map((entry) =>
+              entry.type === "news" ? (
+                <a
+                  key={entry.id}
+                  href={entry.item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() =>
+                    setDismissedIds((current) =>
+                      current.includes(entry.id) ? current : [...current, entry.id],
+                    )
+                  }
+                  className="flex min-h-[76px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 dark:border-slate-800 dark:bg-slate-950"
+                >
+                  <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-blue-700 text-white">
+                    <Newspaper className="h-5 w-5" />
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <span>@{event.profile.username}</span>
-                    <span>•</span>
-                    <time dateTime={event.created_at}>
-                      {new Date(event.created_at).toLocaleString(undefined, {
-                        day: "numeric",
-                        month: "short",
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
-                    </time>
-                    {event.post_id && (
-                      <>
-                        <span>•</span>
-                        <span>Post activity</span>
-                      </>
-                    )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
+                      <b>NEWS ALERT · {entry.item.source}</b>{" — "}{entry.item.title}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span>News alert</span>
+                      <span>•</span>
+                      <time dateTime={entry.item.publishedAt}>
+                        {new Date(entry.item.publishedAt).toLocaleString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                    </span>
                   </span>
-                </span>
-                {!event.is_read && (
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
-                    aria-label="Unread"
-                  />
-                )}
-              </Link>
-            ))}
+                </a>
+              ) : (
+                <Link
+                  key={entry.id}
+                  to="/u/$username"
+                  params={{ username: entry.event.profile.username }}
+                  aria-label={`Open notification from @${entry.event.profile.username}`}
+                  onClick={() => {
+                    if (!entry.event.is_read) read.mutate([entry.event]);
+                  }}
+                  className={`flex min-h-[76px] w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left no-underline transition-colors hover:border-blue-500 ${entry.event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}
+                >
+                  <UserAvatar profile={entry.event.profile} size={42} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
+                      <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
+                      {descriptions[entry.event.kind] ?? "interacted with you"}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span>@{entry.event.profile.username}</span>
+                      <span>•</span>
+                      <time dateTime={entry.event.created_at}>
+                        {new Date(entry.event.created_at).toLocaleString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                      </time>
+                      {entry.event.post_id && (
+                        <>
+                          <span>•</span>
+                          <span>Post activity</span>
+                        </>
+                      )}
+                    </span>
+                  </span>
+                  {!entry.event.is_read && (
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />
+                  )}
+                </Link>
+              ),
+            )}
           </section>
         ))}
 
-        {!visibleNews.length && !grouped.length && (
+        {!grouped.length && (
           <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-12 text-center dark:border-slate-800 dark:bg-slate-950">
             <Bell className="mx-auto mb-3 h-10 w-10 text-blue-600" />
             <h2 className="font-bold">
