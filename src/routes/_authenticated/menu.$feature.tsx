@@ -925,7 +925,7 @@ function ShoppingCenter() {
                         }));
                         toast.success("Product removed from the marketplace.");
                       }
-                    }
+                    }}
                     className="rounded-full border border-border px-3 py-2 text-xs font-bold"
                   >
                     Delete
