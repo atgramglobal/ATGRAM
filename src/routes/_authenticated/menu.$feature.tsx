@@ -3165,7 +3165,7 @@ function ATFUNSocialBranding() {
     <div
       role="img"
       aria-label="Find ATFUN on Facebook, Instagram, TikTok, YouTube, X, Snapchat and Threads"
-      className="flex min-h-9 w-full items-center justify-center gap-2 bg-black/90 px-2 py-2 text-white sm:gap-3"
+      className="flex min-h-9 w-full items-center justify-center gap-2 bg-blue-800 px-2 py-2 text-white sm:gap-3"
     >
       <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true">
         <path
@@ -3303,7 +3303,7 @@ function NewsUpdatesCenter() {
       if (navigator.share) {
         await navigator.share({
           title: item.title,
-          text: item.summary || item.title,
+          text: item.title,
           url: shareUrl,
         });
       } else {
@@ -3456,7 +3456,7 @@ function NewsUpdatesCenter() {
     let items = news.filter(
       (item) =>
         !query ||
-        [item.title, item.source, item.summary || ""].join(" ").toLowerCase().includes(query),
+        [item.title, item.source].join(" ").toLowerCase().includes(query),
     );
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
@@ -3483,7 +3483,7 @@ function NewsUpdatesCenter() {
     }
     if (selectedNewsCountry) {
       items = items.filter((item) =>
-        (item.title + " " + (item.summary || "") + " " + item.source)
+        (item.title + " " + item.source)
           .toLowerCase()
           .includes(selectedNewsCountry.toLowerCase()),
       );
@@ -3614,10 +3614,39 @@ function NewsUpdatesCenter() {
                 setFullScreenNews(item);
               }}
               aria-label={`Open news headline: ${item.title}`}
-              className="flex min-h-[180px] min-w-0 items-center border-b border-r border-border bg-card px-3 py-4 text-left text-sm font-extrabold leading-snug text-foreground hover:bg-muted/60"
+              className="flex h-[180px] min-w-0 flex-col overflow-hidden border-b border-r border-blue-800 bg-white p-0 text-left text-sm font-extrabold leading-snug dark:bg-black"
             >
-              <span className="line-clamp-5 break-words">
-                {item.title?.trim() || "HEADLINE UNAVAILABLE"}
+              <span className="flex h-7 w-full shrink-0 items-center justify-between gap-1 bg-blue-700 px-2 text-[9px] font-black uppercase tracking-wide text-white">
+                <span className="truncate">{item.source}</span>
+                <span className="shrink-0">{new Date(item.publishedAt).toLocaleDateString()}</span>
+              </span>
+              <span className="relative min-h-0 flex-1 w-full overflow-hidden bg-slate-200 dark:bg-slate-900">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                      const fallback = event.currentTarget.parentElement?.querySelector("[data-news-card-fallback]");
+                      if (fallback instanceof HTMLElement) fallback.style.display = "flex";
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                ) : null}
+                <span
+                  data-news-card-fallback
+                  style={{ display: item.image ? "none" : "flex" }}
+                  className="absolute inset-0 items-center justify-center"
+                >
+                  <NewsroomFallback />
+                </span>
+              </span>
+              <span className="flex min-h-[54px] w-full shrink-0 items-center bg-blue-700 px-2 py-1.5 text-left text-[11px] font-black leading-tight text-white">
+                <span className="line-clamp-3 break-words">
+                  {item.title?.trim() || "HEADLINE UNAVAILABLE"}
+                </span>
               </span>
             </button>
           ))}
@@ -3665,6 +3694,12 @@ function NewsUpdatesCenter() {
                 className="relative flex h-full min-h-full snap-start snap-always flex-col bg-black"
                 aria-label={story.title}
               >
+                <div className="flex min-h-10 shrink-0 items-center justify-between gap-2 bg-blue-700 px-4 pt-[env(safe-area-inset-top)] text-white">
+                  <span className="truncate text-xs font-black uppercase tracking-wide">{story.source}</span>
+                  <span className="shrink-0 text-[10px] font-bold">
+                    {new Date(story.publishedAt).toLocaleDateString()}
+                  </span>
+                </div>
                 <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
                   {story.videoUrl ? (
                     <video
@@ -3697,48 +3732,11 @@ function NewsUpdatesCenter() {
                     className="pointer-events-none absolute right-3 top-3 z-20 h-11 w-11 object-contain drop-shadow-lg"
                   />
                 </div>
-                <div className="shrink-0 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-3 pt-4">
-                  <div className="mb-2 flex min-w-0 items-center gap-2">
-                    <img
-                      src={newsPublisherLogo(story.source, story.url)}
-                      alt=""
-                      title={story.source}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="h-7 w-7 shrink-0 rounded-sm bg-white object-contain p-0.5"
-                    />
-                    <span className="min-w-0 truncate text-xs font-bold text-white">
-                      {story.source}
-                    </span>
-                  </div>
-                  <h2 className="font-sans text-base font-medium leading-snug">
-                    {expandedNewsIds.includes(story.id)
-                      ? story.title
-                      : shortNewsHeadline(story.title)}
+                <div className="shrink-0 bg-blue-700 px-4 pb-3 pt-3 text-white">
+                  <h2 className="font-sans text-base font-black leading-snug text-white">
+                    {story.title?.trim() || "HEADLINE UNAVAILABLE"}
                   </h2>
-                  {story.summary && (
-                    <p
-                      className={`mt-2 max-h-[18dvh] overflow-y-auto whitespace-pre-line text-sm font-normal leading-relaxed text-white/90 ${expandedNewsIds.includes(story.id) ? "" : "line-clamp-3"}`}
-                    >
-                      {story.summary}
-                    </p>
-                  )}
-                  {(story.title.length > 88 || (story.summary?.length ?? 0) > 140) && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedNewsIds((current) =>
-                          current.includes(story.id)
-                            ? current.filter((id) => id !== story.id)
-                            : [...current, story.id],
-                        )
-                      }
-                      className="mt-2 text-xs font-black text-blue-400 underline underline-offset-2 hover:text-blue-300"
-                    >
-                      {expandedNewsIds.includes(story.id) ? "SEE LESS" : "SEE MORE"}
-                    </button>
-                  )}
-                  <p className="mt-2 text-[10px] font-semibold text-white/55">
+                  <p className="mt-2 text-[10px] font-bold text-blue-100">
                     {new Date(story.publishedAt).toLocaleDateString()}
                   </p>
                   <div className="mt-3 flex min-h-12 items-center justify-between gap-1 border-t border-white/20 pt-2">
