@@ -40,10 +40,28 @@ export function AccountSwitcher({
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (username)
+    if (!username) return;
+
+    // Keep the encrypted vault in sync whenever Supabase rotates this account's
+    // refresh token. Otherwise, a saved token can become stale while the account
+    // is active and the next account switch will unexpectedly require a login.
+    const saveLatestSession = () => {
       void saveCurrentAccount(username).catch(() =>
         toast.error("Secure account switching is unavailable on this device."),
       );
+    };
+
+    saveLatestSession();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+        // Defer storage work outside the auth callback to avoid blocking auth state changes.
+        window.setTimeout(saveLatestSession, 0);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, [username, meId]);
 
   useEffect(() => {
