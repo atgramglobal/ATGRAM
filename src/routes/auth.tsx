@@ -50,7 +50,10 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/feed", data: { username: clean } },
+          options: {
+            emailRedirectTo: window.location.origin + "/feed",
+            data: { username: clean },
+          },
         });
         if (error) throw error;
         toast.success("Check your email to confirm your account!");
