@@ -299,17 +299,35 @@ function ShoppingCenter() {
     async function loadMarketplace() {
       let localCart: Record<string, number> = {};
       try {
-        const parsed = JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Partial<ShopState>;
+        const parsed = JSON.parse(
+          window.localStorage.getItem(storageKey) || "{}",
+        ) as Partial<ShopState>;
         localCart = parsed.cart && typeof parsed.cart === "object" ? parsed.cart : {};
       } catch {
         toast.error("Your saved basket could not be read.");
       }
 
       const [sellerResult, productResult, savedResult, orderResult] = await Promise.all([
-        supabase.from("marketplace_sellers").select("shop_name,contact,country").eq("user_id", userId).maybeSingle(),
-        supabase.from("marketplace_products").select("id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status").order("created_at", { ascending: false }),
+        supabase
+          .from("marketplace_sellers")
+          .select("shop_name,contact,country")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        supabase
+          .from("marketplace_products")
+          .select(
+            "id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status",
+          )
+          .order("created_at", { ascending: false }),
         supabase.from("marketplace_saved_products").select("product_id").eq("user_id", userId),
-        supabase.from("marketplace_orders").select("id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)").or("buyer_id.eq." + userId + ",seller_id.eq." + userId).order("created_at", { ascending: false }).limit(50),
+        supabase
+          .from("marketplace_orders")
+          .select(
+            "id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)",
+          )
+          .or("buyer_id.eq." + userId + ",seller_id.eq." + userId)
+          .order("created_at", { ascending: false })
+          .limit(50),
       ]);
       if (!active) return;
       if (sellerResult.error) toast.error("Your seller profile could not be loaded.");
@@ -318,7 +336,11 @@ function ShoppingCenter() {
       if (orderResult.error) toast.error("Your orders could not be loaded.");
 
       const seller = sellerResult.data
-        ? { name: sellerResult.data.shop_name, contact: sellerResult.data.contact, country: sellerResult.data.country }
+        ? {
+            name: sellerResult.data.shop_name,
+            contact: sellerResult.data.contact,
+            country: sellerResult.data.country,
+          }
         : emptyShopState.seller;
       const products: ShopProduct[] = (productResult.data ?? []).map((row) => ({
         id: row.id,
@@ -345,9 +367,10 @@ function ShoppingCenter() {
           priceValue: Number(item.unit_price),
           currency: item.currency,
         })),
-        note: row.buyer_id === userId
-          ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
-          : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
+        note:
+          row.buyer_id === userId
+            ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
+            : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
       }));
       const next: ShopState = {
         saved: (savedResult.data ?? []).map((row) => row.product_id),
@@ -368,7 +391,9 @@ function ShoppingCenter() {
         toast.error(error instanceof Error ? error.message : "Marketplace could not be loaded.");
       }
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [storageKey, userId]);
 
   function persist(next: ShopState) {
@@ -385,14 +410,23 @@ function ShoppingCenter() {
   async function refreshProducts() {
     const { data, error } = await supabase
       .from("marketplace_products")
-      .select("id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status")
+      .select(
+        "id,seller_id,seller_name,name,category,description,price_value,currency,image_url,status",
+      )
       .order("created_at", { ascending: false });
     if (error) throw error;
     const products: ShopProduct[] = (data ?? []).map((row) => ({
-      id: row.id, name: row.name, category: row.category, desc: row.description,
-      priceValue: Number(row.price_value), currency: row.currency, emoji: "📦",
-      ...(row.image_url ? { image: row.image_url } : {}), sellerId: row.seller_id,
-      sellerName: row.seller_name, status: row.status as "active" | "deleted",
+      id: row.id,
+      name: row.name,
+      category: row.category,
+      desc: row.description,
+      priceValue: Number(row.price_value),
+      currency: row.currency,
+      emoji: "📦",
+      ...(row.image_url ? { image: row.image_url } : {}),
+      sellerId: row.seller_id,
+      sellerName: row.seller_name,
+      status: row.status as "active" | "deleted",
     }));
     setState((current) => ({ ...current, products }));
   }
@@ -400,21 +434,29 @@ function ShoppingCenter() {
   async function refreshOrders() {
     const { data, error } = await supabase
       .from("marketplace_orders")
-      .select("id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)")
+      .select(
+        "id,buyer_id,seller_id,subtotal,currency,status,created_at,marketplace_order_items(product_name,quantity,unit_price,currency)",
+      )
       .or("buyer_id.eq." + userId + ",seller_id.eq." + userId)
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw error;
     const orders: ShopOrder[] = (data ?? []).map((row) => ({
-      id: row.id, createdAt: Date.parse(row.created_at), total: Number(row.subtotal),
-      currency: row.currency, status: row.status,
+      id: row.id,
+      createdAt: Date.parse(row.created_at),
+      total: Number(row.subtotal),
+      currency: row.currency,
+      status: row.status,
       items: (row.marketplace_order_items ?? []).map((item) => ({
-        name: item.product_name, quantity: item.quantity,
-        priceValue: Number(item.unit_price), currency: item.currency,
+        name: item.product_name,
+        quantity: item.quantity,
+        priceValue: Number(item.unit_price),
+        currency: item.currency,
       })),
-      note: row.buyer_id === userId
-        ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
-        : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
+      note:
+        row.buyer_id === userId
+          ? "Your order is recorded in ATFUN. Payment and delivery are not connected yet."
+          : "A buyer placed this order with your shop. Payment and delivery are not connected yet.",
     }));
     setState((current) => ({ ...current, orders }));
   }
@@ -448,8 +490,14 @@ function ShoppingCenter() {
     if (id.length < 30) return;
     const alreadySaved = state.saved.includes(id);
     const result = alreadySaved
-      ? await supabase.from("marketplace_saved_products").delete().eq("user_id", userId).eq("product_id", id)
-      : await supabase.from("marketplace_saved_products").insert({ user_id: userId, product_id: id });
+      ? await supabase
+          .from("marketplace_saved_products")
+          .delete()
+          .eq("user_id", userId)
+          .eq("product_id", id)
+      : await supabase
+          .from("marketplace_saved_products")
+          .insert({ user_id: userId, product_id: id });
     if (result.error) {
       toast.error(result.error.message || "Could not update saved products.");
       return;
@@ -470,10 +518,16 @@ function ShoppingCenter() {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("marketplace_sellers").upsert({
-      user_id: userId, shop_name: seller.name, contact: seller.contact,
-      country: seller.country, updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
+    const { error } = await supabase.from("marketplace_sellers").upsert(
+      {
+        user_id: userId,
+        shop_name: seller.name,
+        contact: seller.contact,
+        country: seller.country,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" },
+    );
     setSaving(false);
     if (error) {
       toast.error(error.message || "Seller profile could not be saved.");
@@ -490,12 +544,14 @@ function ShoppingCenter() {
     const image = imageUrl.trim();
     if (image) {
       try {
-        if (new URL(image).protocol !== "https:") return toast.error("Product image links must use HTTPS.");
+        if (new URL(image).protocol !== "https:")
+          return toast.error("Product image links must use HTTPS.");
       } catch {
         return toast.error("Enter a valid HTTPS image URL.");
       }
     }
-    if (!state.seller.name) return toast.error("Save your seller profile before publishing products.");
+    if (!state.seller.name)
+      return toast.error("Save your seller profile before publishing products.");
     const existing = editingId ? state.products.find((p) => p.id === editingId) : undefined;
     const payload = {
       seller_id: userId,
@@ -511,7 +567,13 @@ function ShoppingCenter() {
     };
     setSaving(true);
     const result = existing
-      ? await supabase.from("marketplace_products").update(payload).eq("id", existing.id).eq("seller_id", userId).select("id").single()
+      ? await supabase
+          .from("marketplace_products")
+          .update(payload)
+          .eq("id", existing.id)
+          .eq("seller_id", userId)
+          .select("id")
+          .single()
       : await supabase.from("marketplace_products").insert(payload).select("id").single();
     setSaving(false);
     if (result.error) {
@@ -525,9 +587,15 @@ function ShoppingCenter() {
       setPrice("");
       setImageUrl("");
       setEditingId(null);
-      toast.success(existing ? "Product updated on ATFUN." : "Product published to the ATFUN marketplace.");
+      toast.success(
+        existing ? "Product updated on ATFUN." : "Product published to the ATFUN marketplace.",
+      );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Product saved but the catalogue could not refresh.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Product saved but the catalogue could not refresh.",
+      );
     }
   }
   function editProduct(p: ShopProduct) {
@@ -573,7 +641,9 @@ function ShoppingCenter() {
     setTab("orders");
     try {
       await refreshOrders();
-      toast.success("Your order has been saved to ATFUN. Payment and delivery are not yet connected.");
+      toast.success(
+        "Your order has been saved to ATFUN. Payment and delivery are not yet connected.",
+      );
     } catch {
       toast.success("Your order was saved. Refresh the orders page to see the latest status.");
     }
@@ -913,8 +983,11 @@ function ShoppingCenter() {
                   <button
                     type="button"
                     onClick={async () => {
-                      const { error } = await supabase.from("marketplace_products")
-                        .update({ status: "deleted" }).eq("id", p.id).eq("seller_id", userId);
+                      const { error } = await supabase
+                        .from("marketplace_products")
+                        .update({ status: "deleted" })
+                        .eq("id", p.id)
+                        .eq("seller_id", userId);
                       if (error) toast.error(error.message || "Product could not be removed.");
                       else {
                         setState((current) => ({
@@ -1049,7 +1122,9 @@ function ShoppingCenter() {
               <article key={o.id} className="space-y-2 rounded-xl border border-border bg-card p-4">
                 <div className="flex justify-between gap-2">
                   <b>Order {o.id}</b>
-                  <span className="text-xs font-bold text-muted-foreground">{o.status.toUpperCase()}</span>
+                  <span className="text-xs font-bold text-muted-foreground">
+                    {o.status.toUpperCase()}
+                  </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {new Date(o.createdAt).toLocaleString()}
@@ -1071,7 +1146,9 @@ function ShoppingCenter() {
               </article>
             ))
           ) : (
-            <p className="text-sm text-muted-foreground">No orders or sales yet. Orders placed with your shop will appear here.</p>
+            <p className="text-sm text-muted-foreground">
+              No orders or sales yet. Orders placed with your shop will appear here.
+            </p>
           )}
         </div>
       )}

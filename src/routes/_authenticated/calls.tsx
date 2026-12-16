@@ -70,7 +70,8 @@ function Calls() {
   useEffect(() => {
     let active = true;
     async function loadHistory() {
-      const { data, error: historyError } = await supabase.from("call_history")
+      const { data, error: historyError } = await supabase
+        .from("call_history")
         .select(
           "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
         )
@@ -449,7 +450,8 @@ function Calls() {
         to: invitation.from,
         sdp: connection.localDescription?.toJSON(),
       });
-      void supabase.from("call_history")
+      void supabase
+        .from("call_history")
         .update({ status: "answered", answered_at: new Date().toISOString() })
         .eq("id", invitation.callId);
       setIncoming(null);
@@ -473,7 +475,8 @@ function Calls() {
       const duration = callStartedAt.current
         ? Math.max(0, Math.floor((Date.now() - callStartedAt.current) / 1000))
         : 0;
-      void supabase.from("call_history")
+      void supabase
+        .from("call_history")
         .update({
           status: incoming ? "declined" : connected ? "completed" : "failed",
           ended_at: endedAt,
@@ -675,7 +678,9 @@ function Calls() {
                 onClick={async () => {
                   const { data, error: refreshError } = await supabase
                     .from("call_history")
-                    .select("id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds")
+                    .select(
+                      "id,caller_id,receiver_id,call_type,status,created_at,answered_at,ended_at,duration_seconds",
+                    )
                     .or("caller_id.eq." + userId + ",receiver_id.eq." + userId)
                     .order("created_at", { ascending: false })
                     .limit(20);
@@ -685,15 +690,21 @@ function Calls() {
                   }
                   const rows = data ?? [];
                   setCallHistory(rows);
-                  const ids = [...new Set(rows.map((row) =>
-                    row.caller_id === userId ? row.receiver_id : row.caller_id,
-                  ))];
+                  const ids = [
+                    ...new Set(
+                      rows.map((row) =>
+                        row.caller_id === userId ? row.receiver_id : row.caller_id,
+                      ),
+                    ),
+                  ];
                   if (ids.length) {
                     const { data: profiles } = await supabase
                       .from("profiles")
                       .select("id,username,display_name,avatar_url")
                       .in("id", ids);
-                    setHistoryProfiles(Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile])));
+                    setHistoryProfiles(
+                      Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile])),
+                    );
                   }
                 }}
               >
