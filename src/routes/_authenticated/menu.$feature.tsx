@@ -3454,9 +3454,7 @@ function NewsUpdatesCenter() {
   const filteredNews = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     let items = news.filter(
-      (item) =>
-        !query ||
-        [item.title, item.source].join(" ").toLowerCase().includes(query),
+      (item) => !query || [item.title, item.source].join(" ").toLowerCase().includes(query),
     );
     if (activeNewsTab === "SAVED") {
       items = items.filter((item) => savedNewsIds.includes(item.id));
@@ -3483,9 +3481,7 @@ function NewsUpdatesCenter() {
     }
     if (selectedNewsCountry) {
       items = items.filter((item) =>
-        (item.title + " " + item.source)
-          .toLowerCase()
-          .includes(selectedNewsCountry.toLowerCase()),
+        (item.title + " " + item.source).toLowerCase().includes(selectedNewsCountry.toLowerCase()),
       );
     }
     return items;
@@ -3629,7 +3625,9 @@ function NewsUpdatesCenter() {
                     referrerPolicy="no-referrer"
                     onError={(event) => {
                       event.currentTarget.style.display = "none";
-                      const fallback = event.currentTarget.parentElement?.querySelector("[data-news-card-fallback]");
+                      const fallback = event.currentTarget.parentElement?.querySelector(
+                        "[data-news-card-fallback]",
+                      );
                       if (fallback instanceof HTMLElement) fallback.style.display = "flex";
                     }}
                     className="h-full w-full object-cover"
@@ -3695,7 +3693,9 @@ function NewsUpdatesCenter() {
                 aria-label={story.title}
               >
                 <div className="flex min-h-10 shrink-0 items-center justify-between gap-2 bg-blue-700 px-4 pt-[env(safe-area-inset-top)] text-white">
-                  <span className="truncate text-xs font-black uppercase tracking-wide">{story.source}</span>
+                  <span className="truncate text-xs font-black uppercase tracking-wide">
+                    {story.source}
+                  </span>
                   <span className="shrink-0 text-[10px] font-bold">
                     {new Date(story.publishedAt).toLocaleDateString()}
                   </span>
