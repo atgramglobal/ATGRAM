@@ -788,12 +788,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
 
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-foreground">
-      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-border bg-white px-2 text-black dark:border-white/15 dark:bg-black dark:text-white">
+      <header className="relative z-50 flex h-10 shrink-0 items-center gap-2 border-b border-blue-800 bg-blue-700 px-2 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
           aria-label="Back to ATFUN"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md hover:bg-muted"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-white hover:bg-white/15"
         >
           <ArrowLeft className="h-7 w-7 stroke-[3]" />
         </button>
@@ -811,7 +811,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   type="button"
                   aria-label="Rename conversation"
                   title="Rename conversation"
-                  className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="shrink-0 rounded-md p-1 text-white/80 hover:bg-white/15 hover:text-white"
                   onClick={async () => {
                     const proposed = window.prompt("Rename this conversation", currentTitle || "");
                     if (proposed === null) return;
@@ -837,22 +837,22 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                 </button>
               )}
             </div>
-            <p className="text-[9px] font-bold text-muted-foreground">Your everyday assistant</p>
+            <p className="text-[9px] font-bold text-white/80">Your everyday assistant</p>
           </div>
         </div>
-        <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3">
+        <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3 text-white hover:bg-white/15 hover:text-white">
           <Link to="/ai">
             <Plus className="mr-1 h-4 w-4" /> New chat
           </Link>
         </Button>
       </header>
-      <div className="relative z-50 flex h-9 shrink-0 items-center border-b border-border/60 bg-background px-2 md:hidden">
+      <div className="relative z-50 flex h-9 shrink-0 items-center border-b border-blue-800 bg-blue-700 px-2 text-white md:hidden">
         <button
           type="button"
           onClick={() => setAiMenuOpen((open) => !open)}
           aria-label={aiMenuOpen ? "Close ATFUN AI menu" : "Open ATFUN AI menu"}
           aria-expanded={aiMenuOpen}
-          className="flex h-8 w-9 items-center justify-center rounded-md hover:bg-muted"
+          className="flex h-8 w-9 items-center justify-center rounded-md text-white hover:bg-white/15"
         >
           <Menu className="h-6 w-6 stroke-[2.8]" />
         </button>
@@ -1589,7 +1589,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             </div>
           </div>
 
-          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-border bg-white px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-black dark:bg-black dark:text-white shadow-[0_-8px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.24)] sm:px-5">
+          <div className="fixed inset-x-0 bottom-0 z-40 shrink-0 border-t border-blue-800 bg-blue-700 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.12)] sm:px-5">
             {editingMessageId && (
               <div className="mx-auto mb-2 flex w-full max-w-[760px] items-center justify-between rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs">
                 <span className="font-medium">
@@ -1665,13 +1665,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   ))}
                 </div>
               )}
-              <div className="flex items-end gap-2 rounded-[24px] border border-border bg-card px-3 py-2 shadow-sm focus-within:border-foreground/40">
+              <div className="flex items-end gap-2 rounded-[24px] border border-white/40 bg-white px-3 py-2 text-black shadow-sm focus-within:border-white">
                 <div className="relative mb-0.5 shrink-0">
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-11 w-11 rounded-full text-foreground"
+                    className="h-11 w-11 rounded-full text-black hover:bg-black/10"
                     aria-label="Add attachments"
                     title="Add photos, videos or files"
                     onClick={() => setAttachMenuOpen((open) => !open)}
@@ -1719,13 +1719,13 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                   placeholder="Message ATFUN AI"
                   rows={1}
                   maxLength={4000}
-                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm font-extrabold leading-6 text-foreground outline-none placeholder:font-bold placeholder:text-muted-foreground"
+                  className="max-h-36 min-h-10 flex-1 resize-y bg-transparent px-2 py-2.5 text-sm font-extrabold leading-6 text-black outline-none placeholder:font-bold placeholder:text-gray-500"
                 />
                 <Button
                   type="button"
                   variant={listening ? "destructive" : "ghost"}
                   size="icon"
-                  className="mb-0.5 h-11 w-11 shrink-0 rounded-full text-foreground"
+                  className="mb-0.5 h-11 w-11 shrink-0 rounded-full text-black hover:bg-black/10"
                   onClick={toggleVoiceInput}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   title={listening ? "Stop recording" : "Speak your message"}
