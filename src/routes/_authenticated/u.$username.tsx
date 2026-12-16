@@ -40,6 +40,7 @@ import {
   BookmarkPlus,
   Eye,
   Plus,
+  Play,
   Trash2,
   X,
   Settings,
