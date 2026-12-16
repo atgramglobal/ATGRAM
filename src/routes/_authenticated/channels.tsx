@@ -447,7 +447,8 @@ function PublicChannels() {
         if (!allowed && !media.type.startsWith("audio/")) {
           throw new Error("Choose a JPG, PNG, WebP, GIF photo or audio recording.");
         }
-        if (media.type.startsWith("audio/") && media.size > 20 * 1024 * 1024) throw new Error("Audio attachments must be 20 MB or smaller.");
+        if (media.type.startsWith("audio/") && media.size > 20 * 1024 * 1024)
+          throw new Error("Audio attachments must be 20 MB or smaller.");
         const extension =
           media.name
             .split(".")

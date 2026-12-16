@@ -634,8 +634,14 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
   function addAttachments(fileList: FileList | null) {
     if (!fileList?.length) return;
     const incoming = Array.from(fileList);
-    const allowed = incoming.filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/") || file.size <= 20 * 1024 * 1024);
-    if (allowed.length !== incoming.length) toast.error("Audio and document attachments must be 20 MB or smaller.");
+    const allowed = incoming.filter(
+      (file) =>
+        file.type.startsWith("image/") ||
+        file.type.startsWith("video/") ||
+        file.size <= 20 * 1024 * 1024,
+    );
+    if (allowed.length !== incoming.length)
+      toast.error("Audio and document attachments must be 20 MB or smaller.");
     setAttachments((current) => {
       const next = [...current, ...allowed].slice(0, 5);
       if (current.length + allowed.length > 5)
