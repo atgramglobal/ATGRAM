@@ -792,7 +792,7 @@ function Chat() {
                 <div className="relative w-fit max-w-[88%]">
                   <div
                     className={cn(
-                      "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 text-[15px] font-medium shadow-sm",
+                      "max-w-full whitespace-pre-wrap break-words rounded-[28px] border px-4 py-3 pr-10 text-[15px] font-medium shadow-sm",
                       m.sender_id === userId
                         ? "border-[#075EFF] bg-[#075EFF] text-white"
                         : "border-white bg-white text-slate-950",
@@ -860,7 +860,7 @@ function Chat() {
                       </span>
                     )}
                   </div>
-                  <div className="absolute -right-9 top-1 z-20">
+                  <div className="absolute right-2 top-2 z-20">
                     <button
                       type="button"
                       onClick={() => setOpenMessageMenuId(openMessageMenuId === m.id ? null : m.id)}
@@ -984,7 +984,7 @@ function Chat() {
           )}
           <div ref={bottom} />
         </div>
-        <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-3 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
+        <footer className="fixed inset-x-0 bottom-0 z-[1400] bg-[#f0f0f0] px-2 pt-3 pb-[calc(10px+env(safe-area-inset-bottom))] text-slate-950 dark:bg-[#171717] dark:text-white">
           {(replyTo || editingMessageId) && (
             <div className="mb-2 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
               <span className="min-w-0 flex-1 truncate">
@@ -1026,7 +1026,7 @@ function Chat() {
               </button>
             </div>
           )}
-          <form onSubmit={send} className="mx-auto flex w-full max-w-[720px] items-center gap-1.5">
+          <form onSubmit={send} className="mx-auto flex w-full min-w-0 items-center gap-1">
             <input
               ref={cameraInput}
               type="file"
