@@ -1389,7 +1389,7 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
                       className={cn(
                         "min-w-0",
                         m.role === "user"
-                          ? "max-w-[85%] rounded-2xl bg-blue-700 px-4 py-3 text-white shadow-sm"
+                          ? "w-fit max-w-[94%] rounded-2xl bg-blue-700 px-4 py-2 text-white shadow-sm"
                           : "max-w-full flex-1",
                       )}
                     >
