@@ -840,7 +840,12 @@ export function AiChat({ userId, threadId }: { userId: string; threadId: string 
             <p className="text-[9px] font-bold text-white/80">Your everyday assistant</p>
           </div>
         </div>
-        <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-3 text-white hover:bg-white/15 hover:text-white">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="h-9 rounded-full px-3 text-white hover:bg-white/15 hover:text-white"
+        >
           <Link to="/ai">
             <Plus className="mr-1 h-4 w-4" /> New chat
           </Link>
