@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark, .dark *));
 
 @theme inline {
-  --font-display: "Syne", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -714,4 +714,18 @@ html.atfun-reduce-motion *::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .atfun-news-sky-cloud { animation: none; }
+}
+
+
+/* ATFUN global typography: Arial everywhere, with strict theme-aware text contrast. */
+html,
+body,
+body *,
+body *::before,
+body *::after {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+body,
+body * {
+  color: var(--foreground) !important;
 }
