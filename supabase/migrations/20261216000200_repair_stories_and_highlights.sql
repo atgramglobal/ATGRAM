@@ -88,6 +88,10 @@ CREATE TABLE IF NOT EXISTS public.story_reactions (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (story_id, user_id)
 );
+-- Keep the reaction constraint aligned with the complete emoji picker in StoryViewer.
+ALTER TABLE public.story_reactions DROP CONSTRAINT IF EXISTS story_reactions_emoji_check;
+ALTER TABLE public.story_reactions ADD CONSTRAINT story_reactions_emoji_check
+  CHECK (emoji IN ('❤️', '😂', '🔥', '👏', '😮', '😢', '👍'));
 GRANT SELECT, INSERT, DELETE ON public.story_reactions TO authenticated;
 ALTER TABLE public.story_reactions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "story reactions visible to viewer or owner" ON public.story_reactions;
