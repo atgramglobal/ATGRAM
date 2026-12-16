@@ -8,13 +8,14 @@ export const Route = createFileRoute("/_authenticated/founder-command-center")({
 
 function FounderCommandCenter() {
   const { data: me, isLoading } = useMe();
-  const isFounderAccount = me?.username?.toLowerCase() === "atgram";
+  const founderUsernames = ["ezrashamwama", "atgram"];
+  const isFounderAccount = founderUsernames.includes(me?.username?.toLowerCase() ?? "");
 
   if (isLoading) return <div className="min-h-[60vh] bg-background" />;
   if (!isFounderAccount) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-6 text-center">
-        <p className="text-base font-bold">Switch to the @atgram account to open this workspace.</p>
+        <p className="text-base font-bold">Switch to either the @ezrashamwama or @atgram account to open this workspace.</p>
       </div>
     );
   }
