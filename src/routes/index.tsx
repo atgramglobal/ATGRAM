@@ -30,20 +30,27 @@ function Index() {
   const navigate = useNavigate();
   const [checkingSession, setCheckingSession] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
+
   useEffect(() => {
     let active = true;
     const openApp = async () => {
+      // Keep the branded opening screen visible for at least four seconds,
+      // while checking the session in parallel.
+      const minimumSplashTime = new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 4000);
+      });
+      let hasSession = false;
       try {
         const { data } = await supabase.auth.getSession();
-        if (!active) return;
-        const hasSession = Boolean(data.session);
-        setSignedIn(hasSession);
-        await navigate({ to: hasSession ? "/feed" : "/auth", replace: true });
+        hasSession = Boolean(data.session);
       } catch {
-        if (active) {
-          setSignedIn(false);
-          await navigate({ to: "/auth", replace: true });
-        }
+        hasSession = false;
+      }
+      await minimumSplashTime;
+      if (!active) return;
+      setSignedIn(hasSession);
+      try {
+        await navigate({ to: hasSession ? "/feed" : "/auth", replace: true });
       } finally {
         if (active) setCheckingSession(false);
       }
