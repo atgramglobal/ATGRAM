@@ -3847,10 +3847,14 @@ function NewsUpdatesCenter() {
                   </button>
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-                  <h3 className="text-base font-black leading-snug">{expandedNewsExplanation.title}</h3>
+                  <h3 className="text-base font-black leading-snug">
+                    {expandedNewsExplanation.title}
+                  </h3>
                   <p className="mt-3 whitespace-pre-wrap break-words text-sm font-medium leading-relaxed text-blue-50">
-                    {expandedNewsExplanation.summary?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() ||
-                      "A detailed explanation is not available for this news item yet."}
+                    {expandedNewsExplanation.summary
+                      ?.replace(/<[^>]*>/g, " ")
+                      .replace(/\s+/g, " ")
+                      .trim() || "A detailed explanation is not available for this news item yet."}
                   </p>
                   <p className="mt-4 text-[11px] font-bold uppercase text-blue-200">
                     Source: {expandedNewsExplanation.source}
