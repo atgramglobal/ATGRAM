@@ -680,7 +680,11 @@ function ShoppingCenter() {
   return (
     <section className="min-h-[100dvh] w-full bg-background pb-[calc(64px+env(safe-area-inset-bottom))]">
       <header className="fixed inset-x-0 top-0 z-[100] flex h-12 items-center gap-3 bg-blue-700 px-3 pt-[env(safe-area-inset-top)] text-white shadow-sm">
-        <Link to="/feed" aria-label="Back" className="flex size-9 shrink-0 items-center justify-center">
+        <Link
+          to="/feed"
+          aria-label="Back"
+          className="flex size-9 shrink-0 items-center justify-center"
+        >
           <ArrowLeft className="size-6" strokeWidth={3} />
         </Link>
         <h1 className="text-lg font-black tracking-wide">SHOPPING</h1>
@@ -688,15 +692,39 @@ function ShoppingCenter() {
       <div className="fixed inset-x-0 top-[calc(3rem+env(safe-area-inset-top))] z-[90] border-b border-blue-100 bg-background px-3 py-2">
         <div className="relative mx-auto max-w-5xl">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-          <input className="h-11 w-full border border-border bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600" aria-label="Search products" placeholder="Search products, shops or categories" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            className="h-11 w-full border border-border bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            aria-label="Search products"
+            placeholder="Search products, shops or categories"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
       </div>
       <div className="h-[calc(7rem+env(safe-area-inset-top))]" />
       <div className="mx-auto flex max-w-5xl items-center gap-2 border-b border-border px-2 py-2">
         <p className="min-w-0 flex-1 text-xs font-bold text-muted-foreground">Shop products</p>
-        <button type="button" onClick={() => setTab("sell")} className="px-2 py-2 text-xs font-extrabold text-blue-700">SELL</button>
-        <button type="button" onClick={() => setTab("cart")} className="px-2 py-2 text-xs font-extrabold text-blue-700">BASKET ({Object.values(state.cart).reduce((a,b)=>a+Number(b),0)})</button>
-        <button type="button" onClick={() => setTab("orders")} className="px-2 py-2 text-xs font-extrabold text-blue-700">ORDERS</button>
+        <button
+          type="button"
+          onClick={() => setTab("sell")}
+          className="px-2 py-2 text-xs font-extrabold text-blue-700"
+        >
+          SELL
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("cart")}
+          className="px-2 py-2 text-xs font-extrabold text-blue-700"
+        >
+          BASKET ({Object.values(state.cart).reduce((a, b) => a + Number(b), 0)})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("orders")}
+          className="px-2 py-2 text-xs font-extrabold text-blue-700"
+        >
+          ORDERS
+        </button>
       </div>
       <nav className="hidden" aria-label="Shopping sections">
         {(
@@ -723,7 +751,6 @@ function ShoppingCenter() {
       </nav>
       {tab === "browse" && (
         <div className="space-y-4">
-          
           <h2 className="text-lg font-extrabold">Discover products ({filtered.length})</h2>
           <div className="grid grid-cols-2 gap-0">
             {filtered.map((p) => (
@@ -1180,9 +1207,21 @@ function ShoppingCenter() {
           <li>Keep order records and report suspicious listings.</li>
         </ul>
       </div>
-      <nav aria-label="Shopping categories" className="fixed inset-x-0 bottom-0 z-[100] flex min-h-[calc(56px+env(safe-area-inset-bottom))] items-stretch overflow-x-auto border-t-2 border-blue-800 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white">
+      <nav
+        aria-label="Shopping categories"
+        className="fixed inset-x-0 bottom-0 z-[100] flex min-h-[calc(56px+env(safe-area-inset-bottom))] items-stretch overflow-x-auto border-t-2 border-blue-800 bg-blue-700 pb-[env(safe-area-inset-bottom)] text-white"
+      >
         {shopCategories.map((cat) => (
-          <button key={cat} type="button" onClick={() => { setCategory(cat); setTab("browse"); }} aria-pressed={category === cat} className={`min-w-max shrink-0 px-4 text-xs font-extrabold ${category === cat ? "bg-white text-blue-800 underline underline-offset-4" : "text-white"}`}>
+          <button
+            key={cat}
+            type="button"
+            onClick={() => {
+              setCategory(cat);
+              setTab("browse");
+            }}
+            aria-pressed={category === cat}
+            className={`min-w-max shrink-0 px-4 text-xs font-extrabold ${category === cat ? "bg-white text-blue-800 underline underline-offset-4" : "text-white"}`}
+          >
             {cat.toUpperCase()}
           </button>
         ))}
