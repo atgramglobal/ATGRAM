@@ -77,7 +77,8 @@ function FounderCommandCenter() {
       if (typeof saved.backgroundPrompt === "string") setBackgroundPrompt(saved.backgroundPrompt);
       if (typeof saved.backgroundStart === "string") setBackgroundStart(saved.backgroundStart);
       if (typeof saved.backgroundEnd === "string") setBackgroundEnd(saved.backgroundEnd);
-      if (typeof saved.backgroundDataUrl === "string") setSavedBackgroundPreview(saved.backgroundDataUrl);
+      if (typeof saved.backgroundDataUrl === "string")
+        setSavedBackgroundPreview(saved.backgroundDataUrl);
       if (saved.backgroundScheduled === true) setBackgroundScheduled(true);
       setSavedOccasionSettings(true);
     } catch {
@@ -91,8 +92,14 @@ function FounderCommandCenter() {
       return false;
     }
     try {
-      const current = JSON.parse(window.localStorage.getItem(founderStorageKey) || "{}") as Record<string, unknown>;
-      window.localStorage.setItem(founderStorageKey, JSON.stringify({ ...current, ...patch, updatedAt: new Date().toISOString() }));
+      const current = JSON.parse(window.localStorage.getItem(founderStorageKey) || "{}") as Record<
+        string,
+        unknown
+      >;
+      window.localStorage.setItem(
+        founderStorageKey,
+        JSON.stringify({ ...current, ...patch, updatedAt: new Date().toISOString() }),
+      );
       setToolNotice("Saved on this device for this founder account.");
       return true;
     } catch {
@@ -339,7 +346,32 @@ function FounderCommandCenter() {
               <Sparkles className="h-4 w-4" /> SAVE COMMAND DRAFT
             </button>
           </div>
-          <div className="flex flex-wrap gap-2"><button type="button" disabled={!command.trim()} onClick={() => void navigator.clipboard.writeText(command).then(() => setToolNotice("Command copied to clipboard.")).catch(() => setToolNotice("Clipboard access was blocked by this browser."))} className="min-h-10 rounded-xl border border-border px-3 text-xs font-black disabled:opacity-40">COPY COMMAND</button><button type="button" onClick={() => { setCommand(""); setCommandPrepared(false); saveWorkspaceData({ command: "" }); }} className="min-h-10 rounded-xl border border-border px-3 text-xs font-black">CLEAR DRAFT</button></div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={!command.trim()}
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(command)
+                  .then(() => setToolNotice("Command copied to clipboard."))
+                  .catch(() => setToolNotice("Clipboard access was blocked by this browser."))
+              }
+              className="min-h-10 rounded-xl border border-border px-3 text-xs font-black disabled:opacity-40"
+            >
+              COPY COMMAND
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCommand("");
+                setCommandPrepared(false);
+                saveWorkspaceData({ command: "" });
+              }}
+              className="min-h-10 rounded-xl border border-border px-3 text-xs font-black"
+            >
+              CLEAR DRAFT
+            </button>
+          </div>
           {commandPrepared && (
             <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs font-bold leading-5">
               Your instruction is prepared in this screen only. Source-code analysis, edits, test
@@ -407,7 +439,17 @@ function FounderCommandCenter() {
             />
             Enable automatic occasion themes
           </label>
-          <button type="button" onClick={() => setSavedOccasionSettings(saveWorkspaceData({ occasionCountry, occasionType, occasionEnabled }))} className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white">SAVE OCCASION SETTINGS ON THIS DEVICE</button>
+          <button
+            type="button"
+            onClick={() =>
+              setSavedOccasionSettings(
+                saveWorkspaceData({ occasionCountry, occasionType, occasionEnabled }),
+              )
+            }
+            className="min-h-11 w-full rounded-xl bg-blue-700 px-4 text-sm font-black text-white"
+          >
+            SAVE OCCASION SETTINGS ON THIS DEVICE
+          </button>
           <button
             type="button"
             onClick={() => setOccasionPreview((value) => !value)}
@@ -549,13 +591,35 @@ function FounderCommandCenter() {
               new Date(backgroundEnd) <= new Date(backgroundStart)
             }
             onClick={() => {
-              if (!backgroundFile || !backgroundStart || !backgroundEnd || new Date(backgroundStart) <= new Date() || new Date(backgroundEnd) <= new Date(backgroundStart)) { setToolNotice("Choose a future start date and an end date after the start."); return; }
-              if (backgroundFile.size > 2 * 1024 * 1024) { setToolNotice("Choose an image no larger than 2 MB for local saving."); return; }
+              if (
+                !backgroundFile ||
+                !backgroundStart ||
+                !backgroundEnd ||
+                new Date(backgroundStart) <= new Date() ||
+                new Date(backgroundEnd) <= new Date(backgroundStart)
+              ) {
+                setToolNotice("Choose a future start date and an end date after the start.");
+                return;
+              }
+              if (backgroundFile.size > 2 * 1024 * 1024) {
+                setToolNotice("Choose an image no larger than 2 MB for local saving.");
+                return;
+              }
               const reader = new FileReader();
               reader.onload = () => {
                 const dataUrl = typeof reader.result === "string" ? reader.result : "";
-                const saved = saveWorkspaceData({ backgroundPrompt, backgroundStart, backgroundEnd, backgroundDataUrl: dataUrl, backgroundFileName: backgroundFile.name, backgroundScheduled: true });
-                if (saved) { setSavedBackgroundPreview(dataUrl); setBackgroundScheduled(true); }
+                const saved = saveWorkspaceData({
+                  backgroundPrompt,
+                  backgroundStart,
+                  backgroundEnd,
+                  backgroundDataUrl: dataUrl,
+                  backgroundFileName: backgroundFile.name,
+                  backgroundScheduled: true,
+                });
+                if (saved) {
+                  setSavedBackgroundPreview(dataUrl);
+                  setBackgroundScheduled(true);
+                }
               };
               reader.onerror = () => setToolNotice("The selected image could not be read.");
               reader.readAsDataURL(backgroundFile);
@@ -610,7 +674,15 @@ function FounderCommandCenter() {
         </article>
       </section>
 
-      {toolNotice && <div role="status" aria-live="polite" className="shrink-0 border-t border-border bg-card px-4 py-2 text-xs font-bold">{toolNotice}</div>}
+      {toolNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="shrink-0 border-t border-border bg-card px-4 py-2 text-xs font-bold"
+        >
+          {toolNotice}
+        </div>
+      )}
       <footer
         aria-label="Blank bottom navigation bar"
         className="h-[calc(56px+env(safe-area-inset-bottom))] shrink-0 bg-blue-700 pb-[env(safe-area-inset-bottom)]"
