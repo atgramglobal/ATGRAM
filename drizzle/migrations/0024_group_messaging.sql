@@ -30,12 +30,12 @@ ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.group_messages ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION public.is_group_member(_conversation uuid, _user uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.group_members gm
     WHERE gm.conversation_id = _conversation AND gm.user_id = _user
   );
-$;
+$$;
 REVOKE ALL ON FUNCTION public.is_group_member(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_group_member(uuid, uuid) TO authenticated;
 
