@@ -137,14 +137,19 @@ function FounderCommandCenter() {
             <h2 className="font-black">PERMANENT FOUNDER ACCESS SETUP</h2>
           </div>
           <p className="text-sm leading-6">
-            This is the permanent profile ID for the account you are signed into now. Copy it,
-            then repeat these steps while signed into the other founder account. The ID stays the
-            same when you change your display name or username.
+            This is the permanent profile ID for the account you are signed into now. Copy it, then
+            repeat these steps while signed into the other founder account. The ID stays the same
+            when you change your display name or username.
           </p>
           <div className="rounded-xl border border-border bg-background p-3">
-            <p className="text-[11px] font-black uppercase text-muted-foreground">CURRENT ACCOUNT</p>
+            <p className="text-[11px] font-black uppercase text-muted-foreground">
+              CURRENT ACCOUNT
+            </p>
             <p className="mt-1 text-sm font-black">@{me?.username ?? "unknown"}</p>
-            <p className="mt-3 break-all font-mono text-sm font-bold" aria-label="Current account profile ID">
+            <p
+              className="mt-3 break-all font-mono text-sm font-bold"
+              aria-label="Current account profile ID"
+            >
               {me?.id ?? "Profile ID unavailable"}
             </p>
           </div>
@@ -166,8 +171,8 @@ function FounderCommandCenter() {
             {copiedProfileId ? "PROFILE ID COPIED" : "COPY CURRENT PROFILE ID"}
           </button>
           <p className="text-xs font-semibold leading-5 text-muted-foreground">
-            Step 1: copy this ID while signed into @ezrashamwama. Step 2: switch to @atgram and
-            copy that account's ID too. Send both IDs here so founder access can be tied to these
+            Step 1: copy this ID while signed into @ezrashamwama. Step 2: switch to @atgram and copy
+            that account's ID too. Send both IDs here so founder access can be tied to these
             permanent IDs instead of usernames.
           </p>
         </article>
