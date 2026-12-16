@@ -3372,6 +3372,7 @@ function NewsUpdatesCenter() {
             </button>
           ))}
         </div>
+      </div>
       {fullScreenNews && (
         <div
           className="fixed inset-0 z-[140] flex flex-col bg-black text-white"
