@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Sparkles, Type, Ban, MapPin } from "lucide-react";
+import { ImagePlus, Sparkles, Type, Ban, MapPin, ArrowLeft } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -391,8 +391,22 @@ function NewPost() {
   }
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-3xl font-extrabold">New post</h1>
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-[100] flex h-14 items-center bg-blue-700 px-3 pt-[env(safe-area-inset-top)] text-white shadow-md">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/feed" })}
+          aria-label="Back to ATFUN"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/15"
+        >
+          <ArrowLeft className="h-6 w-6" strokeWidth={3} />
+        </button>
+        <h1 className="min-w-0 flex-1 truncate text-center text-base font-black uppercase tracking-wide">
+          CREATE
+        </h1>
+        <span aria-hidden="true" className="h-10 w-10 shrink-0" />
+      </header>
+      <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-5 px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))]">
       <div className="flex gap-2" role="group" aria-label="Post type">
         <Button
           variant={mode === "media" ? "pop" : "outline"}
@@ -835,6 +849,11 @@ function NewPost() {
       >
         {busy ? "Sharing…" : "Share"}
       </Button>
+      </main>
+      <nav
+        aria-label="Create bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-[100] h-[calc(56px+env(safe-area-inset-bottom))] bg-blue-700 pb-[env(safe-area-inset-bottom)]"
+      />
     </div>
   );
 }
