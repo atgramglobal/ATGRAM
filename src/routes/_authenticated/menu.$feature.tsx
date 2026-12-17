@@ -6043,10 +6043,37 @@ function FeatureCenterPlaceholder({ title, description }: { title: string; descr
 
 function AdvertisingCenter() {
   return (
-    <FeatureCenterPlaceholder
-      title="Advertising Center"
-      description="Manage advertising campaigns, placements, and campaign performance."
-    />
+    <div className="min-h-[100dvh] bg-background">
+      <header className="fixed inset-x-0 top-0 z-[1000] flex h-[calc(52px+env(safe-area-inset-top))] items-end bg-blue-700 pt-[env(safe-area-inset-top)] text-white shadow-sm">
+        <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-3">
+          <Link
+            to="/feed"
+            aria-label="Back"
+            className="mr-3 flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <ArrowLeft className="size-6" strokeWidth={3} />
+          </Link>
+          <h1 className="text-lg font-extrabold tracking-wide">ADVERTISEMENTS</h1>
+        </div>
+      </header>
+
+      <main className="mx-auto min-h-[100dvh] w-full max-w-[480px] px-4 pb-[calc(60px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top)+16px)]">
+        <div className="space-y-3 rounded-xl border-2 border-ink bg-card p-5">
+          <h2 className="text-xl font-extrabold">Advertising Center</h2>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Manage advertising campaigns, placements, and campaign performance.
+          </p>
+          <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm font-semibold">
+            This workspace is being connected to its live ATFUN services.
+          </p>
+        </div>
+      </main>
+
+      <nav
+        aria-label="Advertisements bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-[1000] h-[calc(60px+env(safe-area-inset-bottom))] bg-blue-700 pb-[env(safe-area-inset-bottom)]"
+      />
+    </div>
   );
 }
 
