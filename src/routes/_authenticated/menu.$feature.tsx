@@ -3885,7 +3885,8 @@ function VerifiedBadgeCenter() {
         application status, appeals and staff decisions still require a protected server-side
         verification workflow.
       </p>
-    </section>
+      </section>
+    </FeaturePageFrame>
   );
 }
 
