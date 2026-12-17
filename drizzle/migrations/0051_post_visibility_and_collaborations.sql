@@ -107,7 +107,18 @@ AS $$
         OR public.is_staff(auth.uid())
         OR (
           NOT public.is_blocked_between(auth.uid(), p.user_id)
-          AND public.can_view_posts_of(p.user_id)
+          AND (
+            public.can_view_posts_of(p.user_id)
+            OR (
+              p.audience <> 'only_me'
+              AND EXISTS (
+                SELECT 1 FROM public.post_collaborators pc
+                WHERE pc.post_id = p.id
+                  AND pc.invited_user_id = auth.uid()
+                  AND pc.status = 'accepted'
+              )
+            )
+          )
           AND (
             p.audience = 'everyone'
             OR (p.audience = 'followers' AND EXISTS (
