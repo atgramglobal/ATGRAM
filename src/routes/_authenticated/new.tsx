@@ -76,6 +76,19 @@ function NewPost() {
   const [selectedSpeed, setSelectedSpeed] = useState(1);
   const [background, setBackground] = useState<TextBackground | null>(null);
   const [location, setLocation] = useState("");
+  const [aspectRatio, setAspectRatio] = useState("4 / 5");
+  const [rotation, setRotation] = useState(0);
+  const [brightness, setBrightness] = useState(100);
+  const [contrast, setContrast] = useState(100);
+  const [saturation, setSaturation] = useState(100);
+  const [taggedPeople, setTaggedPeople] = useState("");
+  const [collaborators, setCollaborators] = useState("");
+  const [topics, setTopics] = useState("");
+  const [audience, setAudience] = useState("everyone");
+  const [allowComments, setAllowComments] = useState(true);
+  const [allowRemix, setAllowRemix] = useState(true);
+  const [allowSharing, setAllowSharing] = useState(true);
+  const previewAdjustments = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%) ${getReelEffect(selectedEffect).filter}`;
   const [draftRestored, setDraftRestored] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const DRAFT_KEY = "atfun-post-draft:v1";
@@ -277,6 +290,9 @@ function NewPost() {
     setAltText("");
     setDescriptionError(null);
     setLocation("");
+    setTaggedPeople("");
+    setCollaborators("");
+    setTopics("");
     setMusicTitle("");
     setMusicArtist("");
     setSelectedSoundId("");
@@ -284,6 +300,18 @@ function NewPost() {
     setBackground(null);
     setSelectedEffect("none");
     setSelectedSpeed(1);
+    setAspectRatio("4 / 5");
+    setRotation(0);
+    setBrightness(100);
+    setContrast(100);
+    setSaturation(100);
+    setTaggedPeople("");
+    setCollaborators("");
+    setTopics("");
+    setAudience("everyone");
+    setAllowComments(true);
+    setAllowRemix(true);
+    setAllowSharing(true);
     setMentionTerm(null);
     setMentionMatches([]);
     setDraftRestored(false);
@@ -300,7 +328,13 @@ function NewPost() {
     setBusy(true);
     const uploaded: string[] = [];
     try {
-      const text = mode === "text" ? validateTextPost(caption, effectiveBackground) : null;
+      const extraCaption = [
+        taggedPeople.trim() ? `Tagged: ${taggedPeople.trim().split(",").map((name) => name.trim().replace(/^@/, "")).filter(Boolean).map((name) => `@${name}`).join(" ")}` : "",
+        collaborators.trim() ? `Collaborators: ${collaborators.trim().split(",").map((name) => name.trim().replace(/^@/, "")).filter(Boolean).map((name) => `@${name}`).join(" ")}` : "",
+        topics.trim() ? topics.trim().split(",").map((topic) => topic.trim()).filter(Boolean).map((topic) => topic.startsWith("#") ? topic : `#${topic.replace(/\s+/g, "")}`).join(" ") : "",
+      ].filter(Boolean).join("\n");
+      const finalCaption = [caption.trim(), extraCaption].filter(Boolean).join("\n");
+      const text = mode === "text" ? validateTextPost(finalCaption, effectiveBackground) : null;
       if (mode === "media") {
         for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
       }
@@ -312,7 +346,7 @@ function NewPost() {
           reel_effect: mode === "media" ? selectedEffect : "none",
           reel_speed: mode === "media" && file?.type.startsWith("video/") ? selectedSpeed : 1,
           image_url: path,
-          caption: text?.caption ?? (caption.trim() || null),
+          caption: text?.caption ?? (finalCaption || null),
           alt_text: mode === "media" ? altText.trim() || null : null,
           sub_profile_id: postAs || null,
           post_type: mode,
@@ -420,7 +454,8 @@ function NewPost() {
         </h1>
         <span aria-hidden="true" className="h-10 w-10 shrink-0" />
       </header>
-      <main className="mx-auto min-h-dvh w-full max-w-5xl space-y-5 px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))] sm:px-5">\n      <div className="flex items-center justify-between border-b border-border pb-3">\n        <div><p className="text-lg font-black tracking-tight">New post</p><p className="text-xs text-muted-foreground">Share photos, videos or a text update</p></div>\n        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary">ATFUN CREATE</span>\n      </div>
+      <main className="mx-auto min-h-dvh w-full max-w-5xl space-y-5 px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))] sm:px-5">
+      <div className="flex items-center justify-between border-b border-border pb-3">\n        <div><p className="text-lg font-black tracking-tight">New post</p><p className="text-xs text-muted-foreground">Share photos, videos or a text update</p></div>\n        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary">ATFUN CREATE</span>\n      </div>
       <div className="flex gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Post type">
         <Button
           variant={mode === "media" ? "pop" : "ghost"}
@@ -444,7 +479,7 @@ function NewPost() {
       {mode === "text" ? (
         <TextPost text={caption} background={effectiveBackground} preview />
       ) : (
-        <label className="relative flex aspect-[4/5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-border bg-muted sm:aspect-square">
+        <label style={{ aspectRatio }} className="relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
           {preview && file?.type.startsWith("video/") ? (
             <video
               src={preview}
@@ -452,7 +487,7 @@ function NewPost() {
               muted
               playsInline
               className="h-full w-full bg-black object-contain"
-              style={{ filter: getReelEffect(selectedEffect).filter }}
+              style={{ filter: previewAdjustments, transform: `rotate(${rotation}deg)` }}
               onLoadedMetadata={(event) => {
                 event.currentTarget.playbackRate = selectedSpeed;
               }}
@@ -465,7 +500,7 @@ function NewPost() {
                   src={url}
                   alt={`Selected photo ${index + 1}`}
                   className="h-full w-full object-cover"
-                  style={{ filter: getReelEffect(selectedEffect).filter }}
+                  style={{ filter: previewAdjustments, transform: `rotate(${rotation}deg)` }}
                 />
               ))}
             </div>
@@ -474,7 +509,7 @@ function NewPost() {
               src={preview}
               alt={altText || "Selected photo"}
               className="h-full w-full object-cover"
-              style={{ filter: getReelEffect(selectedEffect).filter }}
+              style={{ filter: previewAdjustments, transform: `rotate(${rotation}deg)` }}
             />
           ) : (
             <div className="flex flex-col items-center gap-2 text-accent-foreground">
@@ -485,6 +520,7 @@ function NewPost() {
             </div>
           )}
           <input
+            id="atfun-create-media"
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
@@ -541,6 +577,54 @@ function NewPost() {
             }}
           />
         </label>
+      )}
+      {mode === "media" && files.length > 0 && (
+        <section className="space-y-4 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-extrabold">Edit your media</h2>
+            <span className="text-xs text-muted-foreground">Preview adjustments</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 text-sm font-semibold">Crop ratio
+              <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)} className="w-full rounded-lg border border-border bg-background p-2">
+                <option value="1 / 1">Square · 1:1</option>
+                <option value="4 / 5">Portrait · 4:5</option>
+                <option value="16 / 9">Landscape · 16:9</option>
+                <option value="9 / 16">Full screen · 9:16</option>
+              </select>
+            </label>
+            <div className="space-y-1">
+              <span className="block text-sm font-semibold">Rotate</span>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" className="flex-1" onClick={() => setRotation((v) => (v - 90 + 360) % 360)}>↶ 90°</Button>
+                <Button type="button" variant="outline" className="flex-1" onClick={() => setRotation((v) => (v + 90) % 360)}>↷ 90°</Button>
+              </div>
+            </div>
+          </div>
+          {([{ label: "Brightness", value: brightness, set: setBrightness }, { label: "Contrast", value: contrast, set: setContrast }, { label: "Saturation", value: saturation, set: setSaturation }] as const).map((control) => (
+            <label key={control.label} className="block space-y-1 text-sm font-semibold">
+              <span className="flex justify-between"><span>{control.label}</span><span>{control.value}%</span></span>
+              <input type="range" min="0" max="200" value={control.value} onChange={(e) => control.set(Number(e.target.value))} className="w-full accent-primary" />
+            </label>
+          ))}
+          <div className="flex justify-end">
+            <Button type="button" variant="ghost" size="sm" onClick={() => { setAspectRatio("4 / 5"); setRotation(0); setBrightness(100); setContrast(100); setSaturation(100); }}>Reset adjustments</Button>
+          </div>
+          {files.length > 1 && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-bold">Carousel order</h3>
+              {previews.map((url, index) => (
+                <div key={url} className="flex items-center gap-3 rounded-lg border border-border p-2">
+                  <img src={url} alt={`Photo ${index + 1}`} className="h-12 w-12 rounded-md object-cover" />
+                  <span className="flex-1 text-sm font-semibold">Photo {index + 1}</span>
+                  <Button type="button" size="icon" variant="outline" aria-label={`Move photo ${index + 1} left`} disabled={index === 0} onClick={() => { const nextFiles = [...files]; const nextUrls = [...previews]; [nextFiles[index - 1], nextFiles[index]] = [nextFiles[index]!, nextFiles[index - 1]!]; [nextUrls[index - 1], nextUrls[index]] = [nextUrls[index]!, nextUrls[index - 1]!]; setFiles(nextFiles); setPreviews(nextUrls); setFile(nextFiles[0] ?? null); setPreview(nextUrls[0] ?? null); }}>←</Button>
+                  <Button type="button" size="icon" variant="outline" aria-label={`Move photo ${index + 1} right`} disabled={index === previews.length - 1} onClick={() => { const nextFiles = [...files]; const nextUrls = [...previews]; [nextFiles[index + 1], nextFiles[index]] = [nextFiles[index]!, nextFiles[index + 1]!]; [nextUrls[index + 1], nextUrls[index]] = [nextUrls[index]!, nextUrls[index + 1]!]; setFiles(nextFiles); setPreviews(nextUrls); setFile(nextFiles[0] ?? null); setPreview(nextUrls[0] ?? null); }}>→</Button>
+                  <Button type="button" size="icon" variant="ghost" aria-label={`Remove photo ${index + 1}`} onClick={() => { URL.revokeObjectURL(url); const nextFiles = files.filter((_, i) => i !== index); const nextUrls = previews.filter((_, i) => i !== index); setFiles(nextFiles); setPreviews(nextUrls); setFile(nextFiles[0] ?? null); setPreview(nextUrls[0] ?? null); }}>×</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
       {subs.length > 0 && (
         <label className="block space-y-1">
@@ -730,6 +814,37 @@ function NewPost() {
           )}
         </div>
       )}
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">People and topics</h2>
+        <label className="block space-y-1 text-sm font-semibold">Tag people
+          <input value={taggedPeople} onChange={(e) => setTaggedPeople(e.target.value)} placeholder="Enter usernames, separated by commas" className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <label className="block space-y-1 text-sm font-semibold">Invite collaborators
+          <input value={collaborators} onChange={(e) => setCollaborators(e.target.value)} placeholder="Enter collaborator usernames" className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <label className="block space-y-1 text-sm font-semibold">Topics and hashtags
+          <input value={topics} onChange={(e) => setTopics(e.target.value)} placeholder="e.g. Travel, #Kenya, Food" className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal" />
+        </label>
+        <p className="text-xs text-muted-foreground">These entries are added to the post caption as text. They do not yet send tag notifications or collaborator invitations.</p>
+      </section>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="font-extrabold">Audience</h2>
+        <label className="block space-y-1 text-sm font-semibold">Who can see this post?
+          <select value={audience} onChange={(e) => setAudience(e.target.value)} className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal">
+            <option value="everyone">Everyone</option>
+            <option value="followers">Followers</option>
+            <option value="close_friends">Close friends</option>
+            <option value="only_me">Only me</option>
+          </select>
+        </label>
+        <div className="space-y-3 border-t border-border pt-3">
+          <h3 className="text-sm font-bold">Advanced settings</h3>
+          <label className="flex items-center justify-between gap-3 text-sm"><span>Allow comments</span><input type="checkbox" checked={allowComments} onChange={(e) => setAllowComments(e.target.checked)} /></label>
+          <label className="flex items-center justify-between gap-3 text-sm"><span>Allow remixing</span><input type="checkbox" checked={allowRemix} onChange={(e) => setAllowRemix(e.target.checked)} /></label>
+          <label className="flex items-center justify-between gap-3 text-sm"><span>Allow sharing</span><input type="checkbox" checked={allowSharing} onChange={(e) => setAllowSharing(e.target.checked)} /></label>
+        </div>
+        <p className="text-xs text-muted-foreground">Audience and interaction preferences are shown as controls but are not yet enforced or saved by the current post database.</p>
+      </section>
       <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
         <div className="space-y-1">
           <h2 className="font-extrabold">Add a sound</h2>
