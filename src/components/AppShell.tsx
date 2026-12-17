@@ -13,16 +13,11 @@ import {
   Gauge,
   Megaphone,
   BookOpenText,
-  Building2,
   ShoppingBag,
-  UsersRound,
   ShieldCheck,
   Music2,
   Newspaper,
   BadgeCheck,
-  ChartNoAxesCombined,
-  Gamepad2,
-  CloudSun,
   Search,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -54,25 +49,11 @@ const menuItems = [
     gradient: "linear-gradient(135deg,#1e3a8a,#2563eb 55%,#93c5fd)",
   },
   {
-    key: "office",
-    label: "ATFUN OFFICE",
-    icon: Building2,
-    search: "documents productivity office",
-    gradient: "linear-gradient(135deg,#334155,#64748b 55%,#94a3b8)",
-  },
-  {
     key: "shopping",
     label: "ATFUN SHOPPING",
     icon: ShoppingBag,
     search: "marketplace buy sell products sellers global orders",
     gradient: "linear-gradient(135deg,#713b12,#a85a18 48%,#d99a35)",
-  },
-  {
-    key: "communities",
-    label: "COMMUNITIES & EVENTS",
-    icon: UsersRound,
-    search: "communities groups events gatherings",
-    gradient: "linear-gradient(135deg,#164e63,#0891b2 55%,#67e8f9)",
   },
   {
     key: "founder",
@@ -103,30 +84,9 @@ const menuItems = [
     search: "verified badge verification",
     gradient: "linear-gradient(135deg,#713f12,#ca8a04 55%,#fde047)",
   },
-  {
-    key: "world-data",
-    label: "WORLD DATA & STATISTICS",
-    icon: ChartNoAxesCombined,
-    search: "world data statistics economy population indicators",
-    gradient: "linear-gradient(135deg,#14532d,#15803d 55%,#facc15)",
-  },
 ] as const;
 
-const menuTools = [
-  {
-    key: "at-games",
-    icon: Gamepad2,
-    label: "AT Games",
-    search: "casual games arcade tic tac toe memory match number challenge",
-  },
 
-  {
-    key: "weather",
-    icon: CloudSun,
-    label: "Weather Forecast",
-    search: "weather forecast temperature rain wind worldwide locations",
-  },
-] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
