@@ -86,8 +86,6 @@ const menuItems = [
   },
 ] as const;
 
-
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { userId } = getRouteApi("/_authenticated").useRouteContext();
   const navigate = useNavigate();
