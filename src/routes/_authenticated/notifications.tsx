@@ -179,7 +179,9 @@ function Notifications() {
       toast.error(error.message || "Could not respond to this invitation.");
       return;
     }
-    toast.success(accept ? "Collaboration invitation accepted." : "Collaboration invitation declined.");
+    toast.success(
+      accept ? "Collaboration invitation accepted." : "Collaboration invitation declined.",
+    );
     await queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
     await queryClient.invalidateQueries({ queryKey: ["posts"] });
   }
@@ -413,11 +415,14 @@ function Notifications() {
                     <UserAvatar profile={entry.event.profile} size={42} />
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                        <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
+                        <b>
+                          {entry.event.profile.display_name || "@" + entry.event.profile.username}
+                        </b>{" "}
                         {descriptions[entry.event.kind]}
                       </span>
                       <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
-                        @{entry.event.profile.username} · {new Date(entry.event.created_at).toLocaleString()}
+                        @{entry.event.profile.username} ·{" "}
+                        {new Date(entry.event.created_at).toLocaleString()}
                       </span>
                     </span>
                   </Link>
@@ -452,7 +457,9 @@ function Notifications() {
                   <UserAvatar profile={entry.event.profile} size={42} />
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                      <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
+                      <b>
+                        {entry.event.profile.display_name || "@" + entry.event.profile.username}
+                      </b>{" "}
                       {descriptions[entry.event.kind] ?? "interacted with you"}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -475,7 +482,10 @@ function Notifications() {
                     </span>
                   </span>
                   {!entry.event.is_read && (
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
+                      aria-label="Unread"
+                    />
                   )}
                 </Link>
               ),
