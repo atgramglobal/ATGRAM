@@ -6095,8 +6095,10 @@ function AdvertisingCenter() {
       return toast.error("Set a daily budget of at least KES 50.");
     if (!Number.isInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 365)
       return toast.error("Choose a campaign duration from 1 to 365 days.");
-    if (!targetLocation.trim()) return toast.error("Choose where your advertisement should appear.");
-    if (!policyAccepted) return toast.error("Confirm that your advertisement follows ATFUN advertising rules.");
+    if (!targetLocation.trim())
+      return toast.error("Choose where your advertisement should appear.");
+    if (!policyAccepted)
+      return toast.error("Confirm that your advertisement follows ATFUN advertising rules.");
     if (destination.trim()) {
       try {
         if (new URL(destination.trim()).protocol !== "https:")
@@ -6297,7 +6299,11 @@ function AdvertisingCenter() {
               </label>
               <label className="block space-y-1 text-sm font-black">
                 AD PLACEMENT
-                <select value={placement} onChange={(event) => setPlacement(event.target.value)} className={fieldClass}>
+                <select
+                  value={placement}
+                  onChange={(event) => setPlacement(event.target.value)}
+                  className={fieldClass}
+                >
                   <option>ATFUN feed and stories</option>
                   <option>ATFUN feed only</option>
                   <option>ATFUN stories only</option>
@@ -6375,10 +6381,14 @@ function AdvertisingCenter() {
                 Budget: KES {Number(budget || 0).toLocaleString()} per day × {duration || 0} days
               </p>
               <p className="mt-1 font-black">
-                Estimated campaign budget: KES {(Math.max(0, Number(budget) || 0) * Math.max(0, Number(duration) || 0)).toLocaleString()}
+                Estimated campaign budget: KES{" "}
+                {(
+                  Math.max(0, Number(budget) || 0) * Math.max(0, Number(duration) || 0)
+                ).toLocaleString()}
               </p>
               <p className="mt-1 text-xs">
-                This is your planned spend, not a confirmed charge. Taxes, fees and actual reach will be shown at checkout once payments and ad delivery are connected.
+                This is your planned spend, not a confirmed charge. Taxes, fees and actual reach
+                will be shown at checkout once payments and ad delivery are connected.
               </p>
             </div>
             <label className="flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-xs font-semibold">
@@ -6389,7 +6399,9 @@ function AdvertisingCenter() {
                 className="mt-0.5 size-5 accent-blue-700"
               />
               <span>
-                I confirm I have permission to use this media, the offer and destination are accurate, and this advertisement follows applicable laws and ATFUN advertising rules.
+                I confirm I have permission to use this media, the offer and destination are
+                accurate, and this advertisement follows applicable laws and ATFUN advertising
+                rules.
               </span>
             </label>
             <button
@@ -6496,7 +6508,8 @@ function AdvertisingCenter() {
                         {draft.description || draft.mediaName}
                       </p>
                       <p className="mt-2 text-[10px] font-bold text-muted-foreground">
-                        {draft.callToAction || "LEARN MORE"} · {draft.objective || "Campaign goal not set"}
+                        {draft.callToAction || "LEARN MORE"} ·{" "}
+                        {draft.objective || "Campaign goal not set"}
                       </p>
                       {draft.targetLocation && (
                         <p className="text-[10px] text-muted-foreground">
