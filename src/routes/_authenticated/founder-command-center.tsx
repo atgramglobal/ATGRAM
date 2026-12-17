@@ -233,7 +233,8 @@ function FounderCommandCenter() {
             <span className="text-xs font-black leading-4">WORKSPACE OVERVIEW</span>
           </button>
       
-        )}  </nav>
+          </nav>
+        )}
         {activeTool === "founder-access-setup" && (
           <>
             <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
