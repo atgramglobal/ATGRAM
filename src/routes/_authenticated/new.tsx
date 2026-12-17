@@ -161,6 +161,21 @@ function NewPost() {
     if (picker) picker.value = "";
   }
   const { data: subs = [] } = useSubProfiles(userId);
+  useEffect(() => {
+    let active = true;
+    async function loadCloseFriends() {
+      const { data: rows, error } = await (supabase as any)
+        .from("close_friends")
+        .select("friend_id")
+        .eq("owner_id", userId);
+      if (!active || error || !rows?.length) return;
+      const ids = rows.map((row: { friend_id: string }) => row.friend_id);
+      const { data: people } = await supabase.from("profiles").select("username").in("id", ids);
+      if (active && people) setCloseFriendUsernames(people.map((person) => "@" + person.username).join(", "));
+    }
+    void loadCloseFriends();
+    return () => { active = false; };
+  }, [userId]);
   useEffect(
     () => () => {
       previews.forEach((url) => URL.revokeObjectURL(url));
@@ -407,10 +422,10 @@ function NewPost() {
               .split(",")
               .map((topic) => topic.trim())
               .filter(Boolean)
-              .map((topic) => (topic.startsWith("#") ? topic : `#${topic.replace(/\\s+/g, "")}`))
+              .map((topic) => (topic.startsWith("#") ? topic : `#${topic.replace(/\s+/g, "")}`))
               .join(" ")
           : "",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
       const finalCaption = [caption.trim(), extraCaption].filter(Boolean).join("\n");
       const text = mode === "text" ? validateTextPost(finalCaption, effectiveBackground) : null;
       if (mode === "media") {
@@ -1080,7 +1095,7 @@ function NewPost() {
             <input
               value={collaborators}
               onChange={(e) => setCollaborators(e.target.value)}
-              placeholder="Enter collaborator usernames"
+              placeholder="@username, @anotherperson"
               className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
             />
           </label>
