@@ -1329,13 +1329,48 @@ const musicCatalogue: MusicTrack[] = [
   },
 ];
 
+function FeaturePageFrame({
+  title,
+  children,
+}: {
+  title: string;
+  children: import("react").ReactNode;
+}) {
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-[100] flex h-14 items-center bg-blue-700 px-3 pt-[env(safe-area-inset-top)] text-white shadow-md">
+        <Link
+          to="/feed"
+          aria-label="Back to ATFUN"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/15"
+        >
+          <ArrowLeft className="h-6 w-6" strokeWidth={3} />
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-center text-base font-black uppercase tracking-wide">
+          {title}
+        </h1>
+        <span aria-hidden="true" className="h-10 w-10 shrink-0" />
+      </header>
+      <main className="mx-auto min-h-dvh w-full max-w-3xl px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))]">
+        {children}
+      </main>
+      <nav
+        aria-label={title + " bottom navigation"}
+        className="fixed inset-x-0 bottom-0 z-[100] h-[calc(56px+env(safe-area-inset-bottom))] bg-blue-700 pb-[env(safe-area-inset-bottom)]"
+      />
+    </div>
+  );
+}
+
 function MusicWorkspace() {
   const { userId } = Route.useRouteContext();
   return (
-    <div className="space-y-5">
-      <MusicUploadStudio userId={userId} />
-      <MusicCenter />
-    </div>
+    <FeaturePageFrame title="MUSIC">
+      <div className="space-y-5">
+        <MusicUploadStudio userId={userId} />
+        <MusicCenter />
+      </div>
+    </FeaturePageFrame>
   );
 }
 
@@ -3673,29 +3708,19 @@ function VerifiedBadgeCenter() {
     return <section className="mx-auto max-w-2xl p-4">Loading verification center…</section>;
 
   return (
-    <section className="mx-auto w-full max-w-2xl space-y-4 p-4">
-      <div className="rounded-2xl bg-gradient-to-br from-amber-950 via-yellow-700 to-amber-400 p-4 text-white shadow-lg">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/feed"
-            aria-label="Back to ATFUN"
-            className="rounded-full border border-white/40 px-3 py-2"
-          >
-            ←
-          </Link>
-          <span className="text-2xl">☑️</span>
-          <h1 className="text-xl font-black">ATFUN VERIFIED BADGE</h1>
+    <FeaturePageFrame title="VERIFIED BADGE">
+      <section className="mx-auto w-full max-w-2xl space-y-4">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm leading-6 text-muted-foreground">
+            Learn about verification and prepare an application for your authentic public profile or
+            organisation.
+          </p>
+          <div className="mt-3 rounded-lg border border-blue-700/30 bg-blue-700/5 p-3 text-xs leading-5">
+            A badge must be granted only after a genuine review by authorised ATFUN staff. This page
+            does not verify an account, issue a badge, collect payment or submit an application to
+            ATFUN.
+          </div>
         </div>
-        <p className="mt-2 text-sm text-amber-50">
-          Learn about verification and prepare an application for your authentic public profile or
-          organisation.
-        </p>
-        <div className="mt-3 rounded-xl border border-white/20 bg-white/10 p-3 text-xs leading-5">
-          A badge must be granted only after a genuine review by authorised ATFUN staff. This page
-          does not verify an account, issue a badge, collect payment or submit an application to
-          ATFUN.
-        </div>
-      </div>
 
       <div className="rounded-xl border border-border bg-card p-4">
         <h2 className="font-extrabold">What verification means</h2>
@@ -6654,7 +6679,8 @@ function MenuFeature() {
           </Link>
         )}
       </div>
-    </section>
+      </section>
+    </FeaturePageFrame>
   );
 }
 
