@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Bell, CheckCheck, RefreshCw, Settings2, Trash2, Newspaper } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { notificationQuery, markActivityRead, type Activity } from "@/lib/notifications";
 import { filterRecentNewsItems, getPublicNews } from "@/lib/news.functions";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -33,6 +34,8 @@ const descriptions: Record<string, string> = {
   follow: "started following you",
   request: "requested to follow you",
   mention: "mentioned you in a post",
+  tag: "tagged you in a post",
+  collaboration: "invited you to collaborate on a post",
   story_reaction: "reacted to your story",
   message: "sent you a message",
   repost: "reposted your post",
@@ -162,6 +165,24 @@ function Notifications() {
       toast.error("Could not save notification preferences.");
     }
   };
+
+  async function respondToCollaboration(event: Activity, accept: boolean) {
+    const inviteId = event.event_id.startsWith("collaboration:")
+      ? event.event_id.slice("collaboration:".length)
+      : "";
+    if (!inviteId) return;
+    const { error } = await (supabase as any).rpc("respond_post_collaboration", {
+      _invite: inviteId,
+      _accept: accept,
+    });
+    if (error) {
+      toast.error(error.message || "Could not respond to this invitation.");
+      return;
+    }
+    toast.success(accept ? "Collaboration invitation accepted." : "Collaboration invitation declined.");
+    await queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
+    await queryClient.invalidateQueries({ queryKey: ["posts"] });
+  }
 
   const read = useMutation({
     mutationFn: (events: Activity[]) => markActivityRead(userId, events),
@@ -376,6 +397,47 @@ function Notifications() {
                     </span>
                   </span>
                 </button>
+              ) : entry.event.kind === "collaboration" ? (
+                <div
+                  key={entry.id}
+                  className={`rounded-lg border px-3 py-3 ${entry.event.is_read ? "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" : "border-blue-300 bg-blue-50 dark:border-blue-800 dark:bg-slate-900"}`}
+                >
+                  <Link
+                    to="/u/$username"
+                    params={{ username: entry.event.profile.username }}
+                    onClick={() => {
+                      if (!entry.event.is_read) read.mutate([entry.event]);
+                    }}
+                    className="flex items-center gap-3 text-left no-underline"
+                  >
+                    <UserAvatar profile={entry.event.profile} size={42} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
+                        <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
+                        {descriptions[entry.event.kind]}
+                      </span>
+                      <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
+                        @{entry.event.profile.username} · {new Date(entry.event.created_at).toLocaleString()}
+                      </span>
+                    </span>
+                  </Link>
+                  <div className="mt-3 flex gap-2 pl-[54px]">
+                    <button
+                      type="button"
+                      onClick={() => void respondToCollaboration(entry.event, true)}
+                      className="min-h-9 rounded-lg bg-blue-700 px-4 text-xs font-extrabold text-white"
+                    >
+                      ACCEPT
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void respondToCollaboration(entry.event, false)}
+                      className="min-h-9 rounded-lg border border-slate-300 px-4 text-xs font-extrabold text-current dark:border-slate-700"
+                    >
+                      DECLINE
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <Link
                   key={entry.id}
@@ -390,9 +452,7 @@ function Notifications() {
                   <UserAvatar profile={entry.event.profile} size={42} />
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-snug text-slate-950 dark:text-white">
-                      <b>
-                        {entry.event.profile.display_name || "@" + entry.event.profile.username}
-                      </b>{" "}
+                      <b>{entry.event.profile.display_name || "@" + entry.event.profile.username}</b>{" "}
                       {descriptions[entry.event.kind] ?? "interacted with you"}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -415,10 +475,7 @@ function Notifications() {
                     </span>
                   </span>
                   {!entry.event.is_read && (
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
-                      aria-label="Unread"
-                    />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" aria-label="Unread" />
                   )}
                 </Link>
               ),
