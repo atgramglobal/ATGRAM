@@ -75,9 +75,7 @@ describe("App routing", () => {
       "/communities/test-community-id",
     ]) {
       const matches = router.matchRoutes(destination);
-      expect(matches.at(-1)?.routeId, `Expected ${destination} to be retired`).toBe(
-        rootRouteId,
-      );
+      expect(matches.at(-1)?.routeId, `Expected ${destination} to be retired`).toBe(rootRouteId);
     }
   });
 });
