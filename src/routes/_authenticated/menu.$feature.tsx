@@ -6053,7 +6053,15 @@ function AdvertisingCenter() {
   const [objective, setObjective] = useState("More website visits");
   const [budget, setBudget] = useState("500");
   const [duration, setDuration] = useState("7");
-  const [drafts, setDrafts] = useState<Array<{ id: string; headline: string; description: string; mediaName: string; createdAt: string }>>([]);
+  const [drafts, setDrafts] = useState<
+    Array<{
+      id: string;
+      headline: string;
+      description: string;
+      mediaName: string;
+      createdAt: string;
+    }>
+  >([]);
   const storageKey = `atfun_ad_drafts_${userId}`;
 
   useEffect(() => {
@@ -6101,16 +6109,22 @@ function AdvertisingCenter() {
   }
 
   function startPayment() {
-    toast.error("Online advertising payments are not connected yet. Your draft can be saved until checkout is enabled.");
+    toast.error(
+      "Online advertising payments are not connected yet. Your draft can be saved until checkout is enabled.",
+    );
   }
 
-  const fieldClass = "w-full rounded-xl border-2 border-border bg-background px-3 py-3 text-sm font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-blue-600";
+  const fieldClass =
+    "w-full rounded-xl border-2 border-border bg-background px-3 py-3 text-sm font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-blue-600";
 
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="fixed inset-x-0 top-0 z-[1000] flex h-[calc(52px+env(safe-area-inset-top))] items-end bg-blue-700 pt-[env(safe-area-inset-top)] text-white shadow-sm">
         {creating ? (
-          <div aria-label="Advertisement creation top navigation" className="mx-auto h-[52px] w-full max-w-[480px]" />
+          <div
+            aria-label="Advertisement creation top navigation"
+            className="mx-auto h-[52px] w-full max-w-[480px]"
+          />
         ) : (
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-3">
             <Link
@@ -6130,20 +6144,37 @@ function AdvertisingCenter() {
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <h1 className="text-xl font-black">CREATE ADVERTISEMENT</h1>
-              <button type="button" onClick={() => setCreating(false)} aria-label="Close advertisement creator" className="grid size-10 place-items-center rounded-full border-2 border-border font-black">
+              <button
+                type="button"
+                onClick={() => setCreating(false)}
+                aria-label="Close advertisement creator"
+                className="grid size-10 place-items-center rounded-full border-2 border-border font-black"
+              >
                 <X className="size-6" strokeWidth={3} />
               </button>
             </div>
-            <p className="text-sm font-semibold text-muted-foreground">Upload your creative, choose what customers should do, then set your campaign budget and duration.</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              Upload your creative, choose what customers should do, then set your campaign budget
+              and duration.
+            </p>
 
             <label className="block space-y-2 text-sm font-black">
               UPLOAD PHOTO OR VIDEO
-              <input type="file" accept="image/*,video/*" onChange={(event) => setMedia(event.target.files?.[0] ?? null)} className="block w-full text-sm font-bold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-3 file:font-black file:text-white" />
+              <input
+                type="file"
+                accept="image/*,video/*"
+                onChange={(event) => setMedia(event.target.files?.[0] ?? null)}
+                className="block w-full text-sm font-bold file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-4 file:py-3 file:font-black file:text-white"
+              />
             </label>
             {media && (
               <div className="space-y-2 rounded-xl border-2 border-border p-3">
                 {media.type.startsWith("image/") ? (
-                  <img src={previewUrl} alt="Advertisement preview" className="max-h-64 w-full rounded-lg object-contain" />
+                  <img
+                    src={previewUrl}
+                    alt="Advertisement preview"
+                    className="max-h-64 w-full rounded-lg object-contain"
+                  />
                 ) : media.type.startsWith("video/") ? (
                   <video src={previewUrl} controls className="max-h-64 w-full rounded-lg" />
                 ) : null}
@@ -6151,77 +6182,194 @@ function AdvertisingCenter() {
               </div>
             )}
 
-            <label className="block space-y-1 text-sm font-black">AD HEADLINE
-              <input value={headline} onChange={(event) => setHeadline(event.target.value)} maxLength={90} placeholder="What are you advertising?" className={fieldClass} />
+            <label className="block space-y-1 text-sm font-black">
+              AD HEADLINE
+              <input
+                value={headline}
+                onChange={(event) => setHeadline(event.target.value)}
+                maxLength={90}
+                placeholder="What are you advertising?"
+                className={fieldClass}
+              />
             </label>
-            <label className="block space-y-1 text-sm font-black">DESCRIPTION
-              <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={4} placeholder="Describe your offer, product or service" className={fieldClass} />
+            <label className="block space-y-1 text-sm font-black">
+              DESCRIPTION
+              <textarea
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={500}
+                rows={4}
+                placeholder="Describe your offer, product or service"
+                className={fieldClass}
+              />
             </label>
-            <label className="block space-y-1 text-sm font-black">DESTINATION LINK (OPTIONAL)
-              <input value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="https://yourwebsite.com" inputMode="url" className={fieldClass} />
+            <label className="block space-y-1 text-sm font-black">
+              DESTINATION LINK (OPTIONAL)
+              <input
+                value={destination}
+                onChange={(event) => setDestination(event.target.value)}
+                placeholder="https://yourwebsite.com"
+                inputMode="url"
+                className={fieldClass}
+              />
             </label>
 
             <div className="space-y-2">
               <h2 className="text-sm font-black">CALL-TO-ACTION BUTTON</h2>
               <div className="grid grid-cols-2 gap-2">
-                {["LEARN MORE", "INSTALL", "VISIT", "BUY", "SHOP NOW", "SIGN UP", "BOOK NOW", "CONTACT US", "CALL NOW", "DOWNLOAD", "DONATE", "SUBSCRIBE", "GET OFFER", "MESSAGE US"].map((action) => (
-                  <button key={action} type="button" onClick={() => setCallToAction(action)} className={`min-h-11 rounded-lg border-2 px-2 text-xs font-black ${callToAction === action ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-card text-foreground"}`}>{action}</button>
+                {[
+                  "LEARN MORE",
+                  "INSTALL",
+                  "VISIT",
+                  "BUY",
+                  "SHOP NOW",
+                  "SIGN UP",
+                  "BOOK NOW",
+                  "CONTACT US",
+                  "CALL NOW",
+                  "DOWNLOAD",
+                  "DONATE",
+                  "SUBSCRIBE",
+                  "GET OFFER",
+                  "MESSAGE US",
+                ].map((action) => (
+                  <button
+                    key={action}
+                    type="button"
+                    onClick={() => setCallToAction(action)}
+                    className={`min-h-11 rounded-lg border-2 px-2 text-xs font-black ${callToAction === action ? "border-blue-700 bg-blue-700 text-white" : "border-border bg-card text-foreground"}`}
+                  >
+                    {action}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <label className="block space-y-1 text-sm font-black">CAMPAIGN GOAL
-              <select value={objective} onChange={(event) => setObjective(event.target.value)} className={fieldClass}>
-                {["More website visits", "More messages", "More calls", "More app installs", "More purchases", "More leads", "More video views", "More brand awareness", "More store visits"].map((goal) => <option key={goal}>{goal}</option>)}
+            <label className="block space-y-1 text-sm font-black">
+              CAMPAIGN GOAL
+              <select
+                value={objective}
+                onChange={(event) => setObjective(event.target.value)}
+                className={fieldClass}
+              >
+                {[
+                  "More website visits",
+                  "More messages",
+                  "More calls",
+                  "More app installs",
+                  "More purchases",
+                  "More leads",
+                  "More video views",
+                  "More brand awareness",
+                  "More store visits",
+                ].map((goal) => (
+                  <option key={goal}>{goal}</option>
+                ))}
               </select>
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block space-y-1 text-sm font-black">DAILY BUDGET (KES)
-                <input type="number" min="50" value={budget} onChange={(event) => setBudget(event.target.value)} className={fieldClass} />
+              <label className="block space-y-1 text-sm font-black">
+                DAILY BUDGET (KES)
+                <input
+                  type="number"
+                  min="50"
+                  value={budget}
+                  onChange={(event) => setBudget(event.target.value)}
+                  className={fieldClass}
+                />
               </label>
-              <label className="block space-y-1 text-sm font-black">DURATION (DAYS)
-                <input type="number" min="1" max="365" value={duration} onChange={(event) => setDuration(event.target.value)} className={fieldClass} />
+              <label className="block space-y-1 text-sm font-black">
+                DURATION (DAYS)
+                <input
+                  type="number"
+                  min="1"
+                  max="365"
+                  value={duration}
+                  onChange={(event) => setDuration(event.target.value)}
+                  className={fieldClass}
+                />
               </label>
             </div>
             <div className="rounded-xl border-2 border-blue-700/50 bg-blue-700/5 p-3 text-sm font-semibold">
               <p className="font-black">PAYMENT & REVIEW</p>
-              <p className="mt-1">Your selected budget and campaign settings will be reviewed before an advertisement goes live. Online checkout and payment processing still need to be connected.</p>
-              <p className="mt-2 font-black">Selected button: {callToAction} · Goal: {objective}</p>
-              <p>Budget: KES {Number(budget || 0).toLocaleString()} per day × {duration || 0} days</p>
+              <p className="mt-1">
+                Your selected budget and campaign settings will be reviewed before an advertisement
+                goes live. Online checkout and payment processing still need to be connected.
+              </p>
+              <p className="mt-2 font-black">
+                Selected button: {callToAction} · Goal: {objective}
+              </p>
+              <p>
+                Budget: KES {Number(budget || 0).toLocaleString()} per day × {duration || 0} days
+              </p>
             </div>
-            <button type="button" onClick={startPayment} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 font-black text-white">CONTINUE TO PAYMENT</button>
-            <button type="button" onClick={saveDraft} className="min-h-12 w-full rounded-xl border-2 border-blue-700 px-4 font-black text-blue-700">SAVE AD DRAFT</button>
-            <p className="text-xs font-semibold text-muted-foreground">Drafts are stored on this device only. Uploaded media is previewed here but is not yet uploaded to ATFUN servers or published.</p>
+            <button
+              type="button"
+              onClick={startPayment}
+              className="min-h-12 w-full rounded-xl bg-blue-700 px-4 font-black text-white"
+            >
+              CONTINUE TO PAYMENT
+            </button>
+            <button
+              type="button"
+              onClick={saveDraft}
+              className="min-h-12 w-full rounded-xl border-2 border-blue-700 px-4 font-black text-blue-700"
+            >
+              SAVE AD DRAFT
+            </button>
+            <p className="text-xs font-semibold text-muted-foreground">
+              Drafts are stored on this device only. Uploaded media is previewed here but is not yet
+              uploaded to ATFUN servers or published.
+            </p>
           </section>
         ) : (
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-black">YOUR ADVERTISEMENTS</h2>
-              <span className="text-sm font-bold text-muted-foreground">{drafts.length} drafts</span>
+              <span className="text-sm font-bold text-muted-foreground">
+                {drafts.length} drafts
+              </span>
             </div>
             {drafts.length ? (
               <div className="grid grid-cols-2 gap-3">
                 {drafts.map((draft) => (
-                  <article key={draft.id} className="min-h-36 overflow-hidden rounded-lg border-2 border-border bg-card p-3">
+                  <article
+                    key={draft.id}
+                    className="min-h-36 overflow-hidden rounded-lg border-2 border-border bg-card p-3"
+                  >
                     <p className="line-clamp-2 font-black">{draft.headline}</p>
-                    <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">{draft.description || draft.mediaName}</p>
-                    <p className="mt-3 break-all text-[10px] font-bold text-muted-foreground">{new Date(draft.createdAt).toLocaleDateString()} · DRAFT</p>
+                    <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">
+                      {draft.description || draft.mediaName}
+                    </p>
+                    <p className="mt-3 break-all text-[10px] font-bold text-muted-foreground">
+                      {new Date(draft.createdAt).toLocaleDateString()} · DRAFT
+                    </p>
                   </article>
                 ))}
               </div>
             ) : (
               <div className="rounded-xl border-2 border-dashed border-border p-6 text-center">
                 <p className="font-black">NO ADVERTISEMENTS YET</p>
-                <p className="mt-2 text-sm font-semibold text-muted-foreground">Tap the plus sign below to create your first advertisement.</p>
+                <p className="mt-2 text-sm font-semibold text-muted-foreground">
+                  Tap the plus sign below to create your first advertisement.
+                </p>
               </div>
             )}
           </section>
         )}
       </main>
 
-      <nav aria-label="Advertisements bottom navigation" className="fixed inset-x-0 bottom-0 z-[1000] flex h-[calc(60px+env(safe-area-inset-bottom))] items-center justify-end bg-blue-700 px-4 pb-[env(safe-area-inset-bottom)]">
+      <nav
+        aria-label="Advertisements bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-[1000] flex h-[calc(60px+env(safe-area-inset-bottom))] items-center justify-end bg-blue-700 px-4 pb-[env(safe-area-inset-bottom)]"
+      >
         {!creating && (
-          <button type="button" onClick={() => setCreating(true)} aria-label="Create advertisement" className="grid size-12 place-items-center rounded-full text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            aria-label="Create advertisement"
+            className="grid size-12 place-items-center rounded-full text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
             <span className="text-5xl font-black leading-none">+</span>
           </button>
         )}
