@@ -36,7 +36,7 @@ const bottomActive = { className: `${bottomCls} bg-black/10 dark:bg-white/25` };
 const menuItems = [
   {
     key: "advertise",
-    label: "ATFUN ADVERTISEMENTS",
+    label: "ADVERTISEMENTS",
     icon: Megaphone,
     search: "advertising ads paid campaigns promotions sponsored posts reels",
     gradient: "linear-gradient(135deg,#7f1d1d,#dc2626 52%,#f97316)",
