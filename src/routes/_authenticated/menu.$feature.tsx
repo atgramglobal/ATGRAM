@@ -78,7 +78,12 @@ type CampaignPlan = {
 
 const features: Record<
   string,
-  { title: string; description: string; destination?: "/admin" | "/founder-command-center"; action?: string }
+  {
+    title: string;
+    description: string;
+    destination?: "/admin" | "/founder-command-center";
+    action?: string;
+  }
 > = {
   advertise: {
     title: "ATFUN ADVERTISEMENTS",
