@@ -81,7 +81,9 @@ CREATE POLICY "Post owners invite collaborators"
     AND status = 'pending'
     AND EXISTS (
       SELECT 1 FROM public.posts p
-      WHERE p.id = post_id AND p.user_id = (SELECT auth.uid())
+      WHERE p.id = post_id
+        AND p.user_id = (SELECT auth.uid())
+        AND p.audience <> 'only_me'
     )
     AND NOT public.is_blocked_between(owner_id, invited_user_id)
   );
@@ -160,8 +162,36 @@ CREATE POLICY "Post owners tag eligible users"
     AND tagged_user_id <> (SELECT auth.uid())
     AND private.can_view_post(post_id)
     AND EXISTS (
-      SELECT 1 FROM public.posts p
-      WHERE p.id = post_id AND p.user_id = (SELECT auth.uid())
+      SELECT 1
+      FROM public.posts p
+      JOIN public.profiles owner ON owner.id = p.user_id
+      WHERE p.id = post_id
+        AND p.user_id = (SELECT auth.uid())
+        AND p.audience <> 'only_me'
+        AND (
+          p.audience = 'everyone'
+          OR (
+            p.audience = 'followers'
+            AND EXISTS (
+              SELECT 1 FROM public.follows f
+              WHERE f.follower_id = tagged_user_id AND f.following_id = p.user_id
+            )
+          )
+          OR (
+            p.audience = 'close_friends'
+            AND EXISTS (
+              SELECT 1 FROM public.close_friends cf
+              WHERE cf.owner_id = p.user_id AND cf.friend_id = tagged_user_id
+            )
+          )
+        )
+        AND (
+          NOT owner.is_private
+          OR EXISTS (
+            SELECT 1 FROM public.follows f
+            WHERE f.follower_id = tagged_user_id AND f.following_id = p.user_id
+          )
+        )
     )
     AND EXISTS (
       SELECT 1 FROM public.profiles recipient
