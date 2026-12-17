@@ -28,6 +28,10 @@ export const Route = createFileRoute("/_authenticated/menu/$feature")({
     if (params.feature === "founder") {
       throw redirect({ to: "/founder-command-center" });
     }
+    // Permanently retired features: block direct URLs as well as menu discovery.
+    if (["office", "events", "communities", "world-data", "weather", "at-games"].includes(params.feature)) {
+      throw redirect({ to: "/feed" });
+    }
   },
   head: ({ params }) => {
     const feature = features[params.feature];
@@ -76,7 +80,6 @@ const features: Record<
     title: "ATFUN ADVERTISEMENTS",
     description: "Advertising campaigns, promotions and sponsored content tools.",
   },
-  office: { title: "ATFUN OFFICE", description: "Productivity tools and document workspaces." },
   shopping: {
     title: "ATFUN SHOPPING",
     description: "Shopping, products, sellers and marketplace services.",
@@ -84,16 +87,6 @@ const features: Record<
   articles: {
     title: "ARTICLES",
     description: "Browse reference and reading resources alphabetically.",
-  },
-  events: {
-    title: "EVENTS & TICKETS",
-    description: "Discover events, organise activities and manage your calendar.",
-  },
-  communities: {
-    title: "COMMUNITIES & EVENTS",
-    description: "Discover and take part in ATFUN communities and events.",
-    destination: "/communities",
-    action: "Open Communities",
   },
   support: {
     title: "CUSTOMER SUPPORT & HELP CENTER",
@@ -117,14 +110,6 @@ const features: Record<
     title: "VERIFIED BADGE",
     description: "Information about profile and account verification.",
   },
-  "world-data": {
-    title: "WORLD DATA & STATISTICS",
-    description: "World information, population and economic statistics.",
-  },
-  weather: {
-    title: "WEATHER FORECAST",
-    description: "Current conditions and worldwide weather forecasts.",
-  },
   "service-center": {
     title: "SERVICE CENTER",
     description: "Organise service-provider contacts and local service information.",
@@ -142,10 +127,6 @@ const features: Record<
     title: "AT DJ",
     description:
       "Mix audio on two decks with independent controls, crossfade and saved mix setups.",
-  },
-  "at-games": {
-    title: "AT GAMES",
-    description: "Play casual games, practise your skills and keep personal scores on this device.",
   },
 };
 
@@ -8354,9 +8335,7 @@ function MenuFeature() {
   if (feature === "articles") return <ArticlesCenter />;
   if (feature === "advertise") return <AdvertisingCenter />;
 
-  if (feature === "office") return <OfficeCenter />;
   if (feature === "shopping") return <ShoppingCenter />;
-  if (feature === "events") return <EventsCenter />;
   if (feature === "support") return <SupportCenter />;
   if (feature === "language") return <LanguageTranslationCenter />;
   if (feature === "radio") return <RadioCenter />;
@@ -8364,13 +8343,10 @@ function MenuFeature() {
   if (feature === "music") return <MusicWorkspace />;
   if (feature === "news") return <NewsUpdatesCenter />;
   if (feature === "verified") return <VerifiedBadgeCenter />;
-  if (feature === "world-data") return <WorldDataCenter />;
-  if (feature === "weather") return <WeatherForecastCenter />;
   if (feature === "service-center") return <ServiceCenter />;
   if (feature === "atfun-live") return <ATFUNLiveCenter />;
   if (feature === "offline") return <OfflineCenter />;
   if (feature === "at-dj") return <ATDJCenter />;
-  if (feature === "at-games") return <ATGamesCenter />;
 
   return (
     <section className="mx-auto w-full max-w-xl space-y-4 p-4">
