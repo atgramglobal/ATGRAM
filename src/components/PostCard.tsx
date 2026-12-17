@@ -51,6 +51,10 @@ export type PostRow = {
   location?: string | null;
   caption: string | null;
   alt_text?: string | null;
+  audience?: "everyone" | "followers" | "close_friends" | "only_me";
+  allow_comments?: boolean;
+  allow_remix?: boolean;
+  allow_sharing?: boolean;
   pinned_comment_id?: string | null;
   created_at: string;
   profiles: Profile | null;
@@ -397,6 +401,10 @@ export function PostCard({
   const [repostOverride, setRepostOverride] = useState<boolean | null>(null);
   const isReposted = repostOverride ?? !!repostRow;
   async function toggleRepost() {
+    if (post.allow_remix === false) {
+      toast.error("The creator has disabled reposting and remixing for this post.");
+      return;
+    }
     const next = !isReposted;
     setRepostOverride(next);
     const result = next
@@ -503,6 +511,10 @@ export function PostCard({
   }
 
   function onShare() {
+    if (post.allow_sharing === false) {
+      toast.error("The creator has disabled sharing for this post.");
+      return;
+    }
     setShareOpen(true);
   }
 
@@ -740,35 +752,41 @@ export function PostCard({
               <Eye className="h-[18px] w-[18px]" />
               <span className="text-[8px] font-bold leading-none">0</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowComments((value) => !value)}
-              aria-label="Comments"
-              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-            >
-              <MessageCircle className="h-[18px] w-[18px]" />
-              <span className="text-[8px] font-bold leading-none">{commentCount}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void toggleRepost()}
-              aria-label="Repost"
-              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-            >
-              <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
-              <span className="text-[8px] font-black leading-none">
-                {isReposted ? "Reposted" : "Repost"}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onShare}
-              aria-label="Share Reel"
-              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-            >
-              <Share2 className="h-[18px] w-[18px]" />
-              <span className="text-[8px] font-black leading-none">Share</span>
-            </button>
+            {post.allow_comments !== false && (
+              <button
+                type="button"
+                onClick={() => setShowComments((value) => !value)}
+                aria-label="Comments"
+                className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+              >
+                <MessageCircle className="h-[18px] w-[18px]" />
+                <span className="text-[8px] font-bold leading-none">{commentCount}</span>
+              </button>
+            )}
+            {post.allow_remix !== false && (
+              <button
+                type="button"
+                onClick={() => void toggleRepost()}
+                aria-label="Repost"
+                className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+              >
+                <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
+                <span className="text-[8px] font-black leading-none">
+                  {isReposted ? "Reposted" : "Repost"}
+                </span>
+              </button>
+            )}
+            {post.allow_sharing !== false && (
+              <button
+                type="button"
+                onClick={onShare}
+                aria-label="Share Reel"
+                className="flex min-w-0 flex-col items-center justify-center gap-0.5"
+              >
+                <Share2 className="h-[18px] w-[18px]" />
+                <span className="text-[8px] font-black leading-none">Share</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleSaved}
@@ -1110,13 +1128,15 @@ export function PostCard({
               className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")}
             />
           </button>
-          <button
-            onClick={() => setShowComments((s) => !s)}
-            aria-label="Comments"
-            className="shrink-0 text-foreground"
-          >
-            <MessageCircle className="h-6 w-6 text-foreground" />
-          </button>
+          {post.allow_comments !== false && (
+            <button
+              onClick={() => setShowComments((s) => !s)}
+              aria-label="Comments"
+              className="shrink-0 text-foreground"
+            >
+              <MessageCircle className="h-6 w-6 text-foreground" />
+            </button>
+          )}
           <button
             onClick={toggleSaved}
             aria-label={isSaved ? "Remove saved post" : "Save post"}
@@ -1130,21 +1150,25 @@ export function PostCard({
               )}
             />
           </button>
-          <button
-            onClick={onShare}
-            aria-label="Share post"
-            className="shrink-0 text-foreground transition-transform active:scale-110"
-          >
-            <Share2 className="h-6 w-6 text-foreground" />
-          </button>
-          <button
-            onClick={() => void toggleRepost()}
-            aria-label={isReposted ? "Remove repost" : "Repost"}
-            aria-pressed={isReposted}
-            className="shrink-0 text-foreground transition-transform active:scale-110"
-          >
-            <Repeat2 className="h-6 w-6" />
-          </button>
+          {post.allow_sharing !== false && (
+            <button
+              onClick={onShare}
+              aria-label="Share post"
+              className="shrink-0 text-foreground transition-transform active:scale-110"
+            >
+              <Share2 className="h-6 w-6 text-foreground" />
+            </button>
+          )}
+          {post.allow_remix !== false && (
+            <button
+              onClick={() => void toggleRepost()}
+              aria-label={isReposted ? "Remove repost" : "Repost"}
+              aria-pressed={isReposted}
+              className="shrink-0 text-foreground transition-transform active:scale-110"
+            >
+              <Repeat2 className="h-6 w-6" />
+            </button>
+          )}
           {post.user_id !== meId && (
             <button
               onClick={() => void hidePost()}
