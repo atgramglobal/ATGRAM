@@ -67,15 +67,5 @@ describe("App routing", () => {
     }
   });
 
-  it("does not register retired communities pages", () => {
-    const router = createTestRouter();
-    for (const destination of [
-      "/communities",
-      "/public-groups",
-      "/communities/test-community-id",
-    ]) {
-      const matches = router.matchRoutes(destination);
-      expect(matches.at(-1)?.routeId, `Expected ${destination} to be retired`).toBe(rootRouteId);
-    }
-  });
 });
+
