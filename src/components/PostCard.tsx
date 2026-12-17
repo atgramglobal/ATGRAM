@@ -119,23 +119,41 @@ export function PostCard({
     queryKey: ["view-once-receipt", post.id, meId],
     enabled: !!post.view_once && meId !== post.user_id,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("post_view_once_views").select("id").eq("post_id", post.id).eq("viewer_id", meId).maybeSingle();
+      const { data, error } = await (supabase as any)
+        .from("post_view_once_views")
+        .select("id")
+        .eq("post_id", post.id)
+        .eq("viewer_id", meId)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
     retry: false,
   });
-  const { data: img } = useMediaUrl(post.view_once && meId !== post.user_id ? null : post.image_url);
+  const { data: img } = useMediaUrl(
+    post.view_once && meId !== post.user_id ? null : post.image_url,
+  );
   async function openViewOnce() {
     if (!post.view_once || viewOnceOpened || viewOnceReceipt || viewOnceUrl) return;
-    const { error } = await (supabase as any).from("post_view_once_views").insert({ post_id: post.id, viewer_id: meId });
+    const { error } = await (supabase as any)
+      .from("post_view_once_views")
+      .insert({ post_id: post.id, viewer_id: meId });
     if (error) {
-      if (error.code === "23505") { setViewOnceOpened(true); await refetchViewOnceReceipt(); return; }
+      if (error.code === "23505") {
+        setViewOnceOpened(true);
+        await refetchViewOnceReceipt();
+        return;
+      }
       toast.error(error.message || "This View Once post could not be opened.");
       return;
     }
-    const { data, error: urlError } = await supabase.storage.from("media").createSignedUrl(post.image_url, 60);
-    if (urlError || !data?.signedUrl) { toast.error("The media could not be opened."); return; }
+    const { data, error: urlError } = await supabase.storage
+      .from("media")
+      .createSignedUrl(post.image_url, 60);
+    if (urlError || !data?.signedUrl) {
+      toast.error("The media could not be opened.");
+      return;
+    }
     setViewOnceUrl(data.signedUrl);
     setViewOnceOpened(true);
     await refetchViewOnceReceipt();
@@ -1085,10 +1103,21 @@ export function PostCard({
               </span>
             </button>
           ) : post.view_once && meId !== post.user_id && !viewOnceUrl ? (
-            <button type="button" onClick={() => void openViewOnce()} disabled={!!viewOnceReceipt || viewOnceOpened} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 bg-neutral-950 text-white">
+            <button
+              type="button"
+              onClick={() => void openViewOnce()}
+              disabled={!!viewOnceReceipt || viewOnceOpened}
+              className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 bg-neutral-950 text-white"
+            >
               <span className="text-5xl">😂</span>
-              <span className="text-lg font-extrabold">{viewOnceReceipt || viewOnceOpened ? "Already opened" : "VIEW ONCE"}</span>
-              <span className="text-sm">{viewOnceReceipt || viewOnceOpened ? "You can’t open this again." : "Tap to view once."}</span>
+              <span className="text-lg font-extrabold">
+                {viewOnceReceipt || viewOnceOpened ? "Already opened" : "VIEW ONCE"}
+              </span>
+              <span className="text-sm">
+                {viewOnceReceipt || viewOnceOpened
+                  ? "You can’t open this again."
+                  : "Tap to view once."}
+              </span>
             </button>
           ) : videoPost ? (
             <video
