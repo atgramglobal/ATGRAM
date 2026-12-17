@@ -323,6 +323,45 @@ function NewPost() {
     }
   }
 
+  async function applyPhotoEdits(source: File): Promise<File> {
+    if (source.type.startsWith("video/")) return source;
+    const bitmap = await createImageBitmap(source);
+    const rotatedWidth = rotation % 180 === 0 ? bitmap.width : bitmap.height;
+    const rotatedHeight = rotation % 180 === 0 ? bitmap.height : bitmap.width;
+    const rotated = document.createElement("canvas");
+    rotated.width = rotatedWidth;
+    rotated.height = rotatedHeight;
+    const rotatedContext = rotated.getContext("2d");
+    if (!rotatedContext) {
+      bitmap.close();
+      throw new Error("Your browser could not prepare this photo.");
+    }
+    rotatedContext.translate(rotatedWidth / 2, rotatedHeight / 2);
+    rotatedContext.rotate((rotation * Math.PI) / 180);
+    rotatedContext.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+    bitmap.close();
+
+    const [ratioWidth, ratioHeight] = aspectRatio.split("/").map((part) => Number(part.trim()));
+    const targetRatio = ratioWidth && ratioHeight ? ratioWidth / ratioHeight : 4 / 5;
+    let cropWidth = rotated.width;
+    let cropHeight = rotated.height;
+    if (cropWidth / cropHeight > targetRatio) cropWidth = cropHeight * targetRatio;
+    else cropHeight = cropWidth / targetRatio;
+    const left = (rotated.width - cropWidth) / 2;
+    const top = (rotated.height - cropHeight) / 2;
+    const output = document.createElement("canvas");
+    output.width = Math.max(1, Math.round(cropWidth));
+    output.height = Math.max(1, Math.round(cropHeight));
+    const context = output.getContext("2d");
+    if (!context) throw new Error("Your browser could not crop this photo.");
+    context.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+    context.drawImage(rotated, left, top, cropWidth, cropHeight, 0, 0, output.width, output.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      output.toBlob((value) => value ? resolve(value) : reject(new Error("Could not export the edited photo.")), "image/jpeg", 0.92);
+    });
+    return new File([blob], source.name.replace(/\\.[^.]+$/, "") + "-edited.jpg", { type: "image/jpeg", lastModified: Date.now() });
+  }
+
   async function submit() {
     if (busy || (mode === "media" ? files.length === 0 : !caption.trim())) return;
     setBusy(true);
@@ -336,7 +375,7 @@ function NewPost() {
       const finalCaption = [caption.trim(), extraCaption].filter(Boolean).join("\n");
       const text = mode === "text" ? validateTextPost(finalCaption, effectiveBackground) : null;
       if (mode === "media") {
-        for (const mediaFile of files) uploaded.push(await uploadMedia(userId, mediaFile));
+        for (const mediaFile of files) uploaded.push(await uploadMedia(userId, await applyPhotoEdits(mediaFile)));
       }
       const path = uploaded[0] ?? "";
       const { data: created, error } = await (supabase as any)
