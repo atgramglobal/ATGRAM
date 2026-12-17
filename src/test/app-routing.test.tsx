@@ -66,6 +66,5 @@ describe("App routing", () => {
       );
     }
   });
-
 });
 
