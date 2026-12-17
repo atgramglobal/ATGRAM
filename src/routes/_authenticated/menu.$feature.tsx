@@ -6680,8 +6680,7 @@ function MenuFeature() {
           </Link>
         )}
       </div>
-      </section>
-    </FeaturePageFrame>
+    </section>
   );
 }
 
