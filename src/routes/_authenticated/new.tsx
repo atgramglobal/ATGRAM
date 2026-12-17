@@ -434,7 +434,10 @@ function NewPost() {
 
   async function submit() {
     if (busy || (mode === "media" ? files.length === 0 : !caption.trim())) return;
-    if (viewOnce && (mode !== "media" || files.length !== 1)) { toast.error("View Once supports one photo or video per post."); return; }
+    if (viewOnce && (mode !== "media" || files.length !== 1)) {
+      toast.error("View Once supports one photo or video per post.");
+      return;
+    }
     setBusy(true);
     const uploaded: string[] = [];
     try {
@@ -1162,7 +1165,20 @@ function NewPost() {
         </section>
         <section className="space-y-3 rounded-xl border border-border bg-card p-4">
           <h2 className="font-extrabold">Audience</h2>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-sm font-bold"><span><span className="block">😂 View Once</span><span className="block text-xs font-normal text-muted-foreground">Each person can open this photo or video once. It stays in the normal feed.</span></span><input type="checkbox" checked={viewOnce} onChange={(e) => setViewOnce(e.target.checked)} disabled={busy || mode !== "media" || files.length !== 1} /></label>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-sm font-bold">
+            <span>
+              <span className="block">😂 View Once</span>
+              <span className="block text-xs font-normal text-muted-foreground">
+                Each person can open this photo or video once. It stays in the normal feed.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              checked={viewOnce}
+              onChange={(e) => setViewOnce(e.target.checked)}
+              disabled={busy || mode !== "media" || files.length !== 1}
+            />
+          </label>
           <label className="block space-y-1 text-sm font-semibold">
             Who can see this post?
             <select
