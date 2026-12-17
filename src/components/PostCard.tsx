@@ -55,6 +55,7 @@ export type PostRow = {
   allow_comments?: boolean;
   allow_remix?: boolean;
   allow_sharing?: boolean;
+  view_once?: boolean;
   pinned_comment_id?: string | null;
   created_at: string;
   profiles: Profile | null;
@@ -112,7 +113,33 @@ export function PostCard({
     return () => window.removeEventListener("atfun-settings-update", readPreference);
   }, [meId]);
   useEffect(() => setDataSaverMediaLoaded(false), [post.id]);
-  const { data: img } = useMediaUrl(post.image_url);
+  const [viewOnceUrl, setViewOnceUrl] = useState<string | null>(null);
+  const [viewOnceOpened, setViewOnceOpened] = useState(false);
+  const { data: viewOnceReceipt, refetch: refetchViewOnceReceipt } = useQuery({
+    queryKey: ["view-once-receipt", post.id, meId],
+    enabled: !!post.view_once && meId !== post.user_id,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("post_view_once_views").select("id").eq("post_id", post.id).eq("viewer_id", meId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    retry: false,
+  });
+  const { data: img } = useMediaUrl(post.view_once && meId !== post.user_id ? null : post.image_url);
+  async function openViewOnce() {
+    if (!post.view_once || viewOnceOpened || viewOnceReceipt || viewOnceUrl) return;
+    const { error } = await (supabase as any).from("post_view_once_views").insert({ post_id: post.id, viewer_id: meId });
+    if (error) {
+      if (error.code === "23505") { setViewOnceOpened(true); await refetchViewOnceReceipt(); return; }
+      toast.error(error.message || "This View Once post could not be opened.");
+      return;
+    }
+    const { data, error: urlError } = await supabase.storage.from("media").createSignedUrl(post.image_url, 60);
+    if (urlError || !data?.signedUrl) { toast.error("The media could not be opened."); return; }
+    setViewOnceUrl(data.signedUrl);
+    setViewOnceOpened(true);
+    await refetchViewOnceReceipt();
+  }
   const [mediaIndex, setMediaIndex] = useState(0);
   const { data: musicCredit } = useQuery({
     queryKey: ["post-music", post.id],
@@ -536,7 +563,8 @@ export function PostCard({
     toast.success("Post hidden from your feed");
   }
 
-  const videoPost = !!img && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
+  const mediaSource = post.view_once && meId !== post.user_id ? viewOnceUrl : img;
+  const videoPost = !!mediaSource && /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(post.image_url ?? "");
   const reelEffect = getReelEffect(post.reel_effect);
   const deferMedia =
     dataSaverEnabled && !immersive && !dataSaverMediaLoaded && (videoPost || mediaItems.length > 1);
@@ -565,7 +593,7 @@ export function PostCard({
           ) : videoPost ? (
             <video
               ref={reelVideo}
-              src={img ?? undefined}
+              src={mediaSource ?? undefined}
               muted={reelMuted}
               playsInline
               autoPlay={false}
@@ -1058,7 +1086,7 @@ export function PostCard({
             </button>
           ) : videoPost ? (
             <video
-              src={img}
+              src={mediaSource ?? undefined}
               controls
               muted
               playsInline
