@@ -82,6 +82,7 @@ function NewPost() {
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
   const [taggedPeople, setTaggedPeople] = useState("");
+  const [closeFriendUsernames, setCloseFriendUsernames] = useState("");
   const [collaborators, setCollaborators] = useState("");
   const [topics, setTopics] = useState("");
   const [audience, setAudience] = useState("everyone");
@@ -291,6 +292,7 @@ function NewPost() {
     setDescriptionError(null);
     setLocation("");
     setTaggedPeople("");
+    setCloseFriendUsernames("");
     setCollaborators("");
     setTopics("");
     setMusicTitle("");
@@ -370,42 +372,45 @@ function NewPost() {
     });
   }
 
+  async function resolveUsernames(value: string, label: string, maximum: number) {
+    const usernames = [...new Set(value.split(",").map((name) => name.trim().replace(/^@/, "").toLowerCase()).filter(Boolean))];
+    if (usernames.length > maximum) throw new Error(`Choose no more than ${maximum} ${label}.`);
+    if (usernames.some((name) => !/^[a-z0-9_]{2,20}$/.test(name))) {
+      throw new Error(`Check the ${label} usernames. Use 2–20 letters, numbers or underscores.`);
+    }
+    if (!usernames.length) return [];
+    const { data, error } = await supabase.from("profiles").select("id, username").in("username", usernames);
+    if (error) throw error;
+    const found = data ?? [];
+    const missing = usernames.filter((name) => !found.some((profile) => profile.username.toLowerCase() === name));
+    if (missing.length) throw new Error(`ATFUN could not find: ${missing.map((name) => "@" + name).join(", ")}.`);
+    return found.filter((profile) => profile.id !== userId);
+  }
+
   async function submit() {
     if (busy || (mode === "media" ? files.length === 0 : !caption.trim())) return;
     setBusy(true);
     const uploaded: string[] = [];
     try {
+      const tagProfiles = await resolveUsernames(taggedPeople, "tagged people", 20);
+      const collaboratorProfiles = await resolveUsernames(collaborators, "collaborators", 5);
+      const closeFriendProfiles = audience === "close_friends"
+        ? await resolveUsernames(closeFriendUsernames, "close friends", 200)
+        : [];
+      if (audience === "close_friends" && closeFriendProfiles.length === 0) {
+        throw new Error("Add at least one close friend before publishing to Close Friends.");
+      }
       const extraCaption = [
-        taggedPeople.trim()
-          ? `Tagged: ${taggedPeople
-              .trim()
-              .split(",")
-              .map((name) => name.trim().replace(/^@/, ""))
-              .filter(Boolean)
-              .map((name) => `@${name}`)
-              .join(" ")}`
-          : "",
-        collaborators.trim()
-          ? `Collaborators: ${collaborators
-              .trim()
-              .split(",")
-              .map((name) => name.trim().replace(/^@/, ""))
-              .filter(Boolean)
-              .map((name) => `@${name}`)
-              .join(" ")}`
-          : "",
         topics.trim()
           ? topics
               .trim()
               .split(",")
               .map((topic) => topic.trim())
               .filter(Boolean)
-              .map((topic) => (topic.startsWith("#") ? topic : `#${topic.replace(/\s+/g, "")}`))
+              .map((topic) => (topic.startsWith("#") ? topic : `#${topic.replace(/\\s+/g, "")}`))
               .join(" ")
           : "",
-      ]
-        .filter(Boolean)
-        .join("\n");
+      ].filter(Boolean).join("\\n");
       const finalCaption = [caption.trim(), extraCaption].filter(Boolean).join("\n");
       const text = mode === "text" ? validateTextPost(finalCaption, effectiveBackground) : null;
       if (mode === "media") {
@@ -426,12 +431,46 @@ function NewPost() {
           post_type: mode,
           bg_gradient: text?.bg_gradient ?? null,
           location: normalizePostLocation(location) ?? null,
+          audience,
+          allow_comments: allowComments,
+          allow_remix: allowRemix,
+          allow_sharing: allowSharing,
         })
         .select("id")
         .single();
       if (error || !created) {
         if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
         throw error ?? new Error("The post could not be created.");
+      }
+      if (audience === "close_friends") {
+        const { error: closeFriendsError } = await (supabase as any).rpc("save_close_friends", {
+          p_friend_ids: closeFriendProfiles.map((profile) => profile.id),
+        });
+        if (closeFriendsError) {
+          await supabase.from("posts").delete().eq("id", created.id);
+          if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+          throw closeFriendsError;
+        }
+      }
+      if (tagProfiles.length) {
+        const { error: tagError } = await (supabase as any).from("post_tags").insert(
+          tagProfiles.map((profile) => ({ post_id: created.id, tagged_user_id: profile.id, created_by: userId })),
+        );
+        if (tagError) {
+          await supabase.from("posts").delete().eq("id", created.id);
+          if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+          throw tagError;
+        }
+      }
+      if (collaboratorProfiles.length) {
+        const { error: collaboratorError } = await (supabase as any).from("post_collaborators").insert(
+          collaboratorProfiles.map((profile) => ({ post_id: created.id, owner_id: userId, invited_user_id: profile.id })),
+        );
+        if (collaboratorError) {
+          await supabase.from("posts").delete().eq("id", created.id);
+          if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
+          throw collaboratorError;
+        }
       }
       if (selectedSoundId) {
         const { error: soundError } = await (supabase as any).from("post_sounds").insert({
@@ -502,6 +541,7 @@ function NewPost() {
       }
       await qc.invalidateQueries({ queryKey: ["posts"] });
       await qc.invalidateQueries({ queryKey: ["profile"] });
+      await qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Posted!");
       navigate({ to: "/feed" });
     } catch (e) {
@@ -1054,8 +1094,7 @@ function NewPost() {
             />
           </label>
           <p className="text-xs text-muted-foreground">
-            These entries are added to the post caption as text. They do not yet send tag
-            notifications or collaborator invitations.
+            Tags are saved to the post and notify tagged users. Collaborators receive an invitation in Notifications.
           </p>
         </section>
         <section className="space-y-3 rounded-xl border border-border bg-card p-4">
@@ -1073,6 +1112,20 @@ function NewPost() {
               <option value="only_me">Only me</option>
             </select>
           </label>
+          {audience === "close_friends" && (
+            <label className="block space-y-1 text-sm font-semibold">
+              Close friends (followers only)
+              <input
+                value={closeFriendUsernames}
+                onChange={(e) => setCloseFriendUsernames(e.target.value)}
+                placeholder="@follower_one, @follower_two"
+                className="w-full rounded-xl border border-border bg-background px-3 py-3 font-normal"
+              />
+              <span className="block text-xs font-normal text-muted-foreground">
+                Enter usernames of people who already follow you. This list is saved when you publish.
+              </span>
+            </label>
+          )}
           <div className="space-y-3 border-t border-border pt-3">
             <h3 className="text-sm font-bold">Advanced settings</h3>
             <label className="flex items-center justify-between gap-3 text-sm">
@@ -1101,8 +1154,7 @@ function NewPost() {
             </label>
           </div>
           <p className="text-xs text-muted-foreground">
-            Audience and interaction preferences are shown as controls but are not yet enforced or
-            saved by the current post database.
+            Audience and interaction choices are stored with each post and enforced after database migration 0051 is applied.
           </p>
         </section>
         <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
