@@ -6200,7 +6200,9 @@ function AdvertisingCenter() {
                   type="button"
                   onClick={() => {
                     setMedia(null);
-                    const input = document.getElementById("advertisement-media-upload") as HTMLInputElement | null;
+                    const input = document.getElementById(
+                      "advertisement-media-upload",
+                    ) as HTMLInputElement | null;
                     if (input) input.value = "";
                   }}
                   aria-label="Remove selected photo or video"
