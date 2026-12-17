@@ -6337,20 +6337,57 @@ function AdvertisingCenter() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { title: "SMARTPHONE DEALS", description: "Discover great-value phones and accessories.", action: "SHOP NOW", art: "📱", style: "from-sky-600 to-blue-900" },
-                  { title: "LEARN A NEW SKILL", description: "Explore practical online courses and lessons.", action: "LEARN MORE", art: "🎓", style: "from-violet-600 to-indigo-950" },
-                  { title: "FOOD DELIVERY", description: "Find delicious meals and order from nearby kitchens.", action: "ORDER NOW", art: "🍔", style: "from-orange-500 to-rose-800" },
-                  { title: "TRAVEL & GETAWAYS", description: "Plan your next memorable trip and getaway.", action: "BOOK NOW", art: "✈️", style: "from-emerald-600 to-teal-950" },
+                  {
+                    title: "SMARTPHONE DEALS",
+                    description: "Discover great-value phones and accessories.",
+                    action: "SHOP NOW",
+                    art: "📱",
+                    style: "from-sky-600 to-blue-900",
+                  },
+                  {
+                    title: "LEARN A NEW SKILL",
+                    description: "Explore practical online courses and lessons.",
+                    action: "LEARN MORE",
+                    art: "🎓",
+                    style: "from-violet-600 to-indigo-950",
+                  },
+                  {
+                    title: "FOOD DELIVERY",
+                    description: "Find delicious meals and order from nearby kitchens.",
+                    action: "ORDER NOW",
+                    art: "🍔",
+                    style: "from-orange-500 to-rose-800",
+                  },
+                  {
+                    title: "TRAVEL & GETAWAYS",
+                    description: "Plan your next memorable trip and getaway.",
+                    action: "BOOK NOW",
+                    art: "✈️",
+                    style: "from-emerald-600 to-teal-950",
+                  },
                 ].map((sample) => (
-                  <article key={sample.title} className="overflow-hidden rounded-lg border-2 border-border bg-card">
-                    <div className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${sample.style}`}>
-                      <span className="text-6xl drop-shadow-lg" aria-hidden="true">{sample.art}</span>
+                  <article
+                    key={sample.title}
+                    className="overflow-hidden rounded-lg border-2 border-border bg-card"
+                  >
+                    <div
+                      className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${sample.style}`}
+                    >
+                      <span className="text-6xl drop-shadow-lg" aria-hidden="true">
+                        {sample.art}
+                      </span>
                     </div>
                     <div className="space-y-2 p-3">
-                      <span className="text-[9px] font-black tracking-wider text-blue-700 dark:text-blue-300">SAMPLE AD</span>
+                      <span className="text-[9px] font-black tracking-wider text-blue-700 dark:text-blue-300">
+                        SAMPLE AD
+                      </span>
                       <h4 className="line-clamp-2 text-sm font-black">{sample.title}</h4>
-                      <p className="line-clamp-3 text-xs leading-5 text-muted-foreground">{sample.description}</p>
-                      <span className="flex min-h-9 items-center justify-center rounded-md bg-blue-700 px-2 text-center text-[10px] font-black text-white">{sample.action}</span>
+                      <p className="line-clamp-3 text-xs leading-5 text-muted-foreground">
+                        {sample.description}
+                      </p>
+                      <span className="flex min-h-9 items-center justify-center rounded-md bg-blue-700 px-2 text-center text-[10px] font-black text-white">
+                        {sample.action}
+                      </span>
                     </div>
                   </article>
                 ))}
@@ -6361,10 +6398,17 @@ function AdvertisingCenter() {
                 <h3 className="text-sm font-black">YOUR SAVED DRAFTS ({drafts.length})</h3>
                 <div className="grid grid-cols-2 gap-3">
                   {drafts.map((draft) => (
-                    <article key={draft.id} className="min-h-36 overflow-hidden rounded-lg border-2 border-border bg-card p-3">
+                    <article
+                      key={draft.id}
+                      className="min-h-36 overflow-hidden rounded-lg border-2 border-border bg-card p-3"
+                    >
                       <p className="line-clamp-2 font-black">{draft.headline}</p>
-                      <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">{draft.description || draft.mediaName}</p>
-                      <p className="mt-3 break-all text-[10px] font-bold text-muted-foreground">{new Date(draft.createdAt).toLocaleDateString()} · DRAFT</p>
+                      <p className="mt-2 line-clamp-3 text-xs text-muted-foreground">
+                        {draft.description || draft.mediaName}
+                      </p>
+                      <p className="mt-3 break-all text-[10px] font-bold text-muted-foreground">
+                        {new Date(draft.createdAt).toLocaleDateString()} · DRAFT
+                      </p>
                     </article>
                   ))}
                 </div>
