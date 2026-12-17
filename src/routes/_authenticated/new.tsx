@@ -132,6 +132,20 @@ function NewPost() {
     retry: false,
   });
   const effectiveBackground = canUseTextBackground(caption) ? background : null;
+
+  function removeSelectedMedia() {
+    selection.current += 1;
+    previews.forEach((url) => URL.revokeObjectURL(url));
+    setFiles([]);
+    setFile(null);
+    setPreview(null);
+    setPreviews([]);
+    setAltText("");
+    setDescriptionError(null);
+    setPreparing(false);
+    const picker = document.getElementById("atfun-create-media") as HTMLInputElement | null;
+    if (picker) picker.value = "";
+  }
   const { data: subs = [] } = useSubProfiles(userId);
   useEffect(
     () => () => {
@@ -406,10 +420,10 @@ function NewPost() {
         </h1>
         <span aria-hidden="true" className="h-10 w-10 shrink-0" />
       </header>
-      <main className="mx-auto min-h-dvh w-full max-w-3xl space-y-5 px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))]">
-      <div className="flex gap-2" role="group" aria-label="Post type">
+      <main className="mx-auto min-h-dvh w-full max-w-5xl space-y-5 px-3 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(68px+env(safe-area-inset-top))] sm:px-5">\n      <div className="flex items-center justify-between border-b border-border pb-3">\n        <div><p className="text-lg font-black tracking-tight">New post</p><p className="text-xs text-muted-foreground">Share photos, videos or a text update</p></div>\n        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary">ATFUN CREATE</span>\n      </div>
+      <div className="flex gap-1 rounded-xl bg-muted p-1" role="group" aria-label="Post type">
         <Button
-          variant={mode === "media" ? "pop" : "outline"}
+          variant={mode === "media" ? "pop" : "ghost"}
           aria-pressed={mode === "media"}
           disabled={busy || preparing || describing}
           onClick={() => setMode("media")}
@@ -418,7 +432,7 @@ function NewPost() {
           Photo / video
         </Button>
         <Button
-          variant={mode === "text" ? "pop" : "outline"}
+          variant={mode === "text" ? "pop" : "ghost"}
           aria-pressed={mode === "text"}
           disabled={busy || preparing || describing}
           onClick={() => setMode("text")}
@@ -430,14 +444,14 @@ function NewPost() {
       {mode === "text" ? (
         <TextPost text={caption} background={effectiveBackground} preview />
       ) : (
-        <label className="flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-ink bg-accent">
+        <label className="relative flex aspect-[4/5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-border bg-muted sm:aspect-square">
           {preview && file?.type.startsWith("video/") ? (
             <video
               src={preview}
               controls
               muted
               playsInline
-              className="h-full w-full bg-muted object-contain"
+              className="h-full w-full bg-black object-contain"
               style={{ filter: getReelEffect(selectedEffect).filter }}
               onLoadedMetadata={(event) => {
                 event.currentTarget.playbackRate = selectedSpeed;
@@ -534,7 +548,7 @@ function NewPost() {
           <select
             value={postAs}
             onChange={(e) => setPostAs(e.target.value)}
-            className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3"
+            className="w-full rounded-xl border border-border bg-card px-4 py-3"
           >
             <option value="">My main profile</option>
             {subs.map((s) => (
@@ -546,7 +560,7 @@ function NewPost() {
         </label>
       )}
       {mode === "media" && files.length > 0 && (
-        <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+        <section className="space-y-3 rounded-xl border border-border bg-card p-4">
           <div>
             <h2 className="font-extrabold">Effects</h2>
             <p className="text-xs text-muted-foreground">
@@ -578,7 +592,7 @@ function NewPost() {
         </section>
       )}
       {mode === "media" && file?.type.startsWith("video/") && (
-        <section className="space-y-3 rounded-2xl border-2 border-ink bg-card p-4">
+        <section className="space-y-3 rounded-xl border border-border bg-card p-4">
           <div>
             <h2 className="font-extrabold">Video speed</h2>
             <p className="text-xs text-muted-foreground">Make your video slower or faster.</p>
@@ -612,7 +626,7 @@ function NewPost() {
         disabled={busy}
         maxLength={2200}
         rows={3}
-        className="w-full rounded-2xl border-2 border-ink bg-card px-4 py-3 outline-none focus:border-primary"
+        className="w-full rounded-xl border border-border bg-card px-4 py-3 outline-none focus:border-primary"
       />
       {mentionMatches.length > 0 && mentionTerm !== null && (
         <div
