@@ -29,7 +29,11 @@ export const Route = createFileRoute("/_authenticated/menu/$feature")({
       throw redirect({ to: "/founder-command-center" });
     }
     // Permanently retired features: block direct URLs as well as menu discovery.
-    if (["office", "events", "communities", "world-data", "weather", "at-games"].includes(params.feature)) {
+    if (
+      ["office", "events", "communities", "world-data", "weather", "at-games"].includes(
+        params.feature,
+      )
+    ) {
       throw redirect({ to: "/feed" });
     }
   },
