@@ -401,11 +401,11 @@ export function PostCard({
   const [repostOverride, setRepostOverride] = useState<boolean | null>(null);
   const isReposted = repostOverride ?? !!repostRow;
   async function toggleRepost() {
-    if (post.allow_remix === false) {
+    const next = !isReposted;
+    if (next && post.allow_remix === false) {
       toast.error("The creator has disabled reposting and remixing for this post.");
       return;
     }
-    const next = !isReposted;
     setRepostOverride(next);
     const result = next
       ? await fromPendingPostRelation("post_reposts").insert({ user_id: meId, post_id: post.id })
@@ -763,7 +763,7 @@ export function PostCard({
                 <span className="text-[8px] font-bold leading-none">{commentCount}</span>
               </button>
             )}
-            {post.allow_remix !== false && (
+            {(post.allow_remix !== false || isReposted) && (
               <button
                 type="button"
                 onClick={() => void toggleRepost()}
@@ -1159,7 +1159,7 @@ export function PostCard({
               <Share2 className="h-6 w-6 text-foreground" />
             </button>
           )}
-          {post.allow_remix !== false && (
+          {(post.allow_remix !== false || isReposted) && (
             <button
               onClick={() => void toggleRepost()}
               aria-label={isReposted ? "Remove repost" : "Repost"}
