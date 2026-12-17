@@ -55,40 +55,6 @@ CREATE INDEX IF NOT EXISTS post_tags_recipient_created_idx
 ALTER TABLE public.post_tags ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.post_tags FROM anon, authenticated;
 GRANT SELECT, INSERT, DELETE ON public.post_tags TO authenticated;
-CREATE POLICY "Tags visible to tagged users and post viewers"
-  ON public.post_tags FOR SELECT TO authenticated
-  USING (tagged_user_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR private.can_view_post(post_id));
-CREATE POLICY "Post owners tag eligible users"
-  ON public.post_tags FOR INSERT TO authenticated
-  WITH CHECK (
-    created_by = (SELECT auth.uid())
-    AND tagged_user_id <> (SELECT auth.uid())
-    AND private.can_view_post(post_id)
-    AND EXISTS (
-      SELECT 1 FROM public.posts p
-      WHERE p.id = post_id AND p.user_id = (SELECT auth.uid())
-    )
-    AND EXISTS (
-      SELECT 1 FROM public.profiles recipient
-      WHERE recipient.id = tagged_user_id
-        AND (
-          COALESCE(recipient.mention_privacy, 'everyone') = 'everyone'
-          OR (
-            recipient.mention_privacy = 'followers'
-            AND EXISTS (
-              SELECT 1 FROM public.follows f
-              WHERE f.follower_id = (SELECT auth.uid())
-                AND f.following_id = recipient.id
-            )
-          )
-        )
-    )
-    AND NOT public.is_blocked_between((SELECT auth.uid()), tagged_user_id)
-  );
-CREATE POLICY "Post owners remove tags"
-  ON public.post_tags FOR DELETE TO authenticated
-  USING (created_by = (SELECT auth.uid()));
-
 CREATE TABLE IF NOT EXISTS public.post_collaborators (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   post_id uuid NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
@@ -180,6 +146,41 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION private.can_comment_on_post(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.can_comment_on_post(uuid) TO authenticated;
+
+CREATE POLICY "Tags visible to tagged users and post viewers"
+  ON public.post_tags FOR SELECT TO authenticated
+  USING (tagged_user_id = (SELECT auth.uid()) OR created_by = (SELECT auth.uid()) OR private.can_view_post(post_id));
+CREATE POLICY "Post owners tag eligible users"
+  ON public.post_tags FOR INSERT TO authenticated
+  WITH CHECK (
+    created_by = (SELECT auth.uid())
+    AND tagged_user_id <> (SELECT auth.uid())
+    AND private.can_view_post(post_id)
+    AND EXISTS (
+      SELECT 1 FROM public.posts p
+      WHERE p.id = post_id AND p.user_id = (SELECT auth.uid())
+    )
+    AND EXISTS (
+      SELECT 1 FROM public.profiles recipient
+      WHERE recipient.id = tagged_user_id
+        AND (
+          COALESCE(recipient.mention_privacy, 'everyone') = 'everyone'
+          OR (
+            recipient.mention_privacy = 'followers'
+            AND EXISTS (
+              SELECT 1 FROM public.follows f
+              WHERE f.follower_id = (SELECT auth.uid())
+                AND f.following_id = recipient.id
+            )
+          )
+        )
+    )
+    AND NOT public.is_blocked_between((SELECT auth.uid()), tagged_user_id)
+  );
+CREATE POLICY "Post owners remove tags"
+  ON public.post_tags FOR DELETE TO authenticated
+  USING (created_by = (SELECT auth.uid()));
+
 
 DROP POLICY IF EXISTS "posts readable" ON public.posts;
 CREATE POLICY "posts readable by audience"
