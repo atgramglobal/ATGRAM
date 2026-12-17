@@ -116,11 +116,14 @@ AS $$
               SELECT 1 FROM public.close_friends cf
               WHERE cf.owner_id = p.user_id AND cf.friend_id = auth.uid()
             ))
-            OR EXISTS (
-              SELECT 1 FROM public.post_collaborators pc
-              WHERE pc.post_id = p.id
-                AND pc.invited_user_id = auth.uid()
-                AND pc.status = 'accepted'
+            OR (
+              p.audience <> 'only_me'
+              AND EXISTS (
+                SELECT 1 FROM public.post_collaborators pc
+                WHERE pc.post_id = p.id
+                  AND pc.invited_user_id = auth.uid()
+                  AND pc.status = 'accepted'
+              )
             )
           )
         )
