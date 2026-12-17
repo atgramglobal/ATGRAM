@@ -6151,10 +6151,17 @@ function AdvertisingCenter() {
     <div className="min-h-[100dvh] bg-background">
       <header className="fixed inset-x-0 top-0 z-[1000] flex h-[calc(52px+env(safe-area-inset-top))] items-end bg-blue-700 pt-[env(safe-area-inset-top)] text-white shadow-sm">
         {creating ? (
-          <div
-            aria-label="Advertisement creation top navigation"
-            className="mx-auto h-[52px] w-full max-w-[480px]"
-          />
+          <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-3">
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              aria-label="Back to advertisements"
+              className="mr-3 flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <ArrowLeft className="size-6" strokeWidth={3} />
+            </button>
+            <h1 className="text-lg font-extrabold tracking-wide">CREATE ADVERTISEMENT</h1>
+          </div>
         ) : (
           <div className="mx-auto flex h-[52px] w-full max-w-[480px] items-center px-3">
             <Link
@@ -6172,17 +6179,6 @@ function AdvertisingCenter() {
       <main className="mx-auto min-h-[100dvh] w-full max-w-[480px] px-4 pb-[calc(76px+env(safe-area-inset-bottom))] pt-[calc(52px+env(safe-area-inset-top)+16px)]">
         {creating ? (
           <section className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h1 className="text-xl font-black">CREATE ADVERTISEMENT</h1>
-              <button
-                type="button"
-                onClick={() => setCreating(false)}
-                aria-label="Close advertisement creator"
-                className="grid size-10 place-items-center rounded-full border-2 border-border font-black"
-              >
-                <X className="size-6" strokeWidth={3} />
-              </button>
-            </div>
             <p className="text-sm font-semibold text-muted-foreground">
               Upload your creative, choose what customers should do, then set your campaign budget
               and duration.
@@ -6191,6 +6187,7 @@ function AdvertisingCenter() {
             <label className="block space-y-2 text-sm font-black">
               UPLOAD PHOTO OR VIDEO
               <input
+                id="advertisement-media-upload"
                 type="file"
                 accept="image/*,video/*"
                 onChange={(event) => setMedia(event.target.files?.[0] ?? null)}
@@ -6198,7 +6195,19 @@ function AdvertisingCenter() {
               />
             </label>
             {media && (
-              <div className="space-y-2 rounded-xl border-2 border-border p-3">
+              <div className="relative space-y-2 rounded-xl border-2 border-border p-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMedia(null);
+                    const input = document.getElementById("advertisement-media-upload") as HTMLInputElement | null;
+                    if (input) input.value = "";
+                  }}
+                  aria-label="Remove selected photo or video"
+                  className="absolute right-2 top-2 z-10 grid size-9 place-items-center rounded-full bg-black/80 text-white shadow-lg ring-2 ring-white"
+                >
+                  <X className="size-5" strokeWidth={3} />
+                </button>
                 {media.type.startsWith("image/") ? (
                   <img
                     src={previewUrl}
