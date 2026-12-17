@@ -266,8 +266,8 @@ export function PostCard({
     },
   });
   const mediaItems = useMemo(
-    () => (galleryUrls.length ? galleryUrls : img ? [img] : []),
-    [galleryUrls, img],
+    () => (post.view_once && meId !== post.user_id ? (viewOnceUrl ? [viewOnceUrl] : []) : galleryUrls.length ? galleryUrls : img ? [img] : []),
+    [galleryUrls, img, post.view_once, meId, post.user_id, viewOnceUrl],
   );
   const activeMedia = mediaItems[Math.min(mediaIndex, Math.max(0, mediaItems.length - 1))] ?? img;
   const mediaTouchStart = useRef<{ x: number; y: number } | null>(null);
