@@ -79,6 +79,7 @@ CREATE POLICY "Post owners invite collaborators"
   WITH CHECK (
     owner_id = (SELECT auth.uid())
     AND status = 'pending'
+    AND NOT public.is_suspended((SELECT auth.uid()))
     AND EXISTS (
       SELECT 1 FROM public.posts p
       WHERE p.id = post_id
@@ -219,6 +220,7 @@ CREATE POLICY "Post owners tag eligible users"
           )
         )
     )
+    AND NOT public.is_suspended((SELECT auth.uid()))
     AND NOT public.is_blocked_between((SELECT auth.uid()), tagged_user_id)
   );
 CREATE POLICY "Post owners remove tags"
@@ -274,6 +276,7 @@ DECLARE
   v_user uuid := auth.uid();
 BEGIN
   IF v_user IS NULL THEN RAISE EXCEPTION 'Sign in first'; END IF;
+  IF public.is_suspended(v_user) THEN RAISE EXCEPTION 'Your account is restricted'; END IF;
   IF cardinality(COALESCE(p_friend_ids, ARRAY[]::uuid[])) > 200 THEN
     RAISE EXCEPTION 'You can add up to 200 close friends';
   END IF;
@@ -316,6 +319,7 @@ BEGIN
   WHERE id = _invite AND invited_user_id = v_invitee AND status = 'pending'
   FOR UPDATE;
   IF v_owner IS NULL THEN RAISE EXCEPTION 'Invitation not found or already answered'; END IF;
+  IF public.is_suspended(v_owner) THEN RAISE EXCEPTION 'This invitation is no longer available'; END IF;
   IF public.is_blocked_between(v_invitee, v_owner) THEN
     RAISE EXCEPTION 'This invitation is no longer available';
   END IF;
