@@ -40,6 +40,16 @@ export const Route = createFileRoute("/_authenticated/new")({
   component: NewPost,
 });
 
+function explainPostMigrationError(error: { code?: string; message?: string }) {
+  const missingSchemaCodes = ["42703", "PGRST202", "PGRST204", "PGRST205", "42P01"];
+  if (error.code && missingSchemaCodes.includes(error.code)) {
+    return new Error(
+      "ATFUN post privacy, tagging and collaboration need database migration 0051. Apply the migration before publishing with these options.",
+    );
+  }
+  return error;
+}
+
 type ComposerSound = {
   id: string;
   title: string;
@@ -171,7 +181,7 @@ function NewPost() {
       if (!active || error || !rows?.length) return;
       const ids = rows.map((row: { friend_id: string }) => row.friend_id);
       const { data: people } = await supabase.from("profiles").select("username").in("id", ids);
-      if (active && people) setCloseFriendUsernames(people.map((person) => "@" + person.username).join(", "));
+      if (active && people) setCloseFriendUsernames((current) => current || people.map((person) => "@" + person.username).join(", "));
     }
     void loadCloseFriends();
     return () => { active = false; };
@@ -455,7 +465,7 @@ function NewPost() {
         .single();
       if (error || !created) {
         if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
-        throw error ?? new Error("The post could not be created.");
+        throw error ? explainPostMigrationError(error) : new Error("The post could not be created.");
       }
       if (audience === "close_friends") {
         const { error: closeFriendsError } = await (supabase as any).rpc("save_close_friends", {
@@ -464,7 +474,7 @@ function NewPost() {
         if (closeFriendsError) {
           await supabase.from("posts").delete().eq("id", created.id);
           if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
-          throw closeFriendsError;
+          throw explainPostMigrationError(closeFriendsError);
         }
       }
       if (tagProfiles.length) {
@@ -474,7 +484,7 @@ function NewPost() {
         if (tagError) {
           await supabase.from("posts").delete().eq("id", created.id);
           if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
-          throw tagError;
+          throw explainPostMigrationError(tagError);
         }
       }
       if (collaboratorProfiles.length) {
@@ -484,7 +494,7 @@ function NewPost() {
         if (collaboratorError) {
           await supabase.from("posts").delete().eq("id", created.id);
           if (uploaded.length) await supabase.storage.from("media").remove(uploaded);
-          throw collaboratorError;
+          throw explainPostMigrationError(collaboratorError);
         }
       }
       if (selectedSoundId) {
