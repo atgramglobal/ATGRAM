@@ -44,6 +44,7 @@ function FounderCommandCenter() {
   const { data: me, isLoading } = useMe();
   const isFounderAccount = isFounderProfile(me?.id);
 
+  const [activeTool, setActiveTool] = useState<string | null>(null);
   const [command, setCommand] = useState("");
   const [commandPrepared, setCommandPrepared] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -181,50 +182,61 @@ function FounderCommandCenter() {
         aria-label="Founder Command Center workspace"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-background p-4"
       >
+        {!activeTool && (
         <nav aria-label="Founder tools" className="grid grid-cols-2 items-stretch gap-3">
-          <a
-            href="#founder-access-setup"
+          <button
+            type="button"
+            onClick={() => setActiveTool("founder-access-setup")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-emerald-600 bg-card p-3 text-left shadow-sm transition-colors hover:bg-emerald-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
           >
             <ShieldCheck className="h-6 w-6 text-emerald-600" />
             <span className="text-xs font-black leading-4">FOUNDER ACCESS SETUP</span>
-          </a>
-          <a
-            href="#app-command"
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTool("app-command")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-blue-600 bg-card p-3 text-left shadow-sm transition-colors hover:bg-blue-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <Bot className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">APP COMMAND</span>
-          </a>
-          <a
-            href="#occasion-themes"
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTool("occasion-themes")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <CalendarDays className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">OCCASION THEMES</span>
-          </a>
-          <a
-            href="#opening-screen-background"
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTool("opening-screen-background")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <ImagePlus className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">CUSTOM OPENING SCREEN BACKGROUND</span>
-          </a>
-          <a
-            href="#app-wide-releases"
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTool("app-wide-releases")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <Rocket className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">APP-WIDE RELEASES &amp; APPROVALS</span>
-          </a>
-          <a
-            href="#founder-overview"
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTool("founder-overview")}
             className="flex min-h-24 flex-col justify-between rounded-2xl border-2 border-border bg-card p-3 text-left shadow-sm transition-colors hover:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <Globe2 className="h-6 w-6 text-blue-600" />
             <span className="text-xs font-black leading-4">WORKSPACE OVERVIEW</span>
-          </a>
-        </nav>
+          </button>
+      
+        )}  </nav>
+        {activeTool === "founder-access-setup" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <article
           id="founder-access-setup"
           className="scroll-mt-4 space-y-3 rounded-2xl border-2 border-emerald-600 bg-card p-4"
@@ -273,6 +285,12 @@ function FounderCommandCenter() {
             permanent IDs instead of usernames.
           </p>
         </article>
+
+          </>
+        )}
+        {activeTool === "founder-overview" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <div
           id="founder-overview"
           className="scroll-mt-4 rounded-2xl border border-border bg-card p-4"
@@ -298,6 +316,12 @@ function FounderCommandCenter() {
           </div>
         </div>
 
+
+          </>
+        )}
+        {activeTool === "app-command" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <article
           id="app-command"
           className="scroll-mt-4 space-y-3 rounded-2xl border-2 border-blue-600 bg-card p-4"
@@ -384,6 +408,12 @@ function FounderCommandCenter() {
           </p>
         </article>
 
+
+          </>
+        )}
+        {activeTool === "occasion-themes" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <article
           id="occasion-themes"
           className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4"
@@ -474,6 +504,12 @@ function FounderCommandCenter() {
           </p>
         </article>
 
+
+          </>
+        )}
+        {activeTool === "opening-screen-background" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <article
           id="opening-screen-background"
           className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4"
@@ -636,6 +672,12 @@ function FounderCommandCenter() {
           )}
         </article>
 
+
+          </>
+        )}
+        {activeTool === "app-wide-releases" && (
+          <>
+            <button type="button" onClick={() => setActiveTool(null)} className="mb-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-black"><ArrowLeft className="h-4 w-4" /> BACK TO FOUNDER TOOLS</button>
         <article
           id="app-wide-releases"
           className="scroll-mt-4 space-y-3 rounded-2xl border border-border bg-card p-4"
@@ -672,6 +714,9 @@ function FounderCommandCenter() {
             approval pipeline still need to be connected.
           </p>
         </article>
+
+          </>
+        )}
       </section>
 
       {toolNotice && (
