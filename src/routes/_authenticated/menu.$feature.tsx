@@ -86,7 +86,7 @@ const features: Record<
   }
 > = {
   advertise: {
-    title: "ATFUN ADVERTISEMENTS",
+    title: "ADVERTISEMENTS",
     description: "Advertising campaigns, promotions and sponsored content tools.",
   },
   shopping: {
