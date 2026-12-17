@@ -51,9 +51,6 @@ describe("App routing", () => {
       "/channels",
       "/calls",
       "/groups",
-      "/public-groups",
-      "/communities",
-      "/communities/test-community-id",
       "/group-chat/test-group-id",
       "/saved",
       "/hidden",
@@ -67,6 +64,14 @@ describe("App routing", () => {
       expect(matches.at(-1)?.routeId, `Expected ${destination} to be registered`).not.toBe(
         rootRouteId,
       );
+    }
+  });
+
+  it("does not register retired communities pages", () => {
+    const router = createTestRouter();
+    for (const destination of ["/communities", "/public-groups", "/communities/test-community-id"]) {
+      const matches = router.matchRoutes(destination);
+      expect(matches.at(-1)?.routeId, `Expected ${destination} to be retired`).toBe(rootRouteId);
     }
   });
 });
