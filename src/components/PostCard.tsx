@@ -1084,6 +1084,12 @@ export function PostCard({
                 Tap to load {videoPost ? "this video" : mediaItems.length + " photos"}.
               </span>
             </button>
+          ) : post.view_once && meId !== post.user_id && !viewOnceUrl ? (
+            <button type="button" onClick={() => void openViewOnce()} disabled={!!viewOnceReceipt || viewOnceOpened} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 bg-neutral-950 text-white">
+              <span className="text-5xl">😂</span>
+              <span className="text-lg font-extrabold">{viewOnceReceipt || viewOnceOpened ? "Already opened" : "VIEW ONCE"}</span>
+              <span className="text-sm">{viewOnceReceipt || viewOnceOpened ? "You can’t open this again." : "Tap to view once."}</span>
+            </button>
           ) : videoPost ? (
             <video
               src={mediaSource ?? undefined}
@@ -1103,7 +1109,7 @@ export function PostCard({
                 onTouchEnd={handleMediaTouchEnd}
               >
                 <img
-                  src={activeMedia}
+                  src={post.view_once && meId !== post.user_id ? (viewOnceUrl ?? "") : activeMedia}
                   alt={post.alt_text || post.caption || "Post"}
                   className={cn(
                     "atfun-camera-media block w-full",
