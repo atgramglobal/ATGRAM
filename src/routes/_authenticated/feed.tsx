@@ -166,7 +166,7 @@ function Feed() {
             setSearch((value) => value.trim());
           }}
         >
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-muted/65 px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted/65 px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
             <Search className="h-[17px] w-[17px] shrink-0 text-muted-foreground" />
             <input
               value={search}
@@ -213,7 +213,7 @@ function Feed() {
               className={
                 filter === value
                   ? "min-h-8 shrink-0 rounded-full bg-foreground px-3.5 text-xs font-bold capitalize text-background"
-                  : "min-h-8 shrink-0 rounded-full border border-border bg-background px-3.5 text-xs font-semibold capitalize text-foreground"
+                  : "min-h-8 shrink-0 rounded-full bg-background px-3.5 text-xs font-semibold capitalize text-foreground"
               }
             >
               {value === "all" ? "For you" : value === "text" ? "Text" : value}
@@ -237,12 +237,12 @@ function Feed() {
         </div>
       </section>
       {discover && visiblePosts.length > 0 && (
-        <p className="mx-3 mt-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm font-medium">
+        <p className="mx-3 mt-3 rounded-xl bg-muted/50 px-4 py-3 text-sm font-medium">
           Follow people to fill your feed — here's what's new on ATFUN.
         </p>
       )}
       {data && posts.length === 0 && !hasNextPage && (
-        <div className="mx-3 my-5 rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="mx-3 my-5 rounded-2xl bg-card p-8 text-center">
           <h2 className="text-2xl font-extrabold">Nothing here yet</h2>
           <p className="mt-2 text-muted-foreground">Be the first to share a photo!</p>
           <Button asChild variant="pop" className="mt-5">
