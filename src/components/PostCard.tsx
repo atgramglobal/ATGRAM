@@ -863,7 +863,9 @@ export function PostCard({
                     aria-pressed={isSaved}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
                   >
-                    <Bookmark className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")} />
+                    <Bookmark
+                      className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")}
+                    />
                     {isSaved ? "Remove from saved" : "Save post"}
                   </button>
                   {post.user_id === meId ? (
