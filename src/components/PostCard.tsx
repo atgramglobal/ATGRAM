@@ -1063,6 +1063,7 @@ export function PostCard({
         <span className="text-sm font-bold text-muted-foreground">
           · {timeAgo(post.created_at)}
         </span>
+      </div>
       {post.location && (
         <Link
           to="/explore"
