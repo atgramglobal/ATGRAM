@@ -842,16 +842,6 @@ export function PostCard({
                 <span className="text-[8px] font-black leading-none">Share</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={toggleSaved}
-              aria-label={isSaved ? "Remove saved Reel" : "Save Reel"}
-              aria-pressed={isSaved}
-              className="flex min-w-0 flex-col items-center justify-center gap-0.5"
-            >
-              <Bookmark className={cn("h-5 w-5", isSaved && "fill-amber-400 text-amber-400")} />
-              <span className="text-[8px] font-black leading-none">Save</span>
-            </button>
             <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
               <button
                 type="button"
@@ -864,6 +854,18 @@ export function PostCard({
               <span className="text-[8px] font-black leading-none">More</span>
               {moreOpen && (
                 <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-popover text-popover-foreground p-2 text-left shadow-xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      void toggleSaved();
+                    }}
+                    aria-pressed={isSaved}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                  >
+                    <Bookmark className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")} />
+                    {isSaved ? "Remove from saved" : "Save post"}
+                  </button>
                   {post.user_id === meId ? (
                     <>
                       <button
