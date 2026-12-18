@@ -201,10 +201,7 @@ function Feed() {
           role="group"
           aria-label="Filter feed"
         >
-          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
-            <SlidersHorizontal className="h-3.5 w-3.5" /> Feed
-          </span>
-          {(["all", "following", "videos", "photos", "text"] as const).map((value) => (
+          {(["all", "following", "photos", "videos", "text"] as const).map((value) => (
             <button
               key={value}
               type="button"
@@ -216,24 +213,10 @@ function Feed() {
                   : "min-h-8 shrink-0 rounded-full bg-background px-3.5 text-xs font-semibold capitalize text-foreground"
               }
             >
-              {value === "all" ? "For you" : value === "text" ? "Text" : value}
+              {value === "all" ? "FOR YOU" : value === "photos" ? "PICTURES" : value.toUpperCase()}
             </button>
           ))}
-          {(["latest", "popular"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setSort(value)}
-              aria-pressed={sort === value}
-              className={
-                sort === value
-                  ? "min-h-8 shrink-0 rounded-full bg-primary/10 px-3 text-xs font-bold text-primary"
-                  : "min-h-8 shrink-0 rounded-full px-3 text-xs font-medium text-muted-foreground"
-              }
-            >
-              {value === "latest" ? "Recent" : "Popular"}
-            </button>
-          ))}
+
         </div>
       </section>
       {discover && visiblePosts.length > 0 && (
