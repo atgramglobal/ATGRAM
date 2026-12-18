@@ -166,8 +166,7 @@ function Feed() {
             setSearch((value) => value.trim());
           }}
         >
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-muted/65 px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
-            <Search className="h-[17px] w-[17px] shrink-0 text-muted-foreground" />
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-muted-foreground/50 bg-muted/40 px-3 py-2.5 focus-within:border-primary">
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value.slice(0, 100))}
@@ -186,15 +185,10 @@ function Feed() {
                 Clear
               </button>
             )}
+            <button type="submit" aria-label="Search feed" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground">
+              <Search className="h-4 w-4" />
+            </button>
           </label>
-          <Button
-            type="submit"
-            size="icon"
-            aria-label="Search feed"
-            className="h-10 w-10 shrink-0 rounded-full"
-          >
-            <Search className="h-4 w-4" />
-          </Button>
         </form>
         <div
           className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
