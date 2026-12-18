@@ -1209,19 +1209,6 @@ export function PostCard({
               <MessageCircle className="h-6 w-6 text-foreground" />
             </button>
           )}
-          <button
-            onClick={toggleSaved}
-            aria-label={isSaved ? "Remove saved post" : "Save post"}
-            aria-pressed={isSaved}
-            className="shrink-0 transition-transform active:scale-110"
-          >
-            <Bookmark
-              className={cn(
-                "h-6 w-6",
-                isSaved ? "fill-amber-400 text-amber-400" : "text-foreground",
-              )}
-            />
-          </button>
           {post.allow_sharing !== false && (
             <button
               onClick={onShare}
@@ -1251,6 +1238,33 @@ export function PostCard({
               <EyeOff className="h-[18px] w-[18px]" />
             </button>
           )}
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((value) => !value)}
+              aria-label="More post options"
+              aria-expanded={moreOpen}
+              className="grid h-8 w-8 place-items-center rounded-full text-foreground hover:bg-muted"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+            {moreOpen && (
+              <div className="absolute bottom-full right-0 z-30 mb-2 min-w-40 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    void toggleSaved();
+                  }}
+                  aria-pressed={isSaved}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                >
+                  <Bookmark className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")} />
+                  {isSaved ? "Remove from saved" : "Save post"}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
         <p className="text-sm font-bold">
           {likeCount} {likeCount === 1 ? "like" : "likes"}
