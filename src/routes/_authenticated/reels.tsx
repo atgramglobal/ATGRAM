@@ -189,24 +189,24 @@ function ReelsPage() {
     void retryMutes();
   };
   return (
-    <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
-      <header className="z-20 flex h-9 min-h-9 max-h-9 shrink-0 items-center justify-start gap-2 border-b border-border bg-white px-3 py-0 text-black dark:border-white/15 dark:bg-black dark:text-white">
+    <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white pb-[calc(48px+env(safe-area-inset-bottom))] text-black dark:bg-black dark:text-white">
+      <header className="z-20 flex h-11 min-h-11 max-h-11 shrink-0 items-center justify-start gap-2 border-b-2 border-blue-800 bg-blue-700 px-3 py-0 text-white">
         <button
           type="button"
           onClick={() => navigate({ to: "/feed" })}
           aria-label="Close Posts and return to Home"
-          className="grid h-8 w-8 shrink-0 place-items-center text-black dark:text-white"
+          className="grid h-8 w-8 shrink-0 place-items-center text-white hover:bg-white/15"
         >
           <X className="h-6 w-6" strokeWidth={3.5} />
         </button>
-        <span className="mr-auto text-xs font-black tracking-wide text-blue-600">POSTS</span>
+        <span className="mr-auto text-sm font-black tracking-wide text-white">POSTS</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen((value) => !value)}
             aria-label="Search posts"
             aria-expanded={searchOpen}
-            className="text-black dark:text-white"
+            className="text-white hover:text-blue-100"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -215,7 +215,7 @@ function ReelsPage() {
             onClick={() => setSoundPanelOpen((value) => !value)}
             aria-label="Browse sounds used in posts"
             aria-expanded={soundPanelOpen}
-            className={`text-white/90 ${soundPanelOpen ? "text-blue-500" : ""}`}
+            className={`text-white ${soundPanelOpen ? "text-blue-100" : ""}`}
           >
             <Music2 className="h-4 w-4" />
           </button>
@@ -345,6 +345,7 @@ function ReelsPage() {
           ))}
         </div>
       )}
+      <footer aria-label="Posts bottom navigation bar" className="fixed inset-x-0 bottom-0 z-50 h-[calc(48px+env(safe-area-inset-bottom))] border-t-2 border-blue-800 bg-blue-700" />
     </div>
   );
 }
