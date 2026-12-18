@@ -345,7 +345,10 @@ function ReelsPage() {
           ))}
         </div>
       )}
-      <footer aria-label="Posts bottom navigation bar" className="fixed inset-x-0 bottom-0 z-50 h-[calc(48px+env(safe-area-inset-bottom))] border-t-2 border-blue-800 bg-blue-700" />
+      <footer
+        aria-label="Posts bottom navigation bar"
+        className="fixed inset-x-0 bottom-0 z-50 h-[calc(48px+env(safe-area-inset-bottom))] border-t-2 border-blue-800 bg-blue-700"
+      />
     </div>
   );
 }
