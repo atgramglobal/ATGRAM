@@ -16,6 +16,7 @@ import {
   EyeOff,
   Eye,
   MoreVertical,
+  Link2,
   Volume2,
   VolumeX,
   Play,
@@ -1062,16 +1063,6 @@ export function PostCard({
         <span className="text-sm font-bold text-muted-foreground">
           · {timeAgo(post.created_at)}
         </span>
-        {post.user_id !== meId && (
-          <button
-            onClick={() => setReporting(true)}
-            className="ml-auto p-1 text-muted-foreground hover:text-destructive"
-            aria-label="Report post"
-          >
-            <Flag className="h-4 w-4" />
-          </button>
-        )}
-      </div>
       {post.location && (
         <Link
           to="/explore"
@@ -1242,16 +1233,6 @@ export function PostCard({
               <Repeat2 className="h-6 w-6" />
             </button>
           )}
-          {post.user_id !== meId && (
-            <button
-              onClick={() => void hidePost()}
-              aria-label="Hide post"
-              title="Hide post"
-              className="shrink-0 p-1 text-foreground hover:opacity-75"
-            >
-              <EyeOff className="h-[18px] w-[18px]" />
-            </button>
-          )}
           <div className="relative shrink-0">
             <button
               type="button"
@@ -1276,6 +1257,34 @@ export function PostCard({
                   <Bookmark className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")} />
                   {isSaved ? "Remove from saved" : "Save post"}
                 </button>
+                <button type="button" onClick={() => {
+                  setMoreOpen(false);
+                  void navigator.clipboard.writeText(window.location.origin + "/feed#post-" + encodeURIComponent(post.id)).then(
+                    () => toast.success("Post link copied"),
+                    () => toast.error("Could not copy post link"),
+                  );
+                }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                  <Link2 className="h-4 w-4" /> Copy post link
+                </button>
+                {post.user_id === meId ? (
+                  <>
+                    <button type="button" onClick={() => { setMoreOpen(false); setEditCaption(post.caption ?? ""); setEditOpen(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                      <Pencil className="h-4 w-4" /> Edit post
+                    </button>
+                    <button type="button" onClick={() => { setMoreOpen(false); void remove(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-muted">
+                      <Trash2 className="h-4 w-4" /> Delete post
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => { setMoreOpen(false); void hidePost(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                      <EyeOff className="h-4 w-4" /> Hide post
+                    </button>
+                    <button type="button" onClick={() => { setMoreOpen(false); setReporting(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                      <Flag className="h-4 w-4" /> Report post
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -1338,31 +1347,6 @@ export function PostCard({
               ? `View all ${commentCount} comments`
               : "Add a comment"}
         </button>
-        {post.user_id === meId && (
-          <div className="flex items-center justify-end gap-4 border-t border-border pt-3">
-            <button
-              type="button"
-              onClick={() => {
-                setEditCaption(post.caption ?? "");
-                setEditOpen(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-primary hover:bg-accent"
-              aria-label="Edit post"
-            >
-              <Pencil className="h-4 w-4" />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => void remove()}
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-destructive hover:bg-accent"
-              aria-label="Delete post"
-            >
-              <Trash2 className="h-4 w-4" />
-              Delete
-            </button>
-          </div>
-        )}
         <Dialog open={showComments} onOpenChange={setShowComments} modal={false}>
           <DialogContent
             showCloseButton={false}
