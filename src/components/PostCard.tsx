@@ -1149,7 +1149,9 @@ export function PostCard({
                   {post.profiles.display_name || post.profiles.username}
                   <VerifiedBadge verified={post.profiles.is_verified} />
                 </span>
-                <span className="truncate text-xs text-muted-foreground">@{post.profiles.username}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  @{post.profiles.username}
+                </span>
               </span>
             )}
           </Link>
