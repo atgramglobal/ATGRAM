@@ -1227,10 +1227,6 @@ export function PostCard({
         )}
       >
         <div className="flex items-center justify-end gap-5">
-          <span className="inline-flex items-center gap-1 text-xs">
-            <Eye className="h-5 w-5" />
-            {compactCount(viewCount)}
-          </span>
           <button
             onClick={() => toggleLike.mutate(!isLiked)}
             aria-label={isLiked ? "Unlike" : "Like"}
@@ -1241,6 +1237,10 @@ export function PostCard({
             />
             <span className="text-xs">{compactCount(likeCount)}</span>
           </button>
+          <span className="inline-flex items-center gap-1 text-xs">
+            <Eye className="h-5 w-5" />
+            {compactCount(viewCount)}
+          </span>
           {post.allow_comments !== false && (
             <button
               onClick={() => setShowComments((s) => !s)}
@@ -1266,7 +1266,7 @@ export function PostCard({
               onClick={() => void toggleRepost()}
               aria-label={isReposted ? "Remove repost" : "Repost"}
               aria-pressed={isReposted}
-              className="shrink-0 text-foreground transition-transform active:scale-110"
+              className="inline-flex shrink-0 items-center gap-1 text-foreground transition-transform active:scale-110"
             >
               <Repeat2 className="h-6 w-6" />
               <span className="text-xs">{compactCount(repostCount)}</span>
