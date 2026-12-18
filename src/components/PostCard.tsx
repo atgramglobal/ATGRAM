@@ -298,6 +298,7 @@ export function PostCard({
     setMediaIndex((index) => (index + (dx < 0 ? 1 : -1) + mediaItems.length) % mediaItems.length);
   }
   const [showComments, setShowComments] = useState(false);
+  const [captionExpanded, setCaptionExpanded] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -829,6 +830,22 @@ export function PostCard({
                   src={attachedSoundUrl}
                   className="mt-1 h-8 w-56 max-w-full"
                 />
+              )}
+            </div>
+          )}
+          {post.caption && post.post_type !== "text" && (
+            <div className="absolute bottom-[150px] left-3 right-3 z-20 rounded-xl bg-black/70 px-3 py-2 text-xs font-semibold leading-relaxed text-white shadow-lg backdrop-blur-sm">
+              <p className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}>
+                {post.caption}
+              </p>
+              {post.caption.length > 110 && (
+                <button
+                  type="button"
+                  onClick={() => setCaptionExpanded((expanded) => !expanded)}
+                  className="mt-1 text-[11px] font-extrabold uppercase text-sky-300"
+                >
+                  {captionExpanded ? "SEE LESS" : "SEE MORE"}
+                </button>
               )}
             </div>
           )}
@@ -1462,49 +1479,60 @@ export function PostCard({
         </div>
 
         {post.caption && post.post_type !== "text" && (
-          <p className="text-sm">
-            <Link
-              to="/u/$username"
-              params={{ username: post.profiles?.username ?? "" }}
-              className="font-bold"
-            >
-              {post.profiles?.username}
-            </Link>{" "}
-            {post.caption
-              .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g)
-              .map((part, index) =>
-                /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
-                  <a
-                    key={index}
-                    href={part.startsWith("www.") ? `https://${part}` : part}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {part}
-                  </a>
-                ) : part.startsWith("#") ? (
-                  <Link
-                    key={index}
-                    to="/explore"
-                    search={{ hashtag: part.slice(1) }}
-                    className="font-semibold text-sky-300 hover:underline"
-                  >
-                    {part}
-                  </Link>
-                ) : part.startsWith("@") ? (
-                  <Link
-                    key={index}
-                    to="/u/$username"
-                    params={{ username: part.slice(1) }}
-                    className="font-semibold text-sky-300 hover:underline"
-                  >
-                    {part}
-                  </Link>
-                ) : (
-                  part
-                ),
-              )}
-          </p>
+          <div className="text-sm">
+            <p className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}>
+              <Link
+                to="/u/$username"
+                params={{ username: post.profiles?.username ?? "" }}
+                className="font-bold"
+              >
+                {post.profiles?.username}
+              </Link>{" "}
+              {post.caption
+                .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g)
+                .map((part, index) =>
+                  /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
+                    <a
+                      key={index}
+                      href={part.startsWith("www.") ? `https://${part}` : part}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {part}
+                    </a>
+                  ) : part.startsWith("#") ? (
+                    <Link
+                      key={index}
+                      to="/explore"
+                      search={{ hashtag: part.slice(1) }}
+                      className="font-semibold text-sky-300 hover:underline"
+                    >
+                      {part}
+                    </Link>
+                  ) : part.startsWith("@") ? (
+                    <Link
+                      key={index}
+                      to="/u/$username"
+                      params={{ username: part.slice(1) }}
+                      className="font-semibold text-sky-300 hover:underline"
+                    >
+                      {part}
+                    </Link>
+                  ) : (
+                    part
+                  ),
+                )}
+            </p>
+            {post.caption.length > 110 && (
+              <button
+                type="button"
+                onClick={() => setCaptionExpanded((expanded) => !expanded)}
+                className="mt-1 text-xs font-extrabold uppercase text-sky-600 dark:text-sky-300"
+              >
+                {captionExpanded ? "SEE LESS" : "SEE MORE"}
+              </button>
+            )}
+          </div>
         )}
         <Dialog open={showComments} onOpenChange={setShowComments} modal={false}>
           <DialogContent
