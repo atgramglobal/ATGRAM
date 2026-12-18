@@ -1644,18 +1644,18 @@ function PostShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-purple-200/60 bg-gradient-to-br from-[#6d28d9] via-[#581cba] to-[#4c1d95] p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-white shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
+      <DialogContent className="!top-auto !bottom-0 !left-1/2 !-translate-x-1/2 !translate-y-0 max-h-[88dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] rounded-b-none border border-blue-200/60 bg-gradient-to-br from-[#2563eb] via-[#1d4ed8] to-[#1e40af] p-5 pb-[max(20px,env(safe-area-inset-bottom))] text-white shadow-2xl sm:!top-1/2 sm:!bottom-auto sm:!-translate-y-1/2 sm:rounded-[20px]">
         <div className="flex items-center justify-between gap-3">
           <DialogTitle className="text-lg font-extrabold">
             {isReel ? "Share this reel" : "Share this post"}
           </DialogTitle>
         </div>
-        <p className="my-3 text-sm text-[#f0e7ff]" role="status" aria-live="polite">
+        <p className="my-3 text-sm text-[#eff6ff]" role="status" aria-live="polite">
           {preparing ? "Preparing post media…" : status}
         </p>
-        <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-purple-200/25 bg-[#300c69]/40 p-2.5">
+        <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-blue-200/25 bg-[#172554]/40 p-2.5">
           <Button
-            className="col-span-2 min-h-11 border-2 border-[#e9d5ff] bg-white font-extrabold text-[#581cba] shadow-md hover:bg-white/90"
+            className="col-span-2 min-h-11 border-2 border-[#bfdbfe] bg-white font-extrabold text-[#1e40af] shadow-md hover:bg-white/90"
             disabled={preparing}
             onClick={() => void shareToApps()}
           >
@@ -1664,7 +1664,7 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
+            className="min-h-11 border border-[#93c5fd] bg-[#2563eb] font-extrabold text-white hover:bg-[#1d4ed8]"
             disabled={preparing || files.length === 0}
             onClick={downloadFiles}
           >
@@ -1673,7 +1673,7 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
+            className="min-h-11 border border-[#93c5fd] bg-[#2563eb] font-extrabold text-white hover:bg-[#1d4ed8]"
             onClick={() => void copyLink()}
           >
             Copy post link
@@ -1681,7 +1681,7 @@ function PostShareDialog({
           <Button
             type="button"
             variant="outline"
-            className="col-span-2 min-h-11 border border-[#c4a5fd] bg-[#7c3aed] font-extrabold text-white hover:bg-[#6d28d9]"
+            className="col-span-2 min-h-11 border border-[#93c5fd] bg-[#2563eb] font-extrabold text-white hover:bg-[#1d4ed8]"
             onClick={() => setFriendsOpen((value) => !value)}
           >
             Send in ATFUN
@@ -1696,14 +1696,14 @@ function PostShareDialog({
               onChange={(event) => setFriendSearch(event.target.value)}
               placeholder="Search members"
               aria-label="Search members to share with"
-              className="mt-2 h-10 w-full rounded-xl border border-purple-200/60 bg-[#4c1d95] px-3 text-sm text-white outline-none placeholder:text-purple-100/70 focus-visible:ring-2 focus-visible:ring-purple-200"
+              className="mt-2 h-10 w-full rounded-xl border border-blue-200/60 bg-[#1e3a8a] px-3 text-sm text-white outline-none placeholder:text-blue-100/70 focus-visible:ring-2 focus-visible:ring-blue-200"
             />
             <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
               {friendsLoading && (
-                <p className="p-3 text-sm text-purple-100">Loading ATFUN accounts…</p>
+                <p className="p-3 text-sm text-blue-100">Loading ATFUN accounts…</p>
               )}
               {!friendsLoading && visibleFriends.length === 0 && (
-                <p className="p-3 text-sm text-purple-100">No matching ATFUN accounts found.</p>
+                <p className="p-3 text-sm text-blue-100">No matching ATFUN accounts found.</p>
               )}
               {visibleFriends.map((friend) => (
                 <button
@@ -1711,7 +1711,7 @@ function PostShareDialog({
                   type="button"
                   disabled={!!sendingTo}
                   onClick={() => void sendToFriend(friend)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-[#e9d5ff] bg-white px-2 py-2 text-left text-[#241044] hover:bg-[#f5f3ff] disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-xl border border-[#bfdbfe] bg-white px-2 py-2 text-left text-[#241044] hover:bg-[#f5f3ff] disabled:opacity-50"
                 >
                   <UserAvatar profile={friend} size={38} />
                   <span className="min-w-0 flex-1">
@@ -1730,7 +1730,7 @@ function PostShareDialog({
             </div>
           </section>
         )}
-        <p className="mt-4 text-xs leading-relaxed text-[#f0e7ff]">
+        <p className="mt-4 text-xs leading-relaxed text-[#eff6ff]">
           Share to apps opens your phone’s share menu. Available apps and media attachments depend
           on your device and browser. The copied link opens this post or Reel in ATFUN.
         </p>
