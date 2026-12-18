@@ -220,11 +220,7 @@ function ReelsPage() {
             <Music2 className="h-4 w-4" />
           </button>
           <div className="inline-flex items-center gap-2">
-            <span
-              className="text-[11px] font-black tracking-wide text-white"
-            >
-              AUTOSCROLL
-            </span>
+            <span className="text-[11px] font-black tracking-wide text-white">AUTOSCROLL</span>
             <button
               type="button"
               onClick={() => setAutoScroll((value) => !value)}
@@ -236,7 +232,9 @@ function ReelsPage() {
                 className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${autoScroll ? "translate-x-[18px]" : "translate-x-[3px]"}`}
               />
             </button>
-            <span className="min-w-6 text-[10px] font-black text-white">{autoScroll ? "ON" : "OFF"}</span>
+            <span className="min-w-6 text-[10px] font-black text-white">
+              {autoScroll ? "ON" : "OFF"}
+            </span>
           </div>
         </div>
       </header>

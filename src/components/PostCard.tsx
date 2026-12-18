@@ -798,7 +798,9 @@ export function PostCard({
               <Heart
                 className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")}
               />
-              <span className="text-[10px] font-extrabold leading-none text-white">{likeCount}</span>
+              <span className="text-[10px] font-extrabold leading-none text-white">
+                {likeCount}
+              </span>
             </button>
             <div
               className="flex min-w-0 flex-col items-center justify-center gap-0.5"
@@ -815,7 +817,9 @@ export function PostCard({
                 className="flex min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 <MessageCircle className="h-[18px] w-[18px]" />
-                <span className="text-[10px] font-extrabold leading-none text-white">{commentCount}</span>
+                <span className="text-[10px] font-extrabold leading-none text-white">
+                  {commentCount}
+                </span>
               </button>
             )}
             {(post.allow_remix !== false || isReposted) && (
