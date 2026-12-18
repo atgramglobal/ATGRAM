@@ -216,7 +216,6 @@ function Feed() {
               {value === "all" ? "FOR YOU" : value === "photos" ? "PICTURES" : value.toUpperCase()}
             </button>
           ))}
-
         </div>
       </section>
       {discover && visiblePosts.length > 0 && (

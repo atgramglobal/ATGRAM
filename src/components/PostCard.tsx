@@ -1258,30 +1258,67 @@ export function PostCard({
                   <Bookmark className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")} />
                   {isSaved ? "Remove from saved" : "Save post"}
                 </button>
-                <button type="button" onClick={() => {
-                  setMoreOpen(false);
-                  void navigator.clipboard.writeText(window.location.origin + "/feed#post-" + encodeURIComponent(post.id)).then(
-                    () => toast.success("Post link copied"),
-                    () => toast.error("Could not copy post link"),
-                  );
-                }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    void navigator.clipboard
+                      .writeText(
+                        window.location.origin + "/feed#post-" + encodeURIComponent(post.id),
+                      )
+                      .then(
+                        () => toast.success("Post link copied"),
+                        () => toast.error("Could not copy post link"),
+                      );
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                >
                   <Link2 className="h-4 w-4" /> Copy post link
                 </button>
                 {post.user_id === meId ? (
                   <>
-                    <button type="button" onClick={() => { setMoreOpen(false); setEditCaption(post.caption ?? ""); setEditOpen(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        setEditCaption(post.caption ?? "");
+                        setEditOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                    >
                       <Pencil className="h-4 w-4" /> Edit post
                     </button>
-                    <button type="button" onClick={() => { setMoreOpen(false); void remove(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-muted">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        void remove();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-muted"
+                    >
                       <Trash2 className="h-4 w-4" /> Delete post
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => { setMoreOpen(false); void hidePost(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        void hidePost();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                    >
                       <EyeOff className="h-4 w-4" /> Hide post
                     </button>
-                    <button type="button" onClick={() => { setMoreOpen(false); setReporting(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        setReporting(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
+                    >
                       <Flag className="h-4 w-4" /> Report post
                     </button>
                   </>
