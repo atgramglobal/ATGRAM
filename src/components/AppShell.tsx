@@ -436,7 +436,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {isHomePage && !storyOverlayOpen && !mobileMenuOpen && (
         <nav
           aria-label="Main navigation"
-          className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] "bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white"`}
+          className="bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white"
         >
           <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-5 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
