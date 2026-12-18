@@ -337,6 +337,47 @@ function HighlightThumb({ item, onOpen }: { item: HighlightRow; onOpen: () => vo
   );
 }
 
+const PROFILE_STORY_SAMPLES = [
+  { id: "day-out", label: "Day out", title: "A little sunshine ☀️", detail: "Moments worth keeping.", emoji: "🌅", background: "linear-gradient(145deg,#f97316,#ec4899 55%,#7c3aed)" },
+  { id: "good-food", label: "Good food", title: "Good food, good mood 🍓", detail: "Sharing the little joys.", emoji: "🍓", background: "linear-gradient(145deg,#16a34a,#0d9488 52%,#0e7490)" },
+  { id: "behind-scenes", label: "Behind scenes", title: "Behind the scenes 🎬", detail: "A peek at what I’m creating.", emoji: "🎬", background: "linear-gradient(145deg,#2563eb,#4f46e5 50%,#9333ea)" },
+  { id: "memories", label: "Memories", title: "Making memories 💙", detail: "The best moments are shared.", emoji: "💙", background: "linear-gradient(145deg,#0891b2,#2563eb 55%,#1e3a8a)" },
+];
+
+function ProfileStorySamples() {
+  const [selected, setSelected] = useState<(typeof PROFILE_STORY_SAMPLES)[number] | null>(null);
+  return (
+    <section aria-label="Sample profile stories" className="space-y-2 py-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-extrabold tracking-wide text-foreground">STORIES PREVIEW</h3>
+        <span className="rounded-full bg-blue-600/10 px-2 py-1 text-[9px] font-extrabold text-blue-600 dark:text-blue-300">SAMPLE</span>
+      </div>
+      <div className="flex gap-4 overflow-x-auto pb-1">
+        {PROFILE_STORY_SAMPLES.map((story) => (
+          <button key={story.id} type="button" onClick={() => setSelected(story)} aria-label={`Preview sample story: ${story.label}`} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5">
+            <span className="grid h-[66px] w-[66px] place-items-center rounded-full bg-gradient-to-br from-blue-500 via-fuchsia-500 to-orange-400 p-[3px]">
+              <span className="grid h-full w-full place-items-center rounded-full border-2 border-background text-2xl" style={{ background: story.background }}>{story.emoji}</span>
+            </span>
+            <span className="w-full truncate text-center text-[10px] font-semibold text-foreground">{story.label}</span>
+          </button>
+        ))}
+      </div>
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="max-w-sm overflow-hidden border-0 bg-black p-0 text-white">
+          <DialogTitle className="sr-only">{selected?.title ?? "Sample story preview"}</DialogTitle>
+          {selected && (
+            <div className="relative flex min-h-[65dvh] flex-col justify-between overflow-hidden p-5" style={{ background: selected.background }}>
+              <div className="flex gap-1.5"><span className="h-1 flex-1 rounded-full bg-white" /><span className="h-1 flex-1 rounded-full bg-white/40" /><span className="h-1 flex-1 rounded-full bg-white/40" /></div>
+              <div className="space-y-4 text-center"><div className="text-7xl">{selected.emoji}</div><h4 className="text-2xl font-black">{selected.title}</h4><p className="text-sm font-semibold text-white/90">{selected.detail}</p></div>
+              <div className="text-center text-[10px] font-extrabold tracking-[0.2em] text-white/80">SAMPLE STORY · PREVIEW ONLY</div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
 function StoryHighlights({
   profileId,
   viewerId,
@@ -1939,6 +1980,7 @@ function ProfilePage() {
             </div>
           </section>
           {isMe && <FollowRequests meId={userId} />}
+          {!isBlocked && !locked && isMe && <ProfileStorySamples />}
           {!isBlocked && !locked && (
             <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
           )}
