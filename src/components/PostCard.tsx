@@ -736,7 +736,7 @@ export function PostCard({
             </Link>
           )}
           {soundAttribution && (
-            <div className="absolute bottom-[112px] left-4 z-10 max-w-[76%] rounded-xl bg-black/70 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
+            <div className="absolute bottom-[42px] left-4 z-10 max-w-[76%] rounded-xl bg-black/70 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-sm">
               <div className="truncate">♫ {soundAttribution}</div>
               {attachedSoundUrl && (
                 <audio
@@ -752,7 +752,7 @@ export function PostCard({
             <Link
               to="/u/$username"
               params={{ username: post.profiles.username }}
-              className="absolute bottom-3 left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+              className="absolute bottom-[108px] left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
             >
               <UserAvatar profile={post.profiles} size={32} />
               <span className="min-w-0 leading-tight">
