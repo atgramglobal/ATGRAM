@@ -152,12 +152,12 @@ function Feed() {
 
   return (
     <div className="atfun-home-feed mx-auto w-full max-w-[680px] space-y-0 overflow-x-hidden">
-      <div className="border-b border-border/70 bg-background">
+      <div className="bg-background">
         <StoryRail userId={userId} />
       </div>
       <section
         aria-label="Feed search and filters"
-        className="sticky top-0 z-20 border-b border-border/70 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-md sm:px-4"
+        className="sticky top-0 z-20 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-md sm:px-4"
       >
         <form
           className="flex min-w-0 items-center gap-2"
@@ -219,7 +219,6 @@ function Feed() {
               {value === "all" ? "For you" : value === "text" ? "Text" : value}
             </button>
           ))}
-          <span className="mx-1 h-5 w-px shrink-0 bg-border" />
           {(["latest", "popular"] as const).map((value) => (
             <button
               key={value}
@@ -259,7 +258,7 @@ function Feed() {
       )}
       {visiblePosts.map((p, index) => (
         <Fragment key={p.id}>
-          <div className="border-b border-border/70 bg-card">
+          <div className="bg-card">
             <PostCard post={p} meId={userId} />
           </div>
           {(index + 1) % 5 === 0 && filter === "all" && !normalizedSearch && (
