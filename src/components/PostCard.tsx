@@ -1195,7 +1195,7 @@ export function PostCard({
           immersive && "shrink-0 py-2",
         )}
       >
-        <div className="flex items-center justify-start gap-5">
+        <div className="flex items-center justify-end gap-5">
           <button
             onClick={() => toggleLike.mutate(!isLiked)}
             aria-label={isLiked ? "Unlike" : "Like"}
