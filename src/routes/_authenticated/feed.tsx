@@ -9,7 +9,7 @@ import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
 import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search } from "lucide-react";
 
 const pendingHiddenPostsClient = supabase as any;
 
