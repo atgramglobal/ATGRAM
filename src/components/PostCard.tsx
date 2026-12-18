@@ -230,7 +230,9 @@ export function PostCard({
   });
   const soundAttribution = attachedSound
     ? attachedSound.is_original
-      ? `ORIGINAL SOUND · @${soundUploader?.username ?? "creator"}`
+      ? attachedSound.user_id === post.user_id
+        ? `ORIGINAL SOUND · @${post.profiles?.username ?? "creator"}`
+        : `Original sound · @${soundUploader?.username ?? "creator"}`
       : attachedSound.title
     : musicCredit
       ? `${musicCredit.track_title} · ${musicCredit.artist_name}`
