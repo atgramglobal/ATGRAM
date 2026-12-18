@@ -189,7 +189,7 @@ function ReelsPage() {
     void retryMutes();
   };
   return (
-    <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white pb-[calc(48px+env(safe-area-inset-bottom))] text-black dark:bg-black dark:text-white">
+    <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
       <header className="z-20 flex h-11 min-h-11 max-h-11 shrink-0 items-center justify-start gap-2 border-b-2 border-blue-800 bg-blue-700 px-3 py-0 text-white">
         <button
           type="button"
@@ -221,7 +221,7 @@ function ReelsPage() {
           </button>
           <div className="inline-flex items-center gap-2">
             <span
-              className={`text-[10px] font-black tracking-wide transition-colors ${autoScroll ? "text-red-600" : "text-blue-600"}`}
+              className="text-[11px] font-black tracking-wide text-white"
             >
               AUTOSCROLL
             </span>
@@ -236,6 +236,7 @@ function ReelsPage() {
                 className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${autoScroll ? "translate-x-[18px]" : "translate-x-[3px]"}`}
               />
             </button>
+            <span className="min-w-6 text-[10px] font-black text-white">{autoScroll ? "ON" : "OFF"}</span>
           </div>
         </div>
       </header>
@@ -345,10 +346,6 @@ function ReelsPage() {
           ))}
         </div>
       )}
-      <footer
-        aria-label="Posts bottom navigation bar"
-        className="fixed inset-x-0 bottom-0 z-50 h-[calc(48px+env(safe-area-inset-bottom))] border-t-2 border-blue-800 bg-blue-700"
-      />
     </div>
   );
 }
