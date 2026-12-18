@@ -835,7 +835,12 @@ export function PostCard({
           )}
           {post.caption && post.post_type !== "text" && (
             <div className="absolute bottom-[150px] left-3 right-3 z-20 rounded-xl bg-black/70 px-3 py-2 text-xs font-semibold leading-relaxed text-white shadow-lg backdrop-blur-sm">
-              <p className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}>
+              <p
+                className={cn(
+                  "whitespace-pre-wrap break-words",
+                  !captionExpanded && "line-clamp-2",
+                )}
+              >
                 {post.caption}
               </p>
               {post.caption.length > 110 && (
@@ -1480,7 +1485,9 @@ export function PostCard({
 
         {post.caption && post.post_type !== "text" && (
           <div className="text-sm">
-            <p className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}>
+            <p
+              className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}
+            >
               <Link
                 to="/u/$username"
                 params={{ username: post.profiles?.username ?? "" }}
