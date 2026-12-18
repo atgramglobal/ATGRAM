@@ -864,7 +864,7 @@ export function PostCard({
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
                   >
                     <Bookmark
-                      className={cn("h-4 w-4", isSaved && "fill-amber-400 text-amber-400")}
+                      className={cn("h-4 w-4 shrink-0", isSaved && "fill-amber-400 text-amber-400")}
                     />
                     {isSaved ? "Remove from saved" : "Save post"}
                   </button>
@@ -877,8 +877,9 @@ export function PostCard({
                           setEditOpen(true);
                           setMoreOpen(false);
                         }}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
                       >
+                        <Pencil className="h-4 w-4 shrink-0" />
                         Edit post
                       </button>
                       <button
@@ -887,8 +888,9 @@ export function PostCard({
                           setMoreOpen(false);
                           void remove();
                         }}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-muted"
                       >
+                        <Trash2 className="h-4 w-4 shrink-0" />
                         Delete post
                       </button>
                     </>
@@ -900,8 +902,9 @@ export function PostCard({
                           setMoreOpen(false);
                           void hidePost();
                         }}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
                       >
+                        <EyeOff className="h-4 w-4 shrink-0" />
                         Hide post
                       </button>
                       <button
@@ -910,8 +913,9 @@ export function PostCard({
                           setMoreOpen(false);
                           setReporting(true);
                         }}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-muted"
                       >
+                        <Flag className="h-4 w-4 shrink-0" />
                         Report post
                       </button>
                     </>
