@@ -521,6 +521,29 @@ export function PostCard({
   const likeCount =
     post.likes.length + (optimistic === null ? 0 : optimistic === liked ? 0 : optimistic ? 1 : -1);
   const commentCount = post.comments[0]?.count ?? 0;
+  const { data: viewCount = 0 } = useQuery({
+    queryKey: ["post-view-count", post.id, meId],
+    enabled: !immersive,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("record_post_view", { p_post_id: post.id });
+      if (error) throw error;
+      return Number(data ?? 0);
+    },
+    retry: false,
+  });
+  const { data: repostCount = 0 } = useQuery({
+    queryKey: ["post-repost-count", post.id],
+    queryFn: async () => {
+      const { count, error } = await fromPendingPostRelation("post_reposts").select("id", { count: "exact", head: true }).eq("post_id", post.id);
+      if (error) {
+        if (error.code === "42P01" || error.code === "PGRST205") return 0;
+        throw error;
+      }
+      return count ?? 0;
+    },
+    retry: false,
+  });
+  const compactCount = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1).replace(/\\.0$/, "")}M` : value >= 1_000 ? `${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1).replace(/\\.0$/, "")}K` : String(value);
 
   const toggleLike = useMutation({
     mutationFn: async (next: boolean) => {
@@ -1197,31 +1220,27 @@ export function PostCard({
         )}
       >
         <div className="flex items-center justify-end gap-5">
-          <button
-            onClick={() => toggleLike.mutate(!isLiked)}
-            aria-label={isLiked ? "Unlike" : "Like"}
-            className="shrink-0 text-foreground transition-transform active:scale-125"
-          >
-            <Heart
-              className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")}
-            />
+          <span className="inline-flex items-center gap-1 text-xs"><Eye className="h-5 w-5" />{compactCount(viewCount)}</span>
+          <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="inline-flex items-center gap-1 text-foreground transition-transform active:scale-125">
+            <Heart className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")} />
+            <span className="text-xs">{compactCount(likeCount)}</span>
           </button>
           {post.allow_comments !== false && (
             <button
               onClick={() => setShowComments((s) => !s)}
               aria-label="Comments"
-              className="shrink-0 text-foreground"
+              className="inline-flex items-center gap-1 text-foreground"
             >
-              <MessageCircle className="h-6 w-6 text-foreground" />
+              <MessageCircle className="h-6 w-6 text-foreground" /><span className="text-xs">{compactCount(commentCount)}</span>
             </button>
           )}
           {post.allow_sharing !== false && (
             <button
               onClick={onShare}
               aria-label="Share post"
-              className="shrink-0 text-foreground transition-transform active:scale-110"
+              className="inline-flex items-center gap-1 text-foreground transition-transform active:scale-110"
             >
-              <Share2 className="h-6 w-6 text-foreground" />
+              <Share2 className="h-6 w-6 text-foreground" /><span className="text-xs">0</span>
             </button>
           )}
           {(post.allow_remix !== false || isReposted) && (
@@ -1231,7 +1250,7 @@ export function PostCard({
               aria-pressed={isReposted}
               className="shrink-0 text-foreground transition-transform active:scale-110"
             >
-              <Repeat2 className="h-6 w-6" />
+              <Repeat2 className="h-6 w-6" /><span className="text-xs">{compactCount(repostCount)}</span>
             </button>
           )}
           <div className="relative shrink-0">
@@ -1327,9 +1346,7 @@ export function PostCard({
             )}
           </div>
         </div>
-        <p className="text-sm font-bold">
-          {likeCount} {likeCount === 1 ? "like" : "likes"}
-        </p>
+
         {post.caption && post.post_type !== "text" && (
           <p className="text-sm">
             <Link
