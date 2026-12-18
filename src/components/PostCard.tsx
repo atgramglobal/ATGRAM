@@ -299,6 +299,22 @@ export function PostCard({
   }
   const [showComments, setShowComments] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
+  const { data: captionIsComment = false } = useQuery({
+    queryKey: ["post-caption-comment-check", post.id, post.caption],
+    enabled: Boolean(post.caption && post.post_type !== "text"),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("comments")
+        .select("id")
+        .eq("post_id", post.id)
+        .eq("body", post.caption!)
+        .limit(1);
+      if (error) throw error;
+      return (data?.length ?? 0) > 0;
+    },
+  });
+  const displayCaption = captionIsComment ? null : post.caption;
   const [shareOpen, setShareOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -833,7 +849,7 @@ export function PostCard({
               )}
             </div>
           )}
-          {post.caption && post.post_type !== "text" && (
+          {displayCaption && post.post_type !== "text" && (
             <div className="absolute bottom-[150px] left-3 right-3 z-20 rounded-xl bg-black/70 px-3 py-2 text-xs font-semibold leading-relaxed text-white shadow-lg backdrop-blur-sm">
               <p
                 className={cn(
@@ -841,9 +857,9 @@ export function PostCard({
                   !captionExpanded && "line-clamp-2",
                 )}
               >
-                {post.caption}
+                {displayCaption}
               </p>
-              {post.caption.length > 110 && (
+              {displayCaption.length > 110 && (
                 <button
                   type="button"
                   onClick={() => setCaptionExpanded((expanded) => !expanded)}
@@ -1483,7 +1499,7 @@ export function PostCard({
           </div>
         </div>
 
-        {post.caption && post.post_type !== "text" && (
+        {displayCaption && post.post_type !== "text" && (
           <div className="text-sm">
             <p
               className={cn("whitespace-pre-wrap break-words", !captionExpanded && "line-clamp-2")}
@@ -1530,7 +1546,7 @@ export function PostCard({
                   ),
                 )}
             </p>
-            {post.caption.length > 110 && (
+            {displayCaption.length > 110 && (
               <button
                 type="button"
                 onClick={() => setCaptionExpanded((expanded) => !expanded)}
