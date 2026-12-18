@@ -389,6 +389,57 @@ export function PostCard({
   }, [reelFullScreen]);
   const [reelProgress, setReelProgress] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+  const { data: creatorFollowState, refetch: refetchCreatorFollowState } = useQuery({
+    queryKey: ["post-creator-follow-state", meId, post.user_id],
+    enabled: !!meId && meId !== post.user_id && !!post.profiles,
+    queryFn: async () => {
+      const [follow, request] = await Promise.all([
+        supabase
+          .from("follows")
+          .select("following_id")
+          .eq("follower_id", meId)
+          .eq("following_id", post.user_id)
+          .maybeSingle(),
+        supabase
+          .from("follow_requests")
+          .select("target_id")
+          .eq("requester_id", meId)
+          .eq("target_id", post.user_id)
+          .maybeSingle(),
+      ]);
+      if (follow.error) throw follow.error;
+      if (request.error) throw request.error;
+      return { following: !!follow.data, requested: !!request.data };
+    },
+    retry: false,
+  });
+  const followCreator = useMutation({
+    mutationFn: async () => {
+      if (!post.profiles || meId === post.user_id) return;
+      const { error } = post.profiles.is_private
+        ? await supabase.from("follow_requests").insert({
+            requester_id: meId,
+            target_id: post.user_id,
+          })
+        : await supabase.from("follows").insert({
+            follower_id: meId,
+            following_id: post.user_id,
+          });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success(
+        post.profiles?.is_private ? "Follow request sent" : `Following @${post.profiles?.username}`,
+      );
+      await refetchCreatorFollowState();
+      void qc.invalidateQueries({ queryKey: ["posts"] });
+      void qc.invalidateQueries({ queryKey: ["profile"] });
+      void qc.invalidateQueries({ queryKey: ["suggested"] });
+    },
+    onError: (error: Error) => toast.error(error.message || "Could not follow this account."),
+  });
+  const creatorFollowed = creatorFollowState?.following ?? false;
+  const creatorFollowRequested = creatorFollowState?.requested ?? false;
 
   useEffect(() => {
     if (window.location.hash !== `#post-${encodeURIComponent(post.id)}`) return;
@@ -782,22 +833,35 @@ export function PostCard({
             </div>
           )}
           {post.profiles && (
-            <Link
-              to="/u/$username"
-              params={{ username: post.profiles.username }}
-              className="absolute bottom-[108px] left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
-            >
-              <UserAvatar profile={post.profiles} size={32} />
-              <span className="min-w-0 leading-tight">
-                <span className="flex items-center gap-1 truncate text-xs font-extrabold uppercase">
-                  {post.profiles.display_name || post.profiles.username}
-                  <VerifiedBadge verified={post.profiles.is_verified} size={13} />
+            <>
+              <Link
+                to="/u/$username"
+                params={{ username: post.profiles.username }}
+                className="absolute bottom-[108px] left-3 flex max-w-[68%] items-center gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+              >
+                <UserAvatar profile={post.profiles} size={32} />
+                <span className="min-w-0 leading-tight">
+                  <span className="flex items-center gap-1 truncate text-xs font-extrabold uppercase">
+                    {post.profiles.display_name || post.profiles.username}
+                    <VerifiedBadge verified={post.profiles.is_verified} size={13} />
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10px] font-bold text-[#8fc5ff]">
+                    @{post.profiles.username}
+                  </span>
                 </span>
-                <span className="mt-0.5 block truncate text-[10px] font-bold text-[#8fc5ff]">
-                  @{post.profiles.username}
-                </span>
-              </span>
-            </Link>
+              </Link>
+              {meId !== post.user_id && !creatorFollowed && !creatorFollowRequested && (
+                <button
+                  type="button"
+                  aria-label={post.profiles.is_private ? "Send follow request" : "Follow creator"}
+                  disabled={followCreator.isPending}
+                  onClick={() => followCreator.mutate()}
+                  className="absolute bottom-[100px] left-[34px] z-30 grid h-5 w-5 place-items-center rounded-full border-2 border-black bg-red-600 text-white shadow-lg disabled:opacity-60"
+                >
+                  <Plus className="h-3.5 w-3.5 stroke-[4]" />
+                </button>
+              )}
+            </>
           )}
           {videoPost && (
             <div className="absolute inset-x-[17%] bottom-5 z-20 flex h-8 items-center">
@@ -1066,33 +1130,62 @@ export function PostCard({
           <Link
             to="/u/$username"
             params={{ username: post.profiles.username }}
-            className="flex items-center gap-3"
+            className="flex min-w-0 flex-1 items-center gap-3"
           >
             <UserAvatar profile={post.profiles} size={38} showOnline />
             {post.sub_profiles ? (
-              <span className="flex flex-col leading-tight">
-                <span className="font-bold">
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate font-bold">
                   {post.sub_profiles.display_name || post.sub_profiles.username}
                 </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
                   @{post.sub_profiles.username} · by @{post.profiles.username}
                   <VerifiedBadge verified={post.profiles.is_verified} size={12} />
                 </span>
               </span>
             ) : (
-              <span className="flex flex-col leading-tight">
-                <span className="flex items-center gap-1 font-bold">
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="flex items-center gap-1 truncate font-bold">
                   {post.profiles.display_name || post.profiles.username}
                   <VerifiedBadge verified={post.profiles.is_verified} />
                 </span>
-                <span className="text-xs text-muted-foreground">@{post.profiles.username}</span>
+                <span className="truncate text-xs text-muted-foreground">@{post.profiles.username}</span>
               </span>
             )}
           </Link>
         )}
-        <span className="text-sm font-bold text-muted-foreground">
-          · {timeAgo(post.created_at)}
-        </span>
+        {post.profiles && meId !== post.user_id && (
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (!creatorFollowed && !creatorFollowRequested && !followCreator.isPending)
+                  followCreator.mutate();
+              }}
+              disabled={followCreator.isPending || creatorFollowed || creatorFollowRequested}
+              className={cn(
+                "min-w-[82px] rounded-full bg-blue-700 px-3 py-1 text-[11px] font-extrabold text-white shadow-sm",
+                (creatorFollowed || creatorFollowRequested) && "bg-blue-700/70",
+              )}
+            >
+              {followCreator.isPending
+                ? "..."
+                : creatorFollowRequested
+                  ? "REQUESTED"
+                  : creatorFollowed
+                    ? "FOLLOWING"
+                    : "FOLLOW"}
+            </button>
+            <span className="text-[10px] font-bold text-muted-foreground">
+              {timeAgo(post.created_at)}
+            </span>
+          </div>
+        )}
+        {(!post.profiles || meId === post.user_id) && (
+          <span className="shrink-0 text-xs font-bold text-muted-foreground">
+            {timeAgo(post.created_at)}
+          </span>
+        )}
       </div>
       {post.location && (
         <Link
