@@ -1337,16 +1337,6 @@ export function PostCard({
               )}
           </p>
         )}
-        <button
-          onClick={() => setShowComments((s) => !s)}
-          className="text-sm font-bold text-muted-foreground"
-        >
-          {showComments
-            ? "Hide comments"
-            : commentCount
-              ? `View all ${commentCount} comments`
-              : "Add a comment"}
-        </button>
         <Dialog open={showComments} onOpenChange={setShowComments} modal={false}>
           <DialogContent
             showCloseButton={false}
