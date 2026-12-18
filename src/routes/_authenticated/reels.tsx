@@ -92,9 +92,7 @@ function ReelsPage() {
   const ordered = [...searched]
     .filter(
       (post) =>
-        (feedMode !== "following" ||
-          post.user_id === userId ||
-          followingIds.includes(post.user_id)),
+        feedMode !== "following" || post.user_id === userId || followingIds.includes(post.user_id),
     )
     .sort((a, b) => {
       if (feedMode === "popular")
