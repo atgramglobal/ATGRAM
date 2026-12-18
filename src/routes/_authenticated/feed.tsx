@@ -185,7 +185,11 @@ function Feed() {
                 Clear
               </button>
             )}
-            <button type="submit" aria-label="Search feed" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground">
+            <button
+              type="submit"
+              aria-label="Search feed"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground"
+            >
               <Search className="h-4 w-4" />
             </button>
           </label>

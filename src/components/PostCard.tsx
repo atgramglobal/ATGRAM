@@ -534,7 +534,9 @@ export function PostCard({
   const { data: repostCount = 0 } = useQuery({
     queryKey: ["post-repost-count", post.id],
     queryFn: async () => {
-      const { count, error } = await fromPendingPostRelation("post_reposts").select("id", { count: "exact", head: true }).eq("post_id", post.id);
+      const { count, error } = await fromPendingPostRelation("post_reposts")
+        .select("id", { count: "exact", head: true })
+        .eq("post_id", post.id);
       if (error) {
         if (error.code === "42P01" || error.code === "PGRST205") return 0;
         throw error;
@@ -543,7 +545,12 @@ export function PostCard({
     },
     retry: false,
   });
-  const compactCount = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1).replace(/\\.0$/, "")}M` : value >= 1_000 ? `${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1).replace(/\\.0$/, "")}K` : String(value);
+  const compactCount = (value: number) =>
+    value >= 1_000_000
+      ? `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1).replace(/\\.0$/, "")}M`
+      : value >= 1_000
+        ? `${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1).replace(/\\.0$/, "")}K`
+        : String(value);
 
   const toggleLike = useMutation({
     mutationFn: async (next: boolean) => {
@@ -1220,9 +1227,18 @@ export function PostCard({
         )}
       >
         <div className="flex items-center justify-end gap-5">
-          <span className="inline-flex items-center gap-1 text-xs"><Eye className="h-5 w-5" />{compactCount(viewCount)}</span>
-          <button onClick={() => toggleLike.mutate(!isLiked)} aria-label={isLiked ? "Unlike" : "Like"} className="inline-flex items-center gap-1 text-foreground transition-transform active:scale-125">
-            <Heart className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")} />
+          <span className="inline-flex items-center gap-1 text-xs">
+            <Eye className="h-5 w-5" />
+            {compactCount(viewCount)}
+          </span>
+          <button
+            onClick={() => toggleLike.mutate(!isLiked)}
+            aria-label={isLiked ? "Unlike" : "Like"}
+            className="inline-flex items-center gap-1 text-foreground transition-transform active:scale-125"
+          >
+            <Heart
+              className={cn("h-6 w-6", isLiked ? "fill-rose-500 text-rose-500" : "text-foreground")}
+            />
             <span className="text-xs">{compactCount(likeCount)}</span>
           </button>
           {post.allow_comments !== false && (
@@ -1231,7 +1247,8 @@ export function PostCard({
               aria-label="Comments"
               className="inline-flex items-center gap-1 text-foreground"
             >
-              <MessageCircle className="h-6 w-6 text-foreground" /><span className="text-xs">{compactCount(commentCount)}</span>
+              <MessageCircle className="h-6 w-6 text-foreground" />
+              <span className="text-xs">{compactCount(commentCount)}</span>
             </button>
           )}
           {post.allow_sharing !== false && (
@@ -1240,7 +1257,8 @@ export function PostCard({
               aria-label="Share post"
               className="inline-flex items-center gap-1 text-foreground transition-transform active:scale-110"
             >
-              <Share2 className="h-6 w-6 text-foreground" /><span className="text-xs">0</span>
+              <Share2 className="h-6 w-6 text-foreground" />
+              <span className="text-xs">0</span>
             </button>
           )}
           {(post.allow_remix !== false || isReposted) && (
@@ -1250,7 +1268,8 @@ export function PostCard({
               aria-pressed={isReposted}
               className="shrink-0 text-foreground transition-transform active:scale-110"
             >
-              <Repeat2 className="h-6 w-6" /><span className="text-xs">{compactCount(repostCount)}</span>
+              <Repeat2 className="h-6 w-6" />
+              <span className="text-xs">{compactCount(repostCount)}</span>
             </button>
           )}
           <div className="relative shrink-0">
