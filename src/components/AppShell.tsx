@@ -215,6 +215,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isNewsAlertsPage = pathname === "/menu/news";
   const isArticlesPage = pathname === "/menu/articles";
   const isReels = pathname === "/reels";
+  const isPostsPage = isReels;
   const isAi = pathname === "/ai" || pathname.startsWith("/ai/");
   const visibleMenuItems = menuItems.filter(
     (item) => item.key !== "founder" || isFounderProfile(me?.id),
@@ -242,8 +243,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <IncomingCallAlerts userId={userId} />
-      {isHomePage && !storyOverlayOpen && (
-        <header className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b border-border bg-white text-black dark:border-black dark:bg-black dark:text-white">
+      {(isHomePage || isPostsPage) && !storyOverlayOpen && (
+        <header className={`fixed inset-x-0 top-[env(safe-area-inset-top)] z-[1000] h-10 border-b ${isPostsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_button]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}>
           <div className="relative mx-auto flex h-10 w-full max-w-[480px] items-center justify-between px-2">
             <div className="flex min-w-0 items-center gap-1.5 text-[9px] font-black leading-none">
               {networkMode === "wifi" ? (
@@ -287,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 width={28}
                 height={28}
               />
-              <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-black dark:text-white">
+              <span className="truncate text-[16px] font-black tracking-[0.2px] lowercase text-white">
                 atfun
               </span>
             </Link>
@@ -297,7 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Open menu"
               aria-haspopup="dialog"
               aria-expanded={mobileMenuOpen}
-              className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-black hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-white dark:hover:bg-white/15"
+              className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-current hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <Menu className="h-6 w-6" strokeWidth={3} />
             </button>
@@ -413,7 +414,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <main
-        className={`${isHomePage ? "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "min-h-[100dvh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-0" : "min-h-[100dvh] pb-0 pt-0"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isHomePage ? "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "md:pb-0" : "md:pb-0 md:pt-0"}`}
+        className={`${isHomePage || isPostsPage ? "min-h-[calc(100dvh-140px)] pb-[calc(48px+env(safe-area-inset-bottom)+10px)] pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "min-h-[100dvh] pb-[calc(76px+env(safe-area-inset-bottom))] pt-0" : "min-h-[100dvh] pb-0 pt-0"} w-full max-w-none flex-1 px-0 md:min-h-0 md:overflow-visible md:px-0 ${isHomePage || isPostsPage ? "md:pb-[calc(48px+env(safe-area-inset-bottom)+10px)] md:pt-[calc(40px+env(safe-area-inset-top))]" : isNewsAlertsPage ? "md:pb-0" : "md:pb-0 md:pt-0"}`}
       >
         {restriction && (
           <div
@@ -433,10 +434,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {isHomePage && !storyOverlayOpen && !mobileMenuOpen && (
+      {(isHomePage || isPostsPage) && !storyOverlayOpen && !mobileMenuOpen && (
         <nav
           aria-label="Main navigation"
-          className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
+          className={`bottom-navigation fixed inset-x-0 bottom-0 z-[1200] min-h-[calc(76px+env(safe-area-inset-bottom))] border-t-[3px] ${isNewsAlertsPage || isPostsPage ? "border-blue-800 bg-blue-700 text-white [&_a]:!text-white [&_a:hover]:!text-white" : "border-border bg-white text-black dark:border-black dark:bg-black dark:text-white"}`}
         >
           <div className="mx-auto grid min-h-[48px] w-full max-w-[480px] grid-cols-5 items-stretch">
             <Link to="/feed" className={bottomCls} activeProps={bottomActive} aria-label="Home">
