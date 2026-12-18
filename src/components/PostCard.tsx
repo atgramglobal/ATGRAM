@@ -787,8 +787,8 @@ export function PostCard({
             </div>
           )}
         </div>
-        <div className="flex h-10 min-h-10 shrink-0 items-center justify-center border-t border-black/10 bg-white px-1 pb-[env(safe-area-inset-bottom)] text-black dark:border-white/10 dark:bg-black dark:text-white">
-          <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0">
+        <div className="flex h-12 min-h-12 shrink-0 items-center justify-center border-t-2 border-blue-800 bg-blue-700 px-1 pb-[env(safe-area-inset-bottom)] text-white">
+          <div className="grid w-fit grid-flow-col auto-cols-[48px] items-center justify-center gap-0 text-white">
             <button
               type="button"
               onClick={() => toggleLike.mutate(!isLiked)}
@@ -798,14 +798,14 @@ export function PostCard({
               <Heart
                 className={cn("h-5 w-5", isLiked ? "fill-[#ff1744] text-[#ff1744]" : "text-white")}
               />
-              <span className="text-[8px] font-bold leading-none">{likeCount}</span>
+              <span className="text-[10px] font-extrabold leading-none text-white">{likeCount}</span>
             </button>
             <div
               className="flex min-w-0 flex-col items-center justify-center gap-0.5"
               aria-label="Views"
             >
               <Eye className="h-[18px] w-[18px]" />
-              <span className="text-[8px] font-bold leading-none">0</span>
+              <span className="text-[10px] font-extrabold leading-none text-white">0</span>
             </div>
             {post.allow_comments !== false && (
               <button
@@ -815,7 +815,7 @@ export function PostCard({
                 className="flex min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 <MessageCircle className="h-[18px] w-[18px]" />
-                <span className="text-[8px] font-bold leading-none">{commentCount}</span>
+                <span className="text-[10px] font-extrabold leading-none text-white">{commentCount}</span>
               </button>
             )}
             {(post.allow_remix !== false || isReposted) && (
@@ -826,7 +826,7 @@ export function PostCard({
                 className="flex min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 <Repeat2 className={cn("h-5 w-5", isReposted && "text-[#20cf79]")} />
-                <span className="text-[8px] font-black leading-none">
+                <span className="text-[10px] font-extrabold leading-none text-white">
                   {isReposted ? "Reposted" : "Repost"}
                 </span>
               </button>
@@ -839,7 +839,7 @@ export function PostCard({
                 className="flex min-w-0 flex-col items-center justify-center gap-0.5"
               >
                 <Share2 className="h-[18px] w-[18px]" />
-                <span className="text-[8px] font-black leading-none">Share</span>
+                <span className="text-[10px] font-extrabold leading-none text-white">Share</span>
               </button>
             )}
             <div className="relative flex min-w-0 flex-col items-center justify-center gap-0.5">
@@ -851,7 +851,7 @@ export function PostCard({
               >
                 <MoreVertical className="h-[18px] w-[18px]" />
               </button>
-              <span className="text-[8px] font-black leading-none">More</span>
+              <span className="text-[10px] font-extrabold leading-none text-white">More</span>
               {moreOpen && (
                 <div className="absolute bottom-full right-0 z-30 mb-2 min-w-36 rounded-xl border border-white/25 bg-popover text-popover-foreground p-2 text-left shadow-xl">
                   <button
