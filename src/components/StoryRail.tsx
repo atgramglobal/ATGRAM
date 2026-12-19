@@ -1008,7 +1008,7 @@ function StoryViewer({
   );
 }
 
-export function StoryRail({ userId }: { userId: string }) {
+export function StoryRail({ userId, profileId }: { userId: string; profileId: string }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -1044,13 +1044,14 @@ export function StoryRail({ userId }: { userId: string }) {
     error,
     refetch,
   } = useQuery<Story[]>({
-    queryKey: ["stories", userId],
+    queryKey: ["stories", profileId],
     queryFn: async () => {
       // Fetch stories and profiles separately so a missing/stale PostgREST
       // relationship cache cannot break the entire Stories rail.
       const { data: rows, error: storyError } = await pendingStorySchemaClient
         .from("stories")
         .select("id, user_id, media_path, media_type, caption, created_at, expires_at")
+        .eq("user_id", profileId)
         .gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: true });
       if (storyError) throw storyError;
@@ -1085,13 +1086,7 @@ export function StoryRail({ userId }: { userId: string }) {
     },
     refetchInterval: 60_000,
   });
-  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values()).sort((a, b) =>
-    a.user_id === userId
-      ? -1
-      : b.user_id === userId
-        ? 1
-        : new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-  );
+  const owners = Array.from(new Map(stories.map((s) => [s.user_id, s])).values());
   useEffect(() => {
     if (!selectedFile) {
       setPreviewUrl(null);
@@ -1220,7 +1215,7 @@ export function StoryRail({ userId }: { userId: string }) {
   return (
     <section aria-label="Stories" className="mb-0 bg-background">
       <div className="flex items-start gap-2 overflow-x-auto bg-background px-3 pb-[14px] pt-[10px] text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
+        {profileId === userId && <button
           type="button"
           onClick={() => setComposerOpen(true)}
           disabled={uploading}
@@ -1233,7 +1228,8 @@ export function StoryRail({ userId }: { userId: string }) {
           <span className="w-full truncate text-[11px] font-extrabold leading-[15px]">
             {uploading ? "Uploading…" : "Create story"}
           </span>
-        </button>
+        </button>}
+        {profileId === userId && <>
         <input
           ref={input}
           type="file"
@@ -1260,6 +1256,7 @@ export function StoryRail({ userId }: { userId: string }) {
             e.target.value = "";
           }}
         />
+        </>}
         {owners.map((story) => (
           <StoryItem
             key={story.user_id}
