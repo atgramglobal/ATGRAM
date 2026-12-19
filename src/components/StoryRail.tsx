@@ -164,8 +164,9 @@ function StoryViewer({
   const story = stories[index] ?? null;
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: !!story } }));
-    return () =>
+    return () => {
       window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: false } }));
+    };
   }, [story?.id]);
   const { data: media } = useMediaUrl(story?.media_path);
   const [stickerAnswer, setStickerAnswer] = useState("");
@@ -547,7 +548,7 @@ function StoryViewer({
 
   async function shareStory() {
     if (!story) return;
-    const profileUrl = window.location.href.split("#")[0];
+    const profileUrl = window.location.href.split("#")[0] ?? window.location.href;
     try {
       if (navigator.share) {
         await navigator.share({
