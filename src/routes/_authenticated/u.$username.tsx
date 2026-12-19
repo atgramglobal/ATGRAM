@@ -446,6 +446,39 @@ function StoryHighlights({
   const qc = useQueryClient();
   const [selected, setSelected] = useState<HighlightRow | null>(null);
   const [adding, setAdding] = useState(false);
+  const selectedIndex = selected ? highlights.findIndex((item) => item.id === selected.id) : -1;
+  function moveHighlight(direction: -1 | 1) {
+    if (selectedIndex < 0) return;
+    const next = highlights[selectedIndex + direction];
+    if (next) setSelected(next);
+    else setSelected(null);
+  }
+  async function shareHighlight(item: HighlightRow) {
+    const shareUrl = window.location.href.split("#")[0] + "#highlights";
+    const shareData = { title: item.title, text: "View this ATFUN highlight", url: shareUrl };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Profile link copied");
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") toast.error("Could not share this highlight.");
+    }
+  }
+  async function renameHighlight(item: HighlightRow) {
+    if (!isOwner) return;
+    const title = window.prompt("Rename highlight (up to 30 characters):", item.title)?.trim().slice(0, 30);
+    if (!title || title === item.title) return;
+    const { error } = await pendingProfileFeatureClient.from("story_highlights").update({ title }).eq("id", item.id).eq("user_id", viewerId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["story-highlights", profileId] });
+    setSelected({ ...item, title });
+    toast.success("Highlight renamed");
+  }
   const [newTitle, setNewTitle] = useState("");
   const [newFile, setNewFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -468,6 +501,11 @@ function StoryHighlights({
     },
   });
   const { data: selectedUrl } = useMediaUrl(selected?.media_path);
+  useEffect(() => {
+    if (!selected || selected.media_type !== "image") return;
+    const timer = window.setTimeout(() => moveHighlight(1), 5000);
+    return () => window.clearTimeout(timer);
+  }, [selected?.id, selected?.media_type, selectedIndex]);
   async function remove(item: HighlightRow) {
     if (!isOwner || !confirm(`Remove "${item.title}" from highlights?`)) return;
     const { error } = await pendingProfileFeatureClient
@@ -635,6 +673,24 @@ function StoryHighlights({
                   <p className="truncate text-base font-extrabold text-white">{selected.title}</p>
                   <p className="text-xs font-semibold text-white/70">ATFUN HIGHLIGHT</p>
                 </div>
+                <button
+                  type="button"
+                  aria-label="Share highlight"
+                  onClick={() => void shareHighlight(selected)}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white hover:bg-white/15"
+                >
+                  <Share2 className="h-6 w-6" />
+                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    aria-label="Rename highlight"
+                    onClick={() => void renameHighlight(selected)}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white hover:bg-white/15"
+                  >
+                    <Pencil className="h-5 w-5" />
+                  </button>
+                )}
                 {isOwner && (
                   <button
                     type="button"
@@ -654,6 +710,8 @@ function StoryHighlights({
                   <X className="h-9 w-9 stroke-[3]" />
                 </button>
               </div>
+              <button type="button" aria-label="Previous highlight" onClick={() => moveHighlight(-1)} className="absolute inset-y-20 left-0 z-10 w-1/4" />
+              <button type="button" aria-label="Next highlight" onClick={() => moveHighlight(1)} className="absolute inset-y-20 right-0 z-10 w-1/4" />
               {selectedUrl && selected.media_type === "video" ? (
                 <video
                   key={selected.id}
@@ -661,6 +719,7 @@ function StoryHighlights({
                   controls
                   autoPlay
                   playsInline
+                  onEnded={() => moveHighlight(1)}
                   className="h-full w-full object-contain"
                 />
               ) : selectedUrl ? (
