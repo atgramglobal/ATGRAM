@@ -1215,48 +1215,52 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
   return (
     <section aria-label="Stories" className="mb-0 bg-background">
       <div className="flex items-start gap-2 overflow-x-auto bg-background px-3 pb-[14px] pt-[10px] text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {profileId === userId && <button
-          type="button"
-          onClick={() => setComposerOpen(true)}
-          disabled={uploading}
-          className="flex w-[88px] shrink-0 flex-col items-center gap-1.5 text-center"
-          aria-label="Create story"
-        >
-          <span className="flex h-[124px] w-[88px] shrink-0 items-center justify-center rounded-xl border border-[#0b63ce] bg-[#1877f2] text-white shadow-sm">
-            <Plus aria-hidden="true" className="block h-12 w-12 shrink-0 stroke-[4.5]" />
-          </span>
-          <span className="w-full truncate text-[11px] font-extrabold leading-[15px]">
-            {uploading ? "Uploading…" : "Create story"}
-          </span>
-        </button>}
-        {profileId === userId && <>
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          aria-label="Choose story photo"
-          disabled={uploading}
-          onChange={(e) => {
-            setSelectedFile(e.target.files?.[0] ?? null);
-            if (e.target.files?.[0]) setComposerMode("photo");
-            e.target.value = "";
-          }}
-        />
-        <input
-          ref={videoInput}
-          type="file"
-          accept="video/mp4,video/webm,video/quicktime"
-          className="hidden"
-          aria-label="Choose story video"
-          disabled={uploading}
-          onChange={(e) => {
-            setSelectedFile(e.target.files?.[0] ?? null);
-            if (e.target.files?.[0]) setComposerMode("video");
-            e.target.value = "";
-          }}
-        />
-        </>}
+        {profileId === userId && (
+          <button
+            type="button"
+            onClick={() => setComposerOpen(true)}
+            disabled={uploading}
+            className="flex w-[88px] shrink-0 flex-col items-center gap-1.5 text-center"
+            aria-label="Create story"
+          >
+            <span className="flex h-[124px] w-[88px] shrink-0 items-center justify-center rounded-xl border border-[#0b63ce] bg-[#1877f2] text-white shadow-sm">
+              <Plus aria-hidden="true" className="block h-12 w-12 shrink-0 stroke-[4.5]" />
+            </span>
+            <span className="w-full truncate text-[11px] font-extrabold leading-[15px]">
+              {uploading ? "Uploading…" : "Create story"}
+            </span>
+          </button>
+        )}
+        {profileId === userId && (
+          <>
+            <input
+              ref={input}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              aria-label="Choose story photo"
+              disabled={uploading}
+              onChange={(e) => {
+                setSelectedFile(e.target.files?.[0] ?? null);
+                if (e.target.files?.[0]) setComposerMode("photo");
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={videoInput}
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime"
+              className="hidden"
+              aria-label="Choose story video"
+              disabled={uploading}
+              onChange={(e) => {
+                setSelectedFile(e.target.files?.[0] ?? null);
+                if (e.target.files?.[0]) setComposerMode("video");
+                e.target.value = "";
+              }}
+            />
+          </>
+        )}
         {owners.map((story) => (
           <StoryItem
             key={story.user_id}
