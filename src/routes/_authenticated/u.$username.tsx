@@ -462,9 +462,16 @@ function StoryHighlights({
   }
   async function renameHighlight(item: HighlightRow) {
     if (!isOwner) return;
-    const title = window.prompt("Rename highlight (up to 30 characters):", item.title)?.trim().slice(0, 30);
+    const title = window
+      .prompt("Rename highlight (up to 30 characters):", item.title)
+      ?.trim()
+      .slice(0, 30);
     if (!title || title === item.title) return;
-    const { error } = await pendingProfileFeatureClient.from("story_highlights").update({ title }).eq("id", item.id).eq("user_id", viewerId);
+    const { error } = await pendingProfileFeatureClient
+      .from("story_highlights")
+      .update({ title })
+      .eq("id", item.id)
+      .eq("user_id", viewerId);
     if (error) {
       toast.error(error.message);
       return;
@@ -714,8 +721,18 @@ function StoryHighlights({
                   <X className="h-9 w-9 stroke-[3]" />
                 </button>
               </div>
-              <button type="button" aria-label="Previous highlight" onClick={() => moveHighlight(-1)} className="absolute inset-y-20 left-0 z-10 w-1/4" />
-              <button type="button" aria-label="Next highlight" onClick={() => moveHighlight(1)} className="absolute inset-y-20 right-0 z-10 w-1/4" />
+              <button
+                type="button"
+                aria-label="Previous highlight"
+                onClick={() => moveHighlight(-1)}
+                className="absolute inset-y-20 left-0 z-10 w-1/4"
+              />
+              <button
+                type="button"
+                aria-label="Next highlight"
+                onClick={() => moveHighlight(1)}
+                className="absolute inset-y-20 right-0 z-10 w-1/4"
+              />
               {selectedUrl && selected.media_type === "video" ? (
                 <video
                   key={selected.id}
