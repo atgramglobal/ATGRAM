@@ -1154,15 +1154,16 @@ function ProfilePage() {
           .eq("target_id", p.id)
           .maybeSingle(),
       ]);
-      for (const result of [posts, followers, following, amFollowing, requested])
-        if (result.error) throw result.error;
+      // The profile itself must remain accessible even if an optional related
+      // table or a newer posts column is unavailable in the current database.
+      // Load relationship counts and posts on a best-effort basis.
       return {
         profile: p as Profile,
-        posts: (posts.data ?? []) as unknown as PostRow[],
-        followers: followers.count ?? 0,
-        following: following.count ?? 0,
-        amFollowing: !!amFollowing.data,
-        requested: !!requested.data,
+        posts: (posts.error ? [] : (posts.data ?? [])) as unknown as PostRow[],
+        followers: followers.error ? 0 : (followers.count ?? 0),
+        following: following.error ? 0 : (following.count ?? 0),
+        amFollowing: !amFollowing.error && !!amFollowing.data,
+        requested: !requested.error && !!requested.data,
       };
     },
   });
