@@ -2037,6 +2037,7 @@ function ProfilePage() {
           </section>
           {isMe && <FollowRequests meId={userId} />}
           {!isBlocked && !locked && isMe && <ProfileStorySamples />}
+          {!isBlocked && !locked && <StoryRail userId={userId} profileId={profile.id} />}
           {!isBlocked && !locked && (
             <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
           )}
