@@ -620,29 +620,59 @@ function StoryHighlights({
         </section>
       )}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogTitle>{selected?.title}</DialogTitle>
-          {selectedUrl && selected?.media_type === "video" ? (
-            <video
-              src={selectedUrl}
-              controls
-              playsInline
-              className="max-h-[70dvh] w-full rounded-xl"
-            />
-          ) : selectedUrl ? (
-            <img
-              src={selectedUrl}
-              alt={selected?.title ?? "Story highlight"}
-              className="max-h-[70dvh] w-full rounded-xl object-contain"
-            />
-          ) : (
-            <p>Loading highlight…</p>
-          )}
-          {isOwner && selected && (
-            <Button variant="destructive" onClick={() => void remove(selected)}>
-              <Trash2 className="mr-2 h-4 w-4" />
-              Remove highlight
-            </Button>
+        <DialogContent
+          showCloseButton={false}
+          className="h-[100dvh] w-screen max-w-none overflow-hidden rounded-none border-0 bg-black p-0 text-white sm:rounded-none"
+        >
+          <DialogTitle className="sr-only">{selected?.title ?? "Story highlight"}</DialogTitle>
+          {selected && (
+            <div className="relative flex h-full w-full items-center justify-center bg-black">
+              <div className="absolute left-3 right-3 top-3 z-20 h-1 overflow-hidden rounded-full bg-white/35">
+                <span className="block h-full w-full rounded-full bg-white" />
+              </div>
+              <div className="absolute left-0 right-0 top-5 z-20 flex items-center gap-3 bg-gradient-to-b from-black/75 to-transparent px-4 pb-8 pt-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-extrabold text-white">{selected.title}</p>
+                  <p className="text-xs font-semibold text-white/70">ATFUN HIGHLIGHT</p>
+                </div>
+                {isOwner && (
+                  <button
+                    type="button"
+                    aria-label="Remove highlight"
+                    onClick={() => void remove(selected)}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white hover:bg-white/15"
+                  >
+                    <Trash2 className="h-6 w-6" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Close highlight"
+                  onClick={() => setSelected(null)}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-white hover:bg-white/15"
+                >
+                  <X className="h-9 w-9 stroke-[3]" />
+                </button>
+              </div>
+              {selectedUrl && selected.media_type === "video" ? (
+                <video
+                  key={selected.id}
+                  src={selectedUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="h-full w-full object-contain"
+                />
+              ) : selectedUrl ? (
+                <img
+                  src={selectedUrl}
+                  alt={selected.title}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <p className="text-sm font-bold text-white">Loading highlight…</p>
+              )}
+            </div>
           )}
         </DialogContent>
       </Dialog>
