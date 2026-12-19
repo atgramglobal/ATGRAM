@@ -2055,132 +2055,128 @@ function ProfilePage() {
           </section>
         </div>
         {!isBlocked && !locked && (
-            <nav
-              aria-label="Stories and highlights"
-              className="grid grid-cols-2 border-b border-border"
+          <nav
+            aria-label="Stories and highlights"
+            className="grid grid-cols-2 border-b border-border"
+          >
+            <button
+              type="button"
+              aria-pressed={profileStorySection === "stories"}
+              onClick={() => setProfileStorySection("stories")}
+              className={`min-h-11 border-b-[3px] text-sm font-extrabold tracking-wide ${profileStorySection === "stories" ? "border-[#1877f2] text-[#1877f2]" : "border-transparent text-foreground/65"}`}
             >
-              <button
-                type="button"
-                aria-pressed={profileStorySection === "stories"}
-                onClick={() => setProfileStorySection("stories")}
-                className={`min-h-11 border-b-[3px] text-sm font-extrabold tracking-wide ${profileStorySection === "stories" ? "border-[#1877f2] text-[#1877f2]" : "border-transparent text-foreground/65"}`}
-              >
-                STORIES
-              </button>
-              <button
-                type="button"
-                aria-pressed={profileStorySection === "highlights"}
-                onClick={() => setProfileStorySection("highlights")}
-                className={`min-h-11 border-b-[3px] text-sm font-extrabold tracking-wide ${profileStorySection === "highlights" ? "border-[#1877f2] text-[#1877f2]" : "border-transparent text-foreground/65"}`}
-              >
-                HIGHLIGHTS
-              </button>
-            </nav>
-          )}
-          {!isBlocked && !locked && profileStorySection === "stories" && (
-            <StoryRail userId={userId} profileId={profile.id} />
-          )}
-          {!isBlocked && !locked && profileStorySection === "highlights" && (
-            <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
-          )}
-          {isMe && <FollowRequests meId={userId} />}
+              STORIES
+            </button>
+            <button
+              type="button"
+              aria-pressed={profileStorySection === "highlights"}
+              onClick={() => setProfileStorySection("highlights")}
+              className={`min-h-11 border-b-[3px] text-sm font-extrabold tracking-wide ${profileStorySection === "highlights" ? "border-[#1877f2] text-[#1877f2]" : "border-transparent text-foreground/65"}`}
+            >
+              HIGHLIGHTS
+            </button>
+          </nav>
+        )}
+        {!isBlocked && !locked && profileStorySection === "stories" && (
+          <StoryRail userId={userId} profileId={profile.id} />
+        )}
+        {!isBlocked && !locked && profileStorySection === "highlights" && (
+          <StoryHighlights profileId={profile.id} viewerId={userId} isOwner={isMe} />
+        )}
+        {isMe && <FollowRequests meId={userId} />}
 
-          {!isBlocked && !locked && featuredPosts.length > 0 && (
-            <section className="space-y-2 rounded-xl border border-border bg-card p-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-extrabold">Featured posts</h3>
-                <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {featuredPosts.map((post) => (
-                  <button
-                    key={post.id}
-                    type="button"
-                    onClick={() => {
-                      setProfileTab("posts");
-                      setOpenPost(post.id);
-                    }}
-                    className="overflow-hidden rounded-lg"
-                  >
-                    <GridImage
-                      path={post.image_url}
-                      text={post.caption}
-                      background={post.bg_gradient}
-                    />
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          {!isBlocked && !locked && (
-            <nav
-              aria-label="Profile content"
-              className="atfun-profile-tabs grid grid-cols-5 items-stretch"
+        {!isBlocked && !locked && featuredPosts.length > 0 && (
+          <section className="space-y-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-extrabold">Featured posts</h3>
+              <span className="text-xs text-muted-foreground">{featuredPosts.length}/3</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {featuredPosts.map((post) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  onClick={() => {
+                    setProfileTab("posts");
+                    setOpenPost(post.id);
+                  }}
+                  className="overflow-hidden rounded-lg"
+                >
+                  <GridImage
+                    path={post.image_url}
+                    text={post.caption}
+                    background={post.bg_gradient}
+                  />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {!isBlocked && !locked && (
+          <nav
+            aria-label="Profile content"
+            className="atfun-profile-tabs grid grid-cols-5 items-stretch"
+          >
+            <button
+              type="button"
+              aria-label="All posts"
+              title="All posts"
+              aria-pressed={profileTab === "posts"}
+              onClick={() => setProfileTab("posts")}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "posts" ? "bg-black/10 text-black dark:bg-white/10 dark:text-white" : "text-black/75 dark:text-white/75"}`}
             >
-              <button
-                type="button"
-                aria-label="All posts"
-                title="All posts"
-                aria-pressed={profileTab === "posts"}
-                onClick={() => setProfileTab("posts")}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "posts" ? "bg-black/10 text-black dark:bg-white/10 dark:text-white" : "text-black/75 dark:text-white/75"}`}
-              >
-                <Grid3X3 className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
-                  ALL POSTS
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label="Reels"
-                title="Reels"
-                aria-pressed={profileTab === "reels"}
-                onClick={() => setProfileTab("reels")}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "reels" ? "bg-white/10 text-white" : "text-white/75"}`}
-              >
-                <Clapperboard className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">REELS</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Reposts"
-                title="Reposts"
-                aria-pressed={profileTab === "reposts"}
-                onClick={() => setProfileTab("reposts")}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}
-              >
-                <Repeat2 className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
-                  REPOSTS
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label="Pictures"
-                title="Pictures"
-                aria-pressed={profileTab === "pictures"}
-                onClick={() => setProfileTab("pictures")}
-                className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}
-              >
-                <ImageIcon className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
-                  PICTURES
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label="Saved posts"
-                title="Saved posts"
-                onClick={() => void navigate({ to: "/saved" })}
-                className="flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 text-black/75 dark:text-white/75"
-              >
-                <Bookmark className="h-6 w-6 shrink-0" />
-                <span className="text-[10px] font-bold leading-none whitespace-nowrap">
-                  SAVED POSTS
-                </span>
-              </button>
-            </nav>
-          )}
+              <Grid3X3 className="h-6 w-6 shrink-0" />
+              <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                ALL POSTS
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label="Reels"
+              title="Reels"
+              aria-pressed={profileTab === "reels"}
+              onClick={() => setProfileTab("reels")}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "reels" ? "bg-white/10 text-white" : "text-white/75"}`}
+            >
+              <Clapperboard className="h-6 w-6 shrink-0" />
+              <span className="text-[10px] font-bold leading-none whitespace-nowrap">REELS</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Reposts"
+              title="Reposts"
+              aria-pressed={profileTab === "reposts"}
+              onClick={() => setProfileTab("reposts")}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "reposts" ? "bg-white/10 text-white" : "text-white/75"}`}
+            >
+              <Repeat2 className="h-6 w-6 shrink-0" />
+              <span className="text-[10px] font-bold leading-none whitespace-nowrap">REPOSTS</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Pictures"
+              title="Pictures"
+              aria-pressed={profileTab === "pictures"}
+              onClick={() => setProfileTab("pictures")}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 ${profileTab === "pictures" ? "bg-white/10 text-white" : "text-white/75"}`}
+            >
+              <ImageIcon className="h-6 w-6 shrink-0" />
+              <span className="text-[10px] font-bold leading-none whitespace-nowrap">PICTURES</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Saved posts"
+              title="Saved posts"
+              onClick={() => void navigate({ to: "/saved" })}
+              className="flex min-w-0 flex-col items-center justify-center gap-1 border-0 px-0.5 py-2 text-black/75 dark:text-white/75"
+            >
+              <Bookmark className="h-6 w-6 shrink-0" />
+              <span className="text-[10px] font-bold leading-none whitespace-nowrap">
+                SAVED POSTS
+              </span>
+            </button>
+          </nav>
+        )}
         {!isBlocked && locked ? (
           <div className="py-10 text-center">
             <Lock className="mx-auto h-8 w-8" />
