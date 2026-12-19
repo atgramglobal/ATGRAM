@@ -50,10 +50,38 @@ type StoryRow = Omit<Story, "profiles" | "seen">;
 type StoryViewRow = { story_id: string };
 const REACTIONS = ["❤️", "😂", "😮", "😢", "👍", "🔥"];
 const SAMPLE_PROFILE_STORIES = [
-  { id: "day-out", label: "Day out", title: "A little sunshine ☀️", detail: "Moments worth keeping.", emoji: "🌅", background: "linear-gradient(145deg,#f97316,#ec4899 55%,#7c3aed)" },
-  { id: "good-food", label: "Good food", title: "Good food, good mood 🍓", detail: "Sharing the little joys.", emoji: "🍓", background: "linear-gradient(145deg,#16a34a,#0d9488 52%,#0e7490)" },
-  { id: "behind-scenes", label: "Behind scenes", title: "Behind the scenes 🎬", detail: "A peek at what I’m creating.", emoji: "🎬", background: "linear-gradient(145deg,#2563eb,#4f46e5 50%,#9333ea)" },
-  { id: "memories", label: "Memories", title: "Making memories 💙", detail: "The best moments are shared.", emoji: "💙", background: "linear-gradient(145deg,#0891b2,#2563eb 55%,#1e3a8a)" },
+  {
+    id: "day-out",
+    label: "Day out",
+    title: "A little sunshine ☀️",
+    detail: "Moments worth keeping.",
+    emoji: "🌅",
+    background: "linear-gradient(145deg,#f97316,#ec4899 55%,#7c3aed)",
+  },
+  {
+    id: "good-food",
+    label: "Good food",
+    title: "Good food, good mood 🍓",
+    detail: "Sharing the little joys.",
+    emoji: "🍓",
+    background: "linear-gradient(145deg,#16a34a,#0d9488 52%,#0e7490)",
+  },
+  {
+    id: "behind-scenes",
+    label: "Behind scenes",
+    title: "Behind the scenes 🎬",
+    detail: "A peek at what I’m creating.",
+    emoji: "🎬",
+    background: "linear-gradient(145deg,#2563eb,#4f46e5 50%,#9333ea)",
+  },
+  {
+    id: "memories",
+    label: "Memories",
+    title: "Making memories 💙",
+    detail: "The best moments are shared.",
+    emoji: "💙",
+    background: "linear-gradient(145deg,#0891b2,#2563eb 55%,#1e3a8a)",
+  },
 ];
 const pendingStorySchemaClient = supabase as any;
 
@@ -1088,7 +1116,9 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
   const input = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [selectedSample, setSelectedSample] = useState<(typeof SAMPLE_PROFILE_STORIES)[number] | null>(null);
+  const [selectedSample, setSelectedSample] = useState<
+    (typeof SAMPLE_PROFILE_STORIES)[number] | null
+  >(null);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState("");
   const [composerOpen, setComposerOpen] = useState(false);
@@ -1307,19 +1337,24 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
             </span>
           </button>
         )}
-        {profileId === userId && SAMPLE_PROFILE_STORIES.map((sample) => (
-          <button
-            key={sample.id}
-            type="button"
-            onClick={() => setSelectedSample(sample)}
-            aria-label={`Preview sample story: ${sample.label}`}
-            className="relative flex h-[124px] w-[88px] shrink-0 items-end overflow-hidden rounded-xl border border-foreground/15 text-left shadow-sm"
-            style={{ background: sample.background }}
-          >
-            <span className="absolute inset-0 flex items-center justify-center text-4xl">{sample.emoji}</span>
-            <span className="relative w-full bg-gradient-to-t from-black/85 to-transparent px-1.5 pb-2 pt-7 text-[11px] font-extrabold text-white">{sample.label}</span>
-          </button>
-        ))}
+        {profileId === userId &&
+          SAMPLE_PROFILE_STORIES.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => setSelectedSample(sample)}
+              aria-label={`Preview sample story: ${sample.label}`}
+              className="relative flex h-[124px] w-[88px] shrink-0 items-end overflow-hidden rounded-xl border border-foreground/15 text-left shadow-sm"
+              style={{ background: sample.background }}
+            >
+              <span className="absolute inset-0 flex items-center justify-center text-4xl">
+                {sample.emoji}
+              </span>
+              <span className="relative w-full bg-gradient-to-t from-black/85 to-transparent px-1.5 pb-2 pt-7 text-[11px] font-extrabold text-white">
+                {sample.label}
+              </span>
+            </button>
+          ))}
         {profileId === userId && (
           <>
             <input
@@ -1389,9 +1424,14 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
       </div>
       <Dialog open={!!selectedSample} onOpenChange={(open) => !open && setSelectedSample(null)}>
         <DialogContent className="max-w-sm overflow-hidden border-0 bg-black p-0 text-white">
-          <DialogTitle className="sr-only">{selectedSample?.title ?? "Sample story preview"}</DialogTitle>
+          <DialogTitle className="sr-only">
+            {selectedSample?.title ?? "Sample story preview"}
+          </DialogTitle>
           {selectedSample && (
-            <div className="relative flex min-h-[65dvh] flex-col justify-between overflow-hidden p-5" style={{ background: selectedSample.background }}>
+            <div
+              className="relative flex min-h-[65dvh] flex-col justify-between overflow-hidden p-5"
+              style={{ background: selectedSample.background }}
+            >
               <div className="flex gap-1.5">
                 <span className="h-1 flex-1 rounded-full bg-white" />
                 <span className="h-1 flex-1 rounded-full bg-white/40" />
@@ -1402,7 +1442,9 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
                 <h4 className="text-2xl font-black">{selectedSample.title}</h4>
                 <p className="text-sm font-semibold text-white/90">{selectedSample.detail}</p>
               </div>
-              <div className="text-center text-[10px] font-extrabold tracking-[0.2em] text-white/80">SAMPLE STORY · PREVIEW ONLY</div>
+              <div className="text-center text-[10px] font-extrabold tracking-[0.2em] text-white/80">
+                SAMPLE STORY · PREVIEW ONLY
+              </div>
             </div>
           )}
         </DialogContent>

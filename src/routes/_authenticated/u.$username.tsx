@@ -1002,7 +1002,9 @@ function ProfilePage() {
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
   const [profileTab, setProfileTab] = useState<"posts" | "reels" | "reposts" | "pictures">("posts");
-  const [profileStorySection, setProfileStorySection] = useState<"stories" | "highlights">("stories");
+  const [profileStorySection, setProfileStorySection] = useState<"stories" | "highlights">(
+    "stories",
+  );
   const [profileTheme, setProfileTheme] = useState("default");
   const [profileLayout, setProfileLayout] = useState("classic");
   const [profileHeaderColor, setProfileHeaderColor] = useState("#b91c1c");
@@ -2052,7 +2054,10 @@ function ProfilePage() {
             </div>
           </section>
           {!isBlocked && !locked && (
-            <nav aria-label="Stories and highlights" className="grid grid-cols-2 border-b border-border">
+            <nav
+              aria-label="Stories and highlights"
+              className="grid grid-cols-2 border-b border-border"
+            >
               <button
                 type="button"
                 aria-pressed={profileStorySection === "stories"}
