@@ -37,6 +37,7 @@ import {
   MapPin,
   Repeat2,
   Share2,
+  Pencil,
   BookmarkPlus,
   Eye,
   Plus,
@@ -446,13 +447,6 @@ function StoryHighlights({
   const qc = useQueryClient();
   const [selected, setSelected] = useState<HighlightRow | null>(null);
   const [adding, setAdding] = useState(false);
-  const selectedIndex = selected ? highlights.findIndex((item) => item.id === selected.id) : -1;
-  function moveHighlight(direction: -1 | 1) {
-    if (selectedIndex < 0) return;
-    const next = highlights[selectedIndex + direction];
-    if (next) setSelected(next);
-    else setSelected(null);
-  }
   async function shareHighlight(item: HighlightRow) {
     const shareUrl = window.location.href.split("#")[0] + "#highlights";
     const shareData = { title: item.title, text: "View this ATFUN highlight", url: shareUrl };
@@ -500,6 +494,13 @@ function StoryHighlights({
       return (data ?? []) as HighlightRow[];
     },
   });
+  const selectedIndex = selected ? highlights.findIndex((item) => item.id === selected.id) : -1;
+  function moveHighlight(direction: -1 | 1) {
+    if (selectedIndex < 0) return;
+    const next = highlights[selectedIndex + direction];
+    if (next) setSelected(next);
+    else setSelected(null);
+  }
   const { data: selectedUrl } = useMediaUrl(selected?.media_path);
   useEffect(() => {
     if (!selected || selected.media_type !== "image") return;
