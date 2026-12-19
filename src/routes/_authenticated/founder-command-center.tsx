@@ -71,16 +71,16 @@ function FounderCommandCenter() {
       const raw = window.localStorage.getItem(founderStorageKey);
       if (!raw) return;
       const saved = JSON.parse(raw) as Record<string, unknown>;
-      if (typeof saved.command === "string") setCommand(saved.command);
-      if (typeof saved.occasionCountry === "string") setOccasionCountry(saved.occasionCountry);
-      if (typeof saved.occasionType === "string") setOccasionType(saved.occasionType);
-      if (typeof saved.occasionEnabled === "boolean") setOccasionEnabled(saved.occasionEnabled);
-      if (typeof saved.backgroundPrompt === "string") setBackgroundPrompt(saved.backgroundPrompt);
-      if (typeof saved.backgroundStart === "string") setBackgroundStart(saved.backgroundStart);
-      if (typeof saved.backgroundEnd === "string") setBackgroundEnd(saved.backgroundEnd);
-      if (typeof saved.backgroundDataUrl === "string")
-        setSavedBackgroundPreview(saved.backgroundDataUrl);
-      if (saved.backgroundScheduled === true) setBackgroundScheduled(true);
+      if (typeof saved["command"] === "string") setCommand(saved["command"]);
+      if (typeof saved["occasionCountry"] === "string") setOccasionCountry(saved["occasionCountry"]);
+      if (typeof saved["occasionType"] === "string") setOccasionType(saved["occasionType"]);
+      if (typeof saved["occasionEnabled"] === "boolean") setOccasionEnabled(saved["occasionEnabled"]);
+      if (typeof saved["backgroundPrompt"] === "string") setBackgroundPrompt(saved["backgroundPrompt"]);
+      if (typeof saved["backgroundStart"] === "string") setBackgroundStart(saved["backgroundStart"]);
+      if (typeof saved["backgroundEnd"] === "string") setBackgroundEnd(saved["backgroundEnd"]);
+      if (typeof saved["backgroundDataUrl"] === "string")
+        setSavedBackgroundPreview(saved["backgroundDataUrl"]);
+      if (saved["backgroundScheduled"] === true) setBackgroundScheduled(true);
       setSavedOccasionSettings(true);
     } catch {
       setToolNotice("Saved workspace settings could not be read. You can still save new settings.");
