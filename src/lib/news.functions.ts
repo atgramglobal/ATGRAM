@@ -139,7 +139,7 @@ const countryEditionFeeds = [
     "Uganda",
     "Zambia",
     "Zimbabwe",
-  ].includes(country)
+  ].includes(country ?? "")
     ? "AFRICA"
     : "WORLD") as "AFRICA" | "WORLD",
 }));
