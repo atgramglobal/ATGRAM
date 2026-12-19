@@ -2053,7 +2053,8 @@ function ProfilePage() {
               )}
             </div>
           </section>
-          {!isBlocked && !locked && (
+        </div>
+        {!isBlocked && !locked && (
             <nav
               aria-label="Stories and highlights"
               className="grid grid-cols-2 border-b border-border"
@@ -2180,7 +2181,6 @@ function ProfilePage() {
               </button>
             </nav>
           )}
-        </div>
         {!isBlocked && locked ? (
           <div className="py-10 text-center">
             <Lock className="mx-auto h-8 w-8" />
