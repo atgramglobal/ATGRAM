@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Camera, Play, Send, MessageSquare, MoreVertical, X, Plus } from "lucide-react";
+import { ArrowLeft, Camera, Play, Send, MessageSquare, MoreVertical, X, Plus, Share2, Download } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl, type Profile } from "@/lib/atfun";
@@ -500,6 +500,49 @@ function StoryViewer({
     }
   }
 
+  async function shareStory() {
+    if (!story) return;
+    const profileUrl = window.location.href.split("#")[0];
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: story.profiles?.display_name || "ATFUN story",
+          text: "View this profile on ATFUN",
+          url: profileUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(profileUrl);
+        toast.success("Profile link copied");
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") toast.error("Could not share this story.");
+    }
+    setStoryMenuOpen(false);
+    setInteractionActive(false);
+  }
+
+  async function saveStoryToDevice() {
+    if (!story || story.user_id !== viewerId || !media) return;
+    try {
+      const response = await fetch(media);
+      if (!response.ok) throw new Error("Media download failed");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `atfun-story-${story.id}.${story.media_type === "video" ? "mp4" : "jpg"}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      toast.success("Story saved to your device");
+    } catch {
+      toast.error("Could not save this story. Please try again.");
+    }
+    setStoryMenuOpen(false);
+    setInteractionActive(false);
+  }
+
   async function react(emoji: string) {
     if (!story || reacting || story.user_id === viewerId) return;
     setReacting(true);
@@ -671,8 +714,23 @@ function StoryViewer({
                     {photoPaused ? "Resume story" : "Pause story"}
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => void shareStory()}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15"
+                >
+                  <Share2 className="h-4 w-4" /> Share story
+                </button>
                 {story.user_id === viewerId && (
                   <>
+                    <button
+                      type="button"
+                      onClick={() => void saveStoryToDevice()}
+                      disabled={!media}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold text-white hover:bg-white/15 disabled:opacity-50"
+                    >
+                      <Download className="h-4 w-4" /> Save to device
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
