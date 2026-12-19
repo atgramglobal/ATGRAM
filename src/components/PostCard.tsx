@@ -1511,7 +1511,7 @@ export function PostCard({
               >
                 {post.profiles?.username}
               </Link>{" "}
-              {post.caption
+              {(post.caption ?? "")
                 .split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[A-Za-z0-9_]+|@[A-Za-z0-9_]{2,30})/g)
                 .map((part, index) =>
                   /^https?:\/\//i.test(part) || /^www\./i.test(part) ? (
