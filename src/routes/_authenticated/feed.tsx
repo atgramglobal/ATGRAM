@@ -7,7 +7,6 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Button } from "@/components/ui/button";
 import { LoadingFeedback } from "@/components/LoadingFeedback";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
-import { StoryRail } from "@/components/StoryRail";
 import { Fragment } from "react";
 import { Search } from "lucide-react";
 
@@ -152,9 +151,6 @@ function Feed() {
 
   return (
     <div className="atfun-home-feed mx-auto w-full max-w-[680px] space-y-0 overflow-x-hidden">
-      <div className="bg-background">
-        <StoryRail userId={userId} />
-      </div>
       <section
         aria-label="Feed search and filters"
         className="sticky top-0 z-20 bg-background/95 px-3 py-3 shadow-sm backdrop-blur-md sm:px-4"
