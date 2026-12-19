@@ -504,9 +504,12 @@ function StoryHighlights({
   const { data: selectedUrl } = useMediaUrl(selected?.media_path);
   useEffect(() => {
     if (!selected || selected.media_type !== "image") return;
-    const timer = window.setTimeout(() => moveHighlight(1), 5000);
+    const timer = window.setTimeout(() => {
+      const next = highlights[selectedIndex + 1];
+      setSelected(next ?? null);
+    }, 5000);
     return () => window.clearTimeout(timer);
-  }, [selected?.id, selected?.media_type, selectedIndex]);
+  }, [selected?.id, selected?.media_type, selectedIndex, highlights]);
   async function remove(item: HighlightRow) {
     if (!isOwner || !confirm(`Remove "${item.title}" from highlights?`)) return;
     const { error } = await pendingProfileFeatureClient
