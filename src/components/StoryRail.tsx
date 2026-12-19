@@ -62,20 +62,20 @@ function StoryItem({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
+      className="flex w-[88px] shrink-0 flex-col items-center gap-1.5 text-center"
       aria-label={`View ${count} stories by ${label}`}
     >
-      <span className="block h-[68px] w-[68px] rounded-full border-[4px] border-[#1877f2] p-[2px]">
-        <span className="relative block h-full w-full overflow-hidden rounded-full bg-background">
+      <span className="relative block h-[124px] w-[88px] overflow-hidden rounded-xl border border-foreground/15 bg-muted shadow-sm">
+        <span className="absolute inset-0 block h-full w-full bg-background">
           {media ? (
             story.media_type === "video" ? (
-              <span className="relative block h-full w-full overflow-hidden rounded-full bg-black">
+              <span className="relative block h-full w-full overflow-hidden rounded-xl bg-black">
                 <video
                   src={media}
                   muted
                   playsInline
                   preload="metadata"
-                  className="h-full w-full rounded-full object-cover"
+                  className="h-full w-full rounded-xl object-cover"
                   aria-hidden="true"
                 />
                 <Play className="absolute inset-0 m-auto h-5 w-5 fill-white text-white drop-shadow" />
@@ -86,17 +86,19 @@ function StoryItem({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full rounded-full object-cover"
+                className="h-full w-full rounded-xl object-cover"
               />
             )
           ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-sky-500 text-white">
+            <span className="flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white">
               <Camera className="h-6 w-6" />
             </span>
           )}
         </span>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-1.5 pb-2 pt-7 text-left text-[11px] font-extrabold leading-tight text-white">
+          {label}
+        </span>
       </span>
-      <span className="w-full truncate text-[11px] font-bold leading-[15px]">{label}</span>
     </button>
   );
 }
@@ -1217,18 +1219,18 @@ export function StoryRail({ userId }: { userId: string }) {
   }
   return (
     <section aria-label="Stories" className="mb-0 bg-background">
-      <div className="flex items-start gap-[9px] overflow-x-auto bg-background px-3 pb-[14px] pt-[10px] text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-start gap-2 overflow-x-auto bg-background px-3 pb-[14px] pt-[10px] text-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
           disabled={uploading}
-          className="flex w-[78px] shrink-0 flex-col items-center gap-1.5 text-center"
+          className="flex w-[88px] shrink-0 flex-col items-center gap-1.5 text-center"
           aria-label="Create story"
         >
-          <span className="flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#1687f8] bg-[#1687f8] p-0 text-white shadow-[0_0_0_2px_rgba(22,135,248,0.2)]">
-            <Plus aria-hidden="true" className="block h-8 w-8 shrink-0 stroke-[3.5]" />
+          <span className="flex h-[124px] w-[88px] shrink-0 items-center justify-center rounded-xl border border-[#0b63ce] bg-[#1877f2] text-white shadow-sm">
+            <Plus aria-hidden="true" className="block h-12 w-12 shrink-0 stroke-[4.5]" />
           </span>
-          <span className="w-full truncate text-[11px] font-medium leading-[15px]">
+          <span className="w-full truncate text-[11px] font-extrabold leading-[15px]">
             {uploading ? "Uploading…" : "Create story"}
           </span>
         </button>
