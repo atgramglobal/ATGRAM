@@ -72,11 +72,15 @@ function FounderCommandCenter() {
       if (!raw) return;
       const saved = JSON.parse(raw) as Record<string, unknown>;
       if (typeof saved["command"] === "string") setCommand(saved["command"]);
-      if (typeof saved["occasionCountry"] === "string") setOccasionCountry(saved["occasionCountry"]);
+      if (typeof saved["occasionCountry"] === "string")
+        setOccasionCountry(saved["occasionCountry"]);
       if (typeof saved["occasionType"] === "string") setOccasionType(saved["occasionType"]);
-      if (typeof saved["occasionEnabled"] === "boolean") setOccasionEnabled(saved["occasionEnabled"]);
-      if (typeof saved["backgroundPrompt"] === "string") setBackgroundPrompt(saved["backgroundPrompt"]);
-      if (typeof saved["backgroundStart"] === "string") setBackgroundStart(saved["backgroundStart"]);
+      if (typeof saved["occasionEnabled"] === "boolean")
+        setOccasionEnabled(saved["occasionEnabled"]);
+      if (typeof saved["backgroundPrompt"] === "string")
+        setBackgroundPrompt(saved["backgroundPrompt"]);
+      if (typeof saved["backgroundStart"] === "string")
+        setBackgroundStart(saved["backgroundStart"]);
       if (typeof saved["backgroundEnd"] === "string") setBackgroundEnd(saved["backgroundEnd"]);
       if (typeof saved["backgroundDataUrl"] === "string")
         setSavedBackgroundPreview(saved["backgroundDataUrl"]);
