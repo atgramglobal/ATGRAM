@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useMediaUrl, type Profile } from "@/lib/atfun";
+import { profileFromRow, useMediaUrl, type Profile } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -1127,8 +1127,9 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
     window.dispatchEvent(
       new CustomEvent("atfun-story-overlay", { detail: { active: composerOpen } }),
     );
-    return () =>
+    return () => {
       window.dispatchEvent(new CustomEvent("atfun-story-overlay", { detail: { active: false } }));
+    };
   }, [composerOpen]);
 
   const [composerMode, setComposerMode] = useState<
@@ -1183,7 +1184,7 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
           .select("*")
           .in("id", ownerIds);
         if (profileError) throw profileError;
-        profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profile as Profile]));
+        profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profileFromRow(profile)]));
       }
       return storyRows.map((story) => ({
         ...story,
