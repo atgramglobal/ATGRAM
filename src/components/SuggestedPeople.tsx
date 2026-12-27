@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
+import { profilesFromRows, type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { UserAvatar } from "./UserAvatar";
 import { Button } from "./ui/button";
 
@@ -30,7 +30,7 @@ export function SuggestedPeople({ userId }: { userId: string }) {
         ...(follows.data ?? []).map((f) => f.following_id),
         ...(requests.data ?? []).map((r) => r.target_id),
       ]);
-      return ((people.data ?? []) as Profile[]).filter((p) => !skip.has(p.id));
+      return profilesFromRows(people.data).filter((p) => !skip.has(p.id));
     },
   });
   const follow = useMutation({
