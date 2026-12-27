@@ -7,8 +7,11 @@ export const authUserQuery = queryOptions({
   staleTime: AUTH_FRESH_MS,
   retry: false,
   queryFn: async () => {
-    const { data, error } = await supabase.auth.getUser();
+    // Read the persisted session locally. Calling getUser() here adds a network
+    // round-trip during route transitions and can briefly report no user while
+    // a just-completed sign-in is still settling.
+    const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
-    return data.user;
+    return data.session?.user ?? null;
   },
 });
