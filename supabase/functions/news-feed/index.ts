@@ -66,9 +66,12 @@ async function loadFeed(feed: { name: string; url: string }): Promise<NewsItem[]
     if (!response.ok) return [];
     const xml = await response.text();
     const document = new DOMParser().parseFromString(xml, "text/xml");
+    if (!document) return [];
     if (document.querySelector("parsererror")) return [];
-    return Array.from(document.querySelectorAll("item, entry"))
-      .map((item) => {
+    const entries = Array.from(document.querySelectorAll("item, entry")).filter(
+      (node): node is Element => node instanceof Element,
+    );
+    return entries.map((item) => {
         const title = firstText(item, ["title"]);
         const linkNode = item.querySelector("link");
         const url = linkNode?.getAttribute("href") || linkNode?.textContent?.trim() || "";
