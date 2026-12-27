@@ -28,8 +28,7 @@ function profileString(value: unknown): string | null {
 
 /** Convert Supabase JSON profile rows into the app's normalized Profile shape. */
 export function profileFromRow(row: unknown): Profile {
-  const value =
-    row && typeof row === "object" ? (row as Record<string, unknown>) : {};
+  const value = row && typeof row === "object" ? (row as Record<string, unknown>) : {};
   const socialAccounts = Array.isArray(value.social_accounts)
     ? value.social_accounts.flatMap((account) => {
         if (!account || typeof account !== "object") return [];

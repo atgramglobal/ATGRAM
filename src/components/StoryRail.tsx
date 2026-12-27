@@ -1184,7 +1184,9 @@ export function StoryRail({ userId, profileId }: { userId: string; profileId: st
           .select("*")
           .in("id", ownerIds);
         if (profileError) throw profileError;
-        profilesById = new Map((profiles ?? []).map((profile) => [profile.id, profileFromRow(profile)]));
+        profilesById = new Map(
+          (profiles ?? []).map((profile) => [profile.id, profileFromRow(profile)]),
+        );
       }
       return storyRows.map((story) => ({
         ...story,

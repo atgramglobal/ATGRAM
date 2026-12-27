@@ -123,28 +123,30 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
             ) : (scheduled.data ?? []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No pending scheduled messages.</p>
             ) : (
-              (scheduled.data ?? []).map((item: { id: string; body: string; scheduled_for: string }) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-2 rounded-lg border border-ink/20 p-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{item.body}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(item.scheduled_for).toLocaleString()}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label="Cancel scheduled message"
-                    onClick={() => void cancel(item.id)}
+              (scheduled.data ?? []).map(
+                (item: { id: string; body: string; scheduled_for: string }) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-2 rounded-lg border border-ink/20 p-2"
                   >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm">{item.body}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(item.scheduled_for).toLocaleString()}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Cancel scheduled message"
+                      onClick={() => void cancel(item.id)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ),
+              )
             )}
           </div>
         </div>
