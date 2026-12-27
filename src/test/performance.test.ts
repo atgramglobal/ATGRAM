@@ -2,8 +2,8 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AUTH_FRESH_MS, LOADING_FEEDBACK_MS } from "@/lib/performance";
 
-const { getUser } = vi.hoisted(() => ({ getUser: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser } } }));
+const { getSession } = vi.hoisted(() => ({ getSession: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession } } }));
 import { authUserQuery } from "@/lib/auth-query";
 
 afterEach(() => {
@@ -17,26 +17,26 @@ describe("Opening performance", () => {
   });
 
   it("reuses a validated user across rapid page openings without another request", async () => {
-    getUser.mockResolvedValue({ data: { user: { id: "test-user" } }, error: null });
+    getSession.mockResolvedValue({ data: { session: { user: { id: "test-user" } } }, error: null });
     const client = new QueryClient();
     await client.fetchQuery(authUserQuery);
     await client.fetchQuery(authUserQuery);
-    expect(getUser).toHaveBeenCalledTimes(1);
+    expect(getSession).toHaveBeenCalledTimes(1);
     client.clear();
   });
 
   it("revalidates expired identity and never reuses it after cache clearing", async () => {
     vi.useFakeTimers();
-    getUser.mockResolvedValue({ data: { user: { id: "test-user" } }, error: null });
+    getSession.mockResolvedValue({ data: { session: { user: { id: "test-user" } } }, error: null });
     const client = new QueryClient();
     await client.fetchQuery(authUserQuery);
     vi.advanceTimersByTime(AUTH_FRESH_MS + 1);
     await client.fetchQuery(authUserQuery);
-    expect(getUser).toHaveBeenCalledTimes(2);
+    expect(getSession).toHaveBeenCalledTimes(2);
     client.clear();
-    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    getSession.mockResolvedValue({ data: { session: null }, error: null });
     expect(await client.fetchQuery(authUserQuery)).toBeNull();
-    expect(getUser).toHaveBeenCalledTimes(3);
+    expect(getSession).toHaveBeenCalledTimes(3);
     client.clear();
   });
 });
