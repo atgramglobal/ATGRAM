@@ -30,7 +30,13 @@ import {
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { REPORT_CATEGORIES, profilesFromRows, timeAgo, useMediaUrl, type Profile } from "@/lib/atfun";
+import {
+  REPORT_CATEGORIES,
+  profilesFromRows,
+  timeAgo,
+  useMediaUrl,
+  type Profile,
+} from "@/lib/atfun";
 import { getReelEffect } from "@/lib/reel-effects";
 
 import { VerifiedBadge } from "./VerifiedBadge";
