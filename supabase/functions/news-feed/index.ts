@@ -71,7 +71,8 @@ async function loadFeed(feed: { name: string; url: string }): Promise<NewsItem[]
     const entries = Array.from(document.querySelectorAll("item, entry")).filter(
       (node): node is Element => node instanceof Element,
     );
-    return entries.map((item) => {
+    return entries
+      .map((item) => {
         const title = firstText(item, ["title"]);
         const linkNode = item.querySelector("link");
         const url = linkNode?.getAttribute("href") || linkNode?.textContent?.trim() || "";
