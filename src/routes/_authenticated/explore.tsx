@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile } from "@/lib/atfun";
+import { profilesFromRows, type Profile } from "@/lib/atfun";
 import { GridImage } from "@/components/GridImage";
 import { UserAvatar } from "@/components/UserAvatar";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
@@ -56,7 +56,7 @@ function Explore() {
         .select("*")
         .or(`username.ilike.%${term}%,display_name.ilike.%${term}%`)
         .limit(20);
-      return (data ?? []) as Profile[];
+      return profilesFromRows(data);
     },
   });
   const grid = useQuery({
