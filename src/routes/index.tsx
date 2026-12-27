@@ -7,7 +7,6 @@ import hero from "@/assets/hero.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [{ rel: "preload", as: "image", href: hero, fetchPriority: "high" }],
     meta: [
       { title: "ATFUN — Connect. Create. Discover." },
       {
@@ -34,11 +33,6 @@ function Index() {
   useEffect(() => {
     let active = true;
     const openApp = async () => {
-      // Keep the branded opening screen visible for at least four seconds,
-      // while checking the session in parallel.
-      const minimumSplashTime = new Promise<void>((resolve) => {
-        window.setTimeout(resolve, 4000);
-      });
       let hasSession = false;
       try {
         const { data } = await supabase.auth.getSession();
@@ -46,7 +40,6 @@ function Index() {
       } catch {
         hasSession = false;
       }
-      await minimumSplashTime;
       if (!active) return;
       setSignedIn(hasSession);
       try {
