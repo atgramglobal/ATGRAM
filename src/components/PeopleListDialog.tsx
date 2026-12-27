@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "@/lib/atfun";
+import { profilesFromRows } from "@/lib/atfun";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { UserAvatar } from "./UserAvatar";
 import { Button } from "./ui/button";
@@ -37,7 +37,7 @@ export function PeopleListDialog({
         .select("*")
         .in("id", ids);
       if (peopleError) throw peopleError;
-      return (people ?? []) as Profile[];
+      return profilesFromRows(people);
     },
   });
   return (
