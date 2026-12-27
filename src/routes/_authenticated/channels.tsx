@@ -974,7 +974,7 @@ function PublicChannels() {
 
   return (
     <div className="space-y-5 px-3 py-4 md:px-0">
-      <ChatsHubNav />
+      <ChatsHubNav title="PUBLIC CHANNELS" icon={Radio} />
       <header className="flex items-center gap-3">
         <Radio className="h-8 w-8 text-primary" />
         <div>
