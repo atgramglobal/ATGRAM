@@ -123,7 +123,7 @@ export function ScheduledMessagesPanel({ senderId, recipientId, conversationId }
             ) : (scheduled.data ?? []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No pending scheduled messages.</p>
             ) : (
-              (scheduled.data ?? []).map((item) => (
+              (scheduled.data ?? []).map((item: { id: string; body: string; scheduled_for: string }) => (
                 <div
                   key={item.id}
                   className="flex items-center gap-2 rounded-lg border border-ink/20 p-2"
