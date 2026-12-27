@@ -222,7 +222,7 @@ function Calls() {
   function createPeer(peerId: string, callId: string, callMode: "audio" | "video") {
     // Keep public STUN as a baseline and add TURN when deployment secrets are configured.
     // TURN is important for callers behind carrier-grade NATs and restrictive Wi-Fi.
-    const turnUrls = (import.meta.env.VITE_TURN_URLS ?? "")
+    const turnUrls = (import.meta.env["VITE_TURN_URLS"] ?? "")
       .split(",")
       .map((url: string) => url.trim())
       .filter(Boolean);
@@ -232,8 +232,8 @@ function Calls() {
         ? [
             {
               urls: turnUrls,
-              username: import.meta.env.VITE_TURN_USERNAME,
-              credential: import.meta.env.VITE_TURN_CREDENTIAL,
+              username: import.meta.env["VITE_TURN_USERNAME"],
+              credential: import.meta.env["VITE_TURN_CREDENTIAL"],
             },
           ]
         : []),
@@ -244,8 +244,8 @@ function Calls() {
     stream?.getTracks().forEach((track) => connection.addTrack(track, stream));
     connection.ontrack = (event) => {
       const remote = event.streams[0];
-      if (remoteVideo.current) remoteVideo.current.srcObject = remote;
-      if (remoteAudio.current) remoteAudio.current.srcObject = remote;
+      if (remoteVideo.current) remoteVideo.current.srcObject = remote ?? null;
+      if (remoteAudio.current) remoteAudio.current.srcObject = remote ?? null;
     };
     connection.onicecandidate = (event) => {
       if (event.candidate) {
@@ -413,12 +413,13 @@ function Calls() {
         toast.error("Call history could not be saved. Apply the latest database migration.");
       const offer = await connection.createOffer();
       await connection.setLocalDescription(offer);
+      const sdp = connection.localDescription?.toJSON();
       await sendSignal({
         type: "invite",
         callId,
         to: contact.id,
         mode: callMode,
-        sdp: connection.localDescription?.toJSON(),
+        ...(sdp ? { sdp } : {}),
       });
     } catch (callError) {
       cleanupCall();
@@ -444,11 +445,12 @@ function Calls() {
       await flushCandidates(connection);
       const answer = await connection.createAnswer();
       await connection.setLocalDescription(answer);
+      const sdp = connection.localDescription?.toJSON();
       await sendSignal({
         type: "answer",
         callId: invitation.callId,
         to: invitation.from,
-        sdp: connection.localDescription?.toJSON(),
+        ...(sdp ? { sdp } : {}),
       });
       void supabase
         .from("call_history")
