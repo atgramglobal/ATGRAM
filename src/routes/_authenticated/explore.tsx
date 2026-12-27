@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { profilesFromRows, type Profile } from "@/lib/atfun";
+import { profilesFromRows } from "@/lib/atfun";
 import { GridImage } from "@/components/GridImage";
 import { UserAvatar } from "@/components/UserAvatar";
 import { SuggestedPeople } from "@/components/SuggestedPeople";
