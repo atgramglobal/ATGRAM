@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
+import { profilesFromRows, profileFromRow, type Profile, useBlockedIds, useMutedIds } from "@/lib/atfun";
 import { UserAvatar } from "@/components/UserAvatar";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,7 @@ function ProfileShareDialog({
         .order("username")
         .limit(60);
       if (error) throw error;
-      return (data ?? []) as Profile[];
+      return profilesFromRows(data);
     },
   });
   const profileUrl = window.location.origin + "/u/" + encodeURIComponent(profile.username);
@@ -1065,7 +1065,7 @@ function ProfilePage() {
       // table or a newer posts column is unavailable in the current database.
       // Load relationship counts and posts on a best-effort basis.
       return {
-        profile: p as Profile,
+        profile: profileFromRow(p),
         posts: (posts.error ? [] : (posts.data ?? [])) as unknown as PostRow[],
         followers: followers.error ? 0 : (followers.count ?? 0),
         following: following.error ? 0 : (following.count ?? 0),
