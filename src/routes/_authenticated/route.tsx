@@ -10,7 +10,12 @@ export const Route = createFileRoute("/_authenticated")({
   pendingMinMs: 0,
   pendingComponent: LoadingFeedback,
   beforeLoad: async ({ context }) => {
-    const user = await context.queryClient.fetchQuery(authUserQuery).catch(() => null);
+    // Always re-read the current persisted session at the protected-route
+    // boundary; a recently cached null user must not send a signed-in user
+    // back to /auth after login.
+    const user = await context.queryClient
+      .fetchQuery({ ...authUserQuery, staleTime: 0 })
+      .catch(() => null);
     if (!user) throw redirect({ to: "/auth" });
     return { userId: user.id };
   },
