@@ -38,7 +38,7 @@ const chatOptions = [
   },
   {
     label: "PUBLIC GROUPS",
-    to: "/public-groups" as const,
+    to: "/groups" as const,
     icon: UsersRound,
     description: "Discover and join public communities.",
   },
