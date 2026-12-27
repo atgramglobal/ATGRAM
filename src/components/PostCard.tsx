@@ -1680,7 +1680,7 @@ function PostShareDialog({
         .order("username")
         .limit(60);
       if (error) throw error;
-      return (data ?? []) as Profile[];
+      return profilesFromRows(data);
     },
   });
 
