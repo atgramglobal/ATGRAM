@@ -558,22 +558,32 @@ function ShoppingCenter() {
     setState((current) => ({ ...current, seller }));
     toast.success("Seller profile saved to ATFUN.");
   }
-  async function saveProductListing() {
+  async function saveProductListing(): Promise<void> {
     const amount = Number(price);
-    if (!name.trim()) return toast.error("Enter a product name.");
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999)
-      return toast.error("Enter a valid product price.");
+    if (!name.trim()) {
+      toast.error("Enter a product name.");
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 999999999) {
+      toast.error("Enter a valid product price.");
+      return;
+    }
     const image = imageUrl.trim();
     if (image) {
       try {
-        if (new URL(image).protocol !== "https:")
-          return toast.error("Product image links must use HTTPS.");
+        if (new URL(image).protocol !== "https:") {
+          toast.error("Product image links must use HTTPS.");
+          return;
+        }
       } catch {
-        return toast.error("Enter a valid HTTPS image URL.");
+        toast.error("Enter a valid HTTPS image URL.");
+        return;
       }
     }
-    if (!state.seller.name)
-      return toast.error("Save your seller profile before publishing products.");
+    if (!state.seller.name) {
+      toast.error("Save your seller profile before publishing products.");
+      return;
+    }
     const existing = editingId ? state.products.find((p) => p.id === editingId) : undefined;
     const payload = {
       seller_id: userId,
@@ -630,22 +640,38 @@ function ShoppingCenter() {
     setImageUrl(p.image || "");
     setTab("sell");
   }
-  async function checkout() {
-    if (!cartRows.length) return toast.error("Your basket is empty.");
-    if (!deliveryAddress.trim() || !deliveryPhone.trim())
-      return toast.error("Enter a delivery address and contact phone.");
+  async function checkout(): Promise<void> {
+    if (!cartRows.length) {
+      toast.error("Your basket is empty.");
+      return;
+    }
+    if (!deliveryAddress.trim() || !deliveryPhone.trim()) {
+      toast.error("Enter a delivery address and contact phone.");
+      return;
+    }
     const currencies = [...new Set(cartRows.map((item) => item.product.currency))];
-    if (currencies.length !== 1) return toast.error("Place separate orders for each currency.");
+    if (currencies.length !== 1) {
+      toast.error("Place separate orders for each currency.");
+      return;
+    }
     const sellers = [...new Set(cartRows.map((item) => item.product.sellerId))];
-    if (sellers.length !== 1 || sellers[0] === String(userId))
-      return toast.error("Place one order at a time, and do not order from your own shop.");
-    if (cartRows.some((item) => item.product.demo))
-      return toast.error("Remove sample items before placing your order.");
+    const sellerId = sellers[0];
+    if (sellers.length !== 1 || !sellerId || sellerId === String(userId)) {
+      toast.error("Place one order at a time, and do not order from your own shop.");
+      return;
+    }
+    if (cartRows.some((item) => item.product.demo)) {
+      toast.error("Remove sample items before placing your order.");
+      return;
+    }
     const orderCurrency = currencies[0];
-    if (!orderCurrency) return toast.error("Choose a currency before placing this order.");
+    if (!orderCurrency) {
+      toast.error("Choose a currency before placing this order.");
+      return;
+    }
     setSaving(true);
     const { error } = await supabase.rpc("place_marketplace_order", {
-      p_seller_id: sellers[0],
+      p_seller_id: sellerId,
       p_currency: orderCurrency,
       p_delivery_address: deliveryAddress.trim(),
       p_delivery_phone: deliveryPhone.trim(),
@@ -2758,6 +2784,16 @@ function NewsUpdatesCenter() {
     "ALL" | "SAVED" | "SPORTS" | "TRENDING" | "TECHNOLOGY & BUSINESS" | "CELEBRITY GOSSIP"
   >("ALL");
   const [savedNewsIds, setSavedNewsIds] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(window.localStorage.getItem(savedNewsStorageKey) || "[]");
+      if (Array.isArray(saved)) {
+        setSavedNewsIds(saved.filter((id): id is string => typeof id === "string"));
+      }
+    } catch {
+      toast.error("Saved news could not be loaded from this device.");
+    }
+  }, [savedNewsStorageKey]);
   const [news, setNews] = useState<LiveNewsItem[]>(() => {
     try {
       const cached = window.localStorage.getItem("atfun_news_headlines_cache_v1");
@@ -2798,6 +2834,20 @@ function NewsUpdatesCenter() {
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentSending, setCommentSending] = useState(false);
   const [currentCommentUserId, setCurrentCommentUserId] = useState<string | null>(null);
+  function toggleSavedNews(id: string) {
+    setSavedNewsIds((current) => {
+      const next = current.includes(id)
+        ? current.filter((savedId) => savedId !== id)
+        : [...current, id];
+      try {
+        window.localStorage.setItem(savedNewsStorageKey, JSON.stringify(next));
+      } catch {
+        toast.error("Saved news could not be stored on this device.");
+      }
+      return next;
+    });
+  }
+
   async function shareNews(item: LiveNewsItem) {
     const shareUrl = item.url || window.location.href;
     try {
@@ -2841,7 +2891,9 @@ function NewsUpdatesCenter() {
         setCommentsLoading(false);
         return;
       }
-      const userIds = [...new Set((data ?? []).map((row: { user_id: string }) => row.user_id))];
+      const userIds: string[] = Array.from(
+        new Set<string>((data ?? []).map((row: { user_id: string }) => row.user_id)),
+      );
       const { data: profiles } = userIds.length
         ? await supabase.from("profiles").select("id, username, display_name").in("id", userIds)
         : { data: [] };
@@ -6092,6 +6144,10 @@ function AdvertisingCenter() {
       description: string;
       mediaName: string;
       createdAt: string;
+      callToAction?: string;
+      objective?: string;
+      targetLocation?: string;
+      placement?: string;
     }>
   >([]);
   const storageKey = `atfun_ad_drafts_${userId}`;
@@ -6115,23 +6171,40 @@ function AdvertisingCenter() {
     return () => URL.revokeObjectURL(url);
   }, [media]);
 
-  function saveDraft() {
-    if (!headline.trim()) return toast.error("Add an advertisement headline.");
-    if (!media) return toast.error("Choose a photo or video for your advertisement.");
-    if (!Number.isFinite(Number(budget)) || Number(budget) < 50)
-      return toast.error("Set a daily budget of at least KES 50.");
-    if (!Number.isInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 365)
-      return toast.error("Choose a campaign duration from 1 to 365 days.");
-    if (!targetLocation.trim())
-      return toast.error("Choose where your advertisement should appear.");
-    if (!policyAccepted)
-      return toast.error("Confirm that your advertisement follows ATFUN advertising rules.");
+  function saveDraft(): void {
+    if (!headline.trim()) {
+      toast.error("Add an advertisement headline.");
+      return;
+    }
+    if (!media) {
+      toast.error("Choose a photo or video for your advertisement.");
+      return;
+    }
+    if (!Number.isFinite(Number(budget)) || Number(budget) < 50) {
+      toast.error("Set a daily budget of at least KES 50.");
+      return;
+    }
+    if (!Number.isInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 365) {
+      toast.error("Choose a campaign duration from 1 to 365 days.");
+      return;
+    }
+    if (!targetLocation.trim()) {
+      toast.error("Choose where your advertisement should appear.");
+      return;
+    }
+    if (!policyAccepted) {
+      toast.error("Confirm that your advertisement follows ATFUN advertising rules.");
+      return;
+    }
     if (destination.trim()) {
       try {
-        if (new URL(destination.trim()).protocol !== "https:")
-          return toast.error("Destination links must use HTTPS.");
+        if (new URL(destination.trim()).protocol !== "https:") {
+          toast.error("Destination links must use HTTPS.");
+          return;
+        }
       } catch {
-        return toast.error("Enter a valid HTTPS destination link.");
+        toast.error("Enter a valid HTTPS destination link.");
+        return;
       }
     }
     const draft = {
