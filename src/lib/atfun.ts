@@ -22,6 +22,73 @@ export type Profile = {
   gender?: string | null;
 };
 
+function profileString(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+/** Convert Supabase JSON profile rows into the app's normalized Profile shape. */
+export function profileFromRow(row: unknown): Profile {
+  const value =
+    row && typeof row === "object" ? (row as Record<string, unknown>) : {};
+  const socialAccounts = Array.isArray(value.social_accounts)
+    ? value.social_accounts.flatMap((account) => {
+        if (!account || typeof account !== "object") return [];
+        const item = account as Record<string, unknown>;
+        return typeof item.platform === "string" && typeof item.url === "string"
+          ? [{ platform: item.platform, url: item.url }]
+          : [];
+      })
+    : [];
+
+  return {
+    id: typeof value.id === "string" ? value.id : "",
+    username: typeof value.username === "string" ? value.username : "",
+    display_name: profileString(value.display_name),
+    bio: profileString(value.bio),
+    avatar_url: profileString(value.avatar_url),
+    ...(typeof value.is_private === "boolean" ? { is_private: value.is_private } : {}),
+    ...(typeof value.is_verified === "boolean" ? { is_verified: value.is_verified } : {}),
+    ...(typeof value.show_activity_status === "boolean"
+      ? { show_activity_status: value.show_activity_status }
+      : {}),
+    ...(value.mention_privacy === "everyone" ||
+    value.mention_privacy === "followers" ||
+    value.mention_privacy === "nobody"
+      ? { mention_privacy: value.mention_privacy }
+      : {}),
+    ...(typeof value.theme_preference === "string"
+      ? { theme_preference: value.theme_preference }
+      : {}),
+    ...(value.cover_url === null || typeof value.cover_url === "string"
+      ? { cover_url: value.cover_url }
+      : {}),
+    ...(value.location === null || typeof value.location === "string"
+      ? { location: value.location }
+      : {}),
+    ...(value.website === null || typeof value.website === "string"
+      ? { website: value.website }
+      : {}),
+    ...(Array.isArray(value.interests)
+      ? { interests: value.interests.filter((item): item is string => typeof item === "string") }
+      : {}),
+    ...(Array.isArray(value.profile_links)
+      ? {
+          profile_links: value.profile_links.filter(
+            (item): item is string => typeof item === "string",
+          ),
+        }
+      : {}),
+    social_accounts: socialAccounts,
+    gender: profileString(value.gender),
+  };
+}
+
+export function profilesFromRows(rows: readonly unknown[] | null | undefined): Profile[] {
+  return (rows ?? [])
+    .map(profileFromRow)
+    .filter((profile) => profile.id.length > 0 && profile.username.length > 0);
+}
+
 export function useMe() {
   const qc = useQueryClient();
   return useQuery({
@@ -35,7 +102,7 @@ export function useMe() {
         .eq("id", user.id)
         .maybeSingle();
       if (error) throw error;
-      return (data as Profile | null) ?? null;
+      return data ? profileFromRow(data) : null;
     },
   });
 }
